@@ -158,7 +158,7 @@ it's missing, make it shared first, then use it in every place.
   - Every `security definer` function: `set search_path = ''`, checks `auth.uid()` itself, and is followed by
     `revoke execute on function … from public, anon;` plus a `grant execute … to authenticated` (Postgres lets
     everyone run new functions by default). The exceptions are the guest-link functions (`guest_*`) and the TV's functions (`tv_*`, SPEC §9),
-    which `anon` may run because they check the link's token or the TV's device key instead. Never add `security definer` just to get past a permission
+    which `anon` may run because they check the link's token or the TV's device key instead. A security definer **trigger** function is revoked from `public, anon, authenticated` (no grant): triggers don't need it, and the Supabase advisor flags it (2026-11-28; `rls_security.sql` checks both). Never add `security definer` just to get past a permission
     error.
   - Views skip RLS unless made `with (security_invoker = true)`; prefer a server function.
   - Never decide permissions from `user_metadata` (people can edit their own); use our tables or `app_metadata`.

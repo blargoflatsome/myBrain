@@ -62,6 +62,17 @@ begin
   select count(*) into n from public.tasks;
   if n = 0 then raise exception 'FAIL: Spec §8: a search can never run SQL'; end if;
 
+  -- Security definer functions: no one signed out or in can call a trigger one, and signed-out visitors can run
+  -- only the guest-link and TV ones (they check a token or device key instead).
+  select count(*) into n from pg_proc p join pg_namespace s on s.oid = p.pronamespace
+  where s.nspname = 'public' and p.prosecdef and p.prorettype = 'trigger'::regtype
+    and (has_function_privilege('anon', p.oid, 'execute') or has_function_privilege('authenticated', p.oid, 'execute'));
+  if n <> 0 then raise exception 'FAIL: Spec §8: trigger functions can''t be called as server functions (% can)', n; end if;
+  select count(*) into n from pg_proc p join pg_namespace s on s.oid = p.pronamespace
+  where s.nspname = 'public' and p.prosecdef and p.proname !~ '^(guest|tv)_'
+    and has_function_privilege('anon', p.oid, 'execute');
+  if n <> 0 then raise exception 'FAIL: Spec §8: signed-out visitors run only guest and TV server functions (% others)', n; end if;
+
   raise exception 'PASS: all security checks passed (test data rolled back)';
 end
 $$;
