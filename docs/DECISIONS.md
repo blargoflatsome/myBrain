@@ -572,3 +572,5 @@ The fourth `/improve-codebase-architecture` pass (`docs/ARCHITECTURE_REVIEW_TASK
 - **Asked (user):** a way to mark journal days as important, and to get a list of just the important ones from Search.
 - **Claude's proposal (user OK'd):** an Important toggle (outline star) on each day's heading; Search's Important journals chip lists them, newest first with no words, or the matching ones with words. Stored as `journal_entries.important`, readable on the server even when the journal is locked (like the yes/no answer), so the list still shows dates on a locked device; the Privacy page says so.
 - **Claude's calls:** marking is a routine action with no Undo line; marking an entry the app wrote keeps it the app's (`auto` unchanged); a marked past day stays in Earlier even when it has nothing else in it.
+
+- **2026-11-28 Date grid: pointing never changes the month (user).** Hovering a greyed day of the next month made it the active day and the grid followed it, so the month jumped (Nov → Dec → Jan) while aiming for a day. Now the month shown moves only with the keys, the ‹ › buttons or a typed day; hover just highlights (SPEC §5 Date fields).

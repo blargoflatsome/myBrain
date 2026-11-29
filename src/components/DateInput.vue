@@ -143,7 +143,13 @@ watch(touch, (t) => !t && void loadDateReader(), { immediate: true })
 
 const open = ref(false)
 const active = ref<string | null>(null)
-const viewMonth = computed(() => (active.value ?? props.modelValue ?? today).slice(0, 7))
+// The month shown moves only with the keyboard, the ‹ › buttons or a typed day; pointing at a day of the next or
+// last month just highlights it, so the grid never changes under the mouse.
+const viewMonth = ref(today.slice(0, 7))
+function goTo(day: string) {
+  active.value = day
+  viewMonth.value = day.slice(0, 7)
+}
 const weeks = computed(() => monthGrid(`${viewMonth.value}-01`))
 const monthTitle = computed(() => {
   const [y, mo] = viewMonth.value.split('-').map(Number)
@@ -153,7 +159,7 @@ const disabled = (day: string) => !!props.min && day < props.min
 
 function showGrid() {
   open.value = true
-  active.value = props.modelValue || (props.min && props.min > today ? props.min : today)
+  goTo(props.modelValue || (props.min && props.min > today ? props.min : today))
 }
 function onInput(event: Event) {
   const typed = type(event)
@@ -169,7 +175,7 @@ function onInput(event: Event) {
 function useTyped(day: string | null) {
   if (day && !disabled(day)) {
     emit('update:modelValue', day)
-    if (open.value) active.value = day
+    if (open.value) goTo(day)
   }
 }
 async function commit() {
@@ -188,7 +194,9 @@ function clear() {
   open.value = false
 }
 function moveMonth(by: number) {
-  active.value = addMonths(active.value ?? props.modelValue ?? today, by)
+  // From the month on screen, even when the mouse rests on a day of the next or last month.
+  const from = active.value?.slice(0, 7) === viewMonth.value ? active.value : `${viewMonth.value}-01`
+  goTo(addMonths(from, by))
 }
 const MOVES: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }
 function onKeydown(event: KeyboardEvent) {
@@ -201,14 +209,14 @@ function onKeydown(event: KeyboardEvent) {
   }
   if (event.key in MOVES) {
     event.preventDefault()
-    active.value = addDays(active.value ?? today, MOVES[event.key]!)
+    goTo(addDays(active.value ?? today, MOVES[event.key]!))
   } else if (event.key === 'PageDown' || event.key === 'PageUp') {
     event.preventDefault()
     moveMonth(event.key === 'PageDown' ? 1 : -1)
   } else if (event.key === 'Home' || event.key === 'End') {
     event.preventDefault()
     const week = weeks.value.find((w) => w.includes(active.value ?? ''))
-    if (week) active.value = event.key === 'Home' ? week[0]! : week[6]!
+    if (week) goTo(event.key === 'Home' ? week[0]! : week[6]!)
   } else if (event.key === 'Enter' && active.value) {
     event.preventDefault()
     choose(active.value)
