@@ -71,7 +71,8 @@ export function upNextFrom(data: UpNextFacts, now: Date, timeZone: string, journ
   const pauses = live(data.habitPauses ?? [])
   const out: Suggestion[] = []
 
-  // 1. Priority habits and High tasks with a reminder, due today (or carried over), earliest reminder first.
+  // 1. Priority habits and High tasks with a reminder, due today (or carried over), earliest reminder first,
+  //    once their reminder is less than 2 hours away; ones set for much later wait until after today's tasks.
   const priority: { when: number; s: Suggestion }[] = []
   const openHabits = live(data.habits).filter((h) => habitScheduled(h, today) && dayStatus(h, today, data.habitLogs, now, timeZone, pauses) === 'open')
   for (const h of openHabits.filter((h) => h.is_priority)) {
@@ -82,7 +83,9 @@ export function upNextFrom(data: UpNextFacts, now: Date, timeZone: string, journ
     reminded.add(t.id)
     priority.push({ when: zonedTime(today, t.reminder_time, timeZone), s: { key: `task:${t.id}`, kind: 'priority_task', id: t.id, title: t.title, date: today } })
   }
-  out.push(...priority.sort((a, b) => a.when - b.when).map((p) => p.s))
+  priority.sort((a, b) => a.when - b.when)
+  const later = priority.filter((p) => p.when - at > SOON_MS).map((p) => p.s)
+  out.push(...priority.filter((p) => p.when - at <= SOON_MS).map((p) => p.s))
 
   // 2. Habits due in the next 2 hours, soonest first; a run of 3+ days gets "keep it going".
   out.push(
@@ -116,6 +119,9 @@ export function upNextFrom(data: UpNextFacts, now: Date, timeZone: string, journ
   const stuck = open.filter((t) => carryOverCount(t, today) >= STUCK_TIMES)
   out.push(...stuck.map((t) => ({ key: `task:${t.id}`, kind: 'stuck_task' as const, id: t.id, title: t.title, times: carryOverCount(t, today) })))
   out.push(...open.filter((t) => !stuck.includes(t)).map((t) => ({ key: `task:${t.id}`, kind: 'task' as const, id: t.id, title: t.title })))
+
+  // Priority items whose reminder is still more than 2 hours away.
+  out.push(...later)
 
   // 7. Orphans waiting to be sorted.
   if (data.orphans) out.push({ key: 'orphans', kind: 'orphans', count: data.orphans })
