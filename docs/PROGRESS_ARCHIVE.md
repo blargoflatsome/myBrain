@@ -4,6 +4,9 @@ Older history moved out of `PROGRESS.md` on 2026-11-10 to keep session start-up 
 
 Newest first from here on, up to the next "Step 1" heading; below that, oldest first.
 
+## Supabase advisor fixes (merged 2026-11-28, branch `advisor-fixes`)
+- Security definer trigger functions no longer runnable by `anon`/`authenticated`; duplicate permissive policies on `events`, `event_invites`, `vault_buckets`, `vault_items` merged (same access); ten composite foreign keys indexed (migration `20261128000000_advisor_fixes`, DECISIONS 2026-11-28). First applied on prod from the SQL editor; the migration is safe to rerun. `rls_security.sql` now checks that no security definer trigger function, and nothing but `guest_*`/`tv_*`, is runnable signed out. Advisors after: security 91 warnings (all intended server functions, plus leaked password protection, which needs Pro), performance 0 warnings.
+
 ## Important journal days (merged 2026-11-27, branch `journal-important`)
 - Each journal day has an Important toggle (star) by its heading; Search's Important journals chip lists those days, newest first, or the matching ones with words, in pages of 20 (SPEC §5 Journal, Global search and tags; DECISIONS 2026-11-27). Column `journal_entries.important` (migration `20261127010000_journal_important.sql`, dev and prod). Readable when the journal is locked (Privacy page says so); a locked important day is listed by date but no words find it.
 - Merge review (`/code-review medium`) found 3, all fixed with tests: the toggle stayed on when the save failed; locked Important days matched plain searches by their date; the Important list stayed on a later page after new words. Help (Journal, Search) and the home page's Journal line updated; Journal pictures retaken.
