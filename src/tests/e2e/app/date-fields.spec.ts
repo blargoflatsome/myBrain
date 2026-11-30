@@ -60,6 +60,22 @@ test.describe('Spec §5 Date fields: type or pick (on a computer)', () => {
     await expect(start).toHaveValue('Fri, Dec 11')
   })
 
+  test('moving the mouse over next month’s days doesn’t change the month shown', async ({ page }) => {
+    await page.clock.install({ time: new Date('2026-11-28T15:00:00Z') })
+    await page.goto('/habits')
+    await page.getByRole('button', { name: msg.habits.add }).click()
+    const dialog = page.getByRole('dialog', { name: msg.habits.editor.newHeading })
+    const start = dialog.getByRole('combobox', { name: msg.habits.editor.startDate })
+    await start.click()
+    const grid = dialog.getByRole('grid')
+    await expect(grid).toHaveAccessibleName('November 2026')
+    await grid.getByRole('gridcell', { name: 'Tue, Dec 1' }).hover()
+    await grid.getByRole('gridcell', { name: 'Wed, Dec 2' }).hover()
+    await expect(grid).toHaveAccessibleName('November 2026')
+    await grid.getByRole('gridcell', { name: 'Sun, Nov 29' }).click()
+    await expect(start).toHaveValue('Sun, Nov 29')
+  })
+
   test('a day before the habit may start can’t be typed in', async ({ page }) => {
     await open(page, '/habits')
     await page.getByRole('button', { name: msg.habits.add }).click()

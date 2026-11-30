@@ -668,3 +668,6 @@ Merged and live.
   - Can't be checked here: the real TV (Tizen 5.0), including that a phone camera reads the QR code. The user tries `/tv/` on it from a deploy preview.
   - Open (SPEC §12): whether friends can use it.
   - Merge: `/code-review medium` on the whole branch, Help topic "My Brain on your TV" (picture `help-tv`), migrations 20261126010000 to 20261126110000 applied to prod, `test:all` and `test:db` passed (an iPhone a11y test that stepped the clock every second was switched to jumping to the night screen).
+
+## Date grid hover fix (merged 2026-11-28, branch `date-grid-hover`)
+- Moving the mouse over the next or last month's greyed days no longer changes the month shown (it jumped Nov → Dec → Jan while picking tomorrow). SPEC §5 Date fields, DECISIONS 2026-11-28. `/code-review medium`: two minor notes, no change needed; `test:all` passed (907). No Help, pictures or migrations affected.
