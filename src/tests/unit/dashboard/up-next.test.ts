@@ -44,6 +44,14 @@ describe('SPEC §5 Dashboard Up next: what comes first', () => {
     expect(keys(d, at('20:00'))).toEqual(['habit:meds', 'task:pills', 'task:rent', 'journal'])
   })
 
+  it('a priority habit with no reminder time leads all day; a carried-over High task waits for today’s reminder time', () => {
+    const d = empty()
+    d.habits = [habit('water', { is_priority: true })]
+    d.tasks = [task('rent'), task('pills', { priority: 3, reminder_time: '22:00', due_date: '2026-11-09' })]
+    expect(keys(d, at('10:00'))).toEqual(['habit:water', 'task:rent', 'task:pills'])
+    expect(keys(d, at('20:00'))).toEqual(['task:pills', 'habit:water', 'task:rent', 'journal'])
+  })
+
   it('nothing to do gives an empty list (Past you cleared the decks)', () => {
     expect(upNext(empty(), at('10:00'), TZ)).toEqual([])
   })

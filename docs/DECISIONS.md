@@ -581,3 +581,4 @@ The fourth `/improve-codebase-architecture` pass (`docs/ARCHITECTURE_REVIEW_TASK
 ## 2026-11-29 Up next: soonest first
 - **Asked (user):** Up next showed a priority habit set for 9 pm ahead of tasks due today; it should show what's closest in time.
 - **Decided:** a priority habit or reminded High task leads Up next only once its reminder is less than 2 hours away (the same "soon" as habits and events). Until then it comes after today's open tasks and before Orphans and the journal, so it still shows when nothing else is left.
+- **Decided (user, at review):** a priority habit with no reminder time keeps leading all day, as before (it's due any time today), rather than waiting for its midnight deadline.

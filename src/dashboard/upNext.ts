@@ -73,10 +73,11 @@ export function upNextFrom(data: UpNextFacts, now: Date, timeZone: string, journ
 
   // 1. Priority habits and High tasks with a reminder, due today (or carried over), earliest reminder first,
   //    once their reminder is less than 2 hours away; ones set for much later wait until after today's tasks.
-  const priority: { when: number; s: Suggestion }[] = []
+  //    A priority habit with no reminder time is due any time today, so it always leads.
+  const priority: { when: number; anytime?: boolean; s: Suggestion }[] = []
   const openHabits = live(data.habits).filter((h) => habitScheduled(h, today) && dayStatus(h, today, data.habitLogs, now, timeZone, pauses) === 'open')
   for (const h of openHabits.filter((h) => h.is_priority)) {
-    priority.push({ when: h.notify_time ? zonedTime(today, h.notify_time, timeZone) : deadline(h, today, timeZone), s: { key: `habit:${h.id}`, kind: 'priority_habit', id: h.id, title: h.title } })
+    priority.push({ when: h.notify_time ? zonedTime(today, h.notify_time, timeZone) : deadline(h, today, timeZone), anytime: !h.notify_time, s: { key: `habit:${h.id}`, kind: 'priority_habit', id: h.id, title: h.title } })
   }
   const reminded = new Set<string>()
   for (const t of (data.tasks as TaskRow[]).filter((t) => remindsOn(t, today))) {
@@ -84,8 +85,9 @@ export function upNextFrom(data: UpNextFacts, now: Date, timeZone: string, journ
     priority.push({ when: zonedTime(today, t.reminder_time, timeZone), s: { key: `task:${t.id}`, kind: 'priority_task', id: t.id, title: t.title, date: today } })
   }
   priority.sort((a, b) => a.when - b.when)
-  const later = priority.filter((p) => p.when - at > SOON_MS).map((p) => p.s)
-  out.push(...priority.filter((p) => p.when - at <= SOON_MS).map((p) => p.s))
+  const leads = (p: (typeof priority)[number]) => p.anytime || p.when - at <= SOON_MS
+  const later = priority.filter((p) => !leads(p)).map((p) => p.s)
+  out.push(...priority.filter(leads).map((p) => p.s))
 
   // 2. Habits due in the next 2 hours, soonest first; a run of 3+ days gets "keep it going".
   out.push(
