@@ -579,3 +579,8 @@ The fourth `/improve-codebase-architecture` pass (`docs/ARCHITECTURE_REVIEW_TASK
 - **Left as is:** the remaining 91 security warnings are the signed-in server functions (they check `auth.uid()`) and the `guest_*` / `tv_*` functions `anon` may run (CODING_STANDARDS §9); the advisor flags every exposed security definer function. Leaked password protection needs Supabase Pro (sign-in is Google only anyway). The "unused index" notes stay until the app has real traffic; the new foreign key indexes start out on that list.
 
 - **2026-11-28 Date grid: pointing never changes the month (user).** Hovering a greyed day of the next month made it the active day and the grid followed it, so the month jumped (Nov → Dec → Jan) while aiming for a day. Now the month shown moves only with the keys, the ‹ › buttons or a typed day; hover just highlights (SPEC §5 Date fields).
+
+## 2026-11-29 Up next: soonest first
+- **Asked (user):** Up next showed a priority habit set for 9 pm ahead of tasks due today; it should show what's closest in time.
+- **Decided:** a priority habit or reminded High task leads Up next only once its reminder is less than 2 hours away (the same "soon" as habits and events). Until then it comes after today's open tasks and before Orphans and the journal, so it still shows when nothing else is left.
+- **Decided (user, at review):** a priority habit with no reminder time keeps leading all day, as before (it's due any time today), rather than waiting for its midnight deadline.
