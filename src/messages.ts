@@ -15,7 +15,7 @@ export const messages = {
     deleted: (title: string) => `Deleted "${title}"`,
     removed: (name: string) => `Removed ${name}`,
     movedTomorrow: (title: string) => `Moved "${title}" to tomorrow`,
-    movedUndated: (title: string) => `Moved "${title}" to Undated`,
+    movedUndated: (title: string) => `Moved "${title}" to Misc.`,
     movedToday: (title: string) => `Moved "${title}" to today`,
     cancelled: (title: string) => `Cancelled "${title}"`,
     clearedTasks: (n: number) => (n === 1 ? 'Cleared 1 crossed-off task' : `Cleared ${n} crossed-off tasks`),
@@ -95,7 +95,7 @@ export const messages = {
       later: 'Decide later',
     },
     taskDateLabel: 'When? (optional)',
-    taskDateHint: 'Leave it blank and it waits in Undated.',
+    taskDateHint: 'Leave it blank and it waits in Misc.',
     bucketLabel: 'Which bucket?',
     newBucket: 'New bucket',
     saveTask: 'Save task',
@@ -103,7 +103,7 @@ export const messages = {
     back: 'Back',
     saved: {
       task: 'Saved. Future you will find it waiting in Tasks.',
-      taskUndated: 'Saved. Future you will find it in Undated.',
+      taskUndated: 'Saved. Future you will find it in Misc.',
       vault: (bucket: string) => `Saved to ${bucket}.`,
       quest: 'Added to your quests.',
       habit: 'Added to your habits.',
@@ -117,7 +117,7 @@ export const messages = {
     heading: 'Tasks',
     intro: 'Let\'s get these To-Done.',
     todayHeading: 'Today',
-    undatedHeading: 'Undated',
+    undatedHeading: 'Misc.',
     pastYouToday: 'Past you left you these for today.',
     emptyToday: 'Past you left nothing for today. Enjoy it!.',
     allDone: 'Everything past you asked for today is done!.',
@@ -129,14 +129,11 @@ export const messages = {
     reminderHint: 'A full-screen reminder at this time on its day, until it’s done.',
     reminderPast: 'Pick a time later than now.',
     clearDone: (n: number) => `Clear crossed-off (${n})`,
-    addPlaceholder: (where: string) => `Add a task for ${where}`,
-    addPlaceholderUndated: 'Add an undated task',
-    add: 'Add',
     carriedOnce: 'Past you hoped this would happen yesterday. Want to give it another go?',
     carriedMany: (days: number) => `Past you has carried this for ${days} days. Make it easier for future you, or let it go?`,
     cancel: 'Cancel task',
     moveTomorrow: 'Tomorrow',
-    moveUndated: 'Undated',
+    moveUndated: 'Misc.',
     newTask: 'New task',
     deleteLabel: (title: string) => `Delete ${title}`,
     crossOff: (title: string) => `Cross off ${title}`,
@@ -1338,9 +1335,9 @@ export const messages = {
     },
     /** SPEC §5 Dashboard: tasks due yesterday that are still open. */
     leftoversHeading: 'Still open from yesterday',
-    leftoverUndated: (title: string) => `Move ${title} to Undated`,
+    leftoverUndated: (title: string) => `Move ${title} to Misc.`,
     leftoverLetGo: (title: string) => `Let ${title} go`,
-    undated: 'Undated',
+    undated: 'Misc.',
     letGo: 'Let it go',
     /** SPEC §5 Dashboard Up next: one suggestion at a time. */
     upNext: {
@@ -1472,7 +1469,7 @@ export const messages = {
   /** SPEC §5 Tags page. */
   tagsPage: {
     heading: 'Tags',
-    intro: 'Rename, merge or delete tags. Tap a tag to see everything on it.',
+    intro: 'Tap a tag to rename or merge it, or to see everything on it.',
     empty: "Past you hasn't made any tags yet. Add them on tasks, habits, routines and Vault buckets.",
     counts: (c: { task: number; habit: number; routine: number; vault_bucket: number }) => {
       const parts = [
@@ -1483,11 +1480,10 @@ export const messages = {
       ].filter(Boolean)
       return parts.length ? parts.join(' · ') : 'Not on anything'
     },
-    showItems: 'Show everything tagged',
-    edit: 'Edit',
-    editLabel: (name: string) => `Edit #${name}`,
+    deleteLabel: (name: string) => `Delete #${name}`,
     editor: {
       heading: 'Edit tag',
+      showItems: 'Show everything tagged',
       name: 'Name',
       save: 'Save tag',
       close: 'Close',
@@ -1761,7 +1757,7 @@ export const messages = {
       { id: 'install', title: 'Install on your phone', what: 'Put My Brain on your home screen. It opens like an app, works offline and can send you reminders.', steps: ['Android (Chrome): tap ⋮ at the top right, then Install app (or Add to home screen), then Install.', 'iPhone (Safari): tap Share, the square with an arrow (on newer iPhones, tap ⋯ first). Then tap Add to Home Screen, then Add.', 'Open My Brain from its new icon on your home screen.'], alt: 'A drawing of two phones. Top: the Android Chrome menu, with the ⋮ button and Install app highlighted. Bottom: the iPhone Safari share menu, with the Share button and Add to Home Screen highlighted.' },
       { id: 'capture', title: 'Capture', what: 'Get a thought out of your head in seconds, from any page.', steps: ['Tap Capture at the bottom right.', 'Type it, or tap Speak it and say it.', 'Say the whole thing, like “add call mom tomorrow to my tasks”, and the form fills in for you. Check it before you save.', 'Pick where it goes, or leave Decide later. Then tap Save.', 'What you picked stays picked, so the next one goes to the same place.'], alt: 'The Tasks page with the Capture button at the bottom right highlighted.' },
       { id: 'orphans', title: 'Orphans', what: 'Things you saved with Decide later wait here.', steps: ['Open More, then Orphans.', 'Tap where each one goes: Task, The Vault, Quest, Habit or Post It.', 'Not sure yet? Tap Skip.', 'Tap Tidy up the Vault to go through Vault items you haven’t touched in a while: Keep, Toss or Edit each one.'], alt: 'The Orphans page with one saved note and the buttons for where it should go highlighted.' },
-      { id: 'tasks', title: 'Tasks', what: 'Your to-do list for each day. Undated holds tasks with no day yet.', steps: ['Type in the Add a task box and tap Add.', 'Tap the circle to cross it off.', "Not done today? It moves to tomorrow, so it's never lost.", 'Big task? Open it and tap Add steps for a checklist. Tick steps right on the list. Tap Break it down to turn its steps into a routine.', 'Tap Tags beside the list to show only some tags, or group tasks by tag. Habits, routines and Vault buckets have it too.'], alt: 'The Tasks page with the Add a task for today box highlighted.' },
+      { id: 'tasks', title: 'Tasks', what: 'Your to-do list for each day. Misc. holds tasks with no day yet.', steps: ['Tap + New task, type it and tap Save.', 'Tap the circle to cross it off.', "Not done today? It moves to tomorrow, so it's never lost.", 'Big task? Open it and tap Add steps for a checklist. Tick steps right on the list. Tap Break it down to turn its steps into a routine.', 'Tap Tags beside the list to show only some tags, or group tasks by tag. Habits, routines and Vault buckets have it too.'], alt: 'The Tasks page with the New task button highlighted.' },
       { id: 'priority', title: 'Priority', what: 'High tasks and priority habits are marked Priority. With a reminder time, they get a full-screen reminder.', steps: ['Set a task to High. Give it a date and, if you like, a reminder time.', 'For a habit, tick Priority under Reminders.', 'When it goes off, slide to complete it, or snooze 10 minutes.'], alt: 'The Tasks page with the Priority label on a High task highlighted.' },
       { id: 'habits', title: 'Habits', what: 'Things you want to do regularly, with streaks.', steps: ['Tap New habit and pick which days.', "Tap the circle when you've done it today.", 'Your streak and best streak show under each one.'], alt: 'The Habits page with the circle next to Take meds highlighted.' },
       { id: 'routines', title: 'Routines', what: 'Steps you do in order, like a morning routine. Run any routine whenever you like; a schedule just puts it on your list for those days.', steps: ['Tap New routine and add the steps.', 'Tap Start and do one step at a time.', 'Skipped a step? Tap Resume later to finish it.'], alt: 'The Routines page with the Start button highlighted.' },

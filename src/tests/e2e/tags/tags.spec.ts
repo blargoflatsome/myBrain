@@ -41,7 +41,7 @@ async function open(page: Page, path = '/tags') {
 const latest = (table: string, id: string) => server.written(table).filter((r) => r.id === id).at(-1)
 const row = (page: Page, name: string) => page.getByTestId('tag-row').filter({ has: page.getByTestId('tag-name').getByText(`#${name}`, { exact: true }) })
 async function edit(page: Page, name: string) {
-  await page.getByRole('button', { name: `Edit #${name}` }).click()
+  await row(page, name).getByTestId('tag-name').click()
   return page.getByRole('dialog', { name: msg.tagsPage.editor.heading })
 }
 
@@ -55,9 +55,10 @@ test.describe('Spec §5 Tags page', () => {
     await expect(page.getByTestId('tag-counts')).toHaveText(['1 task · 1 habit', '1 task', '1 task', 'Not on anything'])
   })
 
-  test('tapping a tag opens Search filtered to it', async ({ page }) => {
+  test('tapping a tag opens its window, and Show everything tagged opens Search filtered to it', async ({ page }) => {
     await open(page)
-    await row(page, 'chores').getByRole('button', { name: /^Show everything tagged #chores/ }).click()
+    const dialog = await edit(page, 'chores')
+    await dialog.getByRole('button', { name: msg.tagsPage.editor.showItems }).click()
     const search = page.getByRole('dialog', { name: msg.nav.search })
     await expect(search.getByRole('button', { name: msg.search.removeFilter('#chores') })).toBeVisible()
     await expect(search.getByTestId('search-result')).toHaveCount(2)
@@ -127,10 +128,9 @@ test.describe('Spec §5 Tags page', () => {
     await expect(row(page, 'chores').getByTestId('tag-counts')).toHaveText('1 task · 1 habit')
   })
 
-  test('delete takes the tag off every item (the items stay), with Undo', async ({ page }) => {
+  test("the row's trash can deletes the tag off every item (the items stay), with Undo", async ({ page }) => {
     await open(page)
-    const dialog = await edit(page, 'chores')
-    await dialog.getByRole('button', { name: msg.tagsPage.editor.delete }).click()
+    await row(page, 'chores').getByRole('button', { name: msg.tagsPage.deleteLabel('chores') }).click()
     await expect(row(page, 'chores')).toHaveCount(0)
     await expect.poll(() => latest('tags', 'tag-chores')?.deleted_at).toBeTruthy()
     await expect.poll(() => latest('item_tags', 'it2')?.deleted_at).toBeTruthy()

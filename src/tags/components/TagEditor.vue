@@ -1,7 +1,12 @@
 <template>
   <dialog ref="dialog" :class="dialogBox" :aria-label="m.heading" @close="emit('close')">
     <div class="flex flex-col gap-8 p-5">
-      <h2 class="text-lg font-semibold">{{ m.heading }}</h2>
+      <div class="flex flex-col items-start gap-3">
+        <h2 class="text-lg font-semibold">{{ m.heading }}</h2>
+        <button type="button" :class="smallButton" data-testid="tag-show-items" @click="tag && emit('search', tag)">
+          <AppIcon name="search" />{{ m.showItems }}
+        </button>
+      </div>
 
       <form class="flex flex-col gap-3" novalidate @submit.prevent="save">
         <label :class="fieldLabel">
@@ -45,8 +50,9 @@
 
 <script setup lang="ts">
 // SPEC §5 Tags page: one tag's window: rename it (a name another tag has offers to merge), merge it into another
-// tag, or delete it. The page does the work and offers Undo.
+// tag, delete it, or see everything on it in Search. The page does the work and offers Undo.
 import { computed, ref, watch } from 'vue'
+import AppIcon from '@/components/AppIcon.vue'
 import CloseX from '@/components/CloseX.vue'
 import FieldError from '@/components/FieldError.vue'
 import { useFieldError, vFieldError } from '@/composables/useFieldError'
@@ -60,6 +66,7 @@ const emit = defineEmits<{
   rename: [tag: TagRow, name: string, done: (clash: TagRow | null) => void]
   merge: [from: TagRow, into: TagRow]
   delete: [TagRow]
+  search: [TagRow]
   close: []
 }>()
 const m = messages.tagsPage.editor
