@@ -135,6 +135,13 @@ test.describe('Spec §5 Tips in the footer', () => {
     await expect(tip).not.toHaveText(first!)
     await expect(page.getByTestId('credit-link')).toHaveText(msg.footer.name)
   })
+
+  test('More in Help opens Help at the tip’s topic', async ({ page }) => {
+    await new FakeSupabase().install(page)
+    await page.goto('/help#search')
+    await expect(page.locator('#search')).toBeFocused()
+    await expect(page.locator('#search')).toBeInViewport()
+  })
 })
 
 test.describe('Spec §2 Credit: the footer credits the creator on every page', () => {
