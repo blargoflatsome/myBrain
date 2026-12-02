@@ -59,7 +59,7 @@
       <!-- On phones, room for the bottom tabs so nothing is hidden behind them. -->
       <div id="content" class="flex flex-1 flex-col pb-[calc(3.5rem+env(safe-area-inset-bottom))] md:pb-0">
         <RouterView class="flex-1" />
-        <AppFooter />
+        <AppFooter :tips="showChrome && route.name !== 'help'" />
       </div>
     </div>
 

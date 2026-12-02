@@ -124,6 +124,19 @@ test.describe('Spec §2 Header: Account, Focus timer, alerts and sync on every s
   })
 })
 
+test.describe('Spec §5 Tips in the footer', () => {
+  test('a signed-in page shows one tip above the credit; Next tip shows another', async ({ page }) => {
+    await new FakeSupabase().install(page)
+    await page.goto('/tasks')
+    const tip = page.getByTestId('footer-tip')
+    await expect(tip).toContainText(msg.footer.tipLabel)
+    const first = await tip.textContent()
+    await tip.getByTestId('footer-next-tip').click()
+    await expect(tip).not.toHaveText(first!)
+    await expect(page.getByTestId('credit-link')).toHaveText(msg.footer.name)
+  })
+})
+
 test.describe('Spec §2 Credit: the footer credits the creator on every page', () => {
   test('the credit links to LinkedIn and sits clear of the Capture button and tab bar', { tag: '@phone' }, async ({ page }) => {
     await open(page, null)

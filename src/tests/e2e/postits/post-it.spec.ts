@@ -70,8 +70,8 @@ test.describe('Spec §5 Post It', () => {
 
     if (isPhone(info)) {
       // Phone: no Previous / Next; a dot per note, tap one to show it.
-      await expect(page.getByRole('button', { name: msg.pages.previous })).toBeHidden()
-      await expect(page.getByRole('button', { name: msg.pages.next })).toBeHidden()
+      await expect(page.getByRole('button', { name: msg.pages.previous, exact: true })).toBeHidden()
+      await expect(page.getByRole('button', { name: msg.pages.next, exact: true })).toBeHidden()
       const dots = page.getByTestId('postit-dots').getByRole('button')
       await expect(dots).toHaveCount(2)
       await expect(dots.nth(0)).toHaveAttribute('aria-current', 'true')
@@ -83,18 +83,18 @@ test.describe('Spec §5 Post It', () => {
       // Computer: arrows either side of the stack (none past either end), "1 of 2" below; no dots.
       await expect(page.getByTestId('postit-dots')).toBeHidden()
       await expect(page.getByTestId('postit-count')).toHaveText('1 of 2')
-      await expect(page.getByRole('button', { name: msg.pages.previous })).toHaveCount(0)
-      await page.getByRole('button', { name: msg.pages.next }).click()
+      await expect(page.getByRole('button', { name: msg.pages.previous, exact: true })).toHaveCount(0)
+      await page.getByRole('button', { name: msg.pages.next, exact: true }).click()
       await expect(board(page).getByTestId('postit-body')).toHaveText('Older')
       await expect(page.getByTestId('postit-count')).toHaveText('2 of 2')
       await expect(page.getByTestId('postit-announcement')).toHaveText('2 of 2')
-      await expect(page.getByRole('button', { name: msg.pages.next })).toHaveCount(0)
+      await expect(page.getByRole('button', { name: msg.pages.next, exact: true })).toHaveCount(0)
       // The arrow that went away hands focus to the other one, so the keyboard isn't lost.
-      await expect(page.getByRole('button', { name: msg.pages.previous })).toBeFocused()
+      await expect(page.getByRole('button', { name: msg.pages.previous, exact: true })).toBeFocused()
       // The left and right arrow keys flip through the stack too.
       await page.keyboard.press('ArrowLeft')
       await expect(board(page).getByTestId('postit-body')).toHaveText('Newer')
-      await expect(page.getByRole('button', { name: msg.pages.next })).toBeFocused()
+      await expect(page.getByRole('button', { name: msg.pages.next, exact: true })).toBeFocused()
       await page.keyboard.press('ArrowRight')
       await expect(board(page).getByTestId('postit-body')).toHaveText('Older')
     }
@@ -134,7 +134,7 @@ test.describe('Spec §5 Post It', () => {
       { id: 'p2', body: '<p>Next one</p>', color: 'pink', position: 1 },
     ])
     await open(page, '/')
-    const next = page.getByRole('button', { name: msg.pages.next })
+    const next = page.getByRole('button', { name: msg.pages.next, exact: true })
     const opacity = () => next.evaluate((el) => getComputedStyle(el).opacity)
     await page.mouse.move(5, 5)
     await expect.poll(opacity).toBe('0')
