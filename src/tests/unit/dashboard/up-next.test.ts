@@ -35,6 +35,23 @@ describe('SPEC §5 Dashboard Up next: what comes first', () => {
     expect(keys(d, at('20:30'))).toEqual(['task:pills', 'habit:meds', 'habit:stretch', 'routine:night', 'event:call', 'task:old', 'task:rent', 'orphans', 'journal'])
   })
 
+  it('a priority item more than 2 hours away waits until after today’s tasks', () => {
+    const d = empty()
+    d.habits = [habit('meds', { is_priority: true, notify_time: '21:00' })]
+    d.tasks = [task('rent'), task('pills', { priority: 3, reminder_time: '22:00' })]
+    expect(keys(d, at('10:00'))).toEqual(['task:rent', 'habit:meds', 'task:pills'])
+    expect(keys(d, at('19:00'))).toEqual(['habit:meds', 'task:rent', 'task:pills', 'journal'])
+    expect(keys(d, at('20:00'))).toEqual(['habit:meds', 'task:pills', 'task:rent', 'journal'])
+  })
+
+  it('a priority habit with no reminder time leads all day; a carried-over High task waits for today’s reminder time', () => {
+    const d = empty()
+    d.habits = [habit('water', { is_priority: true })]
+    d.tasks = [task('rent'), task('pills', { priority: 3, reminder_time: '22:00', due_date: '2026-11-09' })]
+    expect(keys(d, at('10:00'))).toEqual(['habit:water', 'task:rent', 'task:pills'])
+    expect(keys(d, at('20:00'))).toEqual(['task:pills', 'habit:water', 'task:rent', 'journal'])
+  })
+
   it('nothing to do gives an empty list (Past you cleared the decks)', () => {
     expect(upNext(empty(), at('10:00'), TZ)).toEqual([])
   })
