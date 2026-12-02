@@ -122,6 +122,7 @@ import TaskFields from '@/tasks/components/TaskFields.vue'
 import { checkedReminder } from '@/tasks/actions'
 import VaultItemFields from '@/vault/components/VaultItemFields.vue'
 import ImportantStar from '@/components/ImportantStar.vue'
+import { useDashboardStore } from '@/stores/dashboard'
 import HashTagHints from '@/tags/components/HashTagHints.vue'
 import { deviceTimeZone, todayIn } from '@/time/days'
 import { storedNotes } from '@/journal/body'
@@ -321,5 +322,9 @@ async function save() {
 }
 
 const types: Destination[] = ['task', 'vault', 'quest', 'habit', 'postit', 'later']
-const typeOptions = types.map((d) => ({ value: d, label: m.destinations[d] }))
+// Post Its live only on the Dashboard, so with them hidden there, Post It leaves the chips too (SPEC §5 Dashboard, Widgets).
+const dashboard = useDashboardStore()
+const typeOptions = computed(() =>
+  types.filter((d) => d !== 'postit' || dashboard.isShown('postIts') || type.value === 'postit').map((d) => ({ value: d, label: m.destinations[d] })),
+)
 </script>

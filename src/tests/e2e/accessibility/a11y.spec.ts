@@ -280,6 +280,13 @@ for (const scheme of ['light', 'dark'] as const) {
       await scan(page, 'Search')
     })
 
+    test('Arrange my Dashboard window (SPEC §5 Dashboard, Widgets)', async ({ page }) => {
+      await page.goto('/')
+      await page.getByTestId('dash-arrange').click()
+      await expect(page.getByTestId('arrange-dashboard').getByRole('switch').first()).toBeVisible()
+      await scan(page, 'Arrange my Dashboard')
+    })
+
     test('New habit, routine and event windows', async ({ page }) => {
       // Three pages and three scans: about 26 seconds alone on iPhone (WebKit), too close to the usual 30.
       test.slow()

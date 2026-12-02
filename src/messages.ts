@@ -1293,6 +1293,31 @@ export const messages = {
     yesterdayEmpty: 'Past you had nothing scheduled yesterday. Today is a clean slate.',
     worstDay: 'Days since your worst day',
     favoritesHeading: 'Favorite buckets',
+    /** SPEC §5 Dashboard, Important widget. */
+    important: {
+      heading: 'Important',
+      show: 'Show',
+      empty: 'Nothing marked Important yet. Set a task to High, or star a Vault item or journal day.',
+      seeAll: (n: number) => `See all (${n})`,
+    },
+    /** SPEC §5 Dashboard, Widgets. */
+    arrange: 'Arrange',
+    arrangeHeading: 'Arrange my Dashboard',
+    arrangeHint: 'Drag to move, or tap the handle for Move up and Move down.',
+    show: (name: string) => `Show ${name}`,
+    resetLayout: 'Reset to the usual',
+    resetDone: 'Back to the usual Dashboard',
+    done: 'Done',
+    hiddenCount: (n: number) => (n === 1 ? '1 part hidden' : `${n} parts hidden`),
+    widgets: {
+      worstDay: { name: 'Days since your worst day', about: 'Your run of better days, chalked on the board.' },
+      postIts: { name: 'Post Its', about: 'Your sticky notes. Also hides Post It in Capture.' },
+      upNext: { name: 'Up next', about: 'One thing to do now.' },
+      yesterday: { name: 'How past you did yesterday', about: 'Yesterday’s numbers and leftovers.' },
+      important: { name: 'Important', about: 'High tasks, priority habits and starred things.' },
+      favorites: { name: 'Favorite buckets', about: 'The newest items in your starred buckets.' },
+      trophies: { name: 'Trophies', about: 'Your newest trophies. You still earn them when hidden.' },
+    },
     /** SPEC §5 Dashboard: tasks due yesterday that are still open. */
     leftoversHeading: 'Still open from yesterday',
     leftoverUndated: (title: string) => `Move ${title} to Undated`,

@@ -169,11 +169,11 @@ export interface ResultGroup {
   total: number
 }
 
-/** Results grouped by type in the usual order; under every type, each group is cut to its best few. */
-export function groupResults(hits: SearchDoc[], type: SearchFilters['type']): ResultGroup[] {
+/** Results grouped by type in the usual order; under every type, each group is cut to its best few (`short`). */
+export function groupResults(hits: SearchDoc[], type: SearchFilters['type'], short = SHORT_GROUP): ResultGroup[] {
   return RESULT_ORDER.map((t) => {
     const all = hits.filter((h) => h.type === t)
-    return { type: t, items: type === 'all' ? all.slice(0, SHORT_GROUP) : all, total: all.length }
+    return { type: t, items: type === 'all' ? all.slice(0, short) : all, total: all.length }
   }).filter((g) => g.total)
 }
 

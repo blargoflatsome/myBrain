@@ -142,14 +142,14 @@
 </template>
 
 <script setup lang="ts">
-import { linkTo } from '@/router/links'
 // SPEC §5 Global search and tags: search everything on this device; narrow it with Filters (optional, behind one
 // button), suggested filters and #tags typed in the box; before I type, what I opened and made lately.
 import { readTables } from '@/sync/db'
 import { useDeviceQuery, useRows } from '@/sync/useRows'
 import CloseX from '@/components/CloseX.vue'
 import { computed, nextTick, reactive, ref, watch } from 'vue'
-import { useRoute, useRouter, type RouteLocationRaw } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
+import { searchTarget } from '@/search/targets'
 import { useSearchStore } from '@/stores/search'
 import {
   emptyFilters, filterCount, groupResults, recentlyAdded, search, searchDocs, suggestFilters, takeHashTags, typingTag, withoutWords,
@@ -339,18 +339,9 @@ function onClosed() {
 }
 watch(() => route.fullPath, () => store.close())
 
-const targets: Record<SearchType, (d: SearchDoc) => RouteLocationRaw> = {
-  task: (d) => linkTo({ kind: 'task', id: d.id }),
-  habit: (d) => linkTo({ kind: 'habit', id: d.id }),
-  routine: (d) => linkTo({ kind: 'routine', id: d.id }),
-  event: (d) => linkTo({ kind: 'event', id: d.id, date: d.date }),
-  journal_entry: (d) => linkTo({ kind: 'journal', date: d.date ?? '' }),
-  vault_item: (d) => linkTo({ kind: 'vault_item', id: d.id, bucket: d.bucketId }),
-  quest: (d) => linkTo({ kind: 'quest', id: d.id }),
-}
 async function openResult(doc: SearchDoc) {
   remember(doc)
   store.close()
-  await router.push(targets[doc.type](doc))
+  await router.push(searchTarget(doc))
 }
 </script>
