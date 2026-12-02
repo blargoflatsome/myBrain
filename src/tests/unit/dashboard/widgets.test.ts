@@ -4,7 +4,7 @@ import { dashboardBlocks, defaultLayout, moveWidget, normalLayout, showWidget, W
 describe('SPEC §5 Dashboard, Widgets', () => {
   it('a saved layout keeps my order and hidden parts; unknown or repeated ones go; a new widget comes back in its usual place', () => {
     const saved = [{ id: 'trophies', hidden: true }, { id: 'upNext' }, { id: 'nope' }, { id: 'upNext', hidden: true }, { id: 'worstDay' }]
-    expect(normalLayout(saved).map((p) => p.id)).toEqual(['trophies', 'upNext', 'yesterday', 'important', 'favorites', 'worstDay', 'postIts'])
+    expect(normalLayout(saved).map((p) => p.id)).toEqual(['trophies', 'upNext', 'yesterday', 'important', 'fromVault', 'favorites', 'worstDay', 'postIts'])
     expect(normalLayout(saved).find((p) => p.id === 'trophies')).toEqual({ id: 'trophies', hidden: true })
     expect(normalLayout(saved).find((p) => p.id === 'upNext')).toEqual({ id: 'upNext' })
     expect(normalLayout('garbage')).toEqual(defaultLayout())

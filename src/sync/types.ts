@@ -121,6 +121,8 @@ export interface VaultItemRow extends BaseRow {
   added_by?: string | null
   /** Marked with the Important star: first in its bucket, found with Search's Important filter (SPEC §5 The Vault). */
   important?: boolean
+  /** When I last kept it from From the Vault or Tidy up, so it waits a while before coming back (SPEC §5). */
+  resurfaced_at?: string | null
 }
 
 /** A bucket shared with a connection (SPEC §5 Shared Vaults). user_id is the owner; changed only by server functions. */

@@ -92,6 +92,11 @@ export function vaultActions({ ready, onServer }: ActionContext) {
     await ready().engine.patch('vault_items', id, (fresh) => (!!fresh.important === important ? null : { important }))
   }
 
+  /** Keep an item that came back (SPEC §5 From the Vault, Tidy up): it waits a while before coming back again. */
+  async function keepVaultItem(id: string, now = new Date()) {
+    await ready().engine.patch('vault_items', id, () => ({ resurfaced_at: now.toISOString() }))
+  }
+
   async function toggleVaultItem(id: string) {
     await ready().engine.patch('vault_items', id, (fresh) => ({ checked: !fresh.checked }))
   }
@@ -135,5 +140,5 @@ export function vaultActions({ ready, onServer }: ActionContext) {
   /** Leave a bucket shared with me; it goes from this device with my star (dropLostBuckets, after the download). */
   const leaveBucket = (bucket: string) => onServer('leave_vault_bucket', { bucket }, ['vault_shares', 'vault_stars'])
 
-  return { shareBucket, unshareBucket, leaveBucket, setDefaultBucket, createBucket, deleteBucket, addVaultItem, saveVaultItem, deleteVaultItem, toggleStar, saveBucket, toggleVaultItem, markVaultItemImportant, clearChecked }
+  return { shareBucket, unshareBucket, leaveBucket, setDefaultBucket, createBucket, deleteBucket, addVaultItem, saveVaultItem, deleteVaultItem, toggleStar, saveBucket, toggleVaultItem, markVaultItemImportant, keepVaultItem, clearChecked }
 }

@@ -2,7 +2,7 @@
 // widgets and which are hidden; it follows me between devices (my profile) and is kept on this device too.
 
 /** Every widget, in the usual order. */
-export const WIDGETS = ['worstDay', 'postIts', 'upNext', 'yesterday', 'important', 'favorites', 'trophies'] as const
+export const WIDGETS = ['worstDay', 'postIts', 'upNext', 'yesterday', 'important', 'fromVault', 'favorites', 'trophies'] as const
 export type WidgetId = (typeof WIDGETS)[number]
 
 export interface WidgetPlace {

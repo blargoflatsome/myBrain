@@ -1300,6 +1300,15 @@ export const messages = {
       empty: 'Nothing marked Important yet. Set a task to High, or star a Vault item or journal day.',
       seeAll: (n: number) => `See all (${n})`,
     },
+    /** SPEC §5 Dashboard, From the Vault. */
+    fromVault: {
+      heading: 'From the Vault',
+      prompt: 'Still want this?',
+      keep: 'Keep',
+      delete: 'Delete',
+      showAnother: 'Show another',
+      tomorrow: 'Past you will bring another tomorrow.',
+    },
     /** SPEC §5 Dashboard, Widgets. */
     arrange: 'Arrange',
     arrangeHeading: 'Arrange my Dashboard',
@@ -1315,6 +1324,7 @@ export const messages = {
       upNext: { name: 'Up next', about: 'One thing to do now.' },
       yesterday: { name: 'How past you did yesterday', about: 'Yesterday’s numbers and leftovers.' },
       important: { name: 'Important', about: 'High tasks, priority habits and starred things.' },
+      fromVault: { name: 'From the Vault', about: 'One old Vault item a day: keep it or let it go.' },
       favorites: { name: 'Favorite buckets', about: 'The newest items in your starred buckets.' },
       trophies: { name: 'Trophies', about: 'Your newest trophies. You still earn them when hidden.' },
     },
@@ -1795,6 +1805,16 @@ export const messages = {
     skip: 'Skip',
     deleteLabel: 'Delete this orphan',
     empty: "Good news! You haven't created any orphans.",
+    /** SPEC §5 Orphans, Tidy up the Vault. */
+    tidy: {
+      start: (n: number) => `Tidy up the Vault (${n})`,
+      cardLabel: 'An old Vault item',
+      keep: 'Keep',
+      toss: 'Toss',
+      edit: 'Edit',
+      done: 'All tidy.',
+      back: 'Back to Orphans',
+    },
   },
   /** SPEC §9 TV app: pairing a TV and the Paired devices list on the Account page. */
   pairedDevices: {
