@@ -53,7 +53,7 @@
 
       <p v-if="!bucketItems.length" class="text-muted">{{ m.empty }}</p>
       <!-- SPEC §5 The Vault, Sort and find in a bucket: remembered per bucket on this device. -->
-      <ChoiceChips v-if="bucketItems.length > 1" :label="m.sort" :options="sortOptions" :model-value="sort" test-id="vault-sort" @update:model-value="setSort" />
+      <ChoiceChips v-if="bucketItems.length > 1" :label="m.sort" :options="sortOptions" :model-value="shownSort" test-id="vault-sort" @update:model-value="setSort" />
       <label v-if="bucketItems.length >= FIND_IN_BUCKET_FROM" :class="fieldLabel">
         <span class="pb-2">{{ m.find }}</span>
         <input v-model="find" type="search" maxlength="200" :class="fieldOnPage" data-testid="vault-find">
@@ -188,12 +188,11 @@ function setSort(s: BucketSort) {
   if (bucketId.value) writeKey(sortKey(bucketId.value), s === 'oldest' ? null : s)
 }
 const sortOptions = computed(() => bucketSorts(bucketItems.value).map((value) => ({ value, label: m.sorts[value] })))
-const bucketItems = computed(() => {
-  if (!bucket.value) return []
-  // Best rated left over from when an item had a rating falls back to the usual order.
-  const usable = sort.value !== 'rated' || items.value.some((i) => i.bucket_id === bucket.value!.id && i.rating)
-  return itemsInBucket(items.value, bucket.value, usable ? sort.value : 'oldest')
-})
+// Best rated left over from when an item had a rating falls back to the usual order, and the chips say so.
+const shownSort = computed<BucketSort>(() =>
+  sort.value !== 'rated' || items.value.some((i) => i.bucket_id === bucketId.value && !i.deleted_at && i.rating) ? sort.value : 'oldest',
+)
+const bucketItems = computed(() => (bucket.value ? itemsInBucket(items.value, bucket.value, shownSort.value) : []))
 const shownItems = computed(() => (bucketItems.value.length >= FIND_IN_BUCKET_FROM ? findInBucket(bucketItems.value, find.value) : bucketItems.value))
 const checked = computed(() => (bucket.value ? checkedItems(items.value, bucket.value) : []))
 const countIn = (b: VaultBucketRow) => items.value.filter((i) => i.bucket_id === b.id).length
