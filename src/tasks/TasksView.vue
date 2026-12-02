@@ -36,17 +36,6 @@
       <h2 v-else class="text-xl font-bold">{{ m.undatedHeading }}</h2>
     </TagListBar>
 
-    <form v-if="canAdd" class="flex gap-2" @submit.prevent="add">
-      <input
-        v-model="newTitle" maxlength="500"
-        :placeholder="addLabel"
-        :aria-label="addLabel"
-        class="min-h-12 min-w-0 flex-1 rounded-xl border border-line bg-surface px-3 text-base text-ink"
-      >
-      <button type="submit" :class="primaryButton">{{ m.add }}</button>
-    </form>
-    <HashTagHints v-if="canAdd" class="-mt-4" :text="newTitle" @pick="newTitle = $event" />
-
     <!-- SPEC §5 Tasks: one muted line above the list, never a stack of them. -->
     <p class="text-muted" :role="allDoneToday ? 'status' : undefined" data-testid="tasks-line">{{ topLine }}</p>
 
@@ -85,7 +74,6 @@
 </template>
 
 <script setup lang="ts">
-import HashTagHints from '@/tags/components/HashTagHints.vue'
 import { useOpenLinked } from '@/router/links'
 // SPEC §5 Tasks: daily list (with carry-over), scheduling for other days, and the Undated list.
 import { useRows } from '@/sync/useRows'
@@ -107,7 +95,7 @@ import type { TaskRow } from '@/sync/types'
 import { shortDay } from '@/ui/dates'
 import UndoLine from '@/components/UndoLine.vue'
 import { useUndoInPlace } from '@/composables/useUndoInPlace'
-import { primaryButton, selected, smallButton } from '@/ui/styles'
+import { selected, smallButton } from '@/ui/styles'
 import { blankTask } from '@/tasks/actions'
 
 const brain = useBrainStore()
@@ -179,16 +167,6 @@ async function clearCrossedOff() {
   undoable.offer(messages.undo.clearedTasks(before.length), async () => {
     for (const t of before) await brain.saveTask({ ...t, cleared_at: null })
   }, { list: at })
-}
-
-const newTitle = ref('')
-const addLabel = computed(() =>
-  view.value === 'undated' ? m.addPlaceholderUndated : m.addPlaceholder(offset.value === 0 || offset.value === 1 ? dayLabel.value.toLowerCase() : dayLabel.value),
-)
-const canAdd = computed(() => view.value === 'undated' || offset.value >= 0)
-async function add() {
-  await brain.addTask({ title: newTitle.value, due_date: view.value === 'undated' ? null : day.value, source: 'manual' })
-  newTitle.value = ''
 }
 
 const editing = ref<TaskRow | null>(null)

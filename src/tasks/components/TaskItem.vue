@@ -43,7 +43,7 @@
           </li>
         </ul>
         <form class="flex gap-2" @submit.prevent="addOne">
-          <!-- eslint-disable-next-line vue/no-restricted-html-elements -- a quick-add box, like the Tasks page's -->
+          <!-- eslint-disable-next-line vue/no-restricted-html-elements -- a quick-add box for the next step -->
           <input v-model="newStep" maxlength="500" :aria-label="m.steps.add" :placeholder="m.steps.add" class="min-h-11 min-w-0 flex-1 rounded-xl border border-line bg-bg px-3 text-sm text-ink" data-testid="task-add-step">
         </form>
       </template>

@@ -64,6 +64,15 @@
         </div>
       </section>
 
+      <!-- SPEC §5 Tags page: reached from here. -->
+      <section class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line px-4 py-3" aria-labelledby="account-tags" data-testid="account-tags">
+        <span class="min-w-0">
+          <h2 id="account-tags" class="font-semibold">{{ g.tagsTitle }}</h2>
+          <span class="block text-sm text-muted">{{ g.tagsHint }}</span>
+        </span>
+        <RouterLink to="/tags" class="min-h-11 shrink-0 rounded-xl border border-line px-4 py-2.5 text-sm font-medium">{{ g.openTags }}</RouterLink>
+      </section>
+
       <!-- SPEC §5 Habits Pause streaks: stays on until I turn it off; saved on change (works offline, it syncs). -->
       <section class="rounded-xl border border-line px-4 py-3" :aria-label="ps.label" data-testid="pause-settings">
         <div class="flex flex-col gap-3">
@@ -91,15 +100,6 @@
 
       <!-- SPEC §5 Locking my journal. -->
       <JournalLockCard />
-
-      <!-- SPEC §5 Tags page: reached from here. -->
-      <section class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line px-4 py-3" aria-labelledby="account-tags" data-testid="account-tags">
-        <span class="min-w-0">
-          <h2 id="account-tags" class="font-semibold">{{ g.tagsTitle }}</h2>
-          <span class="block text-sm text-muted">{{ g.tagsHint }}</span>
-        </span>
-        <RouterLink to="/tags" class="min-h-11 shrink-0 rounded-xl border border-line px-4 py-2.5 text-sm font-medium">{{ g.openTags }}</RouterLink>
-      </section>
     </AccountGroup>
 
     <AccountGroup id="reminders" :title="messages.notifications.heading" :summary="g.reminders">

@@ -19,6 +19,13 @@ async function open(page: Page, time = NOW) {
 }
 
 // A task's row (not the Undo line a moved or deleted one leaves, SPEC §2 Undo in place).
+/** SPEC §2 Adding looks alike: + New task opens the editor for the day (or Misc.) on screen. */
+async function addTask(page: Page, title: string) {
+  await page.getByTestId('new-task').click()
+  const dialog = page.getByRole('dialog', { name: msg.tasks.editor.newHeading })
+  await dialog.getByRole('textbox', { name: msg.tasks.editor.title }).fill(title)
+  await dialog.getByRole('button', { name: msg.capture.save }).click()
+}
 const item = (page: Page, title: string) => page.getByRole('listitem').filter({ hasText: title, hasNot: page.getByTestId('undo-button') })
 
 test.beforeEach(async ({ page }) => {
@@ -125,8 +132,7 @@ test.describe('Spec §5 Tasks: scheduling and the Undated list', () => {
     await open(page)
     await page.getByRole('button', { name: msg.tasks.day.next }).click()
     await expect(page.getByRole('heading', { level: 2 })).toHaveText(msg.tasks.day.tomorrow)
-    await page.getByRole('textbox', { name: 'Add a task for tomorrow' }).fill('pick up dry cleaning')
-    await page.getByRole('button', { name: msg.tasks.add }).click()
+    await addTask(page, 'pick up dry cleaning')
     await expect(item(page, 'pick up dry cleaning')).toBeVisible()
     await expect.poll(() => server.written('tasks')[0]).toMatchObject({ due_date: '2026-11-11', source: 'manual', priority: 1 })
 
@@ -141,8 +147,7 @@ test.describe('Spec §5 Tasks: scheduling and the Undated list', () => {
     await expect(item(page, 'someday: learn piano')).toHaveCount(0)
     await page.getByRole('tab', { name: msg.tasks.undatedHeading }).click()
     await expect(item(page, 'someday: learn piano').getByTestId('task-title')).not.toHaveClass(/text-carried/)
-    await page.getByRole('textbox', { name: msg.tasks.addPlaceholderUndated }).fill('fix bike')
-    await page.getByRole('button', { name: msg.tasks.add }).click()
+    await addTask(page, 'fix bike')
     await expect(item(page, 'fix bike').getByTestId('task-priority')).toHaveText(msg.tasks.priority.low)
     await expect.poll(() => server.written('tasks')[0]).toMatchObject({ title: 'fix bike', due_date: null })
   })

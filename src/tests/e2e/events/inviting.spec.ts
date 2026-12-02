@@ -36,7 +36,7 @@ test.describe('Spec §5 Calendar: inviting shows what happened at every step', (
     await openAttendees(dialog)
     await dialog.getByLabel(msg.invites.contact).fill('5550103000')
     await dialog.getByLabel(msg.invites.contactName).fill('Dan')
-    await dialog.getByRole('button', { name: msg.tasks.add, exact: true }).click()
+    await dialog.getByRole('button', { name: msg.invites.addContact, exact: true }).click()
     await expect(dialog.getByTestId('people-status')).toHaveText(msg.invites.added('Dan'))
     await dialog.getByRole('button', { name: msg.capture.save }).click()
     await expect(page.getByTestId('invite-notice')).toHaveText('Invitations ready for 1 person. Send each one from the next window. 1 person uses My Brain and will see the invitation there.')

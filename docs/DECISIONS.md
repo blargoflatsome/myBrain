@@ -606,3 +606,6 @@ The fourth `/improve-codebase-architecture` pass (`docs/ARCHITECTURE_REVIEW_TASK
 
 ## 2026-12-02 Footer tip layout
 - **Decided (user):** **Did you know?** on its own line, then the tip (More in Help stays after it), then **Next tip** on its own line, with 20px of padding before the credit (SPEC §5 Tips in the footer).
+
+## 2026-12-02 Tag and Tasks tidy-ups
+- **Decided (user):** the Tasks page's own add box goes (+ New task and Capture cover it); the Undated tab is called **Misc.** on screen (everything the user reads says Misc.; Claude's call to rename the move button and messages too, so they match the tab); the Tags menu's Group by tag is a checkbox at the left of its words with Done on the same line; Tags page rows follow Rows look alike (name opens the window, trash can deletes with Undo); the window gets **Show everything tagged** for Search (user's pick over a link on the counts line or dropping it); on the Account page Tags sits above Pause all streaks (SPEC §2, §5 Tasks, Tags page, Account page).

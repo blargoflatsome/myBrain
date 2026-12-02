@@ -32,12 +32,14 @@
           </button>
         </div>
       </fieldset>
-      <label class="flex min-h-11 items-center justify-between gap-3">
-        {{ m.groupByTag }}
-        <!-- A native switch where the browser has one (Safari), a checkbox announced as a switch elsewhere. -->
-        <input type="checkbox" switch role="switch" :class="checkbox" :checked="view.grouped" data-testid="tag-view-group" @change="setGrouped(($event.target as HTMLInputElement).checked)">
-      </label>
-      <button type="button" :class="[smallButton, 'self-end']" @click="close">{{ m.done }}</button>
+      <!-- Group by tag at the left like every checkbox (Account settings), Done at the right of the same line. -->
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <label class="flex min-h-11 items-center gap-3">
+          <input type="checkbox" :class="checkbox" :checked="view.grouped" data-testid="tag-view-group" @change="setGrouped(($event.target as HTMLInputElement).checked)">
+          <span>{{ m.groupByTag }}</span>
+        </label>
+        <button type="button" :class="[smallButton, 'ml-auto']" @click="close">{{ m.done }}</button>
+      </div>
     </div>
   </div>
 </template>
