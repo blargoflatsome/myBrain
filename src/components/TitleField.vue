@@ -7,6 +7,8 @@
       <input :id="id" v-field-error="error" :value="modelValue" maxlength="500" required :class="field" @input="emit('update:modelValue', ($event.target as HTMLInputElement).value)">
     </div>
     <FieldError :of="error" />
+    <!-- SPEC §5 #tags as I write: only on items that take tags. -->
+    <HashTagHints v-if="hashtags" :text="modelValue" @pick="emit('update:modelValue', $event)" />
   </div>
 </template>
 
@@ -14,11 +16,12 @@
 // CODING_STANDARDS §6 Forms: an editor's title box, the same in every editor. Its editor refuses an empty title through
 // `error` (SPEC §5 Forms, When a save is refused).
 import FieldError from '@/components/FieldError.vue'
+import HashTagHints from '@/tags/components/HashTagHints.vue'
 import { vFieldError, type FieldError as FieldErrorState } from '@/composables/useFieldError'
 import { useId } from 'vue'
 import { field } from '@/ui/styles'
 
-defineProps<{ label: string; modelValue: string; error: FieldErrorState }>()
+defineProps<{ label: string; modelValue: string; error: FieldErrorState; hashtags?: boolean }>()
 const emit = defineEmits<{ 'update:modelValue': [value: string] }>()
 const id = useId()
 </script>

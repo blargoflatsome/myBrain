@@ -129,6 +129,19 @@ function vault(what: string, bucketId: string | undefined): VoiceCommand {
  * box, with the chosen type kept). Nothing heard is ever dropped: whatever isn't placed in a field stays in the title.
  */
 export function parseVoice(heard: string, ctx: VoiceContext): VoiceCommand | null {
+  // "hashtag house" anywhere is the tag #house (SPEC §5 #tags as I write): it comes out before the sentence is read,
+  // so the destination can still be matched at the end, then goes back on the title, where saving turns it into a tag.
+  const tags: string[] = []
+  const words = heard.replace(/\bhash\s?tag\s+([\p{L}\p{N}&_-]+)/giu, (_all, tag: string) => {
+    tags.push(`#${tag.toLowerCase()}`)
+    return ' '
+  })
+  const command = parseSentence(words, ctx)
+  if (!command || !tags.length) return command
+  return { ...command, title: [command.title, ...tags].filter(Boolean).join(' ') }
+}
+
+function parseSentence(heard: string, ctx: VoiceContext): VoiceCommand | null {
   const said = tidy(heard).replace(/[.!?]+$/, '')
   if (!said) return null
   const usual = ctx.buckets[0]?.id

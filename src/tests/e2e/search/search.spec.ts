@@ -135,6 +135,18 @@ test.describe('Spec §5 Global search and tags', () => {
     expect(server.written('tags')[0]).toMatchObject({ name: 'money' })
   })
 
+  test('a #word typed in a task title offers my tags, and saving makes it a tag and takes it out of the title (SPEC §5 #tags as I write)', async ({ page }) => {
+    server.seed('tags', [{ id: 'tag-house', name: 'house' }])
+    await open(page, '/tasks')
+    const box = page.getByRole('textbox', { name: msg.tasks.addPlaceholder('today') })
+    await box.fill('Fix the roof #ho')
+    await page.getByTestId('hashtag-hints').getByRole('button', { name: '#house' }).click()
+    await expect(box).toHaveValue('Fix the roof #house ')
+    await box.press('Enter')
+    await expect.poll(() => server.written('tasks').at(-1)).toMatchObject({ title: 'Fix the roof' })
+    await expect.poll(() => server.written('item_tags').at(-1)).toMatchObject({ item_type: 'task', tag_id: 'tag-house' })
+  })
+
   test('SPEC §5 Journal, Important days: a day I mark Important is listed by Journal with the Important filter and opens where it lives', async ({ page }) => {
     server.seed('journal_entries', [
       { id: 'j1', date: '2026-11-08', body: '<p>Had an insight about mornings</p>', stats: {}, stats_final: true, auto: false },

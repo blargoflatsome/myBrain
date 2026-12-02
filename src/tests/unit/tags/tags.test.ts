@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { ItemTagRow, TagRow } from '@/sync/types'
-import { cleanTagName, itemTagIdFor, tagChanges, tagIdFor, tagsOf } from '@/tags/rules'
+import { cleanTagName, hashTagsIn, itemTagIdFor, tagChanges, tagIdFor, tagsOf, withoutHashTags } from '@/tags/rules'
 
 const UID = '11111111-2222-4333-8444-555555555555'
 
@@ -23,5 +23,11 @@ describe('Spec §5 Tags', () => {
     expect(changes.remove.map((r) => r.tag_id)).toEqual([old.id])
     expect(tagsOf([link(old)], [work, old], 'task', 'item-0000-0000-0000-000000000001').map((t) => t.name)).toEqual(['old'])
   })
-})
 
+  it('SPEC §5 #tags as I write: #words become tag names; C#, page#top and #1 are not tags', () => {
+    expect(hashTagsIn('Fix the roof #house (#D&D night) #House, #road-trip.')).toEqual(['house', 'D&D', 'road-trip'])
+    expect(hashTagsIn('Learn C# from example.com/page#top, issue #1')).toEqual([])
+    expect(withoutHashTags('Fix the roof #house today')).toBe('Fix the roof today')
+    expect(withoutHashTags('#house')).toBe('#house') // a title that is only tags is kept
+  })
+})

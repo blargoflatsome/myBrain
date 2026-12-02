@@ -10,7 +10,7 @@
     @delete="confirmDialog?.open()"
     @close="emit('close')"
   >
-    <TitleField v-model="title" :label="m.editor.title" :error="titleError" />
+    <TitleField v-model="title" :label="m.editor.title" :error="titleError" hashtags />
     <fieldset class="flex flex-col gap-2">
       <legend class="mb-1 text-sm font-medium pb-2">{{ m.editor.steps }}</legend>
       <p v-if="stepRows.length > 1" class="-mt-1 text-xs text-muted">{{ m.editor.dragHint }}</p>

@@ -9,7 +9,7 @@
     @delete="confirmDialog?.open()"
     @close="emit('close')"
   >
-    <TitleField v-model="title" :label="m.editor.title" :error="titleError" />
+    <TitleField v-model="title" :label="m.editor.title" :error="titleError" hashtags />
     <HabitFields
       v-model:week-interval="weekInterval"
       v-model:monthly="monthly"

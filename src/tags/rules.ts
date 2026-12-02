@@ -8,6 +8,33 @@ export function cleanTagName(name: string): string {
   return name.trim().replace(/\s+/g, ' ').slice(0, TAG_MAX)
 }
 
+// SPEC §5 #tags as I write: `#` at the start or after a space or opening mark, then a letter, then letters, digits,
+// `&`, `-` or `_` (so #d&d works; "C#", "page#top" and "#1" aren't tags).
+const HASH_TAG = /(^|[\s([{,;:!?])#(\p{L}[\p{L}\p{N}&_-]*)/gu
+
+/** The tag names written as `#word` in some text, each once (ignoring case), tidied like a typed tag. */
+export function hashTagsIn(text: string): string[] {
+  const names: string[] = []
+  for (const m of text.matchAll(HASH_TAG)) {
+    const name = cleanTagName(m[2]!)
+    if (!names.some((n) => n.toLowerCase() === name.toLowerCase())) names.push(name)
+  }
+  return names
+}
+
+/** A title with its `#words` taken out, so it stays readable; a title that is only #words is kept as it is. */
+export function withoutHashTags(title: string): string {
+  const rest = title.replace(HASH_TAG, '$1').replace(/\s+/g, ' ').trim()
+  return rest || title.trim()
+}
+
+/** Tag names put together, each once (ignoring case), keeping the first spelling. */
+export function mergeTagNames(...lists: string[][]): string[] {
+  const out: string[] = []
+  for (const name of lists.flat()) if (!out.some((n) => n.toLowerCase() === name.toLowerCase())) out.push(name)
+  return out
+}
+
 /** A 128-bit hash (cyrb128) of a string, as 32 hex characters. */
 function hash128(text: string): string {
   let h1 = 1779033703

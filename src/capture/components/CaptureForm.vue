@@ -46,6 +46,7 @@
         </button>
       </div>
       <FieldError :of="titleError" />
+      <HashTagHints v-if="type === 'task' || type === 'habit'" class="mt-2" :text="title" @pick="title = $event" />
       <p v-if="speech.failed.value" class="text-sm text-danger" role="alert">{{ m.micError }}</p>
     </div>
 
@@ -121,6 +122,7 @@ import TaskFields from '@/tasks/components/TaskFields.vue'
 import { checkedReminder } from '@/tasks/actions'
 import VaultItemFields from '@/vault/components/VaultItemFields.vue'
 import ImportantStar from '@/components/ImportantStar.vue'
+import HashTagHints from '@/tags/components/HashTagHints.vue'
 import { deviceTimeZone, todayIn } from '@/time/days'
 import { storedNotes } from '@/journal/body'
 import { useCaptureDraft } from '@/capture/useCaptureDraft'

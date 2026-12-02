@@ -9,7 +9,7 @@
     @delete="deleteNow"
     @close="emit('close')"
   >
-    <TitleField v-model="title" :label="m.editor.title" :error="titleError" />
+    <TitleField v-model="title" :label="m.editor.title" :error="titleError" hashtags />
     <TaskFields v-model:due-date="dueDate" v-model:notes="notes" v-model:priority="priority" v-model:reminder-time="reminderTime" :reminder-error="reminderError" />
     <TagInput v-model="tags.names.value" />
   </EditorDialog>

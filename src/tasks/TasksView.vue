@@ -42,6 +42,7 @@
       >
       <button type="submit" :class="primaryButton">{{ m.add }}</button>
     </form>
+    <HashTagHints v-if="canAdd" class="-mt-4" :text="newTitle" @pick="newTitle = $event" />
 
     <!-- SPEC §5 Tasks: one muted line above the list, never a stack of them. -->
     <p class="text-muted" :role="allDoneToday ? 'status' : undefined" data-testid="tasks-line">{{ topLine }}</p>
@@ -119,6 +120,7 @@
 </template>
 
 <script setup lang="ts">
+import HashTagHints from '@/tags/components/HashTagHints.vue'
 import { useOpenLinked } from '@/router/links'
 // SPEC §5 Tasks: daily list (with carry-over), scheduling for other days, and the Undated list.
 import { useRows } from '@/sync/useRows'
