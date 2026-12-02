@@ -54,7 +54,7 @@ export function findInBucket(items: VaultItemRow[], query: string): VaultItemRow
   })
 }
 
-/** Find in this bucket shows once a bucket has more than this many items. */
+/** Find in this bucket shows once a bucket has at least this many items. */
 export const FIND_IN_BUCKET_FROM = 16
 
 export function checkedItems(items: VaultItemRow[], bucket: VaultBucketRow): VaultItemRow[] {

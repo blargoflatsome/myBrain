@@ -38,7 +38,7 @@
       <template v-if="stepsOpen">
         <ul class="flex flex-col">
           <li v-for="st in steps" :key="st.index" class="flex items-center gap-2" data-testid="task-step">
-            <CheckCircle :on="st.done" role="checkbox" :label="m.steps.step(st.text)" @click="emit('steps', setStepDone(task.notes ?? '', st.index, !st.done))" />
+            <CheckCircle :on="st.done" role="checkbox" :label="m.steps.step(st.text)" @click="emit('steps', (notes) => setStepDone(notes, st.index, !st.done))" />
             <span class="min-w-0 text-sm [overflow-wrap:anywhere]" :class="st.done ? 'text-muted line-through' : ''">{{ st.text }}</span>
           </li>
         </ul>
@@ -86,7 +86,7 @@ import { timeLabel } from '@/ui/dates'
 import RowDelete from '@/components/RowDelete.vue'
 
 const props = defineProps<{ task: TaskRow; today: string; routine?: RoutineRow | null }>()
-const emit = defineEmits<{ toggle: []; edit: []; delete: []; cancel: []; tomorrow: []; undated: []; steps: [notes: string]; breakdown: [] }>()
+const emit = defineEmits<{ toggle: []; edit: []; delete: []; cancel: []; tomorrow: []; undated: []; steps: [change: (notes: string) => string]; breakdown: [] }>()
 const m = messages.tasks
 
 const carried = computed(() => carryOverCount(props.task, props.today))
@@ -113,7 +113,7 @@ function addOne() {
   const text = newStep.value.trim()
   if (!text) return
   newStep.value = ''
-  emit('steps', addStep(props.task.notes, text))
+  emit('steps', (notes) => addStep(notes, text))
 }
 const dot = priorityDot
 </script>

@@ -292,7 +292,7 @@ function rowEvents(t: TaskRow) {
     cancel: () => brain.saveTask(cancelTask(t)),
     tomorrow: () => move(t, addDays(today.value, 1)),
     undated: () => move(t, null),
-    steps: (notes: string) => brain.saveTaskNotes(t.id, notes),
+    steps: (change: (notes: string) => string) => brain.saveTaskNotes(t.id, change),
     breakdown: () => router.push({ name: 'routines', query: { breakdown: t.id } }),
   }
 }

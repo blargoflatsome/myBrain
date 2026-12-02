@@ -128,6 +128,18 @@ describe('Spec §5 Global search', () => {
 
     it('Before I type: the 5 newest tasks, Vault items, quests and events I made', () => {
       expect(recentlyAdded(many, 3).map((d) => d.id)).toEqual(['thai', 'milk', 'gone'])
+      // Not what a connection added to a shared bucket, or an event someone else made.
+      const shared = searchDocs({
+        tasks: [], journal: [], quests: [], habits: [], routines: [], itemTags: [], me: UID,
+        invites: [{ id: 'inv', user_id: UID, event_id: 'party', response: 'yes', deleted_at: null }],
+        buckets: [{ id: 'food', name: 'Restaurants', position: 0, deleted_at: null }],
+        vaultItems: [
+          { id: 'mine', bucket_id: 'food', title: 'Thai Garden', added_by: UID, created_at: '2026-11-01', deleted_at: null },
+          { id: 'bobs', bucket_id: 'food', title: 'Pho Place', added_by: 'bob', created_at: '2026-11-02', deleted_at: null },
+        ],
+        events: [{ ...newEvent('bob', '2026-11-12', '10:00', 'party'), created_at: '2026-11-03' }],
+      })
+      expect(recentlyAdded(shared).map((d) => d.id)).toEqual(['mine'])
     })
   })
 
@@ -149,6 +161,7 @@ describe('Spec §5 Global search', () => {
       expect(withoutWords('D&D session notes', 'd&d')).toBe('session notes')
       expect(withoutWords('the best Restaurants nearby', 'restaurants')).toBe('the best nearby')
       expect(withoutWords('the vault list', 'the vault')).toBe('list')
+      expect(withoutWords('my  The   Vault ideas', 'the vault')).toBe('my ideas')
     })
 
     it('a whole #tag and a space becomes that tag; a #word that is not a tag stays as words', () => {

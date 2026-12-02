@@ -80,9 +80,22 @@ export function taskActions({ ready }: ActionContext) {
     return saved
   }
 
-  /** Change only a task's notes: ticking or adding a step (SPEC §5 Tasks, Steps); no Undo, ticking again undoes it. */
-  async function saveTaskNotes(id: string, notes: string) {
-    await ready().engine.patch('tasks', id, (fresh) => ((fresh.notes ?? '') === notes ? null : { notes }))
+  /**
+   * Change only a task's notes: ticking or adding a step (SPEC §5 Tasks, Steps); no Undo, ticking again undoes it.
+   * `change` is applied to the notes as saved now, so a tick made a moment ago is never written over.
+   */
+  async function saveTaskNotes(id: string, change: (notes: string) => string) {
+    let before = ''
+    let after = ''
+    await ready().engine.patch('tasks', id, (fresh) => {
+      before = fresh.notes ?? ''
+      after = change(before)
+      return after === before ? null : { notes: after }
+    })
+    // A #word in a step added here becomes a tag, like one written in the editor (SPEC §5 #tags as I write).
+    const had = new Set(hashTagsIn(plainText(before)).map((n) => n.toLowerCase()))
+    const written = hashTagsIn(plainText(after)).filter((n) => !had.has(n.toLowerCase()))
+    await saveWrittenTags(ready, 'task', id, written)
   }
 
   /** Delete a task. Returns its Undo (SPEC §2). */

@@ -2,7 +2,7 @@
 import type { EventInviteRow, EventRow, HabitRow, ItemTagRow, JournalEntryRow, QuestRow, RoutineRow, TaskRow, VaultBucketRow, VaultItemRow } from '@/sync/types'
 import { plainText } from '@/journal/body'
 import { isEncrypted } from '@/journal/crypto'
-import { shownToMe } from '@/events/rules'
+import { myPlace, shownToMe } from '@/events/rules'
 import { HIGH } from '@/tasks/rules'
 import { stepCount } from '@/tasks/steps'
 
@@ -39,6 +39,8 @@ export interface SearchDoc {
   /** Tasks: how many of its steps are done (SPEC §5 Tasks, Steps). */
   steps?: { done: number; total: number } | null
   createdAt: string
+  /** Made by someone else: an item a connection added to a shared bucket, or an event I was invited to. */
+  byOther?: boolean
 }
 
 /** Lower case and accents removed, so "Café" matches "cafe". */
@@ -95,6 +97,7 @@ export function searchDocs(data: SearchData): SearchDoc[] {
         checkable: checkable.has(v.bucket_id),
         checked: !!v.checked,
         rating: v.rating ?? null,
+        byOther: !!v.added_by && v.added_by !== data.me,
       }),
     ),
     ...data.journal
@@ -104,7 +107,7 @@ export function searchDocs(data: SearchData): SearchDoc[] {
       .filter(({ j, words }) => !j.deleted_at && (words || j.important))
       .map(({ j, words }) => doc('journal_entry', j, j.date, words, { date: j.date, important: !!j.important, ...(words ? {} : { haystack: '' }) })),
     ...data.quests.filter((q) => !q.deleted_at).map((q) => doc('quest', q, q.title, plainText(q.details ?? ''))),
-    ...data.events.filter((e) => shownToMe(e, data.invites, data.me)).map((e) => doc('event', e, e.title, plainText(e.notes ?? ''), { date: e.start_date })),
+    ...data.events.filter((e) => shownToMe(e, data.invites, data.me)).map((e) => doc('event', e, e.title, plainText(e.notes ?? ''), { date: e.start_date, byOther: myPlace(e, data.invites, data.me) !== 'mine' })),
     ...data.habits.filter((h) => !h.deleted_at).map((h) => doc('habit', h, h.title, '', { important: !!h.is_priority })),
     ...data.routines.filter((r) => !r.deleted_at).map((r) => doc('routine', r, r.title, '')),
   ]
@@ -181,7 +184,7 @@ export function groupResults(hits: SearchDoc[], type: SearchFilters['type'], sho
 export function recentlyAdded(docs: SearchDoc[], count = 5): SearchDoc[] {
   const kinds = new Set<SearchType>(['task', 'vault_item', 'quest', 'event'])
   return docs
-    .filter((d) => kinds.has(d.type) && d.createdAt)
+    .filter((d) => kinds.has(d.type) && d.createdAt && !d.byOther)
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
     .slice(0, count)
 }
@@ -228,13 +231,11 @@ export function suggestFilters(
 
 /** The query with a suggestion's words taken out, once, ignoring case and accents. */
 export function withoutWords(query: string, words: string): string {
-  const target = fold(words).trim()
-  const parts = query.split(/(\s+)/)
-  const folded = parts.map(fold)
-  const size = target.split(/\s+/).length
-  for (let i = 0; i < parts.length; i += 2) {
-    const piece = folded.slice(i, i + size * 2 - 1).join('')
-    if (piece === target) return [...parts.slice(0, i), ...parts.slice(i + size * 2)].join('').replace(/\s+/g, ' ').trim()
+  const target = fold(words).trim().split(/\s+/)
+  const parts = query.trim().split(/\s+/)
+  // Word by word, so extra spaces between the words typed don't stop the match.
+  for (let i = 0; i + target.length <= parts.length; i++) {
+    if (target.every((w, k) => fold(parts[i + k]!) === w)) return [...parts.slice(0, i), ...parts.slice(i + target.length)].join(' ')
   }
   return query
 }

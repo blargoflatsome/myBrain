@@ -77,7 +77,7 @@ export interface TagGroup {
   tasks: TaskRow[]
 }
 
-/** Group by tag shows once Undated has more than this many open tasks (and one of them has a tag). */
+/** Group by tag shows once Undated has at least this many open tasks (and one of them has a tag). */
 export const GROUP_BY_TAG_FROM = 6
 
 /**

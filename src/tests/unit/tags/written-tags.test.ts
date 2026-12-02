@@ -5,6 +5,7 @@ import { useBrainStore } from '@/stores/brain'
 import { FakeRemote } from '@/tests/support/fakeRemote'
 import { tagsOf } from '@/tags/rules'
 import type { TaggedType } from '@/sync/types'
+import { addStep, setStepDone, stepCount } from '@/tasks/steps'
 
 const NOW = new Date('2026-11-12T12:00:00Z')
 
@@ -61,5 +62,23 @@ describe('SPEC §5 Global search and tags, #tags as I write', () => {
     await brain.saveRoutine(routine, [{ title: 'Coffee' }])
     expect((await brain.db!.routines.get(routine.id))!.title).toBe('Morning')
     expect(await tagNames('routine', routine.id)).toEqual(['home'])
+  })
+})
+
+describe('SPEC §5 Tasks, Steps: ticking and adding steps from the list', () => {
+  it('each change builds on the notes as saved, so two quick ticks both stay', async () => {
+    const brain = useBrainStore()
+    const notes = addStep(addStep('', 'Buy paint'), 'Sand the fence')
+    const task = (await brain.addTask({ title: 'Paint', notes, source: 'manual' }, NOW))!
+    // Both taps made from the same drawn row, before it shows the first.
+    await Promise.all([brain.saveTaskNotes(task.id, (n) => setStepDone(n, 0, true)), brain.saveTaskNotes(task.id, (n) => setStepDone(n, 1, true))])
+    expect(stepCount((await brain.db!.tasks.get(task.id))!.notes)).toEqual({ done: 2, total: 2 })
+  })
+
+  it('a #word in a step added from the list becomes a tag', async () => {
+    const brain = useBrainStore()
+    const task = (await brain.addTask({ title: 'Plumbing', source: 'manual' }, NOW))!
+    await brain.saveTaskNotes(task.id, (n) => addStep(n, 'Call the plumber #house'))
+    expect(await tagNames('task', task.id)).toEqual(['house'])
   })
 })
