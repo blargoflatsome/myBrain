@@ -29,5 +29,6 @@ describe('Spec §5 Tags', () => {
     expect(hashTagsIn('Learn C# from example.com/page#top, issue #1')).toEqual([])
     expect(withoutHashTags('Fix the roof #house today')).toBe('Fix the roof today')
     expect(withoutHashTags('#house')).toBe('#house') // a title that is only tags is kept
+    expect(withoutHashTags('Game night (#d&d)')).toBe('Game night')
   })
 })

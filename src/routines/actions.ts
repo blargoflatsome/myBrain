@@ -29,8 +29,9 @@ export function routineActions({ ready }: ActionContext, completeHabit: (habit: 
   /** Save a routine and its steps; with `tags` (from the editor), its tags too, after it. */
   async function saveRoutine(routine: RoutineRow, steps: { id?: string; title: string; habitId?: string | null }[], tags?: string[]) {
     const { engine: e, uid, local } = ready()
+    const before = await local.routines.get(routine.id)
     await e.save('routines', { ...routine, user_id: uid, title: withoutHashTags(routine.title) })
-    await saveWrittenTags(ready, 'routine', routine.id, hashTagsIn(routine.title), tags)
+    await saveWrittenTags(ready, 'routine', routine.id, before?.title === routine.title ? [] : hashTagsIn(routine.title), tags)
     const existing = activeSteps(await local.routine_steps.where('routine_id').equals(routine.id).toArray(), routine.id)
     const keep = new Set<string>()
     const today = todayIn(deviceTimeZone())

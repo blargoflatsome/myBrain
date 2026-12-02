@@ -39,7 +39,7 @@ export function habitActions({ ready, habitsReady }: ActionContext) {
     const before = await local.habits.get(habit.id)
     const earliest = before && before.start_date < today ? before.start_date : today
     const saved = await e.save('habits', withHabitRules({ ...habit, user_id: uid, title: withoutHashTags(habit.title) }, earliest))
-    await saveWrittenTags(ready, 'habit', saved.id, hashTagsIn(habit.title), tags)
+    await saveWrittenTags(ready, 'habit', saved.id, before?.title === habit.title ? [] : hashTagsIn(habit.title), tags)
     await refreshHabit(saved, now, timeZone)
     return saved
   }

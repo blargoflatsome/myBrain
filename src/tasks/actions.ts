@@ -72,7 +72,9 @@ export function taskActions({ ready }: ActionContext) {
     const { engine: e, uid, local } = ready()
     const before = await local.tasks.get(row.id)
     const saved = await e.save('tasks', { ...row, user_id: uid, title: withoutHashTags(row.title) })
-    await saveWrittenTags(ready, 'task', saved.id, writtenTags(row.title, row.notes), tags)
+    // Only words written in this save count, so crossing off or moving a task never brings back a tag I deleted.
+    const rewritten = !before || before.title !== row.title || (before.notes ?? '') !== (row.notes ?? '')
+    await saveWrittenTags(ready, 'task', saved.id, rewritten ? writtenTags(row.title, row.notes) : [], tags)
     // Crossed off just now (not a later edit of a task already done): celebrate it (SPEC §5 Celebrations).
     if (row.status === 'done' && before?.status !== 'done') achieved({ kind: 'task', task: row })
     return saved

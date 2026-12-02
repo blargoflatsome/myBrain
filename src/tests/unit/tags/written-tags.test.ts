@@ -43,6 +43,15 @@ describe('SPEC §5 Global search and tags, #tags as I write', () => {
     expect((await brain.db!.tasks.get(task.id))!.title).toBe('Paint the fence')
   })
 
+  it('crossing off or moving a task never brings back a tag I deleted, though its notes still say #word', async () => {
+    const brain = useBrainStore()
+    const task = (await brain.addTask({ title: 'Clean gutters', notes: '<p>see #house</p>', source: 'manual' }, NOW))!
+    await brain.saveTask(task, []) // the tag taken off in the editor, notes unchanged
+    expect(await tagNames('task', task.id)).toEqual([])
+    await brain.saveTask({ ...(await brain.db!.tasks.get(task.id))!, status: 'done' })
+    expect(await tagNames('task', task.id)).toEqual([])
+  })
+
   it('a habit and a routine take #tags from their title', async () => {
     const brain = useBrainStore()
     const habit = (await brain.addHabit({ title: 'Stretch #health' }, NOW))!

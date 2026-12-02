@@ -24,7 +24,7 @@ export function hashTagsIn(text: string): string[] {
 
 /** A title with its `#words` taken out, so it stays readable; a title that is only #words is kept as it is. */
 export function withoutHashTags(title: string): string {
-  const rest = title.replace(HASH_TAG, '$1').replace(/\s+/g, ' ').trim()
+  const rest = title.replace(HASH_TAG, '$1').replace(/\(\s*\)|\[\s*\]|\{\s*\}/g, '').replace(/\s+/g, ' ').trim()
   return rest || title.trim()
 }
 
