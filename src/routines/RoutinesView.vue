@@ -12,7 +12,8 @@
           <li v-for="row in section.items" :key="row.routine.id" class="flex flex-col gap-3 rounded-2xl border border-line bg-surface p-4" :data-testid="`routine-${row.routine.id}`">
             <div class="-mr-2 flex items-start gap-1">
               <button type="button" class="min-w-0 flex-1 text-left" @click="edit(row.routine)">
-                <h2 class="text-lg font-semibold break-words">{{ row.routine.title }}</h2>
+                <!-- Grouped, each routine sits under its tag's heading, one level down. -->
+                <component :is="tagView.grouped ? 'h3' : 'h2'" class="text-lg font-semibold break-words">{{ row.routine.title }}</component>
                 <p class="text-sm text-muted" data-testid="routine-status">{{ routineStatusText(row) }}</p>
               </button>
               <RowDelete :label="m.deleteLabel(row.routine.title)" @click="askDelete(row.routine)" />

@@ -42,8 +42,9 @@ test('Today: Show only one tag, then group by tag; what is on shows as chips and
   await expect(button).toBeFocused()
   await expect(button).toHaveText(m.buttonOn(2))
 
-  // One tap takes a choice off.
+  // One tap takes a choice off; the chip goes with it, so focus returns to the Tags button (WCAG 2.4.3).
   await page.getByTestId('tag-view-chips').getByRole('button', { name: m.remove('#house') }).click()
+  await expect(button).toBeFocused()
   await page.getByTestId('tag-view-chips').getByRole('button', { name: m.remove(m.noTag) }).click()
   await expect(titles(page)).toHaveText(['Fix roof', 'Mow lawn', 'Buy milk'])
 
@@ -58,6 +59,7 @@ test('Today: Show only one tag, then group by tag; what is on shows as chips and
   await page.reload()
   await expect(page.getByRole('button', { name: m.heading('#weekend', 2) })).toHaveAttribute('aria-expanded', 'false')
   await page.getByTestId('tag-view-chips').getByRole('button', { name: m.clear }).click()
+  await expect(button).toBeFocused()
   await expect(page.getByTestId('tag-group-none')).toHaveCount(0)
   await expect(titles(page)).toHaveText(['Fix roof', 'Mow lawn', 'Buy milk'])
 })
@@ -75,6 +77,19 @@ test('Habits: grouped, the tag sections replace Today and Not today, each habit 
   await expect(page.getByRole('heading', { name: msg.habits.notTodayHeading })).toHaveCount(0)
   await expect(page.getByTestId('tag-group-tag-home')).toContainText('Water plants')
   await expect(page.getByTestId('tag-group-none').getByTestId('habit-toggle')).toHaveCount(1) // Stretch is due today
+})
+
+test('Routines: grouped, each routine is listed under its tag, its title a heading one level below the tag (SPEC §5 Routines, Tags)', async ({ page }) => {
+  const routine = (rid: string, title: string) => ({ id: rid, title, notify_time: null, weekdays: [0, 1, 2, 3, 4, 5, 6], start_date: '2026-11-01' })
+  server.seed('routines', [routine(id(0), 'Morning'), routine(id(1), 'Evening')])
+  server.seed('tags', [{ id: 'tag-home', name: 'home' }])
+  server.seed('item_tags', [{ id: 'l1', tag_id: 'tag-home', item_type: 'routine', item_id: id(0) }])
+  await open(page, '/routines')
+  await page.getByTestId('tag-view').click()
+  await page.getByTestId('tag-view-group').check()
+  await expect(page.getByRole('heading', { level: 2, name: m.heading('#home', 1) })).toBeVisible()
+  await expect(page.getByTestId('tag-group-tag-home').getByRole('heading', { level: 3, name: 'Morning' })).toBeVisible()
+  await expect(page.getByTestId('tag-group-none').getByRole('heading', { level: 3, name: 'Evening' })).toBeVisible()
 })
 
 test('a bucket takes tags in Bucket settings, and the Vault page groups buckets by them (SPEC §5 Bucket tags)', async ({ page }) => {

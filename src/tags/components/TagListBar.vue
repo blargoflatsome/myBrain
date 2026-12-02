@@ -18,10 +18,10 @@
     </div>
     <!-- SPEC §2 Folded away, never out of sight: each choice that's on shows here and comes off with one tap. -->
     <div v-if="count" class="flex flex-wrap items-center gap-2" data-testid="tag-view-chips">
-      <button v-for="c in onChips" :key="c.key" type="button" class="flex items-center gap-1" :class="filterChip(true)" :aria-label="m.remove(c.label)" @click="c.remove()">
+      <button v-for="c in onChips" :key="c.key" type="button" class="flex items-center gap-1" :class="filterChip(true)" :aria-label="m.remove(c.label)" @click="takeOff(c.remove)">
         {{ c.label }}<AppIcon name="close" />
       </button>
-      <button type="button" class="min-h-11 px-2 text-sm text-muted underline underline-offset-4" @click="emit('update:view', emptyTagView())">{{ m.clear }}</button>
+      <button type="button" class="min-h-11 px-2 text-sm text-muted underline underline-offset-4" @click="takeOff(() => emit('update:view', emptyTagView()))">{{ m.clear }}</button>
     </div>
     <div v-if="open && choices.tags.length" :id="panelId" class="flex flex-col gap-4 rounded-2xl border border-line p-3" data-testid="tag-view-panel">
       <fieldset class="flex flex-col gap-2">
@@ -45,7 +45,7 @@
 <script setup lang="ts">
 // SPEC §2 Tags on every list: one Tags button at the right of a list's heading (the slot), opening Show only and
 // Group by tag; what's on stays in view as chips. Every list that carries tags uses this, so they all look alike.
-import { computed, ref, useId, useTemplateRef } from 'vue'
+import { computed, nextTick, ref, useId, useTemplateRef } from 'vue'
 import AppIcon from '@/components/AppIcon.vue'
 import { checkbox, filterChip, rowToggle, smallButton } from '@/ui/styles'
 import { emptyTagView, NO_TAG, tagViewCount, type TagView } from '@/tags/listView'
@@ -73,6 +73,11 @@ function toggleOnly(id: string) {
 }
 function setGrouped(grouped: boolean) {
   emit('update:view', { ...props.view, grouped })
+}
+/** A chip or Clear takes itself away when tapped, so focus goes back to the Tags button instead of the page. */
+function takeOff(change: () => void) {
+  change()
+  void nextTick(() => button.value?.focus())
 }
 function close() {
   open.value = false
