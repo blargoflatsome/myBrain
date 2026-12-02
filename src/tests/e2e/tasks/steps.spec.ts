@@ -3,7 +3,7 @@ import { FakeSupabase } from '../support/fakeSupabase'
 // Wording comes from the messages file, so changing a message never breaks a test.
 import { messages as msg } from '../../../messages'
 
-// SPEC §5 Tasks: Steps (the checklist in a task's notes), Break it down into a linked routine, Group Undated by tag.
+// SPEC §5 Tasks: Steps (the checklist in a task's notes), Break it down into a linked routine.
 test.use({ timezoneId: 'America/New_York', locale: 'en-US' })
 const NOW = new Date('2026-11-10T14:00:00Z')
 const TID = 'aaaaaaaa-0000-4000-8000-000000000001'
@@ -72,27 +72,4 @@ test('Break it down makes a run-anytime routine from the open steps, linked both
 
   await page.goto('/tasks')
   await expect(page.getByTestId('task-routine')).toContainText(msg.tasks.routineLine('Clean the garage'))
-})
-
-test('Group by tag splits the Undated list into sections that fold; a task with two tags is in both (SPEC §5 Group Undated by tag)', async ({ page }) => {
-  const titles = ['Fix roof', 'Mow lawn', 'Buy milk', 'Call mom', 'Read book', 'Wash car']
-  server.seed('tasks', titles.map((title, i) => ({ id: `aaaaaaaa-0000-4000-8000-00000000001${i}`, title, due_date: null, priority: 1, status: 'open', source: 'manual' })))
-  server.seed('tags', [{ id: 'tag-house', name: 'house' }, { id: 'tag-weekend', name: 'weekend' }])
-  server.seed('item_tags', [
-    { id: 'l1', tag_id: 'tag-house', item_type: 'task', item_id: 'aaaaaaaa-0000-4000-8000-000000000010' },
-    { id: 'l2', tag_id: 'tag-weekend', item_type: 'task', item_id: 'aaaaaaaa-0000-4000-8000-000000000010' },
-    { id: 'l3', tag_id: 'tag-house', item_type: 'task', item_id: 'aaaaaaaa-0000-4000-8000-000000000011' },
-  ])
-  await open(page, '/tasks')
-  await page.getByRole('tab', { name: msg.tasks.undatedHeading }).click()
-  await page.getByTestId('group-by-tag').click()
-  await expect(page.getByTestId('tag-group-tag-house').getByTestId('task-title')).toHaveText(['Fix roof', 'Mow lawn'])
-  await expect(page.getByTestId('tag-group-tag-weekend').getByTestId('task-title')).toHaveText(['Fix roof'])
-  await expect(page.getByTestId('tag-group-none').getByTestId('task-title')).toHaveCount(4)
-
-  await page.getByRole('button', { name: msg.tasks.groupHeading('#house', 2) }).click()
-  await expect(page.getByTestId('tag-group-tag-house').getByTestId('task-title').first()).toBeHidden()
-  await page.reload()
-  await page.getByRole('tab', { name: msg.tasks.undatedHeading }).click()
-  await expect(page.getByRole('button', { name: msg.tasks.groupHeading('#house', 2) })).toHaveAttribute('aria-expanded', 'false')
 })

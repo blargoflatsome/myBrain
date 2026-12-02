@@ -280,6 +280,17 @@ for (const scheme of ['light', 'dark'] as const) {
       await scan(page, 'Search')
     })
 
+    test('Tags panel open and grouped, with a long tag, also at 320 px (SPEC §2 Tags on every list)', async ({ page }) => {
+      server.seed('item_tags', [{ id: 'it-bucket', item_type: 'vault_bucket', item_id: 'b-long', tag_id: 'tag-long' }])
+      await page.setViewportSize({ width: 320, height: 800 })
+      await page.goto('/vault')
+      await page.getByTestId('tag-view').click()
+      await page.getByTestId('tag-view-group').check()
+      await expect(page.getByTestId('tag-view-chips')).toBeVisible()
+      await scan(page, 'Tags panel')
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0)
+    })
+
     test('Arrange my Dashboard window (SPEC §5 Dashboard, Widgets)', async ({ page }) => {
       await page.goto('/')
       await page.getByTestId('dash-arrange').click()

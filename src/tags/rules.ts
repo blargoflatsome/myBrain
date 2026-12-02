@@ -128,10 +128,10 @@ export interface TagUse {
   total: number
 }
 
-/** Every live tag A to Z with how many live tasks, habits and routines it is on. */
+/** Every live tag A to Z with how many live tasks, habits, routines and buckets it is on. */
 export function tagUsage(tags: TagRow[], itemTags: ItemTagRow[], liveItemIds: Record<TaggedType, Set<string>>): TagUse[] {
   const uses = new Map<string, TagUse>()
-  for (const tag of tags) if (!tag.deleted_at) uses.set(tag.id, { tag, counts: { task: 0, habit: 0, routine: 0 }, total: 0 })
+  for (const tag of tags) if (!tag.deleted_at) uses.set(tag.id, { tag, counts: { task: 0, habit: 0, routine: 0, vault_bucket: 0 }, total: 0 })
   for (const link of itemTags) {
     const use = uses.get(link.tag_id)
     if (!use || link.deleted_at || !liveItemIds[link.item_type]?.has(link.item_id)) continue

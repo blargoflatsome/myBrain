@@ -8,18 +8,25 @@ import { achieved } from '@/celebrate/bus'
 import { isStar, ownsBucket } from '@/vault/sharing'
 import { clampRating } from '@/vault/rules'
 import { clipTitle } from '@/lib/titles'
+import { saveItemTags, saveWrittenTags } from '@/tags/actions'
+import { hashTagsIn, withoutHashTags } from '@/tags/rules'
 
 /** A new Vault item as Capture, Orphans or a bucket's add box gives it. */
 export type VaultItemDraft = Partial<Pick<VaultItemRow, 'notes' | 'rating' | 'link' | 'important'>> & { title: string }
 
 export function vaultActions({ ready, onServer }: ActionContext) {
+  /** Make a bucket; a `#word` in its name becomes one of my tags on it and leaves the name (SPEC §5 Bucket tags). */
   async function createBucket(name: string) {
     const { engine: e, uid, local } = ready()
     const last = await local.vault_buckets.orderBy('position').last()
-    const bucket = buildBucket(name, (last?.position ?? -1) + 1, uid)
+    const bucket = buildBucket(withoutHashTags(name), (last?.position ?? -1) + 1, uid)
     await e.save('vault_buckets', bucket)
+    await saveWrittenTags(ready, 'vault_bucket', bucket.id, hashTagsIn(name))
     return bucket
   }
+
+  /** Set my tags on a bucket, mine or shared with me; they're mine alone (SPEC §5 Bucket tags). */
+  const saveBucketTags = (id: string, names: string[]) => saveItemTags(ready, 'vault_bucket', id, names)
 
   /** Delete a bucket and the items in it (the caller has already confirmed). */
   async function deleteBucket(id: string) {
@@ -80,10 +87,11 @@ export function vaultActions({ ready, onServer }: ActionContext) {
   }
 
   /** Save a bucket's settings (name, checklist, default). There's only one default, so ticking it moves it here. */
-  async function saveBucket(row: VaultBucketRow) {
+  async function saveBucket(row: VaultBucketRow, tags?: string[]) {
     const { engine: e, uid, local } = ready()
     const was = !!(await local.vault_buckets.get(row.id))?.is_default
     await e.save('vault_buckets', { ...row, user_id: uid, is_default: was })
+    if (tags) await saveBucketTags(row.id, tags)
     if (!!row.is_default !== was) await setDefaultBucket(row.is_default ? row.id : null)
   }
 
@@ -140,5 +148,5 @@ export function vaultActions({ ready, onServer }: ActionContext) {
   /** Leave a bucket shared with me; it goes from this device with my star (dropLostBuckets, after the download). */
   const leaveBucket = (bucket: string) => onServer('leave_vault_bucket', { bucket }, ['vault_shares', 'vault_stars'])
 
-  return { shareBucket, unshareBucket, leaveBucket, setDefaultBucket, createBucket, deleteBucket, addVaultItem, saveVaultItem, deleteVaultItem, toggleStar, saveBucket, toggleVaultItem, markVaultItemImportant, keepVaultItem, clearChecked }
+  return { shareBucket, unshareBucket, leaveBucket, setDefaultBucket, createBucket, saveBucketTags, deleteBucket, addVaultItem, saveVaultItem, deleteVaultItem, toggleStar, saveBucket, toggleVaultItem, markVaultItemImportant, keepVaultItem, clearChecked }
 }

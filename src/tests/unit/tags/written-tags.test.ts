@@ -27,6 +27,12 @@ async function tagNames(type: TaggedType, id: string) {
 }
 
 describe('SPEC §5 Global search and tags, #tags as I write', () => {
+  it('a new bucket: #words leave its name and become my tags on it (SPEC §5 Bucket tags)', async () => {
+    const bucket = await useBrainStore().createBucket('Books to read #reading #fun')
+    expect(bucket.name).toBe('Books to read')
+    expect(await tagNames('vault_bucket', bucket.id)).toEqual(['fun', 'reading'])
+  })
+
   it('a task: #words in the title leave it and become tags; #words in the notes stay and become tags', async () => {
     const brain = useBrainStore()
     const task = await brain.addTask({ title: 'Fix the roof #house', notes: '<p>Ask about the #gutters too</p>', source: 'capture' }, NOW)

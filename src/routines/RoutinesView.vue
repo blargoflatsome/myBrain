@@ -5,61 +5,66 @@
     </PageHeading>
     <p v-if="!routines.length" class="text-muted">{{ m.empty }}</p>
 
-    <ul class="flex flex-col gap-3">
-      <li v-for="row in rows" :key="row.routine.id" class="flex flex-col gap-3 rounded-2xl border border-line bg-surface p-4" :data-testid="`routine-${row.routine.id}`">
-        <div class="-mr-2 flex items-start gap-1">
-          <button type="button" class="min-w-0 flex-1 text-left" @click="edit(row.routine)">
-            <h2 class="text-lg font-semibold break-words">{{ row.routine.title }}</h2>
-            <p class="text-sm text-muted" data-testid="routine-status">{{ routineStatusText(row) }}</p>
-          </button>
-          <RowDelete :label="m.deleteLabel(row.routine.title)" @click="askDelete(row.routine)" />
-        </div>
-        <!-- SPEC §5 Tasks, Break it down: the task this routine was made from, linked both ways. -->
-        <p v-if="taskOf(row.routine)" class="-mt-2 flex flex-wrap items-center gap-x-2 text-sm text-muted" data-testid="routine-task">
-          {{ m.fromTask(taskOf(row.routine)!.title) }}
-          <RouterLink :to="linkTo({ kind: 'task', id: taskOf(row.routine)!.id })" class="min-h-11 content-center text-accent underline underline-offset-4">{{ m.openTask }}</RouterLink>
-        </p>
-        <!-- Finished today and its task still open: offer to cross the task off too (ignoring it leaves it open). -->
-        <UndoLine v-for="l in undoable.ownLines(row.routine.id)" :key="l.key" :line="l" tag="p" @undo="(el) => undoable.run(l, el)" />
-        <div v-if="row.doneToday && taskOf(row.routine)?.status === 'open'" class="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl bg-bg p-3" data-testid="routine-cross-off">
-          <p class="text-sm">{{ m.crossOffToo(taskOf(row.routine)!.title) }}</p>
-          <button type="button" :class="rowAction" @click="crossOff(row.routine)">{{ m.crossItOff }}</button>
-        </div>
+    <TagListBar :choices="tagChoices" :view="tagView" @update:view="setTagView" />
+    <TagSections :sections="sections" :level="2" :folded="folded" @fold="toggleFold">
+      <template #default="{ section }">
+        <ul class="flex flex-col gap-3">
+          <li v-for="row in section.items" :key="row.routine.id" class="flex flex-col gap-3 rounded-2xl border border-line bg-surface p-4" :data-testid="`routine-${row.routine.id}`">
+            <div class="-mr-2 flex items-start gap-1">
+              <button type="button" class="min-w-0 flex-1 text-left" @click="edit(row.routine)">
+                <h2 class="text-lg font-semibold break-words">{{ row.routine.title }}</h2>
+                <p class="text-sm text-muted" data-testid="routine-status">{{ routineStatusText(row) }}</p>
+              </button>
+              <RowDelete :label="m.deleteLabel(row.routine.title)" @click="askDelete(row.routine)" />
+            </div>
+            <!-- SPEC §5 Tasks, Break it down: the task this routine was made from, linked both ways. -->
+            <p v-if="taskOf(row.routine)" class="-mt-2 flex flex-wrap items-center gap-x-2 text-sm text-muted" data-testid="routine-task">
+              {{ m.fromTask(taskOf(row.routine)!.title) }}
+              <RouterLink :to="linkTo({ kind: 'task', id: taskOf(row.routine)!.id })" class="min-h-11 content-center text-accent underline underline-offset-4">{{ m.openTask }}</RouterLink>
+            </p>
+            <!-- Finished today and its task still open: offer to cross the task off too (ignoring it leaves it open). -->
+            <UndoLine v-for="l in undoable.ownLines(row.routine.id)" :key="l.key" :line="l" tag="p" @undo="(el) => undoable.run(l, el)" />
+            <div v-if="row.doneToday && taskOf(row.routine)?.status === 'open'" class="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl bg-bg p-3" data-testid="routine-cross-off">
+              <p class="text-sm">{{ m.crossOffToo(taskOf(row.routine)!.title) }}</p>
+              <button type="button" :class="rowAction" @click="crossOff(row.routine)">{{ m.crossItOff }}</button>
+            </div>
 
-        <RouterLink
-          v-if="routineButton(row)"
-          :to="`/routines/${row.routine.id}/run`"
-          class="flex items-center justify-center" :class="primaryButton"
-        >
-          {{ routineButton(row) }}
-        </RouterLink>
+            <RouterLink
+              v-if="routineButton(row)"
+              :to="`/routines/${row.routine.id}/run`"
+              class="flex items-center justify-center" :class="primaryButton"
+            >
+              {{ routineButton(row) }}
+            </RouterLink>
 
-        <button
-          type="button"
-          class="self-start text-left text-sm text-muted underline"
-          :aria-expanded="expanded === row.routine.id"
-          data-testid="routine-stats"
-          @click="expanded = expanded === row.routine.id ? null : row.routine.id"
-        >
-          {{
-            row.anytime
-              ? m.finishedTimes(row.stats.completed)
-              : row.stats.possible
-                ? m.stats(row.stats.completed, row.stats.possible, percent(row.stats.completed, row.stats.possible))
-                : m.noHistory
-          }}
-        </button>
-        <div v-if="expanded === row.routine.id && row.stats.steps.length" class="flex flex-col gap-1">
-          <h3 class="text-sm font-semibold">{{ m.stepStatsHeading }}</h3>
-          <ul class="flex flex-col gap-1 text-sm">
-            <li v-for="s in row.stats.steps" :key="s.step.id" class="flex justify-between gap-3" data-testid="step-stat">
-              <span>{{ habitOf(s.step, habits)?.title ?? s.step.title }}</span>
-              <span class="text-muted">{{ m.stepStat(s.completed, s.possible, s.skipped) }}</span>
-            </li>
-          </ul>
-        </div>
-      </li>
-    </ul>
+            <button
+              type="button"
+              class="self-start text-left text-sm text-muted underline"
+              :aria-expanded="expanded === row.routine.id"
+              data-testid="routine-stats"
+              @click="expanded = expanded === row.routine.id ? null : row.routine.id"
+            >
+              {{
+                row.anytime
+                  ? m.finishedTimes(row.stats.completed)
+                  : row.stats.possible
+                    ? m.stats(row.stats.completed, row.stats.possible, percent(row.stats.completed, row.stats.possible))
+                    : m.noHistory
+              }}
+            </button>
+            <div v-if="expanded === row.routine.id && row.stats.steps.length" class="flex flex-col gap-1">
+              <h3 class="text-sm font-semibold">{{ m.stepStatsHeading }}</h3>
+              <ul class="flex flex-col gap-1 text-sm">
+                <li v-for="s in row.stats.steps" :key="s.step.id" class="flex justify-between gap-3" data-testid="step-stat">
+                  <span>{{ habitOf(s.step, habits)?.title ?? s.step.title }}</span>
+                  <span class="text-muted">{{ m.stepStat(s.completed, s.possible, s.skipped) }}</span>
+                </li>
+              </ul>
+            </div>
+          </li>
+        </ul>
+      </template>
+    </TagSections>
 
     <RoutineEditor :routine="editing" :steps="editingSteps" :is-new="isNew" @save="save" @delete="remove" @close="closeEditor" />
     <!-- SPEC §2 Confirm before impact: a routine goes with its history, so the row's trash can asks first. -->
@@ -99,6 +104,9 @@ import PageHeading from '@/components/PageHeading.vue'
 import NewButton from '@/components/NewButton.vue'
 import RowDelete from '@/components/RowDelete.vue'
 import ConfirmDialog from '@/components/ConfirmDialog.vue'
+import TagListBar from '@/tags/components/TagListBar.vue'
+import TagSections from '@/tags/components/TagSections.vue'
+import { useTagList } from '@/tags/useTagList'
 
 const brain = useBrainStore()
 const m = messages.routines
@@ -118,6 +126,8 @@ const rows = computed(() =>
     return { ...day, stats: routineStats(r, steps.value, runs.value, logs.value, today.value, habits.value) }
   })),
 )
+// SPEC §5 Routines, Tags: Show only and Group by tag; each section keeps the usual order.
+const { choices: tagChoices, view: tagView, setView: setTagView, sections, folded, toggleFold } = useTagList('routines', 'routine', rows, (r) => r.routine.id)
 
 const expanded = ref<string | null>(null)
 const editing = ref<RoutineRow | null>(null)

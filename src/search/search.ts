@@ -8,7 +8,7 @@ import { stepCount } from '@/tasks/steps'
 
 const readable = (text: string | undefined) => (text && !isEncrypted(text) ? text : '')
 
-/** Everything search finds; only tasks, habits and routines carry tags. */
+/** Everything search finds; tasks, habits, routines and Vault buckets carry tags (a bucket is listed under The Vault). */
 export type SearchType = 'task' | 'habit' | 'routine' | 'event' | 'journal_entry' | 'vault_item' | 'quest'
 
 export interface SearchDoc {
@@ -41,6 +41,8 @@ export interface SearchDoc {
   createdAt: string
   /** Made by someone else: an item a connection added to a shared bucket, or an event I was invited to. */
   byOther?: boolean
+  /** A Vault bucket, listed under The Vault only when filtering by tag (SPEC §5 Global search and tags). */
+  bucket?: boolean
 }
 
 /** Lower case and accents removed, so "Café" matches "cafe". */
@@ -110,6 +112,9 @@ export function searchDocs(data: SearchData): SearchDoc[] {
     ...data.events.filter((e) => shownToMe(e, data.invites, data.me)).map((e) => doc('event', e, e.title, plainText(e.notes ?? ''), { date: e.start_date, byOther: myPlace(e, data.invites, data.me) !== 'mine' })),
     ...data.habits.filter((h) => !h.deleted_at).map((h) => doc('habit', h, h.title, '', { important: !!h.is_priority })),
     ...data.routines.filter((r) => !r.deleted_at).map((r) => doc('routine', r, r.title, '')),
+    ...data.buckets.filter((b) => !b.deleted_at).map((b) =>
+      doc('vault_item', b, b.name, '', { bucket: true, bucketId: b.id, tagIds: tagsByItem.get(`vault_bucket:${b.id}`) ?? new Set() }),
+    ),
   ]
 }
 
@@ -139,6 +144,8 @@ export function filterCount(f: SearchFilters): number {
 
 /** A type's own filters apply only while that type (or every type) is shown. */
 function passes(d: SearchDoc, f: SearchFilters): boolean {
+  // A bucket shows only for its tags, and not with a filter about items (Important, a bucket, checked, rated).
+  if (d.bucket && (!f.tagIds.length || f.important || f.bucketIds.length || f.notChecked || f.rated)) return false
   if (f.type !== 'all' && d.type !== f.type) return false
   if (f.important && !d.important) return false
   if (!f.tagIds.every((t) => d.tagIds.has(t))) return false
@@ -184,7 +191,7 @@ export function groupResults(hits: SearchDoc[], type: SearchFilters['type'], sho
 export function recentlyAdded(docs: SearchDoc[], count = 5): SearchDoc[] {
   const kinds = new Set<SearchType>(['task', 'vault_item', 'quest', 'event'])
   return docs
-    .filter((d) => kinds.has(d.type) && d.createdAt && !d.byOther)
+    .filter((d) => kinds.has(d.type) && d.createdAt && !d.byOther && !d.bucket)
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
     .slice(0, count)
 }

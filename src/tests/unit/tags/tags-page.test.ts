@@ -8,7 +8,7 @@ const tag = (name: string, extra: Partial<TagRow> = {}): TagRow => ({ id: tagIdF
 const link = (t: TagRow, type: TaggedType, itemId: string, extra: Partial<ItemTagRow> = {}): ItemTagRow => ({
   id: itemTagIdFor(itemId, t.id), user_id: U, tag_id: t.id, item_type: type, item_id: itemId, deleted_at: null, ...extra,
 })
-const ids = (task: string[] = [], habit: string[] = [], routine: string[] = []) => ({ task: new Set(task), habit: new Set(habit), routine: new Set(routine) })
+const ids = (task: string[] = [], habit: string[] = [], routine: string[] = [], bucket: string[] = []) => ({ task: new Set(task), habit: new Set(habit), routine: new Set(routine), vault_bucket: new Set(bucket) })
 const T1 = 'aaaaaaaa-0000-4000-8000-000000000001'
 const T2 = 'aaaaaaaa-0000-4000-8000-000000000002'
 const H1 = 'bbbbbbbb-0000-4000-8000-000000000001'

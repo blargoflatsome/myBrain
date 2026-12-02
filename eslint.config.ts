@@ -65,7 +65,7 @@ export default defineConfigWithVueTs(
   },
   {
     // The chip style itself, and the toggles and radios that aren't a choice of one value.
-    files: ['src/components/ChoiceChips.vue', 'src/components/HowOften.vue', 'src/tasks/TasksView.vue'],
+    files: ['src/components/ChoiceChips.vue', 'src/components/HowOften.vue'],
     rules: { 'no-restricted-imports': 'off' },
   },
   {

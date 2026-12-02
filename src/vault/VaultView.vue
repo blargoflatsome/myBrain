@@ -7,18 +7,24 @@
         <button type="submit" class="shrink-0" :class="primaryButton">{{ m.createBucket }}</button>
       </form>
       <p v-if="!buckets.length" class="text-muted">{{ m.noBuckets }}</p>
-      <ul class="flex flex-col gap-2" :aria-label="m.bucketsHeading">
-        <li v-for="b in buckets" :key="b.id" class="flex items-center rounded-2xl border border-line bg-surface" data-testid="vault-bucket">
-          <button type="button" class="flex min-h-14 flex-1 items-center justify-between gap-3 px-4 text-left" @click="openBucket(b)">
-            <span class="flex min-w-0 flex-col">
-              <span class="font-medium [overflow-wrap:anywhere]"><AppIcon v-if="b.starred" name="star" filled class="mr-1 text-star" />{{ b.name }}</span>
-              <span v-if="b.is_default" class="text-xs text-muted" data-testid="bucket-default">{{ m.defaultBucket }}</span>
-              <span v-if="sharingLine(b)" class="text-xs text-muted" data-testid="bucket-sharing-line">{{ sharingLine(b) }}</span>
-            </span>
-            <span class="shrink-0 text-sm text-muted">{{ m.itemCount(countIn(b)) }}</span>
-          </button>
-        </li>
-      </ul>
+      <!-- SPEC §5 Bucket tags: the Tags button (SPEC §2 Tags on every list); sections keep the usual order. -->
+      <TagListBar :choices="tagChoices" :view="tagView" @update:view="setTagView" />
+      <TagSections :sections="sections" :level="2" :folded="folded" @fold="toggleFold">
+        <template #default="{ section }">
+          <ul class="flex flex-col gap-2" :aria-label="section.tag === undefined ? m.bucketsHeading : undefined">
+            <li v-for="b in section.items" :key="b.id" class="flex items-center rounded-2xl border border-line bg-surface" data-testid="vault-bucket">
+              <button type="button" class="flex min-h-14 flex-1 items-center justify-between gap-3 px-4 text-left" @click="openBucket(b)">
+                <span class="flex min-w-0 flex-col">
+                  <span class="font-medium [overflow-wrap:anywhere]"><AppIcon v-if="b.starred" name="star" filled class="mr-1 text-star" />{{ b.name }}</span>
+                  <span v-if="b.is_default" class="text-xs text-muted" data-testid="bucket-default">{{ m.defaultBucket }}</span>
+                  <span v-if="sharingLine(b)" class="text-xs text-muted" data-testid="bucket-sharing-line">{{ sharingLine(b) }}</span>
+                </span>
+                <span class="shrink-0 text-sm text-muted">{{ m.itemCount(countIn(b)) }}</span>
+              </button>
+            </li>
+          </ul>
+        </template>
+      </TagSections>
     </template>
 
     <template v-else>
@@ -124,6 +130,8 @@
       @confirm="leave"
     >
       <DefaultBucketCheck v-if="bucket" class="mt-4" :model-value="!!bucket.is_default" @update:model-value="(on) => brain.setDefaultBucket(on ? bucket!.id : null)" />
+      <!-- SPEC §5 Bucket tags: my tags on someone else's bucket are mine alone, saved as I change them. -->
+      <TagInput v-if="bucket" class="mt-4" :model-value="memberTags.names.value" @update:model-value="(names) => saveMemberTags(names)" />
     </ConfirmDialog>
   </main>
 </template>
@@ -156,6 +164,11 @@ import { useCelebrateStore } from '@/stores/celebrate'
 import UndoLine from '@/components/UndoLine.vue'
 import { useUndoInPlace } from '@/composables/useUndoInPlace'
 import { plainText } from '@/journal/body'
+import TagInput from '@/tags/components/TagInput.vue'
+import TagListBar from '@/tags/components/TagListBar.vue'
+import TagSections from '@/tags/components/TagSections.vue'
+import { useItemTags } from '@/tags/useItemTags'
+import { useTagList } from '@/tags/useTagList'
 
 const brain = useBrainStore()
 const route = useRoute()
@@ -170,6 +183,7 @@ const rawBuckets = useRows('vault_buckets')
 // Mine and ones shared with me, each shared one with my own star (SPEC §5 Shared Vaults).
 const buckets = computed(() => visibleBuckets(rawBuckets.value, shares.value, stars.value, me.value))
 const items = useRows('vault_items')
+const { choices: tagChoices, view: tagView, setView: setTagView, sections, folded, toggleFold } = useTagList('vault', 'vault_bucket', buckets, (b) => b.id)
 
 const bucketId = computed(() => (typeof route.query.bucket === 'string' ? route.query.bucket : null))
 const bucket = computed(() => buckets.value.find((b) => b.id === bucketId.value) ?? null)
@@ -221,6 +235,12 @@ function sharingLine(b: VaultBucketRow) {
 // My star: on my own bucket it's the bucket's; on a shared one it's mine alone (SPEC §5 Shared Vaults).
 const toggleStar = (b: VaultBucketRow) => brain.toggleStar(b.id)
 const memberDialog = ref<InstanceType<typeof ConfirmDialog> | null>(null)
+const memberTags = useItemTags('vault_bucket', computed(() => (bucket.value && !ownsBucket(bucket.value, me.value) ? bucket.value.id : null)))
+async function saveMemberTags(names: string[]) {
+  const b = bucket.value
+  memberTags.names.value = names
+  if (b) await brain.saveBucketTags(b.id, names)
+}
 function openSettings(b: VaultBucketRow) {
   if (ownsBucket(b, me.value)) editingBucket.value = b
   else memberDialog.value?.open()
@@ -245,9 +265,9 @@ async function createBucket() {
   newBucketName.value = ''
 }
 const editingBucket = ref<VaultBucketRow | null>(null)
-async function saveBucket(b: VaultBucketRow) {
+async function saveBucket(b: VaultBucketRow, tags: string[]) {
   // Only one default: ticking it here moves it from wherever it was, without asking (SPEC §5 Default bucket).
-  await brain.saveBucket(b)
+  await brain.saveBucket(b, tags)
   editingBucket.value = null
 }
 async function deleteBucket(b: VaultBucketRow) {

@@ -8,66 +8,29 @@
     <!-- SPEC §5 Habits: Pause all streaks says so here, in one muted line. -->
     <p v-else-if="pausedNow" class="text-muted" data-testid="habits-paused">{{ m.pausedLine }}</p>
 
-    <section v-if="scheduledToday.length" class="flex flex-col gap-2">
-      <h2 class="text-lg font-semibold">{{ m.todayHeading }}</h2>
-      <ul class="flex flex-col gap-2">
-        <li
-          v-for="h in scheduledToday"
-          :key="h.id"
-          class="flex flex-col gap-2 rounded-2xl border border-line bg-surface p-3"
-          :data-testid="`habit-${h.id}`"
-        >
-          <div class="flex items-start gap-3">
-            <CheckCircle
-              :on="status(h) === 'completed'"
-              :muted="status(h) === 'missed'"
-              :label="status(h) === 'completed' ? m.undo(h.title) : m.complete(h.title)"
-              :disabled="status(h) === 'missed'"
-              data-testid="habit-toggle"
-              @click="toggle(h)"
-            >
-              <!-- SPEC §5 Celebrations: the ring fills around the habit as it's done. -->
-              <svg v-if="justDone === h.id" aria-hidden="true" viewBox="0 0 36 36" class="celebrate-ring pointer-events-none absolute -inset-1.5 size-11 -rotate-90" data-testid="habit-ring">
-                <circle cx="18" cy="18" r="16" fill="none" stroke="var(--done)" stroke-width="3" stroke-linecap="round" />
-              </svg>
-            </CheckCircle>
-            <button type="button" class="flex min-w-0 flex-1 flex-col items-start gap-1 text-left" @click="edit(h)">
-              <span class="text-base break-words" :class="status(h) === 'completed' ? 'text-muted' : ''">{{ h.title }}</span>
-              <span class="flex flex-wrap gap-x-3 text-xs text-muted" data-testid="habit-meta">
-                <span data-testid="habit-status">{{
-                  status(h) === 'completed' ? m.doneToday : status(h) === 'missed' ? m.missedToday : status(h) === 'paused' ? m.pausedToday : dueText(h)
-                }}</span>
-                <span data-testid="habit-streak" :class="{ 'celebrate-bounce': justDone === h.id }"><AppIcon name="flame" class="mr-1" />{{ m.streak(streakOf(h).current) }}</span>
-                <span data-testid="habit-best">{{ m.best(streakOf(h).best) }}</span>
-                <span v-if="keptOf(h).total" data-testid="habit-kept">{{ m.keptLately(keptOf(h).kept, keptOf(h).total) }}</span>
-                <span v-if="h.is_priority" class="text-carried"><AppIcon name="alert" class="mr-1" />{{ m.priorityBadge }}</span>
-              </span>
-            </button>
-            <RowDelete :label="m.deleteLabel(h.title)" @click="askDelete(h)" />
-          </div>
-          <p v-if="status(h) === 'missed'" class="text-sm text-muted">{{ m.missedNote }}</p>
-          <p v-if="celebrated === h.id" class="text-sm font-medium text-accent" role="status">{{ m.newBest }}</p>
-        </li>
-      </ul>
-    </section>
-
-    <section v-if="notToday.length" class="flex flex-col gap-2">
-      <h2 class="text-lg font-semibold">{{ m.notTodayHeading }}</h2>
-      <ul class="flex flex-col gap-2">
-        <li v-for="h in notToday" :key="h.id" class="flex items-start gap-1 rounded-2xl border border-line bg-surface p-3 pr-1">
-          <button type="button" class="flex min-w-0 flex-1 flex-col items-start gap-1 text-left" @click="edit(h)">
-            <span>{{ h.title }}</span>
-            <span class="flex gap-3 text-xs text-muted">
-              <span>{{ h.weekdays.map((d) => m.weekdayNames[d]).join(' ') }}</span>
-              <span><AppIcon name="flame" class="mr-1" />{{ m.streak(streakOf(h).current) }}</span>
-              <span>{{ m.best(streakOf(h).best) }}</span>
-              <span v-if="keptOf(h).total">{{ m.keptLately(keptOf(h).kept, keptOf(h).total) }}</span>
-            </span>
-          </button>
-          <RowDelete :label="m.deleteLabel(h.title)" @click="askDelete(h)" />
-        </li>
-      </ul>
-    </section>
+    <!-- SPEC §5 Habits, Tags: grouped, the tag sections replace Today and Not today. -->
+    <TagListBar :choices="tagChoices" :view="tagView" @update:view="setTagView" />
+    <template v-if="!tagView.grouped">
+      <section v-if="todayShown.length" class="flex flex-col gap-2">
+        <h2 class="text-lg font-semibold">{{ m.todayHeading }}</h2>
+        <ul class="flex flex-col gap-2">
+          <HabitItem v-for="h in todayShown" :key="h.id" v-bind="itemProps(h)" v-on="itemEvents(h)" />
+        </ul>
+      </section>
+      <section v-if="notTodayShown.length" class="flex flex-col gap-2">
+        <h2 class="text-lg font-semibold">{{ m.notTodayHeading }}</h2>
+        <ul class="flex flex-col gap-2">
+          <HabitItem v-for="h in notTodayShown" :key="h.id" v-bind="itemProps(h)" v-on="itemEvents(h)" />
+        </ul>
+      </section>
+    </template>
+    <TagSections v-else :sections="sections" :level="2" :folded="folded" @fold="toggleFold">
+      <template #default="{ section }">
+        <ul class="flex flex-col gap-2">
+          <HabitItem v-for="h in section.items" :key="h.id" v-bind="itemProps(h)" v-on="itemEvents(h)" />
+        </ul>
+      </template>
+    </TagSections>
 
     <HabitEditor :habit="editing" :is-new="isNew" @save="save" @delete="remove" @close="editing = null" />
     <!-- SPEC §2 Confirm before impact: a habit goes with its history, so the row's trash can asks first. -->
@@ -87,7 +50,6 @@ import { useOpenLinked } from '@/router/links'
 // SPEC §5 Habits: today's habits with their timer deadlines, streaks and best streaks.
 import { useRows, readRows } from '@/sync/useRows'
 import { useNow } from '@/composables/useNow'
-import AppIcon from '@/components/AppIcon.vue'
 import { computed, ref, watch } from 'vue'
 import HabitEditor from '@/habits/components/HabitEditor.vue'
 import { useBrainStore } from '@/stores/brain'
@@ -99,9 +61,11 @@ import { momentLabel } from '@/ui/dates'
 import type { HabitRow } from '@/sync/types'
 import PageHeading from '@/components/PageHeading.vue'
 import NewButton from '@/components/NewButton.vue'
-import RowDelete from '@/components/RowDelete.vue'
-import CheckCircle from '@/components/CheckCircle.vue'
 import ConfirmDialog from '@/components/ConfirmDialog.vue'
+import HabitItem from '@/habits/components/HabitItem.vue'
+import TagListBar from '@/tags/components/TagListBar.vue'
+import TagSections from '@/tags/components/TagSections.vue'
+import { useTagList } from '@/tags/useTagList'
 
 const brain = useBrainStore()
 const m = messages.habits
@@ -136,6 +100,12 @@ watch(
 const scheduledToday = computed(() => habits.value.filter((h) => isScheduled(h, today.value)))
 const notToday = computed(() => habits.value.filter((h) => !isScheduled(h, today.value)))
 
+// SPEC §2 Tags on every list. Grouped, habits due today come first within each tag's section.
+const ordered = computed(() => [...scheduledToday.value, ...notToday.value])
+const { choices: tagChoices, view: tagView, setView: setTagView, shown, sections, folded, toggleFold } = useTagList('habits', 'habit', ordered, (h) => h.id)
+const todayShown = computed(() => shown.value.filter((h) => isScheduled(h, today.value)))
+const notTodayShown = computed(() => shown.value.filter((h) => !isScheduled(h, today.value)))
+
 /**
  * Each habit's status today and streaks, straight from the logs (so they are right even before the cached numbers
  * are refreshed), worked out once per change rather than for every place the page shows them.
@@ -158,6 +128,18 @@ const status = (h: HabitRow) => (byHabit.value.get(h.id) ?? none).status
 function dueText(h: HabitRow) {
   if (dueByMidnight(h, today.value)) return m.dueToday
   return m.dueBy(momentLabel(new Date(deadline(h, today.value, timeZone.value)).toISOString()))
+}
+
+/** What a habit's row shows: its check-in when it's due today, its days when it isn't. */
+function itemProps(h: HabitRow) {
+  const due = isScheduled(h, today.value)
+  return {
+    habit: h, due, status: status(h), streak: streakOf(h), kept: keptOf(h),
+    dueText: due ? dueText(h) : '', justDone: justDone.value === h.id, celebrated: celebrated.value === h.id,
+  }
+}
+function itemEvents(h: HabitRow) {
+  return { toggle: () => toggle(h), edit: () => edit(h), delete: () => askDelete(h) }
 }
 
 const celebrated = ref<string | null>(null)
