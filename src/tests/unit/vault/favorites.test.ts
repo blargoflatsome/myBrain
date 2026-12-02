@@ -14,5 +14,11 @@ describe('Spec §5 The Vault: favorite buckets on the Dashboard', () => {
     expect(out.map((f) => f.bucket.name)).toEqual(['Books', 'Shopping'])
     expect(out[0]!.newest.map((i) => i.title)).toEqual(['d', 'c', 'b'])
   })
+
+  it('Important items come first among the 3 shown (SPEC §5 Dashboard)', () => {
+    const buckets: VaultBucketRow[] = [{ id: 'b1', name: 'Books', position: 0, starred: true, deleted_at: null }]
+    const items: VaultItemRow[] = ['a', 'b', 'c', 'd'].map((t, i) => ({ id: t, bucket_id: 'b1', title: t, created_at: `2026-11-0${i + 1}`, important: t === 'a', deleted_at: null }))
+    expect(favoriteBuckets(buckets, items)[0]!.newest.map((i) => i.title)).toEqual(['a', 'd', 'c'])
+  })
 })
 

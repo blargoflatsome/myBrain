@@ -10,7 +10,7 @@ import { clampRating } from '@/vault/rules'
 import { clipTitle } from '@/lib/titles'
 
 /** A new Vault item as Capture, Orphans or a bucket's add box gives it. */
-export type VaultItemDraft = Partial<Pick<VaultItemRow, 'notes' | 'rating' | 'link'>> & { title: string }
+export type VaultItemDraft = Partial<Pick<VaultItemRow, 'notes' | 'rating' | 'link' | 'important'>> & { title: string }
 
 export function vaultActions({ ready, onServer }: ActionContext) {
   async function createBucket(name: string) {
@@ -42,6 +42,7 @@ export function vaultActions({ ready, onServer }: ActionContext) {
       rating: clampRating(draft.rating),
       link: draft.link?.trim() || null,
       checked: false,
+      important: !!draft.important,
       // Set here too, so items keep the order they were added in before they reach the server.
       created_at: now.toISOString(),
       deleted_at: null,
@@ -84,6 +85,16 @@ export function vaultActions({ ready, onServer }: ActionContext) {
     const was = !!(await local.vault_buckets.get(row.id))?.is_default
     await e.save('vault_buckets', { ...row, user_id: uid, is_default: was })
     if (!!row.is_default !== was) await setDefaultBucket(row.is_default ? row.id : null)
+  }
+
+  /** Mark an item Important or not with its star (SPEC §5 The Vault); no Undo, pressing it again undoes it. */
+  async function markVaultItemImportant(id: string, important: boolean) {
+    await ready().engine.patch('vault_items', id, (fresh) => (!!fresh.important === important ? null : { important }))
+  }
+
+  /** Keep an item that came back (SPEC §5 From the Vault, Tidy up): it waits a while before coming back again. */
+  async function keepVaultItem(id: string, now = new Date()) {
+    await ready().engine.patch('vault_items', id, () => ({ resurfaced_at: now.toISOString() }))
   }
 
   async function toggleVaultItem(id: string) {
@@ -129,5 +140,5 @@ export function vaultActions({ ready, onServer }: ActionContext) {
   /** Leave a bucket shared with me; it goes from this device with my star (dropLostBuckets, after the download). */
   const leaveBucket = (bucket: string) => onServer('leave_vault_bucket', { bucket }, ['vault_shares', 'vault_stars'])
 
-  return { shareBucket, unshareBucket, leaveBucket, setDefaultBucket, createBucket, deleteBucket, addVaultItem, saveVaultItem, deleteVaultItem, toggleStar, saveBucket, toggleVaultItem, clearChecked }
+  return { shareBucket, unshareBucket, leaveBucket, setDefaultBucket, createBucket, deleteBucket, addVaultItem, saveVaultItem, deleteVaultItem, toggleStar, saveBucket, toggleVaultItem, markVaultItemImportant, keepVaultItem, clearChecked }
 }

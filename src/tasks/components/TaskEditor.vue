@@ -9,9 +9,19 @@
     @delete="deleteNow"
     @close="emit('close')"
   >
-    <TitleField v-model="title" :label="m.editor.title" :error="titleError" />
+    <TitleField v-model="title" :label="m.editor.title" :error="titleError" hashtags />
     <TaskFields v-model:due-date="dueDate" v-model:notes="notes" v-model:priority="priority" v-model:reminder-time="reminderTime" :reminder-error="reminderError" />
     <TagInput v-model="tags.names.value" />
+    <!-- SPEC §5 Tasks, Break it down: always offered; once the routine exists, a link to it instead. -->
+    <div v-if="!isNew" class="flex flex-wrap items-center gap-x-3 gap-y-1" data-testid="task-editor-routine">
+      <template v-if="routine">
+        <span class="text-sm text-muted">{{ m.routineLine(routine.title) }}</span>
+        <RouterLink :to="linkTo({ kind: 'routine', id: routine.id })" :class="rowAction" @click="emit('close')">{{ m.openRoutine }}</RouterLink>
+      </template>
+      <button v-else type="button" :class="rowAction" data-testid="task-break-down" @click="breakDown">
+        <AppIcon name="checklist" />{{ m.breakDown }}
+      </button>
+    </div>
   </EditorDialog>
 </template>
 
@@ -29,6 +39,11 @@ import { DEFAULT_PRIORITY } from '@/tasks/rules'
 import { messages } from '@/messages'
 import { storedNotes } from '@/journal/body'
 import { checkedReminder } from '@/tasks/actions'
+import { RouterLink, useRouter } from 'vue-router'
+import { linkTo } from '@/router/links'
+import { useRows } from '@/sync/useRows'
+import { rowAction } from '@/ui/styles'
+import AppIcon from '@/components/AppIcon.vue'
 
 const props = withDefaults(defineProps<{ task: TaskRow | null; isNew?: boolean }>(), { isNew: false })
 const emit = defineEmits<{ save: [TaskRow, string[]]; delete: [TaskRow]; close: [] }>()
@@ -58,16 +73,35 @@ watch(
   },
 )
 
-async function save() {
-  if (!props.task) return
+// The routine Break it down made from this task, if there is one.
+// Read only while a task is open (CODING_STANDARDS §10).
+const routines = useRows((db) => (props.task ? db.routines.toArray() : Promise.resolve([])), [() => props.task?.id])
+const routine = computed(() => (props.task ? (routines.value.find((r) => r.task_id === props.task!.id) ?? null) : null))
+const router = useRouter()
+/** Save what's here, then make a routine from the task's open steps (SPEC §5 Tasks, Break it down). */
+async function breakDown() {
+  const id = props.task?.id
+  if (!id || !(await save())) return
+  await router.push({ name: 'routines', query: { breakdown: id } })
+}
+
+/** Checks the form and hands the task to the page to save; false when Save was refused. */
+async function save(): Promise<boolean> {
+  if (!props.task) return false
   // Only this Save's answer shows.
   titleError.clear()
   reminderError.clear()
-  if (!title.value.trim()) return titleError.refuse(messages.forms.titleNeeded)
+  if (!title.value.trim()) {
+    await titleError.refuse(messages.forms.titleNeeded)
+    return false
+  }
   const due_date = dueDate.value || null
   const reminder_time = checkedReminder({ priority: priority.value, due_date, reminder_time: reminderTime.value }, props.isNew ? null : props.task)
   // SPEC §5 High-priority tasks: saving never sets a reminder off at once.
-  if (reminder_time === 'past') return reminderError.refuse(messages.tasks.reminderPast)
+  if (reminder_time === 'past') {
+    await reminderError.refuse(messages.tasks.reminderPast)
+    return false
+  }
   emit('save', {
     ...props.task,
     title: title.value.trim(),
@@ -76,6 +110,7 @@ async function save() {
     priority: priority.value,
     reminder_time,
   }, tags.names.value)
+  return true
 }
 
 function deleteNow() {

@@ -10,7 +10,12 @@
     @delete="confirmDialog?.open()"
     @close="emit('close')"
   >
-    <TitleField v-model="title" :label="m.editor.title" :error="titleError" />
+    <TitleField v-model="title" :label="m.editor.title" :error="titleError" hashtags />
+    <!-- SPEC §5 Tasks, Break it down: the task this routine was made from. -->
+    <p v-if="fromTask" class="-mt-2 flex flex-wrap items-center gap-x-2 text-sm text-muted" data-testid="routine-editor-task">
+      {{ m.fromTask(fromTask.title) }}
+      <RouterLink :to="linkTo({ kind: 'task', id: fromTask.id })" class="min-h-11 content-center text-accent underline underline-offset-4" @click="emit('close')">{{ m.openTask }}</RouterLink>
+    </p>
     <fieldset class="flex flex-col gap-2">
       <legend class="mb-1 text-sm font-medium pb-2">{{ m.editor.steps }}</legend>
       <p v-if="stepRows.length > 1" class="-mt-1 text-xs text-muted">{{ m.editor.dragHint }}</p>
@@ -113,6 +118,8 @@ import { messages } from '@/messages'
 import ConfirmDialog from '@/components/ConfirmDialog.vue'
 import { checkbox, field, smallButton } from '@/ui/styles'
 import WeekdayPicker from '@/components/WeekdayPicker.vue'
+import { RouterLink } from 'vue-router'
+import { linkTo } from '@/router/links'
 
 const props = defineProps<{ routine: RoutineRow | null; steps: RoutineStepRow[]; isNew?: boolean }>()
 const emit = defineEmits<{ save: [RoutineRow, { id?: string; title: string; habitId?: string | null }[], string[]]; delete: [RoutineRow]; close: [] }>()
@@ -130,6 +137,9 @@ const uid = useId()
 const tags = useItemTags('routine', computed(() => props.routine?.id))
 // More details opens by itself when the routine has tags.
 const stepRows = ref<{ key: string; id?: string; title: string; habitId?: string | null }[]>([])
+
+const allTasks = useRows('tasks')
+const fromTask = computed(() => (props.routine?.task_id ? (allTasks.value.find((t) => t.id === props.routine!.task_id) ?? null) : null))
 
 // My habits, for habit steps.
 const myHabits = useRows('habits')

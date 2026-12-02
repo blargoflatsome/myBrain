@@ -274,7 +274,17 @@ for (const scheme of ['light', 'dark'] as const) {
       await page.getByRole('button', { name: /Search/ }).first().click()
       await expect(page.getByRole('searchbox')).toBeVisible()
       await page.getByRole('searchbox').fill('a')
+      // The Filters panel, with More filters open (SPEC §5 Global search and tags, Filters).
+      await page.getByTestId('search-filters').click()
+      await page.getByTestId('search-more-filters').click()
       await scan(page, 'Search')
+    })
+
+    test('Arrange my Dashboard window (SPEC §5 Dashboard, Widgets)', async ({ page }) => {
+      await page.goto('/')
+      await page.getByTestId('dash-arrange').click()
+      await expect(page.getByTestId('arrange-dashboard').getByRole('switch').first()).toBeVisible()
+      await scan(page, 'Arrange my Dashboard')
     })
 
     test('New habit, routine and event windows', async ({ page }) => {

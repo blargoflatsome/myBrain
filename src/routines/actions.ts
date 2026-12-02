@@ -1,6 +1,7 @@
 // Reading and writing routines, their steps and runs (SPEC §5 Routines).
 import type { HabitRow, RoutineRow, RoutineStepRow } from '@/sync/types'
-import { saveItemTags } from '@/tags/actions'
+import { saveWrittenTags } from '@/tags/actions'
+import { hashTagsIn, withoutHashTags } from '@/tags/rules'
 import type { ActionContext } from '@/sync/actions'
 import { getRow } from '@/sync/db'
 import { activeSteps, completeSkipped, currentRun, habitDoneStepIds, recordStep, resumableRun, stepsForDay, takesDayId } from '@/routines/rules'
@@ -28,8 +29,9 @@ export function routineActions({ ready }: ActionContext, completeHabit: (habit: 
   /** Save a routine and its steps; with `tags` (from the editor), its tags too, after it. */
   async function saveRoutine(routine: RoutineRow, steps: { id?: string; title: string; habitId?: string | null }[], tags?: string[]) {
     const { engine: e, uid, local } = ready()
-    await e.save('routines', { ...routine, user_id: uid })
-    if (tags) await saveItemTags(ready, 'routine', routine.id, tags)
+    const before = await local.routines.get(routine.id)
+    await e.save('routines', { ...routine, user_id: uid, title: withoutHashTags(routine.title) })
+    await saveWrittenTags(ready, 'routine', routine.id, before?.title === routine.title ? [] : hashTagsIn(routine.title), tags)
     const existing = activeSteps(await local.routine_steps.where('routine_id').equals(routine.id).toArray(), routine.id)
     const keep = new Set<string>()
     const today = todayIn(deviceTimeZone())

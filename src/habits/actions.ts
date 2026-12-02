@@ -5,7 +5,8 @@ import { logIdFor, missedDaysToRecord, newHabit, pauseFrom, resumeAfter, streaks
 import { deviceTimeZone, todayIn } from '@/time/days'
 import { live } from '@/sync/live'
 import { achieved } from '@/celebrate/bus'
-import { saveItemTags } from '@/tags/actions'
+import { saveWrittenTags } from '@/tags/actions'
+import { hashTagsIn, withoutHashTags } from '@/tags/rules'
 
 /** A new habit as Capture, Orphans or the habit editor gives it: a name, and any settings chosen (the rest are defaults). */
 export type HabitDraft = Partial<Omit<HabitRow, 'user_id' | 'current_streak' | 'best_streak' | 'deleted_at' | 'created_at'>> & {
@@ -19,12 +20,12 @@ export function habitActions({ ready, habitsReady }: ActionContext) {
   async function addHabit(draft: HabitDraft, now = new Date(), timeZone = deviceTimeZone()) {
     const { engine: e, uid } = ready()
     if (!draft.title.trim()) return null
-    const base = newHabit(draft.title, uid, timeZone, now, draft.id)
+    const base = newHabit(withoutHashTags(draft.title), uid, timeZone, now, draft.id)
     const { tags, ...fields } = draft
     const chosen = Object.fromEntries(Object.entries(fields).filter(([, v]) => v !== undefined))
-    const row = withHabitRules({ ...base, ...chosen, id: base.id, user_id: uid, current_streak: 0, best_streak: 0, deleted_at: null, created_at: now.toISOString() }, base.start_date)
+    const row = withHabitRules({ ...base, ...chosen, title: base.title, id: base.id, user_id: uid, current_streak: 0, best_streak: 0, deleted_at: null, created_at: now.toISOString() }, base.start_date)
     const saved = await e.save('habits', row)
-    if (tags) await saveItemTags(ready, 'habit', saved.id, tags)
+    await saveWrittenTags(ready, 'habit', saved.id, hashTagsIn(draft.title), tags)
     return saved
   }
 
@@ -37,8 +38,8 @@ export function habitActions({ ready, habitsReady }: ActionContext) {
     const today = todayIn(timeZone, now)
     const before = await local.habits.get(habit.id)
     const earliest = before && before.start_date < today ? before.start_date : today
-    const saved = await e.save('habits', withHabitRules({ ...habit, user_id: uid }, earliest))
-    if (tags) await saveItemTags(ready, 'habit', saved.id, tags)
+    const saved = await e.save('habits', withHabitRules({ ...habit, user_id: uid, title: withoutHashTags(habit.title) }, earliest))
+    await saveWrittenTags(ready, 'habit', saved.id, before?.title === habit.title ? [] : hashTagsIn(habit.title), tags)
     await refreshHabit(saved, now, timeZone)
     return saved
   }

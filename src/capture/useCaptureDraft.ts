@@ -29,6 +29,7 @@ function blanks(timeZone: string) {
     time: quest.time_bucket as TimeBucket,
     newBucketName: null as string | null,
     rating: null as number | null,
+    important: false,
     link: '',
     postBody: '',
     postColor: DEFAULT_POST_IT_COLOR as PostItColor,

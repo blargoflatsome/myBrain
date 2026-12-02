@@ -38,6 +38,9 @@ describe('SPEC §5 Quick capture: Speak it fills the form', () => {
     ['add eggs to the shopping lists', { destination: 'vault', title: 'Eggs', bucketId: 'shopping' }],
     ['add milk to the vault', { destination: 'vault', title: 'Milk', bucketId: 'groceries' }],
     ['add learn the ukulele as a quest', { destination: 'quest', title: 'Learn the ukulele' }],
+    // SPEC §5 #tags as I write: "hashtag house" is the tag, wherever it's said; saving the task turns it into a tag.
+    ['add fix the roof to my tasks hashtag house', { destination: 'task', title: 'Fix the roof #house' }],
+    ['add fix the roof hashtag House to my tasks tomorrow', { destination: 'task', title: 'Fix the roof #house', dueDate: '2026-11-21' }],
     ['add a habit stretch every morning', { destination: 'habit', title: 'Stretch every morning' }],
     ['add a post it buy stamps', { destination: 'postit', title: 'Buy stamps' }],
     ['add buy stamps to my post its', { destination: 'postit', title: 'Buy stamps' }],

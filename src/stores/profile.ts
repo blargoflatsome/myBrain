@@ -7,6 +7,7 @@ import { parseAppearance, setAppearance } from '@/ui/appearance'
 import { useCelebrateStore } from '@/stores/celebrate'
 import { ServerError, type ServerReason } from '@/server/server'
 import { messages } from '@/messages'
+import type { DashboardLayout } from '@/dashboard/widgets'
 
 /** The columns of my profile the app reads (SPEC §4 profiles). */
 export interface Profile {
@@ -28,6 +29,8 @@ export interface Profile {
   /** SPEC §5 Focus timer: Show me in the focus room (on by default). */
   focus_room: boolean | null
   data_reset_at: string | null
+  /** SPEC §5 Dashboard, Widgets: the order of my Dashboard's parts and which are hidden. */
+  dashboard_layout?: DashboardLayout | null
 }
 
 /** What I see of my profile before the server answers, or offline: my name and picture. */

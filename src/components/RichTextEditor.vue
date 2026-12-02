@@ -179,6 +179,8 @@ watch(
   },
 )
 onBeforeUnmount(() => editor.value?.destroy())
+/** Put the cursor at the end of the writing (a new checklist line, SPEC §5 Tasks Steps). */
+defineExpose({ focusEnd: () => editor.value?.commands.focus('end') })
 
 type Mark = 'bold' | 'italic' | 'underline' | 'strike'
 const marks: { key: Mark; label: string; text: string; cls: string }[] = [

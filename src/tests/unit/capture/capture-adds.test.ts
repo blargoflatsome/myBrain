@@ -44,8 +44,8 @@ describe('SPEC §5 Quick capture: a captured item is the same as one added on it
     {
       kind: 'Vault item',
       table: 'vault_items',
-      capture: { destination: 'vault', text: 'Thai Garden', notes: 'try the curry', rating: 4, link: 'https://example.com', bucketId: '' },
-      add: (b: Brain) => b.addVaultItem(bucketId, { title: 'Thai Garden', notes: 'try the curry', rating: 4, link: 'https://example.com' }, NOW),
+      capture: { destination: 'vault', text: 'Thai Garden', notes: 'try the curry', rating: 4, link: 'https://example.com', important: true, bucketId: '' },
+      add: (b: Brain) => b.addVaultItem(bucketId, { title: 'Thai Garden', notes: 'try the curry', rating: 4, link: 'https://example.com', important: true }, NOW),
     },
     {
       kind: 'quest (Ugh and 30 min unless changed)',

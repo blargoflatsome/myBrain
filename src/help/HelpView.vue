@@ -40,6 +40,8 @@
 <script setup lang="ts">
 // SPEC §5 Help: one short section per topic (a line on what it's for, a picture with what to tap, at most three
 // steps), with topic links at the top. Written for short attention spans.
+import { nextTick, onMounted } from 'vue'
+import { useRoute } from 'vue-router'
 import { messages } from '@/messages'
 import AppScreenshot from '@/components/AppScreenshot.vue'
 import PageHeading from '@/components/PageHeading.vue'
@@ -55,4 +57,13 @@ function jump(id: string) {
   target.focus({ preventScroll: true })
   history.replaceState(history.state, '', `#${id}`)
 }
+
+// Opened at a topic (a footer tip's More in Help, SPEC §5 Tips in the footer): go straight to it.
+const route = useRoute()
+onMounted(async () => {
+  const id = route.hash.slice(1)
+  if (!id) return
+  await nextTick()
+  jump(decodeURIComponent(id))
+})
 </script>

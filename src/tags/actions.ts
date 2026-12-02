@@ -1,7 +1,7 @@
 // Reading and writing tags and the links between tags and items (SPEC §5 Global search and tags, Tags page).
 import type { TagRow, TaggedType } from '@/sync/types'
 import type { ActionContext, Ready } from '@/sync/actions'
-import { moveLinks, renameOutcome, tagChanges } from '@/tags/rules'
+import { mergeTagNames, moveLinks, renameOutcome, tagChanges, tagsOf } from '@/tags/rules'
 
 /**
  * Set an item's tags by name: new tags are created, dropped ones are taken off the item (the tag itself stays).
@@ -13,6 +13,18 @@ export async function saveItemTags(ready: () => Ready, type: TaggedType, itemId:
   for (const tag of changes.newTags) await e.save('tags', tag)
   for (const link of changes.add) await e.save('item_tags', link)
   await e.removeMany('item_tags', changes.remove.map((l) => l.id))
+}
+
+/**
+ * Tags written as `#words` in an item's title or notes (SPEC §5 #tags as I write): added to `given` (the editor's tag
+ * field) when there is one, or else to the tags the item already has. Nothing is taken off unless the editor says so.
+ */
+export async function saveWrittenTags(ready: () => Ready, type: TaggedType, itemId: string, written: string[], given?: string[]) {
+  if (given) return saveItemTags(ready, type, itemId, mergeTagNames(given, written))
+  if (!written.length) return
+  const { local } = ready()
+  const have = tagsOf(await local.item_tags.where('item_id').equals(itemId).toArray(), await local.tags.toArray(), type, itemId).map((t) => t.name)
+  await saveItemTags(ready, type, itemId, mergeTagNames(have, written))
 }
 
 export function tagActions({ ready }: ActionContext) {

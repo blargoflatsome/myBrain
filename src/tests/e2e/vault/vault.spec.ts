@@ -62,6 +62,36 @@ test.describe('Spec §5 The Vault', () => {
     await expect(item.getByRole('link', { name: 'Open link: luigis.example.com' })).toHaveAttribute('href', 'https://luigis.example.com/menu')
   })
 
+  test('the Important star puts an item first; Sort orders the rest and is remembered (SPEC §5 The Vault)', async ({ page }) => {
+    server.seed('vault_items', [
+      { id: 'v1', bucket_id: 'bucket-1', title: 'Banana bread', created_at: '2026-11-01T00:00:00Z' },
+      { id: 'v2', bucket_id: 'bucket-1', title: 'Apple pie', created_at: '2026-11-02T00:00:00Z' },
+      { id: 'v3', bucket_id: 'bucket-1', title: 'Cherry tart', created_at: '2026-11-03T00:00:00Z' },
+    ])
+    await open(page, '/vault?bucket=bucket-1')
+    const items = page.getByTestId('vault-item')
+    await expect(items).toHaveText(['Banana bread', 'Apple pie', 'Cherry tart'])
+
+    await page.getByRole('button', { name: msg.important.label('Cherry tart') }).click()
+    await expect(page.getByRole('button', { name: msg.important.label('Cherry tart') })).toHaveAttribute('aria-pressed', 'true')
+    await expect(items).toHaveText(['Cherry tart', 'Banana bread', 'Apple pie'])
+    await expect.poll(() => lastWrite('vault_items')).toMatchObject({ id: 'v3', important: true })
+
+    await page.getByTestId('vault-sort').getByRole('button', { name: msg.vault.sorts.az }).click()
+    await expect(items).toHaveText(['Cherry tart', 'Apple pie', 'Banana bread'])
+    await expect(page.getByTestId('vault-sorted')).toHaveText(msg.vault.sorted(msg.vault.sorts.az, 3))
+    await page.reload()
+    await expect(items).toHaveText(['Cherry tart', 'Apple pie', 'Banana bread'])
+
+    // The editor's star, at the title's left, is saved with the item.
+    await page.getByRole('button', { name: 'Open Apple pie' }).click()
+    const dialog = page.getByRole('dialog', { name: msg.vault.itemEditor.heading })
+    await dialog.getByRole('button', { name: msg.important.label('Apple pie') }).click()
+    await dialog.getByRole('button', { name: msg.vault.itemEditor.save }).click()
+    await expect.poll(() => lastWrite('vault_items')).toMatchObject({ id: 'v2', important: true })
+    await expect(items).toHaveText(['Apple pie', 'Cherry tart', 'Banana bread'])
+  })
+
   test('an address opens in maps', async ({ page }) => {
     server.seed('vault_items', [{ id: 'v1', bucket_id: 'bucket-2', title: 'Beach', link: '12 Ocean Ave, Santa Monica' }])
     await open(page, '/vault?bucket=bucket-2')

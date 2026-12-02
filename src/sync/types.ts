@@ -119,6 +119,10 @@ export interface VaultItemRow extends BaseRow {
   checked?: boolean
   /** Who added it (SPEC §5 Shared Vaults); user_id is always the bucket's owner. Set by the server. */
   added_by?: string | null
+  /** Marked with the Important star: first in its bucket, found with Search's Important filter (SPEC §5 The Vault). */
+  important?: boolean
+  /** When I last kept it from From the Vault or Tidy up, so it waits a while before coming back (SPEC §5). */
+  resurfaced_at?: string | null
 }
 
 /** A bucket shared with a connection (SPEC §5 Shared Vaults). user_id is the owner; changed only by server functions. */
@@ -290,6 +294,8 @@ export interface RoutineRow extends BaseRow {
   /** 0 = Sunday ... 6 = Saturday; null = run anytime (no schedule, no reminder). */
   weekdays: number[] | null
   start_date: string
+  /** The task Break it down made this routine from (SPEC §5 Tasks); the two link to each other. */
+  task_id?: string | null
 }
 
 export interface RoutineStepRow extends BaseRow {
