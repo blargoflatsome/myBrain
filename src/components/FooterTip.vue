@@ -1,9 +1,13 @@
 <template>
-  <p v-if="tip" class="mx-auto mb-3 flex max-w-xl flex-wrap items-center justify-center gap-x-2 text-sm text-muted" data-testid="footer-tip">
-    <span><span class="font-semibold">{{ m.tipLabel }}</span> {{ tip.text }}</span>
-    <RouterLink v-if="tip.help" :to="`/help#${tip.help}`" class="inline-flex min-h-6 items-center underline underline-offset-4">{{ m.moreInHelp }}</RouterLink>
+  <!-- SPEC §5 Tips in the footer: Did you know?, the tip, then Next tip, each on its own line, 20px above the credit. -->
+  <div v-if="tip" class="mx-auto flex max-w-xl flex-col items-center gap-1 pb-5 text-sm text-muted" data-testid="footer-tip">
+    <p class="font-semibold">{{ m.tipLabel }}</p>
+    <p class="text-balance">
+      {{ tip.text }}
+      <RouterLink v-if="tip.help" :to="`/help#${tip.help}`" class="inline-flex min-h-6 items-center underline underline-offset-4">{{ m.moreInHelp }}</RouterLink>
+    </p>
     <button type="button" class="inline-flex min-h-6 items-center underline underline-offset-4" data-testid="footer-next-tip" @click="next">{{ m.nextTip }}</button>
-  </p>
+  </div>
 </template>
 
 <script setup lang="ts">
