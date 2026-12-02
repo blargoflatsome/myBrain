@@ -26,6 +26,7 @@ const emit = defineEmits<{ open: [] }>()
 const title = computed(() => (props.doc.type === 'journal_entry' ? shortDayWithYear(props.doc.title) : props.doc.title))
 const context = computed(() => {
   const d = props.doc
+  if (d.bucket) return messages.search.bucket
   if (d.type === 'vault_item') return d.context ?? ''
   if ((d.type === 'task' || d.type === 'event') && d.date) return dayLabel(d.date)
   return ''

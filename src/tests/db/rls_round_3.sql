@@ -27,9 +27,10 @@ begin
   select count(*) into n from public.due_reminders('2026-11-19 15:01:00-05') where item_id = trash;
   if n <> 1 then raise exception 'FAIL: Spec §5: Trash is reminded on Nov 19'; end if;
 
-  -- Tags are only for tasks, habits and routines.
+  -- Tags are only for tasks, habits, routines and Vault buckets (2026-12-02).
   insert into public.tags (user_id, name) values (alice, 'chores');
   insert into public.item_tags (user_id, tag_id, item_type, item_id) select alice, id, 'habit', recycling from public.tags where user_id = alice;
+  insert into public.item_tags (user_id, tag_id, item_type, item_id) select alice, id, 'vault_bucket', gen_random_uuid() from public.tags where user_id = alice;
   begin
     insert into public.item_tags (user_id, tag_id, item_type, item_id) select alice, id, 'event', gen_random_uuid() from public.tags where user_id = alice;
     raise exception 'FAIL: Spec §5: events cannot be tagged';

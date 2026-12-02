@@ -19,7 +19,10 @@ describe('Spec §5 Global search', () => {
     me: UID,
     habits: [],
     routines: [],
-    itemTags: [{ id: 'it1', tag_id: 'tag-food', item_type: 'task', item_id: 't1', deleted_at: null }],
+    itemTags: [
+      { id: 'it1', tag_id: 'tag-food', item_type: 'task', item_id: 't1', deleted_at: null },
+      { id: 'it2', tag_id: 'tag-food', item_type: 'vault_bucket', item_id: 'b1', deleted_at: null },
+    ],
   })
 
   it('matches every word, ignoring case and accents, across tasks, vault, journal, quests and events', () => {
@@ -33,7 +36,13 @@ describe('Spec §5 Global search', () => {
 
   it('results can be filtered by tag (tags are on tasks, habits and routines), and a tag alone lists everything with it', () => {
     expect(search(docs, 'cafe', f({ tagIds: ['tag-food'] })).map((d) => d.id)).toEqual(['t1'])
-    expect(search(docs, '', f({ tagIds: ['tag-food'] })).map((d) => d.id)).toEqual(['t1'])
+    expect(search(docs, '', f({ tagIds: ['tag-food'] })).map((d) => d.id)).toEqual(['t1', 'b1'])
+  })
+
+  it('a tagged bucket is listed in The Vault only for its tags, never for words or item filters (SPEC §5 Bucket tags)', () => {
+    expect(search(docs, '', f({ tagIds: ['tag-food'] })).find((d) => d.id === 'b1')).toMatchObject({ type: 'vault_item', bucket: true })
+    expect(search(docs, 'restaurant').map((d) => d.id)).toEqual([])
+    expect(search(docs, '', f({ tagIds: ['tag-food'], important: true })).map((d) => d.id)).toEqual([])
   })
 
   it('a result shows the words around what was found, without formatting', () => {

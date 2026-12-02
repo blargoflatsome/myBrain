@@ -23,6 +23,7 @@
       <input v-model="checkable" type="checkbox" :class="checkbox">
     </label>
     <DefaultBucketCheck v-model="isDefault" />
+    <TagInput v-model="tags.names.value" />
     <fieldset class="flex flex-col gap-3">
       <legend class="pb-2 font-medium">{{ m.bucketEditor.sharing }}</legend>
       <label class="flex items-center justify-between gap-4">
@@ -48,20 +49,22 @@
 
 <script setup lang="ts">
 // SPEC §5 The Vault: rename a bucket, choose whether its items can be checked off, make it my default bucket, show it
-// on my profile (Shared Vaults), or delete it (with its items).
+// on my profile (Shared Vaults), tag it (Bucket tags), or delete it (with its items).
 import EditorDialog from '@/components/EditorDialog.vue'
 import FieldError from '@/components/FieldError.vue'
 import { useFieldError, vFieldError } from '@/composables/useFieldError'
-import { ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { messages } from '@/messages'
 import type { VaultBucketRow, VaultShareRow } from '@/sync/types'
 import ConfirmDialog from '@/components/ConfirmDialog.vue'
 import BucketSharing from '@/vault/components/BucketSharing.vue'
 import DefaultBucketCheck from '@/vault/components/DefaultBucketCheck.vue'
 import { checkbox, field, fieldLabel } from '@/ui/styles'
+import TagInput from '@/tags/components/TagInput.vue'
+import { useItemTags } from '@/tags/useItemTags'
 
 const props = withDefaults(defineProps<{ bucket: VaultBucketRow | null; itemCount: number; members?: VaultShareRow[] }>(), { members: () => [] })
-const emit = defineEmits<{ save: [VaultBucketRow]; delete: [VaultBucketRow]; close: [] }>()
+const emit = defineEmits<{ save: [VaultBucketRow, string[]]; delete: [VaultBucketRow]; close: [] }>()
 const m = messages.vault
 
 const confirmDialog = ref<InstanceType<typeof ConfirmDialog> | null>(null)
@@ -71,6 +74,8 @@ const nameError = useFieldError()
 const checkable = ref(false)
 const onProfile = ref(false)
 const isDefault = ref(false)
+// SPEC §5 Bucket tags: my own tags on the bucket.
+const tags = useItemTags('vault_bucket', computed(() => props.bucket?.id))
 
 watch(
   () => props.bucket,
@@ -87,7 +92,7 @@ watch(
 function save() {
   if (!props.bucket) return
   if (!name.value.trim()) return nameError.refuse(messages.forms.nameNeeded)
-  emit('save', { ...props.bucket, name: name.value.trim(), checkable: checkable.value, on_profile: onProfile.value, is_default: isDefault.value })
+  emit('save', { ...props.bucket, name: name.value.trim(), checkable: checkable.value, on_profile: onProfile.value, is_default: isDefault.value }, tags.names.value)
 }
 function confirmDelete() {
   if (props.bucket) emit('delete', props.bucket)

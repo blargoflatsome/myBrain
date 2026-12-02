@@ -137,9 +137,6 @@ export const messages = {
     cancel: 'Cancel task',
     moveTomorrow: 'Tomorrow',
     moveUndated: 'Undated',
-    pickThree: 'Pick 3',
-    showRest: (n: number) => `Show the rest (${n})`,
-    hideRest: 'Hide the rest',
     newTask: 'New task',
     deleteLabel: (title: string) => `Delete ${title}`,
     crossOff: (title: string) => `Cross off ${title}`,
@@ -158,9 +155,6 @@ export const messages = {
     breakDown: 'Break it down',
     openRoutine: 'Open routine',
     routineLine: (title: string) => `Routine: ${title}`,
-    groupByTag: 'Group by tag',
-    noTag: 'No tag',
-    groupHeading: (name: string, n: number) => `${name} (${n})`,
     editor: {
       newHeading: 'New task',
       heading: 'Edit task',
@@ -461,6 +455,19 @@ export const messages = {
     add: 'Add a tag',
     placeholder: 'Type a tag and press Enter',
     remove: (name: string) => `Remove tag ${name}`,
+  },
+  /** SPEC §2 Tags on every list: the Tags button, its panel and what's on. */
+  tagView: {
+    button: 'Tags',
+    buttonOn: (n: number) => `Tags, ${n} on`,
+    showOnly: 'Show only',
+    noTag: 'No tag',
+    groupByTag: 'Group by tag',
+    grouped: 'Grouped',
+    remove: (label: string) => `Remove ${label}`,
+    clear: 'Clear',
+    done: 'Done',
+    heading: (name: string, n: number) => `${name} (${n})`,
   },
   howOften: {
     label: 'How often',
@@ -1466,12 +1473,13 @@ export const messages = {
   tagsPage: {
     heading: 'Tags',
     intro: 'Rename, merge or delete tags. Tap a tag to see everything on it.',
-    empty: "Past you hasn't made any tags yet. Add them on tasks, habits and routines.",
-    counts: (c: { task: number; habit: number; routine: number }) => {
+    empty: "Past you hasn't made any tags yet. Add them on tasks, habits, routines and Vault buckets.",
+    counts: (c: { task: number; habit: number; routine: number; vault_bucket: number }) => {
       const parts = [
         c.task && `${c.task} ${c.task === 1 ? 'task' : 'tasks'}`,
         c.habit && `${c.habit} ${c.habit === 1 ? 'habit' : 'habits'}`,
         c.routine && `${c.routine} ${c.routine === 1 ? 'routine' : 'routines'}`,
+        c.vault_bucket && `${c.vault_bucket} ${c.vault_bucket === 1 ? 'bucket' : 'buckets'}`,
       ].filter(Boolean)
       return parts.length ? parts.join(' · ') : 'Not on anything'
     },
@@ -1538,6 +1546,7 @@ export const messages = {
     clearRecent: 'Clear',
     clearRecentLabel: 'Clear recently opened',
     types: { task: 'Tasks', habit: 'Habits', routine: 'Routines', event: 'Events', journal_entry: 'Journal', vault_item: 'The Vault', quest: 'Quests' },
+    bucket: 'Bucket',
     type: { task: 'Task', habit: 'Habit', routine: 'Routine', event: 'Event', journal_entry: 'Journal', vault_item: 'Vault', quest: 'Quest' },
   },
   calendar: {
@@ -1752,7 +1761,7 @@ export const messages = {
       { id: 'install', title: 'Install on your phone', what: 'Put My Brain on your home screen. It opens like an app, works offline and can send you reminders.', steps: ['Android (Chrome): tap ⋮ at the top right, then Install app (or Add to home screen), then Install.', 'iPhone (Safari): tap Share, the square with an arrow (on newer iPhones, tap ⋯ first). Then tap Add to Home Screen, then Add.', 'Open My Brain from its new icon on your home screen.'], alt: 'A drawing of two phones. Top: the Android Chrome menu, with the ⋮ button and Install app highlighted. Bottom: the iPhone Safari share menu, with the Share button and Add to Home Screen highlighted.' },
       { id: 'capture', title: 'Capture', what: 'Get a thought out of your head in seconds, from any page.', steps: ['Tap Capture at the bottom right.', 'Type it, or tap Speak it and say it.', 'Say the whole thing, like “add call mom tomorrow to my tasks”, and the form fills in for you. Check it before you save.', 'Pick where it goes, or leave Decide later. Then tap Save.', 'What you picked stays picked, so the next one goes to the same place.'], alt: 'The Tasks page with the Capture button at the bottom right highlighted.' },
       { id: 'orphans', title: 'Orphans', what: 'Things you saved with Decide later wait here.', steps: ['Open More, then Orphans.', 'Tap where each one goes: Task, The Vault, Quest, Habit or Post It.', 'Not sure yet? Tap Skip.', 'Tap Tidy up the Vault to go through Vault items you haven’t touched in a while: Keep, Toss or Edit each one.'], alt: 'The Orphans page with one saved note and the buttons for where it should go highlighted.' },
-      { id: 'tasks', title: 'Tasks', what: 'Your to-do list for each day. Undated holds tasks with no day yet.', steps: ['Type in the Add a task box and tap Add.', 'Tap the circle to cross it off.', "Not done today? It moves to tomorrow, so it's never lost.", 'Big task? Open it and tap Add steps for a checklist. Tick steps right on the list. Tap Break it down to turn its steps into a routine.', 'Lots of undated tasks? Tap Group by tag to see them by tag.'], alt: 'The Tasks page with the Add a task for today box highlighted.' },
+      { id: 'tasks', title: 'Tasks', what: 'Your to-do list for each day. Undated holds tasks with no day yet.', steps: ['Type in the Add a task box and tap Add.', 'Tap the circle to cross it off.', "Not done today? It moves to tomorrow, so it's never lost.", 'Big task? Open it and tap Add steps for a checklist. Tick steps right on the list. Tap Break it down to turn its steps into a routine.', 'Tap Tags beside the list to show only some tags, or group tasks by tag. Habits, routines and Vault buckets have it too.'], alt: 'The Tasks page with the Add a task for today box highlighted.' },
       { id: 'priority', title: 'Priority', what: 'High tasks and priority habits are marked Priority. With a reminder time, they get a full-screen reminder.', steps: ['Set a task to High. Give it a date and, if you like, a reminder time.', 'For a habit, tick Priority under Reminders.', 'When it goes off, slide to complete it, or snooze 10 minutes.'], alt: 'The Tasks page with the Priority label on a High task highlighted.' },
       { id: 'habits', title: 'Habits', what: 'Things you want to do regularly, with streaks.', steps: ['Tap New habit and pick which days.', "Tap the circle when you've done it today.", 'Your streak and best streak show under each one.'], alt: 'The Habits page with the circle next to Take meds highlighted.' },
       { id: 'routines', title: 'Routines', what: 'Steps you do in order, like a morning routine. Run any routine whenever you like; a schedule just puts it on your list for those days.', steps: ['Tap New routine and add the steps.', 'Tap Start and do one step at a time.', 'Skipped a step? Tap Resume later to finish it.'], alt: 'The Routines page with the Start button highlighted.' },
@@ -1760,7 +1769,7 @@ export const messages = {
       { id: 'inviting', title: 'Inviting people', what: "Invite anyone to an event, even if they don't use My Brain.", steps: ['Open an event and tap Edit.', 'Open Attendees and add an email, a phone number or a connection.', "Save. You'll see who's going as people answer.", "Invited and can't go after all? Open the event and tap I can’t make it. The host, and anyone going who uses My Brain, hear that you dropped out; the host lets guests know."], alt: 'The Edit event window with the Attendees section highlighted.' },
       { id: 'scheduling', title: 'Finding a time', what: 'See who’s free before you pick a time. Works with your connections.', steps: ['Set the times you’re not available: Calendar, then My availability (Work hours fills in a work week).', 'Add connections to an event. Each one shows free, busy, maybe busy or unknown.', 'Open Schedule and tap Find a time, then tap a time to use it.'], alt: 'The event editor’s Schedule section with the Find a time button highlighted.' },
       { id: 'connections', title: 'Connections', what: 'Connect with people you know, so you can invite each other in the app.', steps: ['Open Account, then People (or More, then Connections).', 'Type their email or phone number and tap Send request.', "Once they accept, you can invite them, see when they're free, and share Vault buckets with them.", 'People you invite by email or phone are saved under Offsite connections, below your connections. They answer from a link, no account needed.'], alt: 'The Connections page with the box for their email or phone number highlighted.' },
-      { id: 'vault', title: 'The Vault', what: 'Buckets of things to keep: shopping, books, places to go.', steps: ['Tap a bucket to open it.', 'Add items, with a rating, a link or notes if you like.', 'Checklists let you tick things off.', 'Tap the star on an item to keep it at the top. Sort a bucket’s items, or use Find in this bucket in a long one.', 'To make a new bucket, type its name at the top and tap Add bucket.', 'In Bucket settings, tick Make this my default bucket: it’s listed first and picked for you when you capture to the Vault.', 'In Bucket settings, share a list with your connections so they can add to it too, or show it on your profile for them to see.'], alt: 'The Vault page with the Books to read list highlighted.' },
+      { id: 'vault', title: 'The Vault', what: 'Buckets of things to keep: shopping, books, places to go.', steps: ['Tap a bucket to open it.', 'Add items, with a rating, a link or notes if you like.', 'Checklists let you tick things off.', 'Tap the star on an item to keep it at the top. Sort a bucket’s items, or use Find in this bucket in a long one.', 'To make a new bucket, type its name at the top and tap Add bucket.', 'Add tags to a bucket in Bucket settings, then tap Tags above your buckets to show some or group them by tag.', 'In Bucket settings, tick Make this my default bucket: it’s listed first and picked for you when you capture to the Vault.', 'In Bucket settings, share a list with your connections so they can add to it too, or show it on your profile for them to see.'], alt: 'The Vault page with the Books to read list highlighted.' },
       { id: 'journal', title: 'Journal', what: 'A few lines a day.', steps: ['Open More, then Journal.', "Write in today's box. It saves as you type.", 'Answer "Was today better than yesterday?" and leave a note for tomorrow.', 'To change an earlier day, tap Edit beside it. Tap the star on a day worth coming back to.'], alt: "The Journal page with today's writing box highlighted." },
       { id: 'journal-lock', title: 'Locking your journal', what: 'Encrypt your journal so only you can read it, even if someone sees the database.', steps: ['Open Account, then Account Settings, and tap Lock my journal.', 'Pick a passphrase and save your recovery key somewhere safe.', 'On a new device, unlock with your passphrase, your recovery key or a passkey.'], alt: 'The Lock my journal section of the Account page highlighted.' },
       { id: 'quests', title: 'Random Quest', what: 'Bored? Let the app pick something to do.', steps: ['Open More, then Quests.', 'Pick your energy and how much time you have.', 'Tap Pick a quest for me.'], alt: 'The Random Quest page with the Pick a quest for me button highlighted.' },
@@ -1771,7 +1780,7 @@ export const messages = {
       { id: 'trophies', title: 'Trophies', what: 'Trophies reward you for keeping at it.', steps: ['Find them on your Dashboard.', 'Tap See all trophies to see what you have earned.', 'Close to the next one? The Dashboard says so.'], alt: 'The Trophies section of the Dashboard highlighted.' },
       { id: 'alerts', title: 'Alerts', what: 'Every reminder and message also lands under the bell.', steps: ['Tap the bell. The number is how many are new.', 'Tap an alert to go to it.', 'Tap ✕ to clear one, or Clear all.'], alt: 'The Alerts list open from the bell, highlighted.' },
       { id: 'reminders', title: 'Reminders on your phone', what: 'Get reminders even when the app is closed.', steps: ['Install the app first (see Install on your phone).', 'Then open Account, then Reminders, and turn on Notifications on this device.', 'At 9 pm you get one reminder if anything for today is left. Change the time, or turn it off, under Evening reminder.'], alt: 'The Reminders settings on the Account page highlighted.' },
-      { id: 'search', title: 'Search and tags', what: "Find anything you've saved.", steps: ['Tap the magnifying glass at the top and type a word.', 'Tap the funnel to narrow it to one type, Important things or a tag. Type a tag name and Search offers it as a filter.', 'Tag tasks, habits and routines (like Work or Home) to find them together.'], alt: 'The top of the screen with the search button highlighted.' },
+      { id: 'search', title: 'Search and tags', what: "Find anything you've saved.", steps: ['Tap the magnifying glass at the top and type a word.', 'Tap the funnel to narrow it to one type, Important things or a tag. Type a tag name and Search offers it as a filter.', 'Tag tasks, habits, routines and Vault buckets (like Work or Home) to find them together.'], alt: 'The top of the screen with the search button highlighted.' },
       { id: 'offline', title: 'Works offline', what: "No signal? Keep going. Changes upload when you're back online.", steps: ['The dot at the top shows how saving is going.', 'Hover over it, or look in the side menu on a computer, to see Synced, Offline or how many are waiting.', 'Your phone and computer stay in step.'], alt: 'The top of the screen with the sync dot highlighted.' },
       { id: 'tv', title: 'My Brain on your TV', what: 'Your calendar, your day, routines, quests and the Focus timer on a Samsung TV, driven by the remote.', steps: ['Open the My Brain app on your TV. It shows a code and a QR code.', 'Scan the QR code with your phone, or open Account, then Paired devices, and type the code. Then tap Pair this TV.', 'To stop it, tap Unpair beside the TV under Paired devices.'], alt: 'The Paired devices section of the Account page with the box for the TV’s code highlighted.' },
       { id: 'data', title: 'Your data', what: 'Download everything, or start fresh.', steps: ['Open Account, then Your data.', 'Tap Download my data to save a copy.', 'Delete my data lets you pick what to remove first.'], alt: 'The Your data section of the Account page with the Download my data button highlighted.' },
@@ -1796,7 +1805,7 @@ export const messages = {
     moreInHelp: 'More in Help',
     tips: [
       { text: 'Not sure where a thought goes? Save it with Decide later and sort it in Orphans.', help: 'orphans' },
-      { text: 'Pick 3 on today’s list shows only your top three tasks.', help: 'tasks' },
+      { text: 'Tap Tags beside a list to show one tag or group it by tag.', help: 'tasks' },
       { text: 'On a computer, you can type “next Friday” or “in 3 days” into any date box.' },
       { text: 'On your phone, Speak it in Capture fills the form for you. Try “add milk to my shopping list”.', help: 'capture' },
       { text: 'Make a bucket your default in its Bucket settings, and Capture picks it first.', help: 'vault' },

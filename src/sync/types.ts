@@ -196,8 +196,8 @@ export interface TagRow extends BaseRow {
   name: string
 }
 
-/** Tags go on tasks, habits and routines only (SPEC §5 Global search and tags). */
-export type TaggedType = 'task' | 'habit' | 'routine'
+/** Tags go on tasks, habits, routines and Vault buckets only (SPEC §5 Global search and tags). */
+export type TaggedType = 'task' | 'habit' | 'routine' | 'vault_bucket'
 
 export interface ItemTagRow extends BaseRow {
   tag_id: string
