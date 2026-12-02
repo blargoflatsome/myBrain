@@ -93,12 +93,16 @@
             <AppIcon :name="folded.includes(g.key) ? 'chevronDown' : 'chevronUp'" />{{ m.groupHeading(g.tag ? `#${g.tag.name}` : m.noTag, g.tasks.length) }}
           </button>
         </h3>
-        <ul v-show="!folded.includes(g.key)" class="flex flex-col gap-2">
-          <template v-for="e in undoable.placed(g.tasks, `${listKey}:${g.key}`)" :key="e.key">
-            <UndoLine v-if="e.line" :line="e.line" @undo="(el) => undoable.run(e.line!, el)" />
-            <TaskItem v-else :task="e.row" :today="today" :routine="routineFor(e.row)" v-on="rowEvents(e.row)" />
-          </template>
-        </ul>
+        <!-- Folded, but still found by the browser's Find in page, which opens it (hidden="until-found"); browsers
+             without it simply keep it hidden. The wrapper carries no display style, so the attribute works. -->
+        <div :hidden="folded.includes(g.key) ? 'until-found' : false" @beforematch="toggleFold(g.key)">
+          <ul class="flex flex-col gap-2">
+            <template v-for="e in undoable.placed(g.tasks, `${listKey}:${g.key}`)" :key="e.key">
+              <UndoLine v-if="e.line" :line="e.line" @undo="(el) => undoable.run(e.line!, el)" />
+              <TaskItem v-else :task="e.row" :today="today" :routine="routineFor(e.row)" v-on="rowEvents(e.row)" />
+            </template>
+          </ul>
+        </div>
       </section>
     </template>
     <ul class="flex flex-col gap-2">

@@ -79,6 +79,7 @@ test.describe('Spec §5 The Vault', () => {
 
     await page.getByTestId('vault-sort').getByRole('button', { name: msg.vault.sorts.az }).click()
     await expect(items).toHaveText(['Cherry tart', 'Apple pie', 'Banana bread'])
+    await expect(page.getByTestId('vault-sorted')).toHaveText(msg.vault.sorted(msg.vault.sorts.az, 3))
     await page.reload()
     await expect(items).toHaveText(['Cherry tart', 'Apple pie', 'Banana bread'])
 

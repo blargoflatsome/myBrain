@@ -3,6 +3,8 @@
     <div v-if="isOpen" class="flex flex-col gap-4 p-5">
       <h2 class="pr-10 text-lg font-semibold">{{ m.arrangeHeading }}</h2>
       <p class="-mt-2 text-sm text-muted">{{ m.arrangeHint }}</p>
+      <!-- One polite announcement per move, naming the part and where it went (not a live list). -->
+      <p class="sr-only" role="status" data-testid="arrange-status">{{ moved }}</p>
       <ol ref="list" class="flex flex-col gap-2">
         <li v-for="(p, i) in store.layout" :key="p.id" class="flex flex-wrap items-center gap-2 rounded-xl border border-line p-2" :data-testid="`arrange-${p.id}`">
           <button
@@ -21,7 +23,8 @@
               <span class="font-medium">{{ name(p.id) }}</span>
               <span class="text-xs text-muted">{{ m.widgets[p.id].about }}</span>
             </span>
-            <input type="checkbox" role="switch" :class="checkbox" :checked="!p.hidden" :aria-label="m.show(name(p.id))" @change="toggle(p.id, ($event.target as HTMLInputElement).checked)">
+            <!-- A native switch where the browser has one (Safari), a checkbox announced as a switch elsewhere. -->
+            <input type="checkbox" switch role="switch" :class="checkbox" :checked="!p.hidden" :aria-label="m.show(name(p.id))" @change="toggle(p.id, ($event.target as HTMLInputElement).checked)">
           </label>
           <div v-if="moving === p.id" class="flex w-full gap-2 pl-12" role="group" :aria-label="messages.routines.editor.moveGroup(name(p.id))">
             <button type="button" :class="[smallButton, 'flex-1']" :disabled="i === 0" :data-move="p.id" :data-step="-1" @click="moveByButton(i, -1)">↑ {{ messages.moveUp }}</button>
@@ -59,7 +62,16 @@ const list = ref<HTMLOListElement | null>(null)
 const moving = ref<WidgetId | null>(null)
 const name = (id: WidgetId) => m.widgets[id].name
 
-const reorder = (from: number, to: number) => void store.set(moveWidget(store.layout, from, to))
+const moved = ref('')
+function reorder(from: number, to: number) {
+  const next = moveWidget(store.layout, from, to)
+  if (next === store.layout) return
+  void store.set(next)
+  moved.value = ''
+  const id = next[to]!.id
+  // Set after a beat, so the handle's own focus announcement doesn't swallow it.
+  setTimeout(() => (moved.value = m.moved(name(id), to + 1, next.length)), 300)
+}
 useDragSort(list, reorder)
 async function moveByKey(event: KeyboardEvent, i: number) {
   const step = arrowStep(event)
@@ -68,7 +80,9 @@ async function moveByKey(event: KeyboardEvent, i: number) {
   const id = store.layout[i]?.id
   reorder(i, i + step)
   await nextTick()
-  list.value?.querySelector<HTMLButtonElement>(`[data-handle="${id}"]`)?.focus()
+  const handle = list.value?.querySelector<HTMLButtonElement>(`[data-handle="${id}"]`)
+  handle?.closest('li')?.scrollIntoView({ block: 'nearest' })
+  handle?.focus({ preventScroll: true })
 }
 async function moveByButton(i: number, step: -1 | 1) {
   const id = store.layout[i]?.id

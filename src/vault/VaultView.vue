@@ -53,6 +53,8 @@
 
       <p v-if="!bucketItems.length" class="text-muted">{{ m.empty }}</p>
       <!-- SPEC §5 The Vault, Sort and find in a bucket: remembered per bucket on this device. -->
+      <!-- A re-sort is announced once, by its result (the chips' aria-pressed says which sort is on). -->
+      <p class="sr-only" role="status" data-testid="vault-sorted">{{ sortedNote }}</p>
       <ChoiceChips v-if="bucketItems.length > 1" :label="m.sort" :options="sortOptions" :model-value="shownSort" test-id="vault-sort" @update:model-value="setSort" />
       <label v-if="bucketItems.length >= FIND_IN_BUCKET_FROM" :class="fieldLabel">
         <span class="pb-2">{{ m.find }}</span>
@@ -173,6 +175,7 @@ const bucketId = computed(() => (typeof route.query.bucket === 'string' ? route.
 const bucket = computed(() => buckets.value.find((b) => b.id === bucketId.value) ?? null)
 const sortKey = (id: string) => `my-brain:vault-sort:${id}`
 const sort = ref<BucketSort>('oldest')
+const sortedNote = ref('')
 const find = ref('')
 watch(
   bucketId,
@@ -180,11 +183,13 @@ watch(
     const saved = id ? readKey(sortKey(id)) : null
     sort.value = saved === 'newest' || saved === 'az' || saved === 'rated' ? saved : 'oldest'
     find.value = ''
+    sortedNote.value = ''
   },
   { immediate: true },
 )
 function setSort(s: BucketSort) {
   sort.value = s
+  sortedNote.value = m.sorted(m.sorts[s], bucketItems.value.length)
   if (bucketId.value) writeKey(sortKey(bucketId.value), s === 'oldest' ? null : s)
 }
 const sortOptions = computed(() => bucketSorts(bucketItems.value).map((value) => ({ value, label: m.sorts[value] })))

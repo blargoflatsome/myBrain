@@ -1315,6 +1315,7 @@ export const messages = {
     arrangeHint: 'Drag to move, or tap the handle for Move up and Move down.',
     show: (name: string) => `Show ${name}`,
     resetLayout: 'Reset to the usual',
+    moved: (name: string, place: number, total: number) => `${name} moved to ${place} of ${total}`,
     resetDone: 'Back to the usual Dashboard',
     done: 'Done',
     hiddenCount: (n: number) => (n === 1 ? '1 part hidden' : `${n} parts hidden`),
@@ -1389,6 +1390,7 @@ export const messages = {
     /** SPEC §5 The Vault, Sort and find in a bucket. */
     sort: 'Sort',
     sorts: { oldest: 'Oldest first', newest: 'Newest first', az: 'A to Z', rated: 'Best rated' },
+    sorted: (how: string, n: number) => `${how}, ${n === 1 ? '1 item' : `${n} items`}`,
     find: 'Find in this bucket',
     noneFound: 'Nothing in here matches that.',
     bucketEditor: {

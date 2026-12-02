@@ -33,6 +33,7 @@ test('Arrange hides or moves any part; a hidden part leaves a line to bring it b
   await page.keyboard.press('ArrowUp')
   await page.keyboard.press('ArrowUp')
   await expect(arrange.getByRole('listitem').first()).toHaveAttribute('data-testid', 'arrange-upNext')
+  await expect(arrange.getByTestId('arrange-status')).toHaveText(m.moved(m.widgets.upNext.name, 1, 8)) // said once, by where it went
   await arrange.getByRole('button', { name: m.done }).click()
 
   await expect(page.getByTestId('dash-hidden')).toContainText(m.hiddenCount(1))
