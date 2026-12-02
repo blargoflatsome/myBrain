@@ -3,6 +3,7 @@ import type { EventInviteRow, EventRow, HabitRow, ItemTagRow, JournalEntryRow, Q
 import { plainText } from '@/journal/body'
 import { isEncrypted } from '@/journal/crypto'
 import { shownToMe } from '@/events/rules'
+import { HIGH } from '@/tasks/rules'
 
 const readable = (text: string | undefined) => (text && !isEncrypted(text) ? text : '')
 
@@ -23,8 +24,18 @@ export interface SearchDoc {
   date?: string | null
   bucketId?: string
   context?: string
-  /** A journal day I marked Important (SPEC §5 Journal). */
+  /**
+   * Marked as mattering (SPEC §5 Global search and tags, Important): a High task, a priority habit, a starred Vault item
+   * or a journal day I marked Important.
+   */
   important?: boolean
+  /** Tasks: open, done or cancelled. */
+  status?: TaskRow['status']
+  /** Vault items: in a bucket whose items can be checked off, and whether this one is. */
+  checkable?: boolean
+  checked?: boolean
+  rating?: number | null
+  createdAt: string
 }
 
 /** Lower case and accents removed, so "Café" matches "cafe". */
@@ -56,49 +67,194 @@ export function searchDocs(data: SearchData): SearchDoc[] {
     if (!tagsByItem.has(key)) tagsByItem.set(key, new Set())
     tagsByItem.get(key)!.add(it.tag_id)
   }
-  const doc = (type: SearchType, id: string, title: string, body: string, updatedAt: string | undefined, extra: Partial<SearchDoc> = {}): SearchDoc => ({
+  const doc = (type: SearchType, row: { id: string; updated_at?: string; created_at?: string }, title: string, body: string, extra: Partial<SearchDoc> = {}): SearchDoc => ({
     type,
-    id,
+    id: row.id,
     title,
     body,
     haystack: fold(`${title}\n${body}`),
-    tagIds: tagsByItem.get(`${type}:${id}`) ?? new Set(),
-    updatedAt: updatedAt ?? '',
+    tagIds: tagsByItem.get(`${type}:${row.id}`) ?? new Set(),
+    updatedAt: row.updated_at ?? '',
+    createdAt: row.created_at ?? row.updated_at ?? '',
     ...extra,
   })
   const bucketName = new Map(data.buckets.map((b) => [b.id, b.name]))
+  const checkable = new Set(data.buckets.filter((b) => b.checkable).map((b) => b.id))
   return [
-    ...data.tasks.filter((t) => !t.deleted_at).map((t) => doc('task', t.id, t.title, plainText(t.notes ?? ''), t.updated_at, { date: t.due_date })),
-    ...data.vaultItems
-      .filter((v) => !v.deleted_at)
-      .map((v) => doc('vault_item', v.id, v.title, [plainText(v.notes ?? ''), v.link].filter(Boolean).join('\n'), v.updated_at, { bucketId: v.bucket_id, context: bucketName.get(v.bucket_id) })),
+    ...data.tasks
+      .filter((t) => !t.deleted_at)
+      .map((t) => doc('task', t, t.title, plainText(t.notes ?? ''), { date: t.due_date, status: t.status, important: (t.priority ?? 1) >= HIGH })),
+    ...data.vaultItems.filter((v) => !v.deleted_at).map((v) =>
+      doc('vault_item', v, v.title, [plainText(v.notes ?? ''), v.link].filter(Boolean).join('\n'), {
+        bucketId: v.bucket_id,
+        context: bucketName.get(v.bucket_id),
+        important: !!v.important,
+        checkable: checkable.has(v.bucket_id),
+        checked: !!v.checked,
+        rating: v.rating ?? null,
+      }),
+    ),
     ...data.journal
       // A locked journal's writing isn't searched until this device unlocks it (SPEC §5 Locking my journal), but an
       // Important day is still listed by its date, though no words find it (its date isn't something I wrote).
       .map((j) => ({ j, words: [readable(j.body), readable(j.tomorrow)].map(plainText).filter(Boolean).join('\n') }))
       .filter(({ j, words }) => !j.deleted_at && (words || j.important))
-      .map(({ j, words }) => doc('journal_entry', j.id, j.date, words, j.updated_at, { date: j.date, important: !!j.important, ...(words ? {} : { haystack: '' }) })),
-    ...data.quests.filter((q) => !q.deleted_at).map((q) => doc('quest', q.id, q.title, plainText(q.details ?? ''), q.updated_at)),
-    ...data.events.filter((e) => shownToMe(e, data.invites, data.me)).map((e) => doc('event', e.id, e.title, plainText(e.notes ?? ''), e.updated_at, { date: e.start_date })),
-    ...data.habits.filter((h) => !h.deleted_at).map((h) => doc('habit', h.id, h.title, '', h.updated_at)),
-    ...data.routines.filter((r) => !r.deleted_at).map((r) => doc('routine', r.id, r.title, '', r.updated_at)),
+      .map(({ j, words }) => doc('journal_entry', j, j.date, words, { date: j.date, important: !!j.important, ...(words ? {} : { haystack: '' }) })),
+    ...data.quests.filter((q) => !q.deleted_at).map((q) => doc('quest', q, q.title, plainText(q.details ?? ''))),
+    ...data.events.filter((e) => shownToMe(e, data.invites, data.me)).map((e) => doc('event', e, e.title, plainText(e.notes ?? ''), { date: e.start_date })),
+    ...data.habits.filter((h) => !h.deleted_at).map((h) => doc('habit', h, h.title, '', { important: !!h.is_priority })),
+    ...data.routines.filter((r) => !r.deleted_at).map((r) => doc('routine', r, r.title, '')),
   ]
 }
 
+// ---------- Filters (SPEC §5 Global search and tags, Filters) ----------
+
+/** What the Filters panel narrows to. Nothing chosen is `emptyFilters()`. */
+export interface SearchFilters {
+  /** One type, or every type. */
+  type: SearchType | 'all'
+  important: boolean
+  tagIds: string[]
+  /** The Vault only. */
+  bucketIds: string[]
+  /** Tasks only: open or done (cancelled tasks show only with neither). */
+  taskState: 'open' | 'done' | null
+  /** The Vault only. */
+  notChecked: boolean
+  rated: boolean
+}
+
+export const emptyFilters = (): SearchFilters => ({ type: 'all', important: false, tagIds: [], bucketIds: [], taskState: null, notChecked: false, rated: false })
+
+/** How many filters are on, for the Filters button ("Filters, 2 on"). */
+export function filterCount(f: SearchFilters): number {
+  return Number(f.type !== 'all') + Number(f.important) + f.tagIds.length + f.bucketIds.length + Number(!!f.taskState) + Number(f.notChecked) + Number(f.rated)
+}
+
+/** A type's own filters apply only while that type (or every type) is shown. */
+function passes(d: SearchDoc, f: SearchFilters): boolean {
+  if (f.type !== 'all' && d.type !== f.type) return false
+  if (f.important && !d.important) return false
+  if (!f.tagIds.every((t) => d.tagIds.has(t))) return false
+  if (f.bucketIds.length && !(d.type === 'vault_item' && f.bucketIds.includes(d.bucketId ?? ''))) return false
+  if (f.taskState && !(d.type === 'task' && d.status === f.taskState)) return false
+  if (f.notChecked && !(d.type === 'vault_item' && !(d.checkable && d.checked))) return false
+  if (f.rated && !(d.type === 'vault_item' && d.rating)) return false
+  return true
+}
+
 /**
- * Items matching every word typed (anywhere in the text) and carrying every chosen tag; with `importantOnly`, only
- * journal days marked Important (SPEC §5 Global search and tags). Title matches come first, then the most recently
- * changed; Important days with no words are newest day first. With no words and no filter, nothing is listed.
+ * Items matching every word typed (anywhere in the text) and every filter on (SPEC §5 Global search and tags). In
+ * each type, Important items come first, then title matches, then the most recently changed (journal days by their
+ * date). With no words and no filter, nothing is listed.
  */
-export function search(docs: SearchDoc[], query: string, tagIds: string[] = [], importantOnly = false): SearchDoc[] {
+export function search(docs: SearchDoc[], query: string, filters: SearchFilters = emptyFilters()): SearchDoc[] {
   const words = fold(query).split(/\s+/).filter(Boolean)
-  if (!words.length && !tagIds.length && !importantOnly) return []
-  const hits = docs.filter(
-    (d) => (!importantOnly || (d.type === 'journal_entry' && d.important)) && words.every((w) => d.haystack.includes(w)) && tagIds.every((t) => d.tagIds.has(t)),
-  )
-  if (importantOnly && !words.length) return hits.sort((a, b) => (b.date ?? '').localeCompare(a.date ?? ''))
+  if (!words.length && !filterCount(filters)) return []
+  const hits = docs.filter((d) => passes(d, filters) && words.every((w) => d.haystack.includes(w)))
   const inTitle = (d: SearchDoc) => (words.length && words.every((w) => fold(d.title).includes(w)) ? 0 : 1)
-  return hits.sort((a, b) => inTitle(a) - inTitle(b) || b.updatedAt.localeCompare(a.updatedAt))
+  const when = (d: SearchDoc) => (d.type === 'journal_entry' ? (d.date ?? '') : d.updatedAt)
+  return hits.sort((a, b) => Number(!!b.important) - Number(!!a.important) || inTitle(a) - inTitle(b) || when(b).localeCompare(when(a)))
+}
+
+/** Under every type, each type shows only its best few, with how many there are (SPEC §5 Short groups). */
+export const SHORT_GROUP = 5
+
+export interface ResultGroup {
+  type: SearchType
+  items: SearchDoc[]
+  total: number
+}
+
+/** Results grouped by type in the usual order; under every type, each group is cut to its best few. */
+export function groupResults(hits: SearchDoc[], type: SearchFilters['type']): ResultGroup[] {
+  return RESULT_ORDER.map((t) => {
+    const all = hits.filter((h) => h.type === t)
+    return { type: t, items: type === 'all' ? all.slice(0, SHORT_GROUP) : all, total: all.length }
+  }).filter((g) => g.total)
+}
+
+/** The newest things I made, for Search before I type (SPEC §5 Before I type): tasks, Vault items, quests and events. */
+export function recentlyAdded(docs: SearchDoc[], count = 5): SearchDoc[] {
+  const kinds = new Set<SearchType>(['task', 'vault_item', 'quest', 'event'])
+  return docs
+    .filter((d) => kinds.has(d.type) && d.createdAt)
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+    .slice(0, count)
+}
+
+// ---------- Suggested filters and #tags in the box (SPEC §5 Global search and tags) ----------
+
+export type FilterSuggestion =
+  | { kind: 'tag'; id: string; name: string; words: string }
+  | { kind: 'bucket'; id: string; name: string; words: string }
+  | { kind: 'type'; id: SearchType; name: string; words: string }
+
+const escapeRe = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+/** Whether `name` appears in the folded query as whole words (between spaces or the ends). */
+function wholeWords(foldedQuery: string, name: string): boolean {
+  const n = fold(name).trim()
+  return !!n && new RegExp(`(^|\\s)${escapeRe(n)}(?=\\s|$)`).test(foldedQuery)
+}
+
+/**
+ * Filters the typed words could be instead (at most 2): one of my tags, buckets or a type, by its whole name in any
+ * case or accent. Tapping one is always my choice; ignoring it keeps searching the words as text.
+ */
+export function suggestFilters(
+  query: string,
+  options: { tags: { id: string; name: string }[]; buckets: { id: string; name: string }[]; typeNames: Record<SearchType, string> },
+  filters: SearchFilters,
+): FilterSuggestion[] {
+  const q = fold(query.replace(/#\S*/g, ' '))
+  if (!q.trim()) return []
+  const out: FilterSuggestion[] = []
+  for (const t of options.tags) if (!filters.tagIds.includes(t.id) && wholeWords(q, t.name)) out.push({ kind: 'tag', id: t.id, name: t.name, words: t.name })
+  for (const b of options.buckets) if (!filters.bucketIds.includes(b.id) && wholeWords(q, b.name)) out.push({ kind: 'bucket', id: b.id, name: b.name, words: b.name })
+  if (filters.type === 'all') {
+    for (const type of RESULT_ORDER) {
+      const name = options.typeNames[type]
+      // "tasks" or "task", "the vault" or "vault".
+      const forms = [name, name.replace(/s$/i, ''), name.replace(/^the\s+/i, '')]
+      const hit = forms.find((f) => wholeWords(q, f))
+      if (hit) out.push({ kind: 'type', id: type, name, words: hit })
+    }
+  }
+  return out.slice(0, 2)
+}
+
+/** The query with a suggestion's words taken out, once, ignoring case and accents. */
+export function withoutWords(query: string, words: string): string {
+  const target = fold(words).trim()
+  const parts = query.split(/(\s+)/)
+  const folded = parts.map(fold)
+  const size = target.split(/\s+/).length
+  for (let i = 0; i < parts.length; i += 2) {
+    const piece = folded.slice(i, i + size * 2 - 1).join('')
+    if (piece === target) return [...parts.slice(0, i), ...parts.slice(i + size * 2)].join('').replace(/\s+/g, ' ').trim()
+  }
+  return query
+}
+
+/** The `#word` being typed at the end of the box, without the #, or null (for tag suggestions). */
+export function typingTag(query: string): string | null {
+  const m = /(?:^|\s)#([^\s#]*)$/.exec(query)
+  return m ? m[1]! : null
+}
+
+/**
+ * Whole `#name` words already followed by a space become that tag's filter and leave the words (SPEC §5 #tags in the
+ * box). A `#word` that isn't one of my tags stays as words.
+ */
+export function takeHashTags(query: string, tags: { id: string; name: string }[]): { query: string; tagIds: string[] } {
+  const tagIds: string[] = []
+  const rest = query.replace(/(^|\s)#([^\s#]+)(?=\s)/g, (all, lead: string, name: string) => {
+    const tag = tags.find((t) => fold(t.name) === fold(name))
+    if (!tag) return all
+    tagIds.push(tag.id)
+    return lead
+  })
+  return { query: tagIds.length ? rest.replace(/\s+/g, ' ').trimStart() : query, tagIds }
 }
 
 /** A short piece of the text around the first word found, for showing under a result. */

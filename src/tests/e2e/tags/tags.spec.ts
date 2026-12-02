@@ -59,7 +59,7 @@ test.describe('Spec §5 Tags page', () => {
     await open(page)
     await row(page, 'chores').getByRole('button', { name: /^Show everything tagged #chores/ }).click()
     const search = page.getByRole('dialog', { name: msg.nav.search })
-    await expect(search.getByRole('button', { name: '#chores' })).toHaveAttribute('aria-pressed', 'true')
+    await expect(search.getByRole('button', { name: msg.search.removeFilter('#chores') })).toBeVisible()
     await expect(search.getByTestId('search-result')).toHaveCount(2)
     await expect(search.getByTestId('search-result')).toContainText(['Sweep', 'Water plants'])
   })

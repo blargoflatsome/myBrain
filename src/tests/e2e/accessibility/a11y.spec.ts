@@ -274,6 +274,9 @@ for (const scheme of ['light', 'dark'] as const) {
       await page.getByRole('button', { name: /Search/ }).first().click()
       await expect(page.getByRole('searchbox')).toBeVisible()
       await page.getByRole('searchbox').fill('a')
+      // The Filters panel, with More filters open (SPEC §5 Global search and tags, Filters).
+      await page.getByTestId('search-filters').click()
+      await page.getByTestId('search-more-filters').click()
       await scan(page, 'Search')
     })
 

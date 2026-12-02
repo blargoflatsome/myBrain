@@ -1,0 +1,32 @@
+<template>
+  <button type="button" class="flex flex-col items-start gap-0.5 rounded-xl px-3 py-2 text-left hover:bg-surface" data-testid="search-result" @click="emit('open')">
+    <span class="flex w-full items-baseline justify-between gap-2">
+      <span class="min-w-0 font-medium [overflow-wrap:anywhere]">
+        <AppIcon v-if="doc.important" name="star" filled class="mr-1 text-star" />{{ title }}
+      </span>
+      <span class="shrink-0 text-xs text-muted">{{ context }}</span>
+    </span>
+    <span v-if="piece" class="line-clamp-2 text-sm text-muted [overflow-wrap:anywhere]">{{ piece }}</span>
+  </button>
+</template>
+
+<script setup lang="ts">
+// SPEC §5 Global search and tags: one result: its title (a star when it's Important), where it lives or its day, and
+// the words around what I typed.
+import { computed } from 'vue'
+import AppIcon from '@/components/AppIcon.vue'
+import { snippet, type SearchDoc } from '@/search/search'
+import { dayLabel, shortDayWithYear } from '@/ui/dates'
+
+const props = defineProps<{ doc: SearchDoc; query: string }>()
+const emit = defineEmits<{ open: [] }>()
+
+const title = computed(() => (props.doc.type === 'journal_entry' ? shortDayWithYear(props.doc.title) : props.doc.title))
+const context = computed(() => {
+  const d = props.doc
+  if (d.type === 'vault_item') return d.context ?? ''
+  if ((d.type === 'task' || d.type === 'event') && d.date) return dayLabel(d.date)
+  return ''
+})
+const piece = computed(() => snippet(props.doc, props.query))
+</script>

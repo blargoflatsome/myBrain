@@ -12,7 +12,7 @@
           <button
             type="button"
             class="flex min-h-11 min-w-0 flex-1 flex-col items-start gap-0.5 text-left"
-            @click="search.open(u.tag.id)"
+            @click="search.open({ tagIds: [u.tag.id] })"
           >
             <span class="sr-only">{{ m.showItems }}</span>
             <span class="max-w-full font-medium break-words" data-testid="tag-name">#{{ u.tag.name }}</span>
