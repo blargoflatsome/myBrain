@@ -31,7 +31,7 @@ import { useRows } from '@/sync/useRows'
 import { useVisibleBuckets } from '@/vault/useVisibleBuckets'
 import { resurfaceQueue } from '@/vault/resurface'
 import { useBrainStore } from '@/stores/brain'
-import { useNow } from '@/composables/useNow'
+import { zonedTime } from '@/time/days'
 import { useToday } from '@/composables/useToday'
 import { useUndoInPlace } from '@/composables/useUndoInPlace'
 import UndoLine from '@/components/UndoLine.vue'
@@ -46,9 +46,9 @@ const m = messages.dashboard.fromVault
 const brain = useBrainStore()
 const items = useRows('vault_items')
 const buckets = useVisibleBuckets()
-const now = useNow()
-const { today } = useToday()
-const queue = computed(() => resurfaceQueue(items.value, buckets.value, now.value))
+const { today, timeZone } = useToday()
+// Worked out from the start of today, so the day's item stays put all day (and matches on my other devices).
+const queue = computed(() => resurfaceQueue(items.value, buckets.value, new Date(zonedTime(today.value, '00:00', timeZone.value))))
 
 // Show another and "done for today" are remembered on this device for the day, like Up next's Something else.
 const KEY = 'my-brain:from-vault'

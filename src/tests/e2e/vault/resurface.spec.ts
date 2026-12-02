@@ -39,6 +39,26 @@ test('From the Vault brings back one old item: Keep holds it off and says anothe
   await expect(card.getByTestId('from-vault-tomorrow')).toBeVisible() // remembered for the day on this device
 })
 
+test('long typed text in From the Vault and the Tidy up card fits at 320 px with no sideways scroll', async ({ page }) => {
+  const LONG = 'Remember to call the insurance company about the claim from the car accident last spring before Friday'
+  const LINK = 'https://example.com/a/really/long/link/that/someone/pasted/without/any/spaces/in/it/at/all?with=query&and=more'
+  server.seed('vault_items', [{ id: 'v0', bucket_id: 'bucket-1', title: LINK, notes: `<p>${LONG} ${LONG}</p>`, created_at: '2026-01-01T00:00:00Z' }])
+  await page.setViewportSize({ width: 320, height: 640 })
+  const noSideways = async () => expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0)
+  await open(page, '/')
+  await expect(page.getByTestId('from-vault-title')).toHaveText(LINK)
+  await noSideways()
+  await page.goto('/orphans')
+  await page.getByTestId('tidy-start').click()
+  // Seeded last, it's the newest of the old items, so it comes third.
+  for (const title of ['Try the ramen place', 'Learn to juggle']) {
+    await expect(page.getByTestId('tidy-title')).toHaveText(title)
+    await page.getByTestId('tidy-keep').click()
+  }
+  await expect(page.getByTestId('tidy-title')).toHaveText(LINK)
+  await noSideways()
+})
+
 test('Tidy up the Vault on Orphans goes through old items one at a time with Keep, Toss and Edit (SPEC §5 Tidy up the Vault)', async ({ page }) => {
   await open(page, '/orphans')
   await page.getByRole('button', { name: msg.inbox.tidy.start(2) }).click()
