@@ -37,8 +37,8 @@
       </button>
       <template v-if="stepsOpen">
         <ul class="flex flex-col">
-          <li v-for="(st, i) in steps" :key="i" class="flex items-center gap-2" data-testid="task-step">
-            <CheckCircle :on="st.done" role="checkbox" :label="m.steps.step(st.text)" @click="emit('steps', setStepDone(task.notes ?? '', i, !st.done))" />
+          <li v-for="st in steps" :key="st.index" class="flex items-center gap-2" data-testid="task-step">
+            <CheckCircle :on="st.done" role="checkbox" :label="m.steps.step(st.text)" @click="emit('steps', setStepDone(task.notes ?? '', st.index, !st.done))" />
             <span class="min-w-0 text-sm [overflow-wrap:anywhere]" :class="st.done ? 'text-muted line-through' : ''">{{ st.text }}</span>
           </li>
         </ul>

@@ -5,6 +5,8 @@ import { plainText } from '@/journal/body'
 export interface Step {
   text: string
   done: boolean
+  /** Its place among the notes' checklist items, for ticking it. */
+  index: number
 }
 
 const ITEM = 'li[data-type="taskItem"]'
@@ -21,10 +23,12 @@ function ownText(item: Element): string {
   return plainText(copy.innerHTML).replace(/\s+/g, ' ').trim()
 }
 
-/** Every checklist item in the notes, nested ones too, in reading order. */
+/** Every checklist item with words in it, nested ones too, in reading order (an empty line isn't a step). */
 export function stepsIn(notes: string | null | undefined): Step[] {
   if (!notes || !notes.includes('taskItem')) return []
-  return [...parse(notes).querySelectorAll(ITEM)].map((item) => ({ text: ownText(item), done: item.getAttribute('data-checked') === 'true' }))
+  return [...parse(notes).querySelectorAll(ITEM)]
+    .map((item, index) => ({ text: ownText(item), done: item.getAttribute('data-checked') === 'true', index }))
+    .filter((st) => st.text)
 }
 
 /** How many steps are done, out of how many; null when the task has none. */
@@ -33,7 +37,7 @@ export function stepCount(notes: string | null | undefined): { done: number; tot
   return steps.length ? { done: steps.filter((s) => s.done).length, total: steps.length } : null
 }
 
-/** The notes with one step (by its place in stepsIn) ticked or unticked. */
+/** The notes with one step (by its `index`) ticked or unticked. */
 export function setStepDone(notes: string, index: number, done: boolean): string {
   const body = parse(notes)
   const item = body.querySelectorAll(ITEM)[index]
@@ -80,5 +84,5 @@ export function addStep(notes: string | null | undefined, text: string): string 
 
 /** The steps not done yet, for Break it down: each becomes a routine step. */
 export function openSteps(notes: string | null | undefined): string[] {
-  return stepsIn(notes).filter((s) => !s.done && s.text).map((s) => s.text)
+  return stepsIn(notes).filter((s) => !s.done).map((s) => s.text)
 }

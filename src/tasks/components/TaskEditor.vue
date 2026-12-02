@@ -74,7 +74,8 @@ watch(
 )
 
 // The routine Break it down made from this task, if there is one.
-const routines = useRows('routines')
+// Read only while a task is open (CODING_STANDARDS §10).
+const routines = useRows((db) => (props.task ? db.routines.toArray() : Promise.resolve([])), [() => props.task?.id])
 const routine = computed(() => (props.task ? (routines.value.find((r) => r.task_id === props.task!.id) ?? null) : null))
 const router = useRouter()
 /** Save what's here, then make a routine from the task's open steps (SPEC §5 Tasks, Break it down). */

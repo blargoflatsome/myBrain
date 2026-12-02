@@ -151,7 +151,7 @@ export const messages = {
     steps: {
       count: (done: number, total: number) => `${done} of ${total} steps`,
       showFor: (title: string) => `Steps for ${title}`,
-      step: (text: string) => `Step: ${text || 'empty'}`,
+      step: (text: string) => `Step: ${text}`,
       add: 'Add a step',
       addSteps: 'Add steps',
     },

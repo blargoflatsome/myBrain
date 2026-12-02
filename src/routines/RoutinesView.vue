@@ -77,7 +77,7 @@
 <script setup lang="ts">
 import { useOpenLinked } from '@/router/links'
 // SPEC §5 Routines: the list of routines, today's progress, and completion stats.
-import { useRows } from '@/sync/useRows'
+import { readRows, useRows } from '@/sync/useRows'
 import { computed, ref, watch } from 'vue'
 import { RouterLink } from 'vue-router'
 import RoutineEditor from '@/routines/components/RoutineEditor.vue'
@@ -152,13 +152,19 @@ const router = useRouter()
 const tasks = useRows('tasks')
 const taskOf = (r: RoutineRow): TaskRow | null => (r.task_id ? (tasks.value.find((t) => t.id === r.task_id) ?? null) : null)
 // A run-anytime routine with the task's title, its steps from the task's open steps; nothing is made until Save.
+// A task that already has its routine opens that one rather than a second: looked up on the device itself, since the
+// routines list on screen may not have loaded yet.
+let opening = false
 watch(
   [() => route.query.breakdown, () => tasks.value.length],
-  ([id]) => {
-    if (typeof id !== 'string' || editing.value) return
+  async ([id]) => {
+    if (typeof id !== 'string' || editing.value || opening) return
     const task = tasks.value.find((t) => t.id === id)
     if (!task) return
-    const existing = routines.value.find((r) => r.task_id === id)
+    opening = true
+    const existing = (await readRows('routines')).find((r) => r.task_id === id)
+    opening = false
+    if (route.query.breakdown !== id || editing.value) return
     if (existing) return edit(existing)
     const routine = { ...brain.newRoutine(), title: task.title, task_id: task.id }
     draftSteps.value = openSteps(task.notes).map((title, position) => ({ id: crypto.randomUUID(), routine_id: routine.id, position, title, start_date: routine.start_date, deleted_at: null }))
