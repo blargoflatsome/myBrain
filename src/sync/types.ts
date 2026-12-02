@@ -119,6 +119,8 @@ export interface VaultItemRow extends BaseRow {
   checked?: boolean
   /** Who added it (SPEC §5 Shared Vaults); user_id is always the bucket's owner. Set by the server. */
   added_by?: string | null
+  /** Marked with the Important star: first in its bucket, found with Search's Important filter (SPEC §5 The Vault). */
+  important?: boolean
 }
 
 /** A bucket shared with a connection (SPEC §5 Shared Vaults). user_id is the owner; changed only by server functions. */

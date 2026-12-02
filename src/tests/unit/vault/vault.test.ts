@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { VaultBucketRow, VaultItemRow } from '@/sync/types'
-import { checkedItems, clampRating, itemsInBucket, linkLabel, linkTarget } from '@/vault/rules'
+import { bucketSorts, checkedItems, clampRating, findInBucket, itemsInBucket, linkLabel, linkTarget } from '@/vault/rules'
 
 describe('Spec §5 The Vault', () => {
   const list: VaultBucketRow = { id: 'b1', name: 'Shopping list', position: 0, checkable: true, deleted_at: null }
@@ -12,6 +12,32 @@ describe('Spec §5 The Vault', () => {
     expect(itemsInBucket(items, list).map((i) => i.id)).toEqual(['i2', 'i3', 'i1'])
     expect(checkedItems(items, list).map((i) => i.id)).toEqual(['i1'])
     expect(checkedItems(items, reviews)).toEqual([])
+  })
+
+  describe('Sort and find in a bucket', () => {
+    const items = [
+      item('i1', { title: 'Zebra cafe', rating: 2, checked: true }),
+      item('i2', { title: 'apple pie', important: true }),
+      item('i3', { title: 'Mango', rating: 5 }),
+      item('i4', { title: 'banana', notes: '<p>From the <b>Café</b> on Main</p>' }),
+    ]
+    it.each([
+      ['oldest', ['i2', 'i3', 'i4', 'i1']],
+      ['newest', ['i2', 'i4', 'i3', 'i1']],
+      ['az', ['i2', 'i4', 'i3', 'i1']],
+      ['rated', ['i2', 'i3', 'i4', 'i1']],
+    ] as const)('%s keeps Important items first and checked items last', (sort, ids) => {
+      expect(itemsInBucket(items, list, sort).map((i) => i.id)).toEqual(ids)
+    })
+    it('Best rated is offered only once an item has a rating', () => {
+      expect(bucketSorts(items)).toContain('rated')
+      expect(bucketSorts([item('i9')])).not.toContain('rated')
+    })
+    it('Find matches every word in the title or notes, any case or accent', () => {
+      expect(findInBucket(items, 'CAFE').map((i) => i.id)).toEqual(['i1', 'i4'])
+      expect(findInBucket(items, 'cafe main').map((i) => i.id)).toEqual(['i4'])
+      expect(findInBucket(items, '  ')).toHaveLength(4)
+    })
   })
 
   it('a web address opens as is; anything else opens in maps', () => {

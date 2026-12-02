@@ -8,10 +8,10 @@
     <section class="flex flex-col gap-4 rounded-2xl border border-line p-4" data-testid="journal-today">
       <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
         <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <JournalImportant :key="today" class="-ml-2" :date="today" :entry="todayEntry" @busy="track(today, 'important', $event)" />
           <h2 class="text-lg font-semibold">{{ m.today }} · {{ shortDay(today) }}</h2>
           <SaveStatus :busy="isBusy(today)" :has-saved="!!todayEntry" />
         </div>
-        <JournalImportant :key="today" :date="today" :entry="todayEntry" @busy="track(today, 'important', $event)" />
       </div>
       <JournalStatsCard v-if="todayStats" :stats="todayStats" />
       <JournalBetter :key="today" :date="today" :entry="todayEntry" @busy="track(today, 'better', $event)" />
@@ -49,11 +49,11 @@
       >
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <JournalImportant class="-ml-2" :date="e.date" :entry="e" @busy="track(e.date, 'important', $event)" />
             <h3 class="font-semibold">{{ shortDay(e.date) }}</h3>
             <SaveStatus v-if="editingDate === e.date" :busy="isBusy(e.date)" :has-saved="true" />
           </div>
           <div class="flex flex-wrap items-center gap-2">
-            <JournalImportant :date="e.date" :entry="e" @busy="track(e.date, 'important', $event)" />
             <!-- SPEC §2 Rows look alike: journal days are the exception, with an Edit button. -->
             <button v-if="editingDate !== e.date && !locked" type="button" :class="rowAction" :aria-label="m.editLabel(shortDay(e.date))" data-testid="journal-edit" @click="editingDate = e.date">
               <AppIcon name="pencil" />{{ m.edit }}

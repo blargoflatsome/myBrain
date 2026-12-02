@@ -1,9 +1,11 @@
 <template>
   <div class="flex flex-col gap-1">
-    <label :class="fieldLabel">
-      <span class="pb-2">{{ label }}</span>
-      <input v-field-error="error" :value="modelValue" maxlength="500" required :class="field" @input="emit('update:modelValue', ($event.target as HTMLInputElement).value)">
-    </label>
+    <label :for="id" class="pb-2 text-sm text-muted">{{ label }}</label>
+    <div class="flex items-center gap-2">
+      <!-- Anything that belongs at the title's left, like the Important star (SPEC §2). -->
+      <slot />
+      <input :id="id" v-field-error="error" :value="modelValue" maxlength="500" required :class="field" @input="emit('update:modelValue', ($event.target as HTMLInputElement).value)">
+    </div>
     <FieldError :of="error" />
   </div>
 </template>
@@ -13,8 +15,10 @@
 // `error` (SPEC §5 Forms, When a save is refused).
 import FieldError from '@/components/FieldError.vue'
 import { vFieldError, type FieldError as FieldErrorState } from '@/composables/useFieldError'
-import { field, fieldLabel } from '@/ui/styles'
+import { useId } from 'vue'
+import { field } from '@/ui/styles'
 
 defineProps<{ label: string; modelValue: string; error: FieldErrorState }>()
 const emit = defineEmits<{ 'update:modelValue': [value: string] }>()
+const id = useId()
 </script>

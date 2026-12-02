@@ -31,6 +31,11 @@ export const messages = {
     titleNeeded: 'Give it a title so future you knows what it is.',
     nameNeeded: 'Give it a name so future you knows what it is.',
   },
+  /** SPEC §2 The Important star (Vault items, journal days). */
+  important: {
+    label: (what: string) => `Important: ${what}`,
+    hint: 'Important',
+  },
   /** Dev-only sign-in for test accounts (local dev server only). */
   devSignIn: {
     heading: 'Dev sign-in (test accounts)',
@@ -349,8 +354,6 @@ export const messages = {
     no: 'No',
     betterYes: 'Better than yesterday',
     betterNo: 'Not better than yesterday',
-    important: 'Important',
-    importantLabel: (day: string) => `Important: ${day}`,
   },
   /** SPEC §5 Locking my journal. */
   journalLock: {
@@ -1328,6 +1331,11 @@ export const messages = {
     unstar: (name: string) => `Unstar ${name}`,
     starHint: 'Starred buckets show on the Dashboard.',
     defaultBucket: 'Default bucket',
+    /** SPEC §5 The Vault, Sort and find in a bucket. */
+    sort: 'Sort',
+    sorts: { oldest: 'Oldest first', newest: 'Newest first', az: 'A to Z', rated: 'Best rated' },
+    find: 'Find in this bucket',
+    noneFound: 'Nothing in here matches that.',
     bucketEditor: {
       heading: 'Bucket settings',
       name: 'Name',

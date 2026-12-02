@@ -9,7 +9,9 @@
     @delete="deleteNow"
     @close="emit('close')"
   >
-    <TitleField v-model="title" :label="m.itemEditor.title" :error="titleError" />
+    <TitleField v-model="title" :label="m.itemEditor.title" :error="titleError">
+      <ImportantStar v-model:on="important" :of="title || m.itemEditor.heading" />
+    </TitleField>
     <VaultItemFields
       v-model:bucket-id="bucketId"
       v-model:new-bucket-name="newBucketName"
@@ -25,6 +27,7 @@
 // SPEC §5 The Vault: edit an item: title, then the shared Vault item fields (VaultItemFields). Delete asks first.
 import EditorDialog from '@/components/EditorDialog.vue'
 import TitleField from '@/components/TitleField.vue'
+import ImportantStar from '@/components/ImportantStar.vue'
 import { useFieldError } from '@/composables/useFieldError'
 import VaultItemFields from '@/vault/components/VaultItemFields.vue'
 import { useBrainStore } from '@/stores/brain'
@@ -46,6 +49,7 @@ const titleError = useFieldError()
 const notes = ref('')
 const rating = ref<number | null>(null)
 const link = ref('')
+const important = ref(false)
 const bucketId = ref<string | null>(null)
 
 watch(
@@ -58,6 +62,7 @@ watch(
     newBucketName.value = null
     rating.value = i.rating ?? null
     link.value = i.link ?? ''
+    important.value = !!i.important
     bucketId.value = i.bucket_id
   },
 )
@@ -73,6 +78,7 @@ async function save() {
     notes: storedNotes(notes.value),
     rating: clampRating(rating.value),
     link: link.value.trim() || null,
+    important: important.value,
     bucket_id: bucketId.value ?? props.item.bucket_id,
   })
 }

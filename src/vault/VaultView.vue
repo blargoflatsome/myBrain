@@ -52,8 +52,15 @@
       </form>
 
       <p v-if="!bucketItems.length" class="text-muted">{{ m.empty }}</p>
+      <!-- SPEC §5 The Vault, Sort and find in a bucket: remembered per bucket on this device. -->
+      <ChoiceChips v-if="bucketItems.length > 1" :label="m.sort" :options="sortOptions" :model-value="sort" test-id="vault-sort" @update:model-value="setSort" />
+      <label v-if="bucketItems.length >= FIND_IN_BUCKET_FROM" :class="fieldLabel">
+        <span class="pb-2">{{ m.find }}</span>
+        <input v-model="find" type="search" maxlength="200" :class="fieldOnPage" data-testid="vault-find">
+      </label>
+      <p v-if="bucketItems.length && !shownItems.length" class="text-muted" role="status">{{ m.noneFound }}</p>
       <ul class="flex flex-col gap-2">
-        <template v-for="{ key, row: i, line } in undoable.placed(bucketItems, bucket.id)" :key="key">
+        <template v-for="{ key, row: i, line } in undoable.placed(shownItems, bucket.id)" :key="key">
           <UndoLine v-if="line" :line="line" @undo="(el) => undoable.run(line, el)" />
           <li
             v-else-if="i"
@@ -61,6 +68,7 @@
             :class="i.checked ? 'text-muted' : ''"
             data-testid="vault-item"
           >
+            <ImportantStar class="-my-1 -ml-1" :on="!!i.important" :of="i.title" @update:on="(on) => brain.markVaultItemImportant(i.id, on)" />
             <CheckCircle
               v-if="bucket.checkable"
               role="checkbox"
@@ -129,10 +137,13 @@ import VaultItemEditor from '@/vault/components/VaultItemEditor.vue'
 import BucketEditor from '@/vault/components/BucketEditor.vue'
 import DefaultBucketCheck from '@/vault/components/DefaultBucketCheck.vue'
 import { useBrainStore } from '@/stores/brain'
-import { checkedItems, itemsInBucket, linkLabel, linkTarget } from '@/vault/rules'
+import { bucketSorts, checkedItems, findInBucket, FIND_IN_BUCKET_FROM, itemsInBucket, linkLabel, linkTarget, type BucketSort } from '@/vault/rules'
 import { messages } from '@/messages'
 import type { VaultBucketRow, VaultItemRow } from '@/sync/types'
-import { fieldOnPage, primaryButton, smallButton } from '@/ui/styles'
+import { fieldLabel, fieldOnPage, primaryButton, smallButton } from '@/ui/styles'
+import ChoiceChips from '@/components/ChoiceChips.vue'
+import ImportantStar from '@/components/ImportantStar.vue'
+import { readKey, writeKey } from '@/ui/storage'
 import PageHeading from '@/components/PageHeading.vue'
 import RowDelete from '@/components/RowDelete.vue'
 import CheckCircle from '@/components/CheckCircle.vue'
@@ -160,7 +171,30 @@ const items = useRows('vault_items')
 
 const bucketId = computed(() => (typeof route.query.bucket === 'string' ? route.query.bucket : null))
 const bucket = computed(() => buckets.value.find((b) => b.id === bucketId.value) ?? null)
-const bucketItems = computed(() => (bucket.value ? itemsInBucket(items.value, bucket.value) : []))
+const sortKey = (id: string) => `my-brain:vault-sort:${id}`
+const sort = ref<BucketSort>('oldest')
+const find = ref('')
+watch(
+  bucketId,
+  (id) => {
+    const saved = id ? readKey(sortKey(id)) : null
+    sort.value = saved === 'newest' || saved === 'az' || saved === 'rated' ? saved : 'oldest'
+    find.value = ''
+  },
+  { immediate: true },
+)
+function setSort(s: BucketSort) {
+  sort.value = s
+  if (bucketId.value) writeKey(sortKey(bucketId.value), s === 'oldest' ? null : s)
+}
+const sortOptions = computed(() => bucketSorts(bucketItems.value).map((value) => ({ value, label: m.sorts[value] })))
+const bucketItems = computed(() => {
+  if (!bucket.value) return []
+  // Best rated left over from when an item had a rating falls back to the usual order.
+  const usable = sort.value !== 'rated' || items.value.some((i) => i.bucket_id === bucket.value!.id && i.rating)
+  return itemsInBucket(items.value, bucket.value, usable ? sort.value : 'oldest')
+})
+const shownItems = computed(() => (bucketItems.value.length >= FIND_IN_BUCKET_FROM ? findInBucket(bucketItems.value, find.value) : bucketItems.value))
 const checked = computed(() => (bucket.value ? checkedItems(items.value, bucket.value) : []))
 const countIn = (b: VaultBucketRow) => items.value.filter((i) => i.bucket_id === b.id).length
 
@@ -242,7 +276,7 @@ async function saveItem(i: VaultItemRow) {
 }
 // One item, or the checked ones, go straight away with Undo in place (SPEC §2); each bucket keeps its own lines.
 const undoable = useUndoInPlace()
-const placeOf = (i: VaultItemRow) => ({ row: { id: i.id, in: bucketItems.value }, list: bucket.value?.id })
+const placeOf = (i: VaultItemRow) => ({ row: { id: i.id, in: shownItems.value }, list: bucket.value?.id })
 async function deleteItem(i: VaultItemRow) {
   const place = placeOf(i)
   const putBack = await brain.deleteVaultItem(i.id)

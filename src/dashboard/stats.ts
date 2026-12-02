@@ -45,7 +45,7 @@ export function daysSinceWorstDay(entries: JournalEntryRow[], today: string): nu
   return count
 }
 
-/** Starred Vault buckets, in bucket order, each with its 3 newest items (SPEC §5 The Vault). */
+/** Starred Vault buckets, in bucket order, each with its 3 newest items, Important ones first (SPEC §5 Dashboard). */
 export function favoriteBuckets(buckets: VaultBucketRow[], items: VaultItemRow[]) {
   return live(buckets)
     .filter((b) => b.starred)
@@ -54,7 +54,7 @@ export function favoriteBuckets(buckets: VaultBucketRow[], items: VaultItemRow[]
       bucket,
       newest: live(items)
         .filter((i) => i.bucket_id === bucket.id)
-        .sort((a, b) => (b.created_at ?? '').localeCompare(a.created_at ?? ''))
+        .sort((a, b) => Number(!!b.important) - Number(!!a.important) || (b.created_at ?? '').localeCompare(a.created_at ?? ''))
         .slice(0, 3),
     }))
 }

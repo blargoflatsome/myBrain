@@ -29,8 +29,12 @@
           :placeholder="m.placeholder"
           :class="[fieldOnPage, 'resize-none py-3 pr-28 text-lg']"
         />
-        <!-- eslint-disable-next-line vue/no-restricted-html-elements -->
-        <input v-else id="capture-title" ref="titleBox" v-model="title" maxlength="500" :class="[fieldOnPage, 'pr-28 text-lg']">
+        <div v-else class="flex items-center gap-2">
+          <!-- The Vault: the Important star at the title's left, as in the item editor (SPEC §5 The Vault). -->
+          <ImportantStar v-if="type === 'vault'" v-model:on="important" :of="title || m.destinations.vault" />
+          <!-- eslint-disable-next-line vue/no-restricted-html-elements -->
+          <input id="capture-title" ref="titleBox" v-model="title" maxlength="500" :class="[fieldOnPage, 'pr-28 text-lg']">
+        </div>
         <button
           v-if="speech.supported"
           type="button"
@@ -116,6 +120,7 @@ import QuestFields from '@/quests/components/QuestFields.vue'
 import TaskFields from '@/tasks/components/TaskFields.vue'
 import { checkedReminder } from '@/tasks/actions'
 import VaultItemFields from '@/vault/components/VaultItemFields.vue'
+import ImportantStar from '@/components/ImportantStar.vue'
 import { deviceTimeZone, todayIn } from '@/time/days'
 import { storedNotes } from '@/journal/body'
 import { useCaptureDraft } from '@/capture/useCaptureDraft'
@@ -142,7 +147,7 @@ const pm = messages.postIts
 
 const draft = useCaptureDraft(deviceTimeZone())
 const {
-  type, title, notes, dueDate, priority, reminderTime, energy, time, bucketId, newBucketName, rating, link, postBody, postColor,
+  type, title, notes, dueDate, priority, reminderTime, energy, time, bucketId, newBucketName, rating, important, link, postBody, postColor,
   habitDays, habitInterval, habitMonthly, habitStart, habitTime, habitTimer, habitPriority, beforeHeard,
 } = draft
 const habitToday = draft.today
@@ -280,6 +285,7 @@ async function save() {
       reminderTime: reminder,
       bucketId: bucketId.value ?? undefined,
       rating: rating.value,
+      important: important.value,
       link: link.value,
       energy: energy.value,
       time: time.value,

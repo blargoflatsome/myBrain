@@ -47,7 +47,7 @@ export function captureActions({ ready }: ActionContext, adds: CaptureAdds) {
       }
       case 'vault': {
         if (!input.bucketId) throw new CaptureError('bucket')
-        const row = await adds.addVaultItem(input.bucketId, { title, notes, rating: input.rating, link: input.link }, now)
+        const row = await adds.addVaultItem(input.bucketId, { title, notes, rating: input.rating, link: input.link, important: input.important }, now)
         return { table: 'vault_items', id: row!.id }
       }
       case 'quest': {

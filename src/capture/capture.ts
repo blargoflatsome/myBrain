@@ -22,6 +22,8 @@ export interface CaptureInput {
   /** Vault only, optional (SPEC §5 Forms: the same form as the item editor). */
   rating?: number | null
   link?: string | null
+  /** Vault only: the Important star (SPEC §5 The Vault). */
+  important?: boolean
   /** Quest only. Default Ugh. */
   energy?: EnergyLevel
   /** Quest only. Default 30 min. */
