@@ -80,6 +80,11 @@ export function taskActions({ ready }: ActionContext) {
     return saved
   }
 
+  /** Change only a task's notes: ticking or adding a step (SPEC §5 Tasks, Steps); no Undo, ticking again undoes it. */
+  async function saveTaskNotes(id: string, notes: string) {
+    await ready().engine.patch('tasks', id, (fresh) => ((fresh.notes ?? '') === notes ? null : { notes }))
+  }
+
   /** Delete a task. Returns its Undo (SPEC §2). */
   const deleteTask = (id: string) => removeWithUndo(ready, 'tasks', [id])
 
@@ -89,5 +94,5 @@ export function taskActions({ ready }: ActionContext) {
     if (task?.status === 'open') await saveTask(toggleDone(task, now))
   }
 
-  return { addTask, saveTask, completeTask, deleteTask }
+  return { addTask, saveTask, saveTaskNotes, completeTask, deleteTask }
 }

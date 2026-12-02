@@ -292,6 +292,8 @@ export interface RoutineRow extends BaseRow {
   /** 0 = Sunday ... 6 = Saturday; null = run anytime (no schedule, no reminder). */
   weekdays: number[] | null
   start_date: string
+  /** The task Break it down made this routine from (SPEC §5 Tasks); the two link to each other. */
+  task_id?: string | null
 }
 
 export interface RoutineStepRow extends BaseRow {

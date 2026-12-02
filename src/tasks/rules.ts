@@ -1,5 +1,5 @@
 // Task rules (SPEC §5 Tasks): which tasks show on a day, carry-over, priority order.
-import type { TaskRow } from '@/sync/types'
+import type { ItemTagRow, TagRow, TaskRow } from '@/sync/types'
 import { daysBetween, todayIn } from '@/time/days'
 
 export const PRIORITIES = [
@@ -68,6 +68,41 @@ export function clearDone(list: TaskRow[], now: Date = new Date()): TaskRow[] {
 export function undatedTasks(tasks: TaskRow[]): TaskRow[] {
   const visible = tasks.filter((t) => !t.deleted_at && t.status !== 'cancelled' && !t.due_date && !(t.status === 'done' && t.cleared_at))
   return [...visible.filter((t) => t.status === 'open').sort(byPriorityThenAge), ...visible.filter((t) => t.status === 'done')]
+}
+
+/** One section of the Undated list grouped by tag (SPEC §5 Tasks, Group Undated by tag); `tag` null is No tag. */
+export interface TagGroup {
+  key: string
+  tag: TagRow | null
+  tasks: TaskRow[]
+}
+
+/** Group by tag shows once Undated has more than this many open tasks (and one of them has a tag). */
+export const GROUP_BY_TAG_FROM = 6
+
+/**
+ * Open tasks in sections by tag, A to Z, with No tag last; a task with two tags is in both. Each section keeps the
+ * list's order (High, Medium, Low, then oldest). Crossed-off tasks aren't grouped.
+ */
+export function groupByTag(tasks: TaskRow[], itemTags: ItemTagRow[], tags: TagRow[]): TagGroup[] {
+  const open = tasks.filter((t) => t.status === 'open')
+  const live = new Map(tags.filter((t) => !t.deleted_at).map((t) => [t.id, t]))
+  const tagsOfTask = new Map<string, TagRow[]>()
+  for (const link of itemTags) {
+    const tag = live.get(link.tag_id)
+    if (link.deleted_at || link.item_type !== 'task' || !tag) continue
+    tagsOfTask.set(link.item_id, [...(tagsOfTask.get(link.item_id) ?? []), tag])
+  }
+  const groups = new Map<string, TagGroup>()
+  for (const task of open) {
+    const mine = tagsOfTask.get(task.id) ?? []
+    for (const tag of mine.length ? mine : [null]) {
+      const key = tag ? tag.id : 'none'
+      if (!groups.has(key)) groups.set(key, { key, tag, tasks: [] })
+      if (!groups.get(key)!.tasks.includes(task)) groups.get(key)!.tasks.push(task)
+    }
+  }
+  return [...groups.values()].sort((a, b) => (!a.tag ? 1 : !b.tag ? -1 : a.tag.name.localeCompare(b.tag.name, undefined, { sensitivity: 'base' })))
 }
 
 /** Completing crosses a task off; tapping again un-crosses it. */

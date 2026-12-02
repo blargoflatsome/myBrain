@@ -21,6 +21,7 @@ export const messages = {
     clearedTasks: (n: number) => (n === 1 ? 'Cleared 1 crossed-off task' : `Cleared ${n} crossed-off tasks`),
     clearedChecked: (n: number) => (n === 1 ? 'Cleared 1 checked item' : `Cleared ${n} checked items`),
     questDone: (title: string) => `Marked "${title}" done`,
+    crossedOff: (title: string) => `Crossed off "${title}"`,
   },
   /** SPEC §5 Forms: the fold-outs that hold optional details. */
   forms: {
@@ -146,6 +147,20 @@ export const messages = {
     priorityLabel: 'Priority',
     priority: { low: 'Low', medium: 'Medium', high: 'High' },
     day: { today: 'Today', tomorrow: 'Tomorrow', yesterday: 'Yesterday', previous: 'Previous day', next: 'Next day' },
+    /** SPEC §5 Tasks: Steps, Break it down, Group Undated by tag. */
+    steps: {
+      count: (done: number, total: number) => `${done} of ${total} steps`,
+      showFor: (title: string) => `Steps for ${title}`,
+      step: (text: string) => `Step: ${text || 'empty'}`,
+      add: 'Add a step',
+      addSteps: 'Add steps',
+    },
+    breakDown: 'Break it down',
+    openRoutine: 'Open routine',
+    routineLine: (title: string) => `Routine: ${title}`,
+    groupByTag: 'Group by tag',
+    noTag: 'No tag',
+    groupHeading: (name: string, n: number) => `${name} (${n})`,
     editor: {
       newHeading: 'New task',
       heading: 'Edit task',
@@ -267,6 +282,11 @@ export const messages = {
     stepStatsHeading: 'Step by step',
     stepStat: (done: number, possible: number, skipped: number) =>
       `${done} of ${possible} done${skipped ? ` · ${skipped} skipped` : ''}`,
+    /** SPEC §5 Tasks, Break it down: a routine made from a task. */
+    fromTask: (title: string) => `From task: ${title}`,
+    openTask: 'Open task',
+    crossOffToo: (title: string) => `Cross off "${title}" too?`,
+    crossItOff: 'Cross it off',
     run: {
       startAgain: 'Start again',
       habitNote: 'A habit: completing it here completes it for today.',

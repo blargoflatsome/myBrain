@@ -38,7 +38,7 @@
         v-model="newTitle" maxlength="500"
         :placeholder="addLabel"
         :aria-label="addLabel"
-        class="min-h-12 flex-1 rounded-xl border border-line bg-surface px-3 text-base text-ink"
+        class="min-h-12 min-w-0 flex-1 rounded-xl border border-line bg-surface px-3 text-base text-ink"
       >
       <button type="submit" :class="primaryButton">{{ m.add }}</button>
     </form>
@@ -70,20 +70,41 @@
     <!-- SPEC §2 Undo in place: Clear crossed-off leaves its Undo where the button was. -->
     <UndoLine v-for="l in undoable.ownLines(listKey)" :key="l.key" :line="l" tag="p" @undo="(el) => undoable.run(l, el)" />
 
+    <!-- SPEC §5 Tasks, Group Undated by tag: sections that fold, remembered on this device. -->
+    <button
+      v-if="canGroup"
+      type="button"
+      :class="[chip(groupOn), 'self-start']"
+      :aria-pressed="groupOn"
+      data-testid="group-by-tag"
+      @click="setGroup(!groupOn)"
+    >
+      <span v-if="groupOn" aria-hidden="true">✓ </span>{{ m.groupByTag }}
+    </button>
+    <template v-if="grouping">
+      <section v-for="g in groups" :key="g.key" class="flex flex-col gap-2" :data-testid="`tag-group-${g.key}`">
+        <h3>
+          <button
+            type="button"
+            class="flex min-h-11 items-center gap-1.5 text-left font-semibold"
+            :aria-expanded="!folded.includes(g.key)"
+            @click="toggleFold(g.key)"
+          >
+            <AppIcon :name="folded.includes(g.key) ? 'chevronDown' : 'chevronUp'" />{{ m.groupHeading(g.tag ? `#${g.tag.name}` : m.noTag, g.tasks.length) }}
+          </button>
+        </h3>
+        <ul v-show="!folded.includes(g.key)" class="flex flex-col gap-2">
+          <template v-for="e in undoable.placed(g.tasks, `${listKey}:${g.key}`)" :key="e.key">
+            <UndoLine v-if="e.line" :line="e.line" @undo="(el) => undoable.run(e.line!, el)" />
+            <TaskItem v-else :task="e.row" :today="today" :routine="routineFor(e.row)" v-on="rowEvents(e.row)" />
+          </template>
+        </ul>
+      </section>
+    </template>
     <ul class="flex flex-col gap-2">
-      <template v-for="e in undoable.placed(shownTasks, listKey)" :key="e.key">
+      <template v-for="e in undoable.placed(grouping ? crossedOff : shownTasks, listKey)" :key="e.key">
         <UndoLine v-if="e.line" :line="e.line" @undo="(el) => undoable.run(e.line!, el)" />
-        <TaskItem
-          v-else
-          :task="e.row"
-          :today="today"
-          @toggle="brain.saveTask(toggleDone(e.row))"
-          @edit="edit(e.row)"
-          @delete="remove(e.row)"
-          @cancel="brain.saveTask(cancelTask(e.row))"
-          @tomorrow="move(e.row, addDays(today, 1))"
-          @undated="move(e.row, null)"
-        />
+        <TaskItem v-else :task="e.row" :today="today" :routine="routineFor(e.row)" v-on="rowEvents(e.row)" />
       </template>
     </ul>
     <template v-if="picking && picked.rest.length">
@@ -100,17 +121,7 @@
       <ul v-show="showRest" id="tasks-rest" class="flex flex-col gap-2">
         <template v-for="e in undoable.placed(picked.rest, `${listKey}:rest`)" :key="e.key">
           <UndoLine v-if="e.line" :line="e.line" @undo="(el) => undoable.run(e.line!, el)" />
-          <TaskItem
-            v-else
-            :task="e.row"
-            :today="today"
-            @toggle="brain.saveTask(toggleDone(e.row))"
-            @edit="edit(e.row)"
-            @delete="remove(e.row)"
-            @cancel="brain.saveTask(cancelTask(e.row))"
-            @tomorrow="move(e.row, addDays(today, 1))"
-            @undated="move(e.row, null)"
-          />
+          <TaskItem v-else :task="e.row" :today="today" :routine="routineFor(e.row)" v-on="rowEvents(e.row)" />
         </template>
       </ul>
     </template>
@@ -132,7 +143,10 @@ import NewButton from '@/components/NewButton.vue'
 import { useBrainStore } from '@/stores/brain'
 import { useToday } from '@/composables/useToday'
 import { addDays, daysBetween } from '@/time/days'
-import { cancelTask, clearDone, clearedForDay, moveTask, pickThree, tasksForDay, toggleDone, undatedTasks } from '@/tasks/rules'
+import { cancelTask, clearDone, clearedForDay, GROUP_BY_TAG_FROM, groupByTag, moveTask, pickThree, tasksForDay, toggleDone, undatedTasks } from '@/tasks/rules'
+import AppIcon from '@/components/AppIcon.vue'
+import { readJson, writeJson } from '@/ui/storage'
+import { useRouter } from 'vue-router'
 import { messages } from '@/messages'
 import type { TaskRow } from '@/sync/types'
 import { shortDay } from '@/ui/dates'
@@ -206,6 +220,8 @@ const undoable = useUndoInPlace()
 const listKey = computed(() => (view.value === 'undated' ? 'undated' : day.value))
 /** Where a task is shown right now, so its Undo line takes its place. */
 function placeOf(t: TaskRow) {
+  const group = grouping.value ? groups.value.find((g) => g.tasks.some((r) => r.id === t.id)) : undefined
+  if (group) return { row: { id: t.id, in: group.tasks }, list: `${listKey.value}:${group.key}` }
   const rest = picking.value && picked.value.rest.some((r) => r.id === t.id)
   return { row: { id: t.id, in: rest ? picked.value.rest : shownTasks.value }, list: rest ? `${listKey.value}:rest` : listKey.value }
 }
@@ -257,6 +273,42 @@ async function move(t: TaskRow, dueDate: string | null) {
   const place = placeOf(t)
   await brain.saveTask(moveTask(t, dueDate))
   undoable.offer(dueDate ? messages.undo.movedTomorrow(t.title) : messages.undo.movedUndated(t.title), () => brain.saveTask(t), place)
+}
+
+// ---------- Steps, Break it down and Group by tag (SPEC §5 Tasks) ----------
+const routines = useRows('routines')
+const routineFor = (t: TaskRow) => routines.value.find((r) => r.task_id === t.id) ?? null
+const router = useRouter()
+/** What a task row's buttons do. */
+function rowEvents(t: TaskRow) {
+  return {
+    toggle: () => brain.saveTask(toggleDone(t)),
+    edit: () => edit(t),
+    delete: () => remove(t),
+    cancel: () => brain.saveTask(cancelTask(t)),
+    tomorrow: () => move(t, addDays(today.value, 1)),
+    undated: () => move(t, null),
+    steps: (notes: string) => brain.saveTaskNotes(t.id, notes),
+    breakdown: () => router.push({ name: 'routines', query: { breakdown: t.id } }),
+  }
+}
+const itemTags = useRows('item_tags')
+const tagRows = useRows('tags')
+const GROUP_KEY = 'my-brain:tasks-group-by-tag'
+const FOLDED_KEY = 'my-brain:tasks-folded-tags'
+const groupOn = ref(readKey(GROUP_KEY) === '1')
+function setGroup(on: boolean) {
+  groupOn.value = on
+  writeKey(GROUP_KEY, on ? '1' : null)
+}
+const groups = computed(() => (view.value === 'undated' ? groupByTag(list.value, itemTags.value, tagRows.value) : []))
+const canGroup = computed(() => view.value === 'undated' && list.value.filter((t) => t.status === 'open').length >= GROUP_BY_TAG_FROM && groups.value.some((g) => g.tag))
+const grouping = computed(() => groupOn.value && canGroup.value)
+const crossedOff = computed(() => list.value.filter((t) => t.status === 'done'))
+const folded = ref<string[]>(readJson<string[]>(FOLDED_KEY) ?? [])
+function toggleFold(key: string) {
+  folded.value = folded.value.includes(key) ? folded.value.filter((k) => k !== key) : [...folded.value, key]
+  writeJson(FOLDED_KEY, folded.value)
 }
 
 async function remove(t: TaskRow) {

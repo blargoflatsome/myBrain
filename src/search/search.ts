@@ -4,6 +4,7 @@ import { plainText } from '@/journal/body'
 import { isEncrypted } from '@/journal/crypto'
 import { shownToMe } from '@/events/rules'
 import { HIGH } from '@/tasks/rules'
+import { stepCount } from '@/tasks/steps'
 
 const readable = (text: string | undefined) => (text && !isEncrypted(text) ? text : '')
 
@@ -35,6 +36,8 @@ export interface SearchDoc {
   checkable?: boolean
   checked?: boolean
   rating?: number | null
+  /** Tasks: how many of its steps are done (SPEC §5 Tasks, Steps). */
+  steps?: { done: number; total: number } | null
   createdAt: string
 }
 
@@ -83,7 +86,7 @@ export function searchDocs(data: SearchData): SearchDoc[] {
   return [
     ...data.tasks
       .filter((t) => !t.deleted_at)
-      .map((t) => doc('task', t, t.title, plainText(t.notes ?? ''), { date: t.due_date, status: t.status, important: t.status === 'open' && (t.priority ?? 1) >= HIGH })),
+      .map((t) => doc('task', t, t.title, plainText(t.notes ?? ''), { date: t.due_date, status: t.status, important: t.status === 'open' && (t.priority ?? 1) >= HIGH, steps: stepCount(t.notes) })),
     ...data.vaultItems.filter((v) => !v.deleted_at).map((v) =>
       doc('vault_item', v, v.title, [plainText(v.notes ?? ''), v.link].filter(Boolean).join('\n'), {
         bucketId: v.bucket_id,

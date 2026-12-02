@@ -6,6 +6,7 @@
       </span>
       <span class="shrink-0 text-xs text-muted">{{ context }}</span>
     </span>
+    <span v-if="doc.steps" class="text-xs text-muted" data-testid="search-result-steps"><AppIcon name="checklist" class="mr-1" />{{ messages.tasks.steps.count(doc.steps.done, doc.steps.total) }}</span>
     <span v-if="piece" class="line-clamp-2 text-sm text-muted [overflow-wrap:anywhere]">{{ piece }}</span>
   </button>
 </template>
