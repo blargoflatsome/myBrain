@@ -230,12 +230,19 @@ const typeOptions = computed(() => [
 ])
 
 const count = computed(() => filterCount(filters))
-const results = computed(() => search(docs.value, query.value, filters))
+const hashMatches = computed(() => {
+  const typed = typingTag(query.value)
+  if (typed === null) return []
+  return tags.value.filter((t) => !filters.tagIds.includes(t.id) && fold(t.name).startsWith(fold(typed))).slice(0, 6)
+})
+// A #tag still being typed is a tag being picked, not words to find (SPEC §5 #tags in the box).
+const words = computed(() => (hashMatches.value.length ? query.value.replace(/#[^\s#]*$/, '') : query.value))
+const results = computed(() => search(docs.value, words.value, filters))
 // One type lists every match a page at a time (SPEC §2 Long lists come in pages); under All, short groups.
 const { page, pageCount, pageItems } = usePagination(results, 20)
 watch([query, () => ({ ...filters })], () => (page.value = 1), { deep: true })
 const groups = computed(() => groupResults(filters.type === 'all' ? results.value : pageItems.value, filters.type))
-const searching = computed(() => !!query.value.trim() || count.value > 0)
+const searching = computed(() => !!words.value.trim() || count.value > 0)
 
 function setType(t: SearchFilters['type']) {
   filters.type = t
@@ -274,11 +281,6 @@ function applySuggestion(sg: FilterSuggestion) {
   } else setType(sg.id)
   box.value?.focus()
 }
-const hashMatches = computed(() => {
-  const typed = typingTag(query.value)
-  if (typed === null) return []
-  return tags.value.filter((t) => !filters.tagIds.includes(t.id) && fold(t.name).startsWith(fold(typed))).slice(0, 6)
-})
 function pickHashTag(id: string) {
   query.value = query.value.replace(/#[^\s#]*$/, '').trimEnd()
   toggleIn('tagIds', id)

@@ -93,7 +93,10 @@ test.describe('Spec §5 Global search and tags', () => {
     await expect(dialog.getByTestId('search-result')).toContainText(['Book café table'])
 
     await dialog.getByRole('button', { name: msg.search.clearFilters }).click()
-    await box.pressSequentially('#food ')
+    await box.pressSequentially('#fo')
+    await expect(dialog.getByTestId('search-tag-suggestions')).toContainText('#food')
+    await expect(dialog.getByRole('status')).toHaveCount(0) // a tag being picked isn't searched as words
+    await box.pressSequentially('od ')
     await expect(box).toHaveValue('')
     await expect(dialog.getByRole('button', { name: msg.search.removeFilter('#food') })).toBeVisible()
   })

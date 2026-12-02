@@ -84,6 +84,7 @@ describe('Spec §5 Global search', () => {
       tasks: [
         { id: 'high', title: 'Pay rent', priority: 3, due_date: null, status: 'open', source: 'manual', updated_at: '2026-11-01', created_at: '2026-11-01', deleted_at: null },
         { id: 'done', title: 'Pay phone', priority: 1, due_date: null, status: 'done', source: 'manual', updated_at: '2026-11-03', created_at: '2026-11-03', deleted_at: null },
+        { id: 'paid', title: 'Paid the tax', priority: 3, due_date: null, status: 'done', source: 'manual', updated_at: '2026-10-01', created_at: '2026-10-01', deleted_at: null },
         { id: 'gone', title: 'Pay gym', priority: 1, due_date: null, status: 'cancelled', source: 'manual', updated_at: '2026-11-04', created_at: '2026-11-04', deleted_at: null },
       ],
       vaultItems: [
@@ -98,11 +99,11 @@ describe('Spec §5 Global search', () => {
     const ids = (filters: Partial<SearchFilters>, words = '') => search(many, words, f(filters)).map((d) => d.id)
 
     it.each([
-      ['Important: High tasks, priority habits and starred Vault items', { important: true }, ['high', 'luigi', 'meds']],
+      ['Important: open High tasks, priority habits and starred Vault items', { important: true }, ['high', 'luigi', 'meds']],
       ['one type', { type: 'vault_item' }, ['luigi', 'thai', 'milk']],
       ['buckets', { type: 'vault_item', bucketIds: ['food'] }, ['luigi', 'thai']],
       ['open tasks', { taskState: 'open' }, ['high']],
-      ['done tasks (cancelled ones only with neither)', { taskState: 'done' }, ['done']],
+      ['done tasks (cancelled ones only with neither)', { taskState: 'done' }, ['done', 'paid']],
       ['not checked off', { type: 'vault_item', notChecked: true }, ['luigi', 'thai']],
       ['rated', { rated: true }, ['luigi']],
     ] as const)('%s', (_name, filters, expected) => {

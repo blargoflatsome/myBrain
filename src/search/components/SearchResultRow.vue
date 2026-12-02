@@ -2,7 +2,7 @@
   <button type="button" class="flex flex-col items-start gap-0.5 rounded-xl px-3 py-2 text-left hover:bg-surface" data-testid="search-result" @click="emit('open')">
     <span class="flex w-full items-baseline justify-between gap-2">
       <span class="min-w-0 font-medium [overflow-wrap:anywhere]">
-        <AppIcon v-if="doc.important" name="star" filled class="mr-1 text-star" />{{ title }}
+        <template v-if="doc.important"><AppIcon name="star" filled class="mr-1 text-star" /><span class="sr-only">{{ messages.important.hint }}: </span></template>{{ title }}
       </span>
       <span class="shrink-0 text-xs text-muted">{{ context }}</span>
     </span>
@@ -15,6 +15,7 @@
 // the words around what I typed.
 import { computed } from 'vue'
 import AppIcon from '@/components/AppIcon.vue'
+import { messages } from '@/messages'
 import { snippet, type SearchDoc } from '@/search/search'
 import { dayLabel, shortDayWithYear } from '@/ui/dates'
 

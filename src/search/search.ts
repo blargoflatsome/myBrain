@@ -25,7 +25,7 @@ export interface SearchDoc {
   bucketId?: string
   context?: string
   /**
-   * Marked as mattering (SPEC §5 Global search and tags, Important): a High task, a priority habit, a starred Vault item
+   * Marked as mattering (SPEC §5 Global search and tags, Important): an open High task, a priority habit, a starred Vault item
    * or a journal day I marked Important.
    */
   important?: boolean
@@ -83,7 +83,7 @@ export function searchDocs(data: SearchData): SearchDoc[] {
   return [
     ...data.tasks
       .filter((t) => !t.deleted_at)
-      .map((t) => doc('task', t, t.title, plainText(t.notes ?? ''), { date: t.due_date, status: t.status, important: (t.priority ?? 1) >= HIGH })),
+      .map((t) => doc('task', t, t.title, plainText(t.notes ?? ''), { date: t.due_date, status: t.status, important: t.status === 'open' && (t.priority ?? 1) >= HIGH })),
     ...data.vaultItems.filter((v) => !v.deleted_at).map((v) =>
       doc('vault_item', v, v.title, [plainText(v.notes ?? ''), v.link].filter(Boolean).join('\n'), {
         bucketId: v.bucket_id,
