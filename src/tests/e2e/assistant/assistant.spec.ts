@@ -1,0 +1,95 @@
+import { expect, test, type Page } from '@playwright/test'
+import { FakeSupabase } from '../support/fakeSupabase'
+import { messages as msg } from '../../../messages'
+
+// SPEC §10 Assistant connector: the consent page Supabase's OAuth server sends me to, and Connected assistants.
+let server: FakeSupabase
+const CALLBACK = 'https://assistant.example/callback'
+
+test.beforeEach(async ({ page }) => {
+  server = new FakeSupabase()
+  await server.install(page)
+  await page.route(`${CALLBACK}**`, (route) => route.fulfill({ contentType: 'text/html', body: '<title>Back at the assistant</title>' }))
+})
+const calls = (name: string) => server.rpcArgs.filter((c) => c.name === name)
+
+/** Supabase's answers for one authorization: its details, and what consenting answers. */
+async function authorization(page: Page, decisions: string[] = []) {
+  await page.route('**/auth/v1/oauth/authorizations/auth-1', (route) =>
+    route.fulfill({ json: { authorization_id: 'auth-1', redirect_uri: CALLBACK, scope: 'email', client: { id: 'claude-client', name: 'Claude', uri: '', logo_uri: '' }, user: { id: 'u', email: 'e' } } }),
+  )
+  await page.route('**/auth/v1/oauth/authorizations/auth-1/consent', (route) => {
+    const action = (route.request().postDataJSON() as { action: string }).action
+    decisions.push(action)
+    return route.fulfill({ json: { redirect_url: action === 'approve' ? `${CALLBACK}?code=abc` : `${CALLBACK}?error=access_denied` } })
+  })
+}
+
+test.describe('SPEC §10 The consent page', () => {
+  test('Allow saves what I chose for the assistant first, then sends me back to it signed in', async ({ page }) => {
+    const decisions: string[] = []
+    await authorization(page, decisions)
+    server.rpcResults.has_assistant_grant = false
+    await page.goto('/oauth/consent?authorization_id=auth-1')
+    await expect(page.getByRole('heading', { name: msg.assistantConsent.heading('Claude') })).toBeVisible()
+    // See my things is always on; Add and change starts on, Delete off.
+    await expect(page.getByTestId('consent-see')).toBeChecked()
+    await expect(page.getByTestId('consent-see')).toBeDisabled()
+    await expect(page.getByTestId('consent-write')).toBeChecked()
+    await expect(page.getByTestId('consent-delete')).not.toBeChecked()
+    await page.getByTestId('consent-delete').check()
+    await page.getByTestId('consent-allow').click()
+    await expect(page).toHaveURL(`${CALLBACK}?code=abc`)
+    expect(calls('save_assistant_grant').map((c) => c.args)).toEqual([{ client: 'claude-client', client_name: 'Claude', can_write: true, can_delete: true }])
+    expect(decisions).toEqual(['approve'])
+    expect(server.rpcProblems).toEqual([])
+  })
+
+  test('Deny tells the assistant no and saves nothing', async ({ page }) => {
+    const decisions: string[] = []
+    await authorization(page, decisions)
+    server.rpcResults.has_assistant_grant = false
+    await page.goto('/oauth/consent?authorization_id=auth-1')
+    await page.getByTestId('consent-deny').click()
+    await expect(page).toHaveURL(`${CALLBACK}?error=access_denied`)
+    expect(calls('save_assistant_grant')).toEqual([])
+    expect(decisions).toEqual(['deny'])
+  })
+
+  test('an assistant I already allowed goes straight through with what I chose before', async ({ page }) => {
+    const decisions: string[] = []
+    await authorization(page, decisions)
+    server.rpcResults.has_assistant_grant = true
+    await page.goto('/oauth/consent?authorization_id=auth-1')
+    await expect(page).toHaveURL(`${CALLBACK}?code=abc`)
+    expect(calls('save_assistant_grant')).toEqual([])
+    expect(decisions).toEqual(['approve'])
+  })
+})
+
+test.describe('SPEC §10 Connected assistants', () => {
+  test('lists what each assistant may do; Disconnect asks first, then ends my choice and its sign-in', async ({ page }) => {
+    const revoked: string[] = []
+    await page.route('**/auth/v1/user/oauth/grants**', (route) => {
+      revoked.push(new URL(route.request().url()).searchParams.get('client_id') ?? '')
+      return route.fulfill({ status: 204, body: '' })
+    })
+    server.rpcResults.my_assistants = [{ client_id: 'claude-client', client_name: 'Claude', can_write: true, can_delete: false, created_at: '2026-11-30T12:00:00Z' }]
+    await page.goto('/account')
+    const row = page.getByTestId('connected-assistant')
+    await expect(row).toContainText('Claude')
+    await expect(row).toContainText(msg.connectedAssistants.canWrite)
+    await expect(row).not.toContainText(msg.connectedAssistants.canDelete)
+
+    await row.getByRole('button', { name: msg.connectedAssistants.disconnectLabel('Claude') }).click()
+    const confirm = page.getByRole('alertdialog')
+    await confirm.getByRole('button', { name: msg.connectedAssistants.keep }).click()
+    expect(calls('disconnect_assistant')).toEqual([])
+
+    await row.getByRole('button', { name: msg.connectedAssistants.disconnectLabel('Claude') }).click()
+    await confirm.getByRole('button', { name: msg.connectedAssistants.confirm }).click()
+    await expect(row).toHaveCount(0)
+    expect(calls('disconnect_assistant').map((c) => c.args)).toEqual([{ client: 'claude-client' }])
+    await expect.poll(() => revoked).toEqual(['claude-client'])
+  })
+})

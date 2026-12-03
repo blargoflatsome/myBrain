@@ -709,8 +709,8 @@ export const messages = {
     data: 'Download or delete your data',
     account: 'Delete your account',
     signOutHint: 'Sign out on this device.',
-    devicesTitle: 'Paired devices',
-    devices: 'Your TV',
+    devicesTitle: 'Devices and assistants',
+    devices: 'Your TV and AI assistants',
   },
   /** SPEC §5 Calendar, my people: the list on the Account page. */
   myPeople: {
@@ -1716,6 +1716,7 @@ export const messages = {
     person: 'Profile',
     'not-found': 'Page not found',
     help: 'Help',
+    'assistant-consent': 'Connect an assistant',
   } as Record<string, string>,
   /** SPEC §8 Link previews: the search listing and the preview shown when a link is shared. */
   seo: {
@@ -1870,6 +1871,44 @@ export const messages = {
     unpaired: (name: string) => `Unpaired ${name}`,
     pageHeading: 'Pair your TV',
     pageHint: 'Check that this is the code on your TV, then pair it.',
+  },
+  /** SPEC §10 Assistant connector: the consent page an assistant sends me to. */
+  assistantConsent: {
+    heading: (name: string) => `Let ${name} into My Brain?`,
+    intro: 'It can sort your brain dumps into My Brain and answer questions about what’s there.',
+    legend: (name: string) => `What ${name} may do`,
+    see: 'See my things',
+    seeAlways: '(always)',
+    write: 'Add and change things',
+    delete: 'Delete things',
+    later: 'You can disconnect it any time on the Account page.',
+    allow: 'Allow',
+    deny: 'Deny',
+    unnamed: 'this assistant',
+    loading: 'Checking with My Brain…',
+    failedHeading: 'This connection didn’t work',
+    noRequest: 'This page opens from your assistant when you connect My Brain. Start again from your assistant.',
+    offline: 'Connecting an assistant needs the internet.',
+    failed: 'That didn’t go through. Start again from your assistant.',
+  },
+  /** SPEC §10 Assistant connector: Connected assistants on the Account page. */
+  connectedAssistants: {
+    heading: 'Connected assistants',
+    hint: 'AI assistants you let into My Brain.',
+    none: 'No assistants connected. Add My Brain to your assistant as a connector to start.',
+    allowed: (day: string) => `Allowed ${day}`,
+    canSee: 'Can see your things',
+    canWrite: 'add and change them',
+    canDelete: 'delete them',
+    disconnect: 'Disconnect',
+    disconnectLabel: (name: string) => `Disconnect ${name}`,
+    confirmHeading: (name: string) => `Disconnect ${name}?`,
+    confirmBody: (name: string) => `${name} won’t reach My Brain any more. To use it again, connect it again from ${name}.`,
+    confirm: 'Disconnect',
+    keep: 'Keep it connected',
+    disconnected: (name: string) => `Disconnected ${name}.`,
+    offline: 'Disconnecting needs the internet.',
+    failed: 'That didn’t go through. Try again in a moment.',
   },
   /** SPEC §9 TV app: the screens on the TV itself. */
   tv: {

@@ -50,6 +50,8 @@ ${LONG_WORD}`, due_date: day, priority: 2, status: 'open', source: 'manual', cre
   // Cheers (SPEC §5 Cheers): a pasted link and a long line as posts, and my own post with its counts.
   server.rpcResults.tv_pair_start = [{ code: 'Q7KM2P', secret: 'secret', expires_at: '2026-11-10T14:10:00Z' }]
   server.rpcResults.tv_pair_poll = [{ status: 'waiting', device_key: null }]
+  // SPEC §10 Connected assistants: an assistant whose name is one unbroken string.
+  server.rpcResults.my_assistants = [{ client_id: 'c-long', client_name: LONG_WORD, can_write: true, can_delete: false, created_at: '2026-11-09T12:00:00Z' }]
   server.rpcResults.cheer_feed = [
     { id: 'c1', kind: 'did_it', body: LONG_WORD, created_at: '2026-11-10T13:00:00Z', mine: false, my_reaction: null, got_this: null, proud: null, strength: null, celebrate: null },
     { id: 'c2', kind: 'did_it', body: LONG_LINE, created_at: '2026-11-10T12:00:00Z', mine: true, my_reaction: null, got_this: 3, proud: 1, strength: 0, celebrate: 2 },
@@ -392,6 +394,18 @@ for (const scheme of ['light', 'dark'] as const) {
       await expect(page.getByTestId('home-create').first()).toBeVisible()
       await scan(page, 'Home page')
       await context.close()
+    })
+
+    test('Assistant consent page, with a long assistant name, also at 320 px (SPEC §10)', async ({ page }) => {
+      await page.route('**/auth/v1/oauth/authorizations/a-long', (route) =>
+        route.fulfill({ json: { authorization_id: 'a-long', redirect_uri: 'https://claude.ai/cb', scope: 'email', client: { id: 'c-new', name: LONG_WORD, uri: '', logo_uri: '' }, user: { id: 'u', email: 'e' } } }),
+      )
+      server.rpcResults.has_assistant_grant = false
+      await page.goto('/oauth/consent?authorization_id=a-long')
+      await expect(page.getByTestId('consent-allow')).toBeVisible()
+      await scan(page, 'Assistant consent')
+      await page.setViewportSize({ width: 320, height: 700 })
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0)
     })
 
     test('Guest answer page', async ({ page }) => {

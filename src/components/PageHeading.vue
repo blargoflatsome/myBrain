@@ -1,7 +1,7 @@
 <template>
   <div class="flex flex-col gap-1">
     <div class="flex flex-wrap items-center justify-between gap-3">
-      <h1 class="text-2xl font-bold break-words">{{ heading }}</h1>
+      <h1 class="min-w-0 text-2xl font-bold break-words">{{ heading }}</h1>
       <slot />
     </div>
     <p v-if="intro" class="text-muted" :data-testid="introTestId">{{ intro }}</p>

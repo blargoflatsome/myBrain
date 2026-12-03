@@ -46,6 +46,8 @@
   X-Robots-Tag: noindex, nofollow
 /pair
   X-Robots-Tag: noindex, nofollow
+/oauth/consent
+  X-Robots-Tag: noindex, nofollow
 # The TV page alone may be framed, by the TV's launcher (a local app file) or the site itself (docs/SPEC.md §9 The
 # launcher). The same policy otherwise; CSP frame-ancestors takes the place of X-Frame-Options.
 /tv/*

@@ -1,4 +1,6 @@
 {
   "files": [],
+  "//": "paths lets Netlify's function bundler (esbuild) resolve @/ in src code the functions import.",
+  "compilerOptions": { "paths": { "@/*": ["./src/*"] } },
   "references": [{ "path": "./tsconfig.app.json" }, { "path": "./tsconfig.node.json" }, { "path": "./tsconfig.sw.json" }]
 }
