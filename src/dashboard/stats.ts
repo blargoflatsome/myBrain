@@ -1,6 +1,6 @@
 // Dashboard stats (SPEC §5 Dashboard): yesterday's summary and leftovers, days since your worst day and favorite buckets.
 // journalStreaks is also used by Trophies.
-import type { JournalEntryRow, JournalStats, TaskRow, VaultBucketRow, VaultItemRow } from '@/sync/types'
+import type { JournalEntryRow, JournalStats, TaskRow, VaultBucketRow } from '@/sync/types'
 import { addDays, daysBetween } from '@/time/days'
 import { live } from '@/sync/live'
 import { wroteIn } from '@/journal/body'
@@ -45,18 +45,11 @@ export function daysSinceWorstDay(entries: JournalEntryRow[], today: string): nu
   return count
 }
 
-/** Starred Vault buckets, in bucket order, each with its 3 newest items, Important ones first (SPEC §5 Dashboard). */
-export function favoriteBuckets(buckets: VaultBucketRow[], items: VaultItemRow[]) {
+/** Starred Vault buckets, A to Z, listed by name only (SPEC §5 Dashboard). */
+export function favoriteBuckets(buckets: VaultBucketRow[]) {
   return live(buckets)
     .filter((b) => b.starred)
     .sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }))
-    .map((bucket) => ({
-      bucket,
-      newest: live(items)
-        .filter((i) => i.bucket_id === bucket.id)
-        .sort((a, b) => Number(!!b.important) - Number(!!a.important) || (b.created_at ?? '').localeCompare(a.created_at ?? ''))
-        .slice(0, 3),
-    }))
 }
 
 // ---------- Yesterday ----------

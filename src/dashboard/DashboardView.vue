@@ -99,19 +99,15 @@
           <!-- Favorite Vault buckets (SPEC §5 The Vault) -->
           <section v-else-if="id === 'favorites' && stats?.favorites.length" :class="card" data-testid="dash-favorites" aria-labelledby="dash-favorites-heading">
             <h2 id="dash-favorites-heading" class="text-lg font-semibold">{{ m.favoritesHeading }}</h2>
-            <div class="grid grid-cols-1 gap-3 @lg:grid-cols-2">
+            <div class="flex flex-col gap-2">
               <RouterLink
-                v-for="f in stats.favorites"
-                :key="f.bucket.id"
-                :to="linkTo({ kind: 'bucket', bucket: f.bucket.id })"
-                class="flex min-w-0 flex-col gap-2 rounded-xl border border-line bg-bg p-4 hover:border-accent"
+                v-for="b in stats.favorites"
+                :key="b.id"
+                :to="linkTo({ kind: 'bucket', bucket: b.id })"
+                class="rounded-xl border border-line px-3 py-2 font-medium [overflow-wrap:anywhere] hover:border-accent hover:bg-surface"
                 data-testid="dash-favorite"
               >
-                <span class="font-semibold"><AppIcon name="star" class="mr-1 text-star" />{{ f.bucket.name }}</span>
-                <ul v-if="f.newest.length" class="flex flex-col gap-1 text-sm">
-                  <li v-for="i in f.newest" :key="i.id" class="truncate">{{ i.title }}</li>
-                </ul>
-                <p v-else class="text-sm text-muted">{{ messages.vault.empty }}</p>
+                {{ b.name }}
               </RouterLink>
             </div>
           </section>
@@ -195,17 +191,14 @@ const now = useNow()
 const stats = useDeviceQuery(
   async (db, me) => {
     const day = await readDayData(db)
-    const { journal, vaultItems } = await readTables(db, {
-      journal: 'journal_entries',
-      vaultItems: 'vault_items',
-    })
+    const { journal } = await readTables(db, { journal: 'journal_entries' })
     // Shared buckets carry my own star (SPEC §5 Shared Vaults).
     const buckets = await loadVisibleBuckets(db, me)
     return {
       yesterday: yesterdaySummary(dayStats(day, addDays(today.value, -1), now.value, timeZone.value)),
       leftovers: yesterdayLeftovers(day.tasks, today.value),
       worstDay: daysSinceWorstDay(journal, today.value),
-      favorites: favoriteBuckets(buckets, vaultItems),
+      favorites: favoriteBuckets(buckets),
     }
   },
   null,

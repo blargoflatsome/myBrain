@@ -119,7 +119,10 @@ test('the Important widget lists High tasks, priority habits and starred things 
   await expect(widget.getByTestId('search-result')).toHaveText([/Pay rent/, /./, /./, /./]) // the task, then 3 of the 4 Vault items
   await expect(widget).not.toContainText('Water plants')
 
+  await expect(widget.getByTestId('dash-important-type')).toHaveCount(0) // folded behind the funnel
+  await widget.getByTestId('dash-important-filter').click()
   await widget.getByTestId('dash-important-type').getByRole('button', { name: msg.search.types.vault_item }).click()
+  await expect(widget.getByTestId('dash-important-filter')).toHaveAccessibleName(msg.dashboard.important.filterOn(msg.search.types.vault_item))
   await expect(widget.getByTestId('search-result')).toHaveCount(4)
   await widget.getByTestId('dash-important-type').getByRole('button', { name: msg.search.all }).click()
   await widget.getByTestId('dash-important-all').click()
