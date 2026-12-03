@@ -81,6 +81,20 @@ test.describe('SPEC §10 The consent page', () => {
 })
 
 test.describe('SPEC §10 Connected assistants', () => {
+  test('Connect Claude gives the connector address and Claude’s client id to copy, open while none is connected', async ({ page, context }) => {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+    server.rpcResults.my_assistants = []
+    await page.goto('/account')
+    const connect = page.getByTestId('connect-claude')
+    await expect(connect).toHaveAttribute('open', '')
+    await expect(connect.getByTestId('connector-address')).toHaveText(new URL('/mcp', page.url()).href)
+    await expect(connect.getByTestId('connector-client-id')).toHaveText('test-claude-client')
+
+    await connect.getByRole('button', { name: msg.connectedAssistants.copyLabel(msg.connectedAssistants.clientIdName) }).click()
+    await expect(connect.getByRole('status')).toHaveText(msg.connectedAssistants.copied(msg.connectedAssistants.clientIdName))
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('test-claude-client')
+  })
+
   test('lists what each assistant may do; Disconnect asks first, then ends my choice and its sign-in', async ({ page }) => {
     const revoked: string[] = []
     await page.route('**/auth/v1/user/oauth/grants**', (route) => {

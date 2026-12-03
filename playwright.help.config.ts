@@ -19,6 +19,8 @@ export default defineConfig({
     command: 'npx vite build && npm run preview',
     url: 'http://localhost:4173',
     reuseExistingServer: false,
+    // SPEC §10: a sample client id, so pictures of the Account page show Connect Claude.
+    env: { VITE_CLAUDE_CLIENT_ID: 'sample-client-id' },
     timeout: 120_000,
   },
 })
