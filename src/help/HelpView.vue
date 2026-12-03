@@ -91,6 +91,7 @@ function jump(id: string) {
   const target = document.getElementById(id)
   if (!target) return
   current.value = id
+  picked = true
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
   target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' })
   target.focus({ preventScroll: true })
@@ -103,24 +104,43 @@ function chooseFromWindow(id: string) {
   jump(id)
 }
 
-// The topic crossing a band near the top of the screen is the one being read. (CSS scroll-target-group would do this
-// on its own, but Safari and Firefox don't have it yet.)
+// The topic crossing a band near the top of the screen is the one being read; at the bottom of the page it's the last
+// one, which may be too short to reach the band. A topic just picked stays marked until I scroll myself, so the jump's
+// own scrolling doesn't mark the topics it passes. (CSS scroll-target-group would do this on its own, but Safari and
+// Firefox don't have it yet.)
 let observer: IntersectionObserver | null = null
+let picked = false
+const atBottom = () => window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4
+function markAtBottom() {
+  if (!picked && atBottom()) current.value = m.topics.at(-1)!.id
+}
+function scrolledMyself() {
+  picked = false
+}
+const myScrolling = ['wheel', 'touchstart', 'keydown'] as const
 const route = useRoute()
 onMounted(async () => {
   observer = new IntersectionObserver(
     (entries) => {
       const seen = entries.filter((e) => e.isIntersecting).at(-1)
+      if (picked) return
       if (seen) current.value = seen.target.id
+      markAtBottom()
     },
     { rootMargin: '-20% 0px -70% 0px' },
   )
   for (const s of sections.value ?? []) observer.observe(s)
+  window.addEventListener('scroll', markAtBottom, { passive: true })
+  for (const e of myScrolling) window.addEventListener(e, scrolledMyself, { passive: true })
   // Opened at a topic (a footer tip's More in Help, SPEC §5 Tips in the footer): go straight to it.
   const id = route.hash.slice(1)
   if (!id) return
   await nextTick()
   jump(decodeURIComponent(id))
 })
-onBeforeUnmount(() => observer?.disconnect())
+onBeforeUnmount(() => {
+  observer?.disconnect()
+  window.removeEventListener('scroll', markAtBottom)
+  for (const e of myScrolling) window.removeEventListener(e, scrolledMyself)
+})
 </script>

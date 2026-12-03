@@ -24,6 +24,17 @@ test.describe('SPEC §5 Help', () => {
     await expect(menu.getByRole('link', { name: topic.title })).toHaveAttribute('aria-current', 'location')
   })
 
+  test('scrolled to the bottom, the side menu marks the last topic, however short', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 1400 })
+    await page.goto('/help')
+    const last = page.getByRole('navigation', { name: msg.help.topicsLabel }).getByRole('link', { name: msg.help.topics.at(-1)!.title })
+    // Scrolled again until it sticks: the page grows as its pictures load.
+    await expect(async () => {
+      await page.mouse.wheel(0, 100_000)
+      await expect(last).toHaveAttribute('aria-current', 'location', { timeout: 500 })
+    }).toPass()
+  })
+
   test('narrow screens: the Topics button stays in view, and its window works by keyboard', { tag: '@phone' }, async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 640 })
     // With reduce motion the jump is instant, so where the topic lands is measured after it lands.
