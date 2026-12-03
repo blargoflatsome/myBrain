@@ -9,7 +9,7 @@
         class="flex size-11 shrink-0 items-center justify-center rounded-xl border"
         :class="filterOpen || shownType !== 'all' ? selected : 'border-line text-ink'"
         :aria-expanded="filterOpen"
-        aria-controls="dash-important-filter"
+        :aria-controls="filterOpen ? 'dash-important-filter' : undefined"
         :aria-label="shownType === 'all' ? m.filter : m.filterOn(messages.search.types[shownType])"
         :title="m.filter"
         data-testid="dash-important-filter"
