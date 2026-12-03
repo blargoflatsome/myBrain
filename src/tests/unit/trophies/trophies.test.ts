@@ -1,6 +1,6 @@
 // SPEC §5 Trophies: what history earns, levels, and comebacks.
 import 'fake-indexeddb/auto'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 import { useBrainStore } from '@/stores/brain'
 import { FakeRemote } from '@/tests/support/fakeRemote'
@@ -116,11 +116,61 @@ describe('SPEC §4 Keeping the database small: trophies stay right', () => {
       await brain.db!.habit_logs.bulkPut(days('2026-11-02', 3).map((d) => done('walk', d)))
       await brain.db!.routines.put(routine('morning', { start_date: '2026-11-07' }))
       await brain.db!.routine_runs.bulkPut(days('2026-11-07', 2).map((d) => ({ id: d, routine_id: 'morning', date: d, started_at: `${d}T12:00:00Z`, finished_at: `${d}T12:10:00Z`, deleted_at: null })))
+      await brain.db!.meta.bulkPut([{ key: 'downloaded:habit_logs', value: 'yes' }, { key: 'downloaded:routine_runs', value: 'yes' }])
       await brain.deleteHabit('walk', NOW, TZ)
       await brain.deleteRoutine('morning', NOW, TZ)
       expect(await brain.db!.habits.get('walk')).toMatchObject({ best_streak: 3, deleted_at: NOW.toISOString() })
       expect(await brain.db!.routines.get('morning')).toMatchObject({ best_streak: 2, deleted_at: NOW.toISOString() })
     } finally {
+      const db = brain.db
+      brain.stop()
+      await db?.delete()
+    }
+  })
+
+  it('deleting on a device that has not downloaded the history yet fetches it first', async () => {
+    setActivePinia(createPinia())
+    const brain = useBrainStore()
+    const remote = new FakeRemote()
+    brain.online = false
+    brain.start(`u-${crypto.randomUUID()}`, remote)
+    try {
+      await brain.db!.habits.put(habit('walk', { start_date: '2026-11-01', best_streak: 0 }))
+      for (const log of days('2026-11-02', 3).map((d) => done('walk', d))) remote.tables.habit_logs.set(log.id, { ...log, updated_at: `${log.date}T16:00:00Z` })
+      await brain.db!.routines.put(routine('morning', { start_date: '2026-11-07' }))
+      for (const d of days('2026-11-07', 2)) remote.tables.routine_runs.set(d, { id: d, routine_id: 'morning', date: d, started_at: `${d}T12:00:00Z`, finished_at: `${d}T12:10:00Z`, deleted_at: null, updated_at: `${d}T12:10:00Z` })
+      brain.online = true
+      await brain.deleteHabit('walk', NOW, TZ)
+      await brain.deleteRoutine('morning', NOW, TZ)
+      expect(await brain.db!.habits.get('walk')).toMatchObject({ best_streak: 3 })
+      expect(await brain.db!.routines.get('morning')).toMatchObject({ best_streak: 2 })
+    } finally {
+      const db = brain.db
+      brain.stop()
+      await db?.delete()
+    }
+  })
+
+  it('deleting still works when the history cannot be fetched, keeping the best streak it had', async () => {
+    setActivePinia(createPinia())
+    const brain = useBrainStore()
+    const remote = new FakeRemote()
+    brain.online = false
+    brain.start(`u-${crypto.randomUUID()}`, remote)
+    try {
+      await brain.db!.habits.put(habit('walk', { start_date: '2026-11-01', best_streak: 5 }))
+      await brain.db!.routines.put(routine('morning', { start_date: '2026-11-07', best_streak: 4 }))
+      brain.online = true
+      remote.pullSince = (async () => {
+        throw new Error('JWT expired')
+      }) as typeof remote.pullSince
+      vi.spyOn(console, 'error').mockImplementation(() => {})
+      await brain.deleteHabit('walk', NOW, TZ)
+      await brain.deleteRoutine('morning', NOW, TZ)
+      expect(await brain.db!.habits.get('walk')).toMatchObject({ best_streak: 5, deleted_at: NOW.toISOString() })
+      expect(await brain.db!.routines.get('morning')).toMatchObject({ best_streak: 4, deleted_at: NOW.toISOString() })
+    } finally {
+      vi.restoreAllMocks()
       const db = brain.db
       brain.stop()
       await db?.delete()

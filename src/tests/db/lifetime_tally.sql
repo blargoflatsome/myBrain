@@ -12,6 +12,8 @@ declare
   kept_routine uuid := gen_random_uuid();
   kept_step uuid := gen_random_uuid();
   shared uuid := gen_random_uuid();
+  party uuid := gen_random_uuid();
+  invite uuid := gen_random_uuid();
   t public.lifetime_tally;
   n int;
 begin
@@ -60,6 +62,18 @@ begin
   perform public.tidy_trophy_rows(batch => 0);
   if (select deleted_before from public.lifetime_tally where user_id = carol) is not null then
     raise exception 'FAIL: Spec §4 Devices match the server: the cutoffs wait for my items in someone else''s deleted bucket'; end if;
+
+  -- Carol's cutoff also waits for her invitation to Bob's deleted event the batch left (a dropped one rules out a month).
+  delete from public.vault_buckets where id = shared;
+  set local session_replication_role = replica;
+  insert into public.events (id, user_id, title, start_date, end_date, deleted_at) values
+    (party, bob, 'Party', current_date - 120, current_date - 120, old);
+  insert into public.event_invites (id, user_id, event_id, response) values (invite, bob, party, 'dropped');
+  insert into public.invite_recipients (invite_id, user_id) values (invite, carol);
+  set local session_replication_role = origin;
+  perform public.tidy_trophy_rows(batch => 0);
+  if (select deleted_before from public.lifetime_tally where user_id = carol) is not null then
+    raise exception 'FAIL: Spec §4 Devices match the server: the cutoffs wait for my invitation to someone else''s deleted event'; end if;
 
   -- Only I can read my tally, and no one can write it.
   execute 'set local role authenticated';

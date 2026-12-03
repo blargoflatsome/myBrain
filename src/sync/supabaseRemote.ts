@@ -39,14 +39,19 @@ export function supabaseRemote(client: SupabaseClient): Remote {
     async pullSince<T extends SyncTable>(table: T, since: string | null) {
       if (typeof navigator !== 'undefined' && !navigator.onLine) throw new NetworkError()
       const rows: RowTypes[T][] = []
-      for (let from = 0; ; from += PAGE) {
-        // id breaks ties, so rows sharing an updated_at at a page boundary are neither skipped nor repeated.
-        let query = client.from(table).select('*').order('updated_at').order('id').range(from, from + PAGE - 1)
+      for (let after: { updated_at: string; id: string } | null = null; ; ) {
+        // Each page starts after the last row received (id breaks ties), not at a position: a row edited while the
+        // download runs moves to the end, and paging by position would then skip the row that slid into its place.
+        let query = client.from(table).select('*').order('updated_at').order('id').limit(PAGE)
         if (since) query = query.gte('updated_at', since)
+        if (after) query = query.or(`updated_at.gt."${after.updated_at}",and(updated_at.eq."${after.updated_at}",id.gt."${after.id}")`)
         const { data, error, status } = await query
         check(error, status)
-        rows.push(...((data ?? []) as RowTypes[T][]))
-        if (!data || data.length < PAGE) return rows
+        const page = (data ?? []) as RowTypes[T][]
+        rows.push(...page)
+        const last = page.at(-1) as { updated_at?: string; id: string } | undefined
+        if (page.length < PAGE || !last?.updated_at) return rows
+        after = { updated_at: last.updated_at, id: last.id }
       }
     },
 

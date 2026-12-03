@@ -375,4 +375,46 @@ describe('SPEC §4 Keeping the database small: devices match the server', () => 
       vi.useRealTimers()
     }
   })
+
+  const longAway = () => db.meta.put({ key: 'lastPullAt', value: new Date(Date.now() - 81 * 86_400_000).toISOString() })
+
+  it('a full download drops a row the server no longer has, even one newer than every row it still has', async () => {
+    remote.tables.tasks.set('kept', { ...task('kept', 'kept'), updated_at: '2026-01-01T00:00:00Z' })
+    await db.tasks.bulkPut([{ ...task('kept', 'kept'), updated_at: '2026-01-01T00:00:00Z' }, { ...task('removed', 'removed'), updated_at: '2026-06-01T00:00:00Z' }])
+    await longAway()
+    await engine.pull(['tasks'])
+    expect((await db.tasks.toArray()).map((t) => t.id)).toEqual(['kept'])
+  })
+
+  it('pulls that start while a full download runs wait for it instead of downloading everything again', async () => {
+    await longAway()
+    let wholeDownloads = 0
+    const pullSince = remote.pullSince.bind(remote)
+    remote.pullSince = (async (table: 'tasks', since: string | null) => {
+      if (table === 'tasks' && since === null) wholeDownloads++
+      return pullSince(table, since)
+    }) as typeof remote.pullSince
+    await Promise.all([engine.pull(), engine.pull(['tasks']), engine.pull(['tasks'])])
+    expect(wholeDownloads).toBe(1)
+  })
+
+  it('a full download keeps rows saved and uploaded while it ran', async () => {
+    remote.tables.tasks.set('kept', { ...task('kept', 'kept'), updated_at: '2026-01-01T00:00:00Z' })
+    await db.tasks.put({ ...task('kept', 'kept'), updated_at: '2026-01-01T00:00:00Z' })
+    await longAway()
+    remote.online = false
+    await engine.save('tasks', task('early', 'queued as the download started'))
+    remote.online = true
+    const pullSince = remote.pullSince.bind(remote)
+    remote.pullSince = (async (table: 'tasks', since: string | null) => {
+      const rows = await pullSince(table, since)
+      if (table === 'tasks' && since === null) {
+        await engine.save('tasks', task('later', 'saved during the download'))
+        await engine.flush()
+      }
+      return rows
+    }) as typeof remote.pullSince
+    await engine.pull(['tasks'])
+    expect((await db.tasks.toArray()).map((t) => t.id).sort()).toEqual(['early', 'kept', 'later'])
+  })
 })
