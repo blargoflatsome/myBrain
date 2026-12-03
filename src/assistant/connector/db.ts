@@ -29,18 +29,23 @@ export interface ConnectorDb {
   call<T>(fn: string, args?: Record<string, unknown>): Promise<T>
 }
 
-/** The most rows read from one table, so one call stays small. */
-export const ROW_LIMIT = 2000
+/** Rows read per request: the most Supabase's API hands back at once (`max_rows` in supabase/config.toml). */
+export const PAGE_SIZE = 1000
 
 export function supabaseDb(client: SupabaseClient): ConnectorDb {
   return {
+    // Every matching row, a page at a time in id order, so a big table is read whole rather than cut off unseen.
     async rows<T>(table: string, options: RowFilter = {}) {
-      let q = client.from(table).select('*').is('deleted_at', null)
-      if (options.since) q = q.gte(options.since.column, options.since.value)
-      if (options.eq) q = q.eq(options.eq.column, options.eq.value)
-      const { data, error } = await q.limit(ROW_LIMIT)
-      if (error) throw new DbError(`${table}: ${error.message}`, error.code)
-      return (data ?? []) as T[]
+      const all: T[] = []
+      for (let from = 0; ; from += PAGE_SIZE) {
+        let q = client.from(table).select('*').is('deleted_at', null)
+        if (options.since) q = q.gte(options.since.column, options.since.value)
+        if (options.eq) q = q.eq(options.eq.column, options.eq.value)
+        const { data, error } = await q.order('id').range(from, from + PAGE_SIZE - 1)
+        if (error) throw new DbError(`${table}: ${error.message}`, error.code)
+        all.push(...((data ?? []) as T[]))
+        if ((data?.length ?? 0) < PAGE_SIZE) return all
+      }
     },
     async save<T extends { id: string }>(table: string, rows: T[]) {
       if (!rows.length) return

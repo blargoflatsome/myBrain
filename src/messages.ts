@@ -1746,7 +1746,7 @@ export const messages = {
       { image: 'home-dashboard', title: 'Dashboard, Post Its and Trophies', body: "Your home page, arranged your way: quick notes, one suggestion for what's next, what matters most, and trophies for keeping at it.", alt: 'The Dashboard with a Post It on a chalkboard.' },
     ],
     extrasHeading: 'Also',
-    extras: ['Works offline, and keeps your phone and computer in step', 'Reminders on Android and iPhone', 'Calm design, in light and dark', 'Lock your journal so only you can read it', 'Cheers: anonymous encouragement from everyone using My Brain', 'Breathe: 5 calm minutes with a breathing ring', 'Focus timer with a quiet room: faint dots for others focusing too', 'Download your data any time'],
+    extras: ['Works offline, and keeps your phone and computer in step', 'Reminders on Android and iPhone', 'Calm design, in light and dark', 'Lock your journal so only you can read it', 'Cheers: anonymous encouragement from everyone using My Brain', 'Breathe: 5 calm minutes with a breathing ring', 'Focus timer with a quiet room: faint dots for others focusing too', 'Download your data any time', 'Use it from Claude: ask what’s left today, or hand it a brain dump to sort'],
     endHeading: 'Ready when you are.',
     endBody: 'Past you will be glad you did.',
   },
@@ -1783,6 +1783,7 @@ export const messages = {
       { id: 'search', title: 'Search and tags', what: "Find anything you've saved.", steps: ['Tap the magnifying glass at the top and type a word.', 'Tap the funnel to narrow it to one type, Important things or a tag. Type a tag name and Search offers it as a filter.', 'Tag tasks, habits, routines and Vault buckets (like Work or Home) to find them together.'], alt: 'The top of the screen with the search button highlighted.' },
       { id: 'offline', title: 'Works offline', what: "No signal? Keep going. Changes upload when you're back online.", steps: ['The dot at the top shows how saving is going.', 'Hover over it, or look in the side menu on a computer, to see Synced, Offline or how many are waiting.', 'Your phone and computer stay in step.'], alt: 'The top of the screen with the sync dot highlighted.' },
       { id: 'tv', title: 'My Brain on your TV', what: 'Your calendar, your day, routines, quests and the Focus timer on a Samsung TV, driven by the remote.', steps: ['Open the My Brain app on your TV. It shows a code and a QR code.', 'Scan the QR code with your phone, or open Account, then Paired devices, and type the code. Then tap Pair this TV.', 'To stop it, tap Unpair beside the TV under Paired devices.'], alt: 'The Paired devices section of the Account page with the box for the TV’s code highlighted.' },
+      { id: 'assistant', title: 'Use My Brain from Claude', what: 'Ask Claude what’s left today, or hand it a brain dump to sort into tasks, habits, routines and the Vault.', steps: ['In Claude, add My Brain as a custom connector (this site’s address with /mcp on the end), then sign in with Google.', 'Choose what Claude may do: see your things, add and change them, and delete them.', 'To see what it changed, or to stop it, open Account, then Connected assistants.'], alt: 'The Connected assistants section of the Account page, with Claude and what it changed highlighted.' },
       { id: 'data', title: 'Your data', what: 'Download everything, or start fresh.', steps: ['Open Account, then Your data.', 'Tap Download my data to save a copy.', 'Delete my data lets you pick what to remove first.'], alt: 'The Your data section of the Account page with the Download my data button highlighted.' },
     ],
   },
@@ -1933,6 +1934,8 @@ export const messages = {
     notFor: (field: string, kind: string) => `A ${kind} doesn’t have ${field}.`,
     nothingToChange: 'Nothing was given to change.',
     stepIsHabit: 'That step is one of your habits. Change the habit itself instead.',
+    problem: 'My Brain had a problem. Try again in a moment.',
+    notConfigured: 'My Brain’s connector isn’t set up on this site yet.',
   },
   /** SPEC §10 Assistant connector: the one-line summary of each change, shown under the assistant on the Account page. */
   assistantLog: {

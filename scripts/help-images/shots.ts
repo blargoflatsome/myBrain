@@ -89,6 +89,17 @@ export const SHOTS: Shot[] = [
     seed: (s) => { s.rpcResults.my_paired_devices = () => [{ id: 'dddddddd-0000-4000-8000-000000000001', name: 'TV', created_at: '2026-11-20T15:00:00Z', last_seen_at: '2026-11-26T14:00:00Z' }] },
     ready: async (p) => { await p.getByTestId('paired-device').waitFor() }, ring: (p) => p.getByTestId('pair-tv-form'),
   },
+  {
+    name: 'help-assistant', path: '/account', accountOpen: true,
+    seed: (s) => {
+      s.rpcResults.my_assistants = () => [{ client_id: 'claude-client', client_name: 'Claude', can_write: true, can_delete: false, created_at: '2026-11-30T12:00:00Z' }]
+      s.rpcResults.my_assistant_actions = () => [
+        { client_id: 'claude-client', tool: 'create_task', summary: 'Added the task “Call the dentist”', created_at: '2026-11-26T14:02:00Z' },
+        { client_id: 'claude-client', tool: 'check_in_habit', summary: 'Checked in “Take meds”', created_at: '2026-11-26T14:01:00Z' },
+      ]
+    },
+    ready: async (p) => { await p.getByTestId('connected-assistant').waitFor() }, ring: (p) => p.getByTestId('connected-assistant'),
+  },
   { name: 'help-data', path: '/account', accountOpen: true, ready: async (p) => { await p.getByTestId('data-export').waitFor() }, ring: (p) => p.getByTestId('data-export') },
 
   // ---------- Home page ----------

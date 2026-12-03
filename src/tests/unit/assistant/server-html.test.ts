@@ -9,5 +9,6 @@ describe('SPEC §10 Assistant connector: formatted text on the server', () => {
     const { cleanHtml } = await import('@/journal/body')
     const written = '<p onclick="steal()">Buy <b>milk</b></p><script>steal()</script><img src=x onerror=steal()><a href="javascript:steal()">tap</a>'
     expect(cleanHtml(written)).toBe('<p>Buy milk</p><p>steal()tap</p>')
+    expect(cleanHtml('<p> </p>')).toBe('')
   })
 })

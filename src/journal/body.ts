@@ -41,7 +41,10 @@ function purifier() {
 export function cleanHtml(html: string): string {
   // On the server (the assistant connector, SPEC §10) DOMPurify has no browser to work in, so only the words are
   // kept, each line a plain paragraph: nothing written there can carry markup.
-  if (!DOMPurify.isSupported) return paragraphs(textLines(toEditorHtml(html)).trim())
+  if (!DOMPurify.isSupported) {
+    const lines = textLines(toEditorHtml(html)).trim()
+    return lines ? paragraphs(lines) : ''
+  }
   // Links may only be web, email or phone links. `type` is listed as safe so a checklist box keeps type="checkbox"
   // (with a strict link rule, DOMPurify otherwise drops any attribute whose value doesn't look like an allowed link);
   // the hook above already removes every input that isn't a checkbox.
