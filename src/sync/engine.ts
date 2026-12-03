@@ -303,7 +303,8 @@ export class SyncEngine {
       for (let table = queue.shift(); table; table = queue.shift()) await (full ? this.pullWhole(table) : this.pullTable(table))
     }
     await Promise.all(Array.from({ length: Math.min(PULL_AT_ONCE, queue.length) }, worker))
-    await this.db.meta.put({ key: LAST_PULL_KEY, value: new Date().toISOString() })
+    // Only a pull of every table counts as caught up: one table alone (a Realtime change) leaves the others behind.
+    if (full || SYNC_TABLES.every((t) => tables.includes(t))) await this.db.meta.put({ key: LAST_PULL_KEY, value: new Date().toISOString() })
     await this.afterPull()
   }
 

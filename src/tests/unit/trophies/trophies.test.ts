@@ -151,6 +151,34 @@ describe('SPEC §4 Keeping the database small: trophies stay right', () => {
     }
   })
 
+  it('deleting keeps a change to the habit or routine that arrives while its history downloads', async () => {
+    setActivePinia(createPinia())
+    const brain = useBrainStore()
+    const remote = new FakeRemote()
+    brain.online = false
+    brain.start(`u-${crypto.randomUUID()}`, remote)
+    try {
+      await brain.db!.habits.put(habit('walk', { start_date: '2026-11-01' }))
+      await brain.db!.routines.put(routine('morning', { start_date: '2026-11-07' }))
+      const pullSince = remote.pullSince.bind(remote)
+      remote.pullSince = (async (table: 'habit_logs', since: string | null) => {
+        // An edit from another device lands meanwhile.
+        if (table === 'habit_logs') await brain.db!.habits.put(habit('walk', { start_date: '2026-11-01', title: 'Walk the dog' }))
+        if ((table as string) === 'routine_runs') await brain.db!.routines.put(routine('morning', { start_date: '2026-11-07', title: 'Sunrise' }))
+        return pullSince(table, since)
+      }) as typeof remote.pullSince
+      brain.online = true
+      await brain.deleteHabit('walk', NOW, TZ)
+      await brain.deleteRoutine('morning', NOW, TZ)
+      expect(await brain.db!.habits.get('walk')).toMatchObject({ title: 'Walk the dog', deleted_at: NOW.toISOString() })
+      expect(await brain.db!.routines.get('morning')).toMatchObject({ title: 'Sunrise', deleted_at: NOW.toISOString() })
+    } finally {
+      const db = brain.db
+      brain.stop()
+      await db?.delete()
+    }
+  })
+
   it('deleting still works when the history cannot be fetched, keeping the best streak it had', async () => {
     setActivePinia(createPinia())
     const brain = useBrainStore()

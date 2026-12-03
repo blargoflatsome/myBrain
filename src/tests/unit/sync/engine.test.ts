@@ -378,6 +378,21 @@ describe('SPEC §4 Keeping the database small: devices match the server', () => 
 
   const longAway = () => db.meta.put({ key: 'lastPullAt', value: new Date(Date.now() - 81 * 86_400_000).toISOString() })
 
+  it('downloading only some tables (a Realtime change) does not put off the full download the others need', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    try {
+      vi.setSystemTime(new Date('2026-11-11T12:00:00Z'))
+      await db.tasks.put({ ...task('removed', 'removed'), updated_at: '2026-06-01T00:00:00Z' })
+      await db.meta.put({ key: 'lastPullAt', value: new Date(Date.now() - 79 * 86_400_000).toISOString() })
+      await engine.pull(['notifications'])
+      vi.setSystemTime(new Date(Date.now() + 2 * 86_400_000))
+      await engine.pull()
+      expect(await db.tasks.get('removed')).toBeUndefined()
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
   it('a full download drops a row the server no longer has, even one newer than every row it still has', async () => {
     remote.tables.tasks.set('kept', { ...task('kept', 'kept'), updated_at: '2026-01-01T00:00:00Z' })
     await db.tasks.bulkPut([{ ...task('kept', 'kept'), updated_at: '2026-01-01T00:00:00Z' }, { ...task('removed', 'removed'), updated_at: '2026-06-01T00:00:00Z' }])

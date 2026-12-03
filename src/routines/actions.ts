@@ -45,12 +45,13 @@ export function routineActions({ ready }: ActionContext, completeHabit: (habit: 
   /** Delete a routine; it keeps its best streak for Routine streak (SPEC §4 Keeping the database small). */
   async function deleteRoutine(id: string, now = new Date(), timeZone = deviceTimeZone()) {
     const { engine: e, local } = ready()
-    const routine = await local.routines.get(id)
-    if (!routine) return
     // Its best streak is worked out from all its runs: fetch them first if this device hasn't yet.
     // If they can't be fetched (offline, server trouble) it is deleted anyway, keeping the best streak it had.
     if (!(await local.meta.get('downloaded:routine_runs'))) await e.pull(['routine_runs']).catch((err: unknown) => console.error(err))
     const history = !!(await local.meta.get('downloaded:routine_runs'))
+    // Read after the download, so a change that arrived meanwhile is kept.
+    const routine = await local.routines.get(id)
+    if (!routine) return
     const gone = routineGone(routine, await local.routine_runs.where('routine_id').equals(id).toArray(), { now, timeZone })
     for (const row of gone.routines) await e.save('routines', history ? row : { ...row, best_streak: routine.best_streak })
   }

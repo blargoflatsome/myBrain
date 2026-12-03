@@ -44,12 +44,13 @@ export function habitActions({ ready, habitsReady }: ActionContext) {
   /** Delete a habit; any routine step linked to it is removed too (SPEC §5 Routines). */
   async function deleteHabit(id: string, now = new Date(), timeZone = deviceTimeZone()) {
     const { engine: e, local } = ready()
-    const habit = await local.habits.get(id)
-    if (!habit) return
     // Its best streak is worked out from all its check-ins: fetch them first if this device hasn't yet.
     // If they can't be fetched (offline, server trouble) it is deleted anyway, keeping the best streak it had.
     if (!(await local.meta.get('downloaded:habit_logs'))) await e.pull(['habit_logs']).catch((err: unknown) => console.error(err))
     const history = !!(await local.meta.get('downloaded:habit_logs'))
+    // Read after the download, so a change that arrived meanwhile is kept.
+    const habit = await local.habits.get(id)
+    if (!habit) return
     const gone = habitGone(habit, await local.habit_logs.where('habit_id').equals(id).toArray(), await local.routine_steps.toArray(), { now, timeZone })
     for (const row of gone.habits) await e.save('habits', history ? row : { ...row, best_streak: habit.best_streak })
     for (const row of gone.routine_steps) await e.save('routine_steps', row)
