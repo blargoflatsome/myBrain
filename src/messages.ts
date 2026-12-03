@@ -1757,7 +1757,6 @@ export const messages = {
     heading: 'Help',
     intro: 'Short answers, with pictures. Tap a topic to jump to it.',
     topicsLabel: 'Topics',
-    backToTopics: 'Back to topics',
     topics: [
       { id: 'getting-around', title: 'Getting around', what: 'Four main pages sit along the bottom. Everything else is under More. On a computer, the same list is on the left.', steps: ['Tap Tasks, Habits, Calendar or The Vault at the bottom.', 'Tap More for Routines, Journal, Quests, Cheers, Orphans, Connections and Help.', 'Tap the house at the top for your Dashboard.', 'Deleted something by mistake? Tap Undo right where it was. It stays until you leave the page.', 'Each page has a tip at the bottom. Tap Next tip for another, or More in Help to read about it.'], alt: 'The More panel open at the bottom of the screen, highlighted, listing Routines, Journal, Quests, Orphans, Connections and Help.' },
       { id: 'install', title: 'Install on your phone', what: 'Put My Brain on your home screen. It opens like an app, works offline and can send you reminders.', steps: ['Android (Chrome): tap ⋮ at the top right, then Install app (or Add to home screen), then Install.', 'iPhone (Safari): tap Share, the square with an arrow (on newer iPhones, tap ⋯ first). Then tap Add to Home Screen, then Add.', 'Open My Brain from its new icon on your home screen.'], alt: 'A drawing of two phones. Top: the Android Chrome menu, with the ⋮ button and Install app highlighted. Bottom: the iPhone Safari share menu, with the Share button and Add to Home Screen highlighted.' },
