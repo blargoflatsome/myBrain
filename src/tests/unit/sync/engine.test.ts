@@ -1,9 +1,9 @@
 import 'fake-indexeddb/auto'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { LocalDb } from '@/sync/db'
 import { SyncEngine } from '@/sync/engine'
 import { FakeRemote } from '../../support/fakeRemote'
-import type { NotificationRow, SyncStatus, TaskRow } from '@/sync/types'
+import type { HabitLogRow, LifetimeTallyRow, NotificationRow, SyncStatus, TaskRow } from '@/sync/types'
 
 let db: LocalDb
 let remote: FakeRemote
@@ -327,5 +327,52 @@ describe('Spec §7: deleted rows do not pile up on the device', () => {
     await db.outbox.add({ table: 'notifications', rowId: 'queued', row: alert('queued', old) })
     await engine.purgeDeleted(now)
     expect((await db.notifications.toArray()).map((n) => n.id).sort()).toEqual(['live', 'queued', 'recent'])
+  })
+})
+
+describe('SPEC §4 Keeping the database small: devices match the server', () => {
+  const tally: LifetimeTallyRow = {
+    id: 'tally', tasks_created: 0, tasks_completed: 0, habits_created: 0, habit_checkins: 0, routines_finished: 0, quests_finished: 0,
+    quest_energies: [], vault_items: 0, vault_buckets: 0, adulting_cancelled_months: [], best_habit_streak: 0, best_routine_streak: 0,
+    deleted_before: '2026-09-01T00:00:00Z', finished_before: '2025-11-01T00:00:00Z', deleted_at: null,
+  }
+  const deleted = (id: string, at: string): TaskRow => ({ ...task(id, id), deleted_at: at })
+
+  it('after a sync the device removes rows the tally counts (with their children), but keeps one with a change queued', async () => {
+    await db.tasks.bulkPut([deleted('counted', '2026-06-01T00:00:00Z'), deleted('queued', '2026-06-01T00:00:00Z'), deleted('lately', '2026-10-01T00:00:00Z'), task('live', 'live')])
+    await db.habits.put({ id: 'walk', title: 'Walk', weekdays: [1], start_date: '2026-01-01', deleted_at: '2026-06-01T00:00:00Z' } as never)
+    const log: HabitLogRow = { id: 'walked', habit_id: 'walk', date: '2026-01-05', status: 'completed', completed_at: '2026-01-05T12:00:00Z', deleted_at: null }
+    await db.habit_logs.put(log)
+    await db.outbox.add({ table: 'tasks', rowId: 'queued', row: deleted('queued', '2026-06-01T00:00:00Z') })
+    const now = Date.parse('2026-11-11T12:00:00Z')
+
+    await engine.purgeDeleted(now) // the tally hasn't downloaded: nothing is known to be counted
+    expect(await db.tasks.count()).toBe(4)
+
+    await db.lifetime_tally.put(tally)
+    await db.meta.put({ key: 'downloaded:lifetime_tally', value: 'yes' })
+    await engine.purgeDeleted(now)
+    expect((await db.tasks.toArray()).map((t) => t.id).sort()).toEqual(['lately', 'live', 'queued'])
+    expect(await db.habits.count()).toBe(0)
+    expect(await db.habit_logs.count()).toBe(0)
+  })
+
+  it('a device that has not synced for 80 days downloads everything and drops rows the server no longer has', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    try {
+      vi.setSystemTime(new Date('2026-11-11T12:00:00Z'))
+      remote.tables.tasks.set('kept', { ...task('kept', 'kept'), updated_at: '2026-01-01T00:00:00Z' })
+      await db.tasks.bulkPut([{ ...task('kept', 'kept'), updated_at: '2026-01-01T00:00:00Z' }, task('removed', 'removed'), task('queued', 'queued')])
+      await db.outbox.add({ table: 'tasks', rowId: 'queued', row: task('queued', 'queued') })
+      await db.meta.put({ key: 'lastPullAt', value: new Date(Date.now() - 79 * 86_400_000).toISOString() })
+      await engine.pull(['tasks'])
+      expect(await db.tasks.get('removed')).toBeDefined()
+
+      vi.setSystemTime(new Date(Date.now() + 81 * 86_400_000))
+      await engine.pull(['tasks'])
+      expect((await db.tasks.toArray()).map((t) => t.id).sort()).toEqual(['kept', 'queued'])
+    } finally {
+      vi.useRealTimers()
+    }
   })
 })

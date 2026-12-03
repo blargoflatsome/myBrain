@@ -57,6 +57,7 @@ export class LocalDb extends Dexie {
   notifications!: Table<RowTypes['notifications'], string>
   journal_keys!: Table<RowTypes['journal_keys'], string>
   journal_passkeys!: Table<RowTypes['journal_passkeys'], string>
+  lifetime_tally!: Table<RowTypes['lifetime_tally'], string>
   secrets!: Table<SecretEntry, string>
   outbox!: Table<OutboxEntry, number>
   meta!: Table<MetaEntry, string>
@@ -170,6 +171,8 @@ export class LocalDb extends Dexie {
         await tx.table('item_tags').filter((row: { item_type: string }) => !tagged.includes(row.item_type)).delete()
         await tx.table('outbox').where('table').equals('item_tags').filter((entry: { row: { item_type: string } }) => !tagged.includes(entry.row.item_type)).delete()
       })
+    // What removed rows still count toward trophies (SPEC §4 Keeping the database small). Read only.
+    this.version(20).stores({ lifetime_tally: 'id, updated_at' })
   }
 
   rows<T extends SyncTable>(table: T): Table<RowTypes[T], string> {

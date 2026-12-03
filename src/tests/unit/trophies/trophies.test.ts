@@ -7,7 +7,7 @@ import { FakeRemote } from '@/tests/support/fakeRemote'
 import { journalComeback, newLevels, shownLevel, taskComeback, trophyStates, trophyValues, type TrophyHistory } from '@/trophies/rules'
 import { levelFor, TIERS, TROPHIES, trophyRowId } from '@/trophies/definitions'
 import { badgeId, BADGES } from '@/celebrate/rules'
-import type { ActivityKind, HabitRow, JournalEntryRow, TaskRow } from '@/sync/types'
+import type { ActivityKind, EventRow, HabitRow, JournalEntryRow, LifetimeTallyRow, RoutineRow, TaskRow } from '@/sync/types'
 import { addDays, localMoment } from '@/time/days'
 
 const TZ = 'America/New_York'
@@ -15,7 +15,7 @@ const U = '11111111-1111-4111-8111-111111111111'
 const NOW = new Date('2026-11-10T17:00:00Z') // Tue Nov 10, noon in New York
 const empty = (): TrophyHistory => ({
   tasks: [], habits: [], habitLogs: [], routines: [], routineRuns: [], journalEntries: [], quests: [], questLogs: [], vaultItems: [],
-  vaultBuckets: [], events: [], invites: [], activity: [], userId: U, accountCreated: null, connections: null, blocks: null, cheers: null,
+  vaultBuckets: [], events: [], invites: [], activity: [], userId: U, accountCreated: null, connections: null, blocks: null, cheers: null, tally: null,
 })
 const habit = (id: string, extra: Partial<HabitRow> = {}): HabitRow => ({ id, title: id, notify_time: null, timer_minutes: null, weekdays: [0, 1, 2, 3, 4, 5, 6], start_date: '2026-10-01', deleted_at: null, ...extra })
 const done = (habitId: string, date: string) => ({ id: `${habitId}-${date}`, habit_id: habitId, date, status: 'completed' as const, completed_at: `${date}T15:00:00Z`, deleted_at: null })
@@ -89,6 +89,69 @@ describe('SPEC §7: deleted tasks stay on the device because trophies count them
       await brain.db!.tasks.bulkPut([task('kept'), task('gone', { deleted_at: '2026-11-01T00:00:00Z' })])
       const history = await brain.trophyHistory({ accountCreated: null, connections: null, blocks: null, cheers: null })
       expect(trophyValues(history, NOW, TZ).tasks_created).toBe(2)
+    } finally {
+      const db = brain.db
+      brain.stop()
+      await db?.delete()
+    }
+  })
+})
+
+describe('SPEC §4 Keeping the database small: trophies stay right', () => {
+  // Deleted in June, finished in 2025: the server removes these and counts them in the tally (cutoffs in September and
+  // November 2025). Before, while both are here, and after: the same values.
+  const gone = '2026-06-01T00:00:00Z'
+  const routine = (id: string, extra: Partial<RoutineRow> = {}): RoutineRow => ({ id, title: id, weekdays: [0, 1, 2, 3, 4, 5, 6], start_date: '2026-05-01', deleted_at: null, ...extra })
+  const event = (id: string, extra: Partial<EventRow> = {}) => ({ id, user_id: U, title: id, start_date: '2026-03-10', start_time: null, end_date: '2026-03-10', end_time: null, repeat: 'never', reminder_minutes: null, deleted_at: null, ...extra }) as EventRow
+  const removed: Partial<TrophyHistory> = {
+    tasks: [task('deleted', { deleted_at: gone }), task('done', { status: 'done', completed_at: '2025-06-01T12:00:00Z' })],
+    habits: [habit('walk', { deleted_at: gone, best_streak: 4 })],
+    habitLogs: [done('walk', '2026-05-01'), done('walk', '2026-05-02')],
+    routines: [routine('morning', { deleted_at: gone, best_streak: 3 })],
+    routineRuns: [{ id: 'run', routine_id: 'morning', date: '2026-05-01', started_at: '2026-05-01T12:00:00Z', finished_at: '2026-05-01T12:10:00Z', deleted_at: null }],
+    quests: [{ id: 'hike', title: 'Hike', energy_level: 'fun', status: 'open', deleted_at: gone }],
+    questLogs: [{ id: 'hiked', quest_id: 'hike', date: '2026-05-01', completed_at: '2026-05-01T12:00:00Z', deleted_at: null }],
+    vaultBuckets: [{ id: 'films', name: 'Films', position: 0, deleted_at: gone } as never],
+    vaultItems: [{ id: 'film', bucket_id: 'films', title: 'Film', deleted_at: gone } as never],
+    events: [event('cancelled', { cancelled_at: gone, deleted_at: gone })],
+  }
+  const kept: Partial<TrophyHistory> = { tasks: [task('open')], events: ['a', 'b', 'c', 'd'].map((id) => event(id)) }
+  const tally: LifetimeTallyRow = {
+    id: 'tally', tasks_created: 2, tasks_completed: 1, habits_created: 1, habit_checkins: 2, routines_finished: 1, quests_finished: 1,
+    quest_energies: ['fun'], vault_items: 1, vault_buckets: 1, adulting_cancelled_months: ['2026-03'], best_habit_streak: 4, best_routine_streak: 3,
+    deleted_before: '2026-09-01T00:00:00Z', finished_before: '2025-11-10T00:00:00Z', deleted_at: null,
+  }
+  const counted = ['tasks_created', 'tasks_completed', 'habits_created', 'habit_checkins', 'habit_streak', 'routines_finished', 'routine_streak', 'quests_finished', 'every_energy', 'vault_items', 'organized', 'adulting']
+  const pick = (v: Record<string, number>) => Object.fromEntries(counted.map((k) => [k, v[k]]))
+  const merged = (a: Partial<TrophyHistory>, b: Partial<TrophyHistory>) =>
+    Object.fromEntries([...new Set([...Object.keys(a), ...Object.keys(b)])].map((k) => [k, [...((a as Record<string, unknown[]>)[k] ?? []), ...((b as Record<string, unknown[]>)[k] ?? [])]])) as Partial<TrophyHistory>
+
+  it('removed rows keep counting through the tally, and a row both here and before the cutoffs counts once', () => {
+    const before = pick(values(merged(kept, removed)))
+    expect(before).toMatchObject({ tasks_created: 3, tasks_completed: 1, habit_streak: 4, routine_streak: 3, every_energy: 1, adulting: 0 })
+    expect(pick(values({ ...merged(kept, removed), tally }))).toEqual(before)
+    expect(pick(values({ ...kept, tally }))).toEqual(before)
+  })
+
+  it('a deleted habit or routine keeps counting for its best streak, and nothing else from its days', () => {
+    const v = values({ habits: [habit('walk', { deleted_at: gone, best_streak: 4 })], routines: [routine('morning', { deleted_at: gone, best_streak: 3 })] })
+    expect(v).toMatchObject({ habit_streak: 4, routine_streak: 3, perfect_streak: 0 })
+  })
+
+  it('deleting a habit or routine in the app records the best streak the trophy rules work out', async () => {
+    setActivePinia(createPinia())
+    const brain = useBrainStore()
+    brain.online = false
+    brain.start(`u-${crypto.randomUUID()}`, new FakeRemote())
+    try {
+      await brain.db!.habits.put(habit('walk', { start_date: '2026-11-01', best_streak: 0 }))
+      await brain.db!.habit_logs.bulkPut(days('2026-11-02', 3).map((d) => done('walk', d)))
+      await brain.db!.routines.put(routine('morning', { start_date: '2026-11-07' }))
+      await brain.db!.routine_runs.bulkPut(days('2026-11-07', 2).map((d) => ({ id: d, routine_id: 'morning', date: d, started_at: `${d}T12:00:00Z`, finished_at: `${d}T12:10:00Z`, deleted_at: null })))
+      await brain.deleteHabit('walk', NOW, TZ)
+      await brain.deleteRoutine('morning', NOW, TZ)
+      expect(await brain.db!.habits.get('walk')).toMatchObject({ best_streak: 3, deleted_at: NOW.toISOString() })
+      expect(await brain.db!.routines.get('morning')).toMatchObject({ best_streak: 2, deleted_at: NOW.toISOString() })
     } finally {
       const db = brain.db
       brain.stop()

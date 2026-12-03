@@ -33,10 +33,11 @@ export const SYNC_TABLES = [
   'activity_log',
   'journal_keys',
   'journal_passkeys',
+  'lifetime_tally',
 ] as const
 
 /** Tables the app only reads: changes go through server functions (SPEC §5 Shared events). */
-export const READ_ONLY_TABLES: readonly SyncTable[] = ['event_invites', 'vault_shares']
+export const READ_ONLY_TABLES: readonly SyncTable[] = ['event_invites', 'vault_shares', 'lifetime_tally']
 export type SyncTable = (typeof SYNC_TABLES)[number]
 
 /** Columns every synced row has (SPEC §4). Timestamps are set by the server. */
@@ -298,6 +299,8 @@ export interface RoutineRow extends BaseRow {
   start_date: string
   /** The task Break it down made this routine from (SPEC §5 Tasks); the two link to each other. */
   task_id?: string | null
+  /** Written when it's deleted, so it keeps counting toward Routine streak (SPEC §4 Keeping the database small). */
+  best_streak?: number | null
 }
 
 export interface RoutineStepRow extends BaseRow {
@@ -415,6 +418,31 @@ export interface RowTypes {
   event_invites: EventInviteRow
   availability_rules: AvailabilityRuleRow
   availability_exceptions: AvailabilityExceptionRow
+  lifetime_tally: LifetimeTallyRow
+}
+
+/**
+ * What rows the server removed for good still count toward my trophies, and up to when it removed them (SPEC §4
+ * Keeping the database small). One row, written only by the server.
+ */
+export interface LifetimeTallyRow extends BaseRow {
+  tasks_created: number
+  tasks_completed: number
+  habits_created: number
+  habit_checkins: number
+  routines_finished: number
+  quests_finished: number
+  quest_energies: string[]
+  vault_items: number
+  vault_buckets: number
+  /** Months ('YYYY-MM') a removed cancelled event (or dropped-out invitation) ruled out for Adulting. */
+  adulting_cancelled_months: string[]
+  best_habit_streak: number
+  best_routine_streak: number
+  /** Everything deleted before this has been counted (and removed). */
+  deleted_before: string | null
+  /** Every task finished (done or cancelled) before this has been counted (and removed). */
+  finished_before: string | null
 }
 
 /** Thrown when the server can't be reached. The change stays queued and is retried later. */

@@ -8,6 +8,7 @@ import { getRow } from '@/sync/db'
 import { activeSteps, completeSkipped, currentRun, habitDoneStepIds, recordStep, resumableRun, stepsForDay, takesDayId } from '@/routines/rules'
 import { deviceTimeZone, todayIn } from '@/time/days'
 import { achieved } from '@/celebrate/bus'
+import { routineGone } from '@/routines/changes'
 
 export function routineActions({ ready }: ActionContext, completeHabit: (habit: HabitRow, now: Date) => Promise<void>) {
   /** A new routine (SPEC §5 Routines): starts today, runs any time, no steps yet. */
@@ -41,8 +42,11 @@ export function routineActions({ ready }: ActionContext, completeHabit: (habit: 
     await e.removeMany('routine_steps', existing.filter((old) => !keep.has(old.id)).map((old) => old.id))
   }
 
-  async function deleteRoutine(id: string) {
-    await ready().engine.remove('routines', id)
+  /** Delete a routine; it keeps its best streak for Routine streak (SPEC §4 Keeping the database small). */
+  async function deleteRoutine(id: string, now = new Date(), timeZone = deviceTimeZone()) {
+    const { engine: e, local } = ready()
+    const routine = await local.routines.get(id)
+    if (routine) await e.save('routines', routineGone(routine, await local.routine_runs.where('routine_id').equals(id).toArray(), { now, timeZone }))
   }
 
   /** Press Skip or Completed on the routine's current step for today. */

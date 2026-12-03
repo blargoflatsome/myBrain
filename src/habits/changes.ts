@@ -3,6 +3,7 @@
 import type { HabitLogRow, HabitPauseRow, HabitRow, RoutineStepRow } from '@/sync/types'
 import { habitRefresh, logIdFor, toggleAction, withHabitRules } from '@/habits/rules'
 import { todayIn } from '@/time/days'
+import { bestHabitStreak, completedSet } from '@/trophies/rules'
 import { withoutHashTags, writtenTags } from '@/tags/rules'
 
 /** A habit and what its streak is worked out from. */
@@ -69,6 +70,15 @@ export function edited(before: HabitRow | undefined, edited: HabitRow, h: Omit<H
   const r = refreshed({ ...h, habit }, at)
   const streak = r.streak ? { current_streak: r.streak.current, best_streak: r.streak.best } : {}
   return { ...r, habit: { ...habit, ...streak }, tags: rewritten ? writtenTags(edited.title, edited.notes) : [] }
+}
+
+/**
+ * A habit as deleted: it keeps its best streak, as the trophy rules work it out, so it goes on counting toward Habit
+ * streak, and the lifetime tally keeps it after the server removes it (SPEC §4 Keeping the database small).
+ */
+export function habitGone(habit: HabitRow, logs: readonly HabitLogRow[], at: Pick<Moment, 'now' | 'timeZone'>): HabitRow {
+  const best = bestHabitStreak(habit, completedSet(logs.filter((l) => l.habit_id === habit.id)), todayIn(at.timeZone, at.now))
+  return { ...habit, best_streak: best, deleted_at: at.now.toISOString() }
 }
 
 /** What else goes when a habit is deleted: any routine step that is this habit (SPEC §5 Routines). */

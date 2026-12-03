@@ -2,7 +2,7 @@
 import type { HabitLogRow, HabitPauseRow, HabitRow } from '@/sync/types'
 import type { ActionContext } from '@/sync/actions'
 import { pauseFrom, resumeAfter, toggleAction } from '@/habits/rules'
-import { deletedWith, edited, refreshed, toggled, type HabitLogChange, type Moment } from '@/habits/changes'
+import { deletedWith, edited, habitGone, refreshed, toggled, type HabitLogChange, type Moment } from '@/habits/changes'
 import { habitFrom, type HabitFields } from '@/habits/newHabit'
 import { deviceTimeZone, todayIn } from '@/time/days'
 import { live } from '@/sync/live'
@@ -42,9 +42,10 @@ export function habitActions({ ready, habitsReady }: ActionContext) {
   }
 
   /** Delete a habit; any routine step linked to it is removed too (SPEC §5 Routines). */
-  async function deleteHabit(id: string) {
+  async function deleteHabit(id: string, now = new Date(), timeZone = deviceTimeZone()) {
     const { engine: e, local } = ready()
-    await e.remove('habits', id)
+    const habit = await local.habits.get(id)
+    if (habit) await e.save('habits', habitGone(habit, await local.habit_logs.where('habit_id').equals(id).toArray(), { now, timeZone }))
     await e.removeMany('routine_steps', deletedWith(id, await local.routine_steps.toArray()).map((s) => s.id))
   }
 

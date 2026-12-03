@@ -8,6 +8,7 @@ import type {
   HabitLogRow,
   HabitRow,
   JournalEntryRow,
+  LifetimeTallyRow,
   QuestLogRow,
   QuestRow,
   RoutineRunRow,
@@ -23,6 +24,7 @@ import { perfectDays } from '@/celebrate/rules'
 import { wordsIn, wroteIn } from '@/journal/body'
 import { addDays, daysBetween, localMoment, todayIn, weekdayOf } from '@/time/days'
 import { live } from '@/sync/live'
+import { countedIds } from '@/sync/tally'
 import { levelFor, TROPHIES, type Trophy, type TrophyId } from '@/trophies/definitions'
 
 export interface TrophyHistory {
@@ -47,6 +49,8 @@ export interface TrophyHistory {
   blocks: number | null
   /** My Cheers tally from the server (SPEC §5 Trophies, Cheering others on); null offline. */
   cheers: CheerTally | null
+  /** What rows the server removed for good still count (SPEC §4 Keeping the database small); null until downloaded. */
+  tally: LifetimeTallyRow | null
 }
 
 export interface CheerTally {
@@ -80,7 +84,7 @@ function written(entries: JournalEntryRow[]): JournalEntryRow[] {
 }
 
 /** Each habit's best streak, over its scheduled days (a completed day adds one; a day not done breaks it). */
-function bestHabitStreak(habit: HabitRow, done: Set<string>, today: string): number {
+export function bestHabitStreak(habit: HabitRow, done: Set<string>, today: string): number {
   const flags: boolean[] = []
   for (let d = habit.start_date; d < today || (d === today && done.has(`${habit.id}|${d}`)); d = addDays(d, 1)) {
     if (habitScheduled(habit, d)) flags.push(done.has(`${habit.id}|${d}`))
@@ -88,7 +92,20 @@ function bestHabitStreak(habit: HabitRow, done: Set<string>, today: string): num
   return bestRun(flags)
 }
 
-function completedSet(logs: HabitLogRow[]): Set<string> {
+/** A routine's best streak, over its scheduled days (a finished run adds one); a run-anytime routine has none. */
+export function bestRoutineStreak(routine: RoutineRow, runs: readonly RoutineRunRow[], today: string): number {
+  if (!routine.weekdays) return 0
+  const finished = new Set(live(runs).filter((run) => run.routine_id === routine.id && run.finished_at).map((run) => run.date))
+  const flags: boolean[] = []
+  for (let d = routine.start_date; d <= today; d = addDays(d, 1)) {
+    if (!routineScheduled(routine, d) || (d === today && !finished.has(d))) continue
+    flags.push(finished.has(d))
+  }
+  return bestRun(flags)
+}
+
+/** Habit ids and days with a live completed check-in ("id|date"). */
+export function completedSet(logs: readonly HabitLogRow[]): Set<string> {
   return new Set(live(logs).filter((l) => l.status === 'completed').map((l) => `${l.habit_id}|${l.date}`))
 }
 
@@ -118,8 +135,46 @@ function addMonth(month: string): string {
   return m === 12 ? `${y! + 1}-01` : `${y}-${String(m! + 1).padStart(2, '0')}`
 }
 
-/** Every value the trophies are measured by (SPEC §5 Trophies). */
-export function trophyValues(h: TrophyHistory, now: Date, timeZone: string): Record<TrophyId, number> {
+/**
+ * My history without the rows the tally already counts (SPEC §4 Keeping the database small): a row both here and
+ * before the tally's cutoffs must count once.
+ */
+function notTallied(h: TrophyHistory): TrophyHistory {
+  const counted = countedIds(h.tally, {
+    tasks: h.tasks,
+    vault_buckets: h.vaultBuckets,
+    vault_items: h.vaultItems,
+    quests: h.quests,
+    quest_logs: h.questLogs,
+    habits: h.habits,
+    habit_logs: h.habitLogs,
+    routines: h.routines,
+    routine_runs: h.routineRuns,
+    events: h.events,
+    event_invites: h.invites,
+  })
+  if (!counted.size) return h
+  const here = <T extends { id: string }>(rows: T[]) => rows.filter((r) => !counted.has(r.id))
+  return {
+    ...h,
+    tasks: here(h.tasks),
+    vaultBuckets: here(h.vaultBuckets),
+    vaultItems: here(h.vaultItems),
+    quests: here(h.quests),
+    questLogs: here(h.questLogs),
+    habits: here(h.habits),
+    habitLogs: here(h.habitLogs),
+    routines: here(h.routines),
+    routineRuns: here(h.routineRuns),
+    events: here(h.events),
+    invites: here(h.invites),
+  }
+}
+
+/** Every value the trophies are measured by (SPEC §5 Trophies): the rows here plus my lifetime tally. */
+export function trophyValues(history: TrophyHistory, now: Date, timeZone: string): Record<TrophyId, number> {
+  const h = notTallied(history)
+  const t = h.tally
   const today = todayIn(timeZone, now)
   const habits = live(h.habits)
   const done = completedSet(h.habitLogs)
@@ -133,22 +188,11 @@ export function trophyValues(h: TrophyHistory, now: Date, timeZone: string): Rec
   const v: Record<TrophyId, number> = {}
 
   // Streaks
-  v.habit_streak = Math.max(0, ...habits.map((x) => bestHabitStreak(x, done, today)))
+  // A deleted habit or routine keeps counting for its best streak (SPEC §4 Keeping the database small).
+  const deletedBest = (rows: { deleted_at: string | null; best_streak?: number | null }[]) => rows.filter((x) => x.deleted_at).map((x) => x.best_streak ?? 0)
+  v.habit_streak = Math.max(t?.best_habit_streak ?? 0, ...habits.map((x) => bestHabitStreak(x, done, today)), ...deletedBest(h.habits))
   v.journal_streak = journalStreaks(entries, today).best
-  v.routine_streak = Math.max(
-    0,
-    ...live(h.routines)
-      .filter((r) => r.weekdays)
-      .map((r) => {
-        const finished = new Set(live(h.routineRuns).filter((run) => run.routine_id === r.id && run.finished_at).map((run) => run.date))
-        const flags: boolean[] = []
-        for (let d = r.start_date; d <= today; d = addDays(d, 1)) {
-          if (!routineScheduled(r, d) || (d === today && !finished.has(d))) continue
-          flags.push(finished.has(d))
-        }
-        return bestRun(flags)
-      }),
-  )
+  v.routine_streak = Math.max(t?.best_routine_streak ?? 0, ...live(h.routines).map((r) => bestRoutineStreak(r, h.routineRuns, today)), ...deletedBest(h.routines))
   v.perfect_streak = firstHabit ? bestRun(perfectFlags(habits, done, firstHabit, today, today).map((d) => d.perfect)) : 0
   const answers = new Map(live(h.journalEntries).map((e) => [e.date, e.better_than_yesterday ?? null]))
   const answered = [...answers.keys()].sort()
@@ -157,14 +201,14 @@ export function trophyValues(h: TrophyHistory, now: Date, timeZone: string): Rec
   v.good_days = bestRun(goodFlags)
 
   // Totals
-  v.tasks_created = h.tasks.length
-  v.tasks_completed = doneTasks.length
-  v.habits_created = h.habits.length
-  v.habit_checkins = done.size
+  v.tasks_created = h.tasks.length + (t?.tasks_created ?? 0)
+  v.tasks_completed = doneTasks.length + (t?.tasks_completed ?? 0)
+  v.habits_created = h.habits.length + (t?.habits_created ?? 0)
+  v.habit_checkins = done.size + (t?.habit_checkins ?? 0)
   v.journal_entries = entries.length
-  v.routines_finished = live(h.routineRuns).filter((r) => r.finished_at).length
-  v.quests_finished = live(h.questLogs).length
-  v.vault_items = h.vaultItems.length
+  v.routines_finished = live(h.routineRuns).filter((r) => r.finished_at).length + (t?.routines_finished ?? 0)
+  v.quests_finished = live(h.questLogs).length + (t?.quests_finished ?? 0)
+  v.vault_items = h.vaultItems.length + (t?.vault_items ?? 0)
 
   // Brain dumps
   v.brain_dump = mostOnOneKey(captures.map((a) => localMoment(a.at, timeZone).date))
@@ -198,7 +242,7 @@ export function trophyValues(h: TrophyHistory, now: Date, timeZone: string): Rec
   // Quests
   const questById = new Map(h.quests.map((q) => [q.id, q]))
   const questLogs = live(h.questLogs)
-  v.every_energy = new Set(questLogs.map((l) => questById.get(l.quest_id)?.energy_level).filter(Boolean)).size
+  v.every_energy = new Set([...questLogs.map((l) => questById.get(l.quest_id)?.energy_level), ...(t?.quest_energies ?? [])].filter(Boolean)).size
   v.quest_month = mostOnOneKey(questLogs.map((l) => l.date.slice(0, 7)))
 
   // Taking care of myself: a priority habit done on its days, in a row; a whole month of a priority habit. (High tasks
@@ -240,7 +284,7 @@ export function trophyValues(h: TrophyHistory, now: Date, timeZone: string): Rec
   v.monday_handled = [...mondays.values()].some((list) => list.every((task) => task.status === 'done')) ? 1 : 0
 
   // Getting organized (the starter buckets count too)
-  v.organized = h.vaultBuckets.length
+  v.organized = h.vaultBuckets.length + (t?.vault_buckets ?? 0)
 
   // Events: 4 or more in a calendar month (mine, or said Yes to), none cancelled, once the month is over.
   // Events I host are mine; an invite row for someone else's event is my own invitation.
@@ -252,6 +296,7 @@ export function trophyValues(h: TrophyHistory, now: Date, timeZone: string): Rec
     byMonth.set(month, { count: m.count + (cancelled ? 0 : 1), cancelled: m.cancelled || cancelled })
   }
   for (const e of mine) if (!e.deleted_at || e.cancelled_at) add(e.start_date.slice(0, 7), !!e.cancelled_at)
+  for (const month of t?.adulting_cancelled_months ?? []) add(month, true)
   const eventDate = new Map(h.events.map((e) => [e.id, e.start_date]))
   for (const i of live(h.invites)) {
     const date = eventDate.get(i.event_id)
