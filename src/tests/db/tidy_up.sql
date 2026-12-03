@@ -53,7 +53,8 @@ begin
   insert into public.journal_entries (user_id, date, created_at) values (alice, current_date - 400, old);
   set local session_replication_role = origin;
 
-  perform public.tidy_up();
+  perform public.tidy_logs();
+  perform public.tidy_deleted();
 
   select count(*) into n from public.notification_log where user_id = alice;
   if n <> 1 then raise exception 'FAIL: Spec §4 Server logs: notification_log keeps 30 days (% left)', n; end if;
@@ -86,20 +87,40 @@ begin
     raise exception 'FAIL: Spec §4 Never removed: journal entries'; end if;
 
   -- Size warning: over the limit, the owner gets one alert, and not again within the week.
-  perform public.tidy_up(1);
+  perform public.warn_db_size(1);
   if exists (select 1 from public.notifications where user_id = alice and kind = 'db_size') then
     raise exception 'FAIL: Spec §4 Size warning: no alert without an owner set'; end if;
   insert into public.app_owner (user_id) values (alice);
-  perform public.tidy_up(1);
-  perform public.tidy_up(1);
+  perform public.warn_db_size(1);
+  perform public.warn_db_size(1);
   select count(*) into n from public.notifications where user_id = alice and kind = 'db_size';
   if n <> 1 then raise exception 'FAIL: Spec §4 Size warning: one alert a week (% sent)', n; end if;
   perform public.send_connection_pushes();
   if exists (select 1 from public.notifications where user_id = alice and kind = 'db_size' and pushed_at is null) then
     raise exception 'FAIL: Spec §4 Size warning: the alert is pushed'; end if;
 
+  -- The nightly tidy runs every part: the trophy fold, logs, deleted rows, the size warning and inactive accounts.
+  delete from public.notifications where user_id = alice and kind = 'db_size';
+  update public.profiles set last_active_at = now() - interval '19 months' where user_id = alice;
+  set local session_replication_role = replica;
+  insert into public.tasks (user_id, title, deleted_at) values (alice, 'old', old);
+  insert into public.notification_log (user_id, kind, item_id, channel, sent_at) values
+    (alice, 'old', gen_random_uuid(), 'webpush', now() - interval '31 days');
+  insert into public.inbox (user_id, body, created_at, deleted_at) values (alice, 'old', old, old);
+  set local session_replication_role = origin;
+  perform public.tidy_up(1);
+  if (select coalesce(sum(tasks_created), 0) from public.lifetime_tally where user_id = alice) <> 1
+    or exists (select 1 from public.notification_log where user_id = alice and sent_at < now() - interval '30 days')
+    or exists (select 1 from public.inbox where user_id = alice and deleted_at < now() - interval '90 days')
+    or not exists (select 1 from public.notifications where user_id = alice and kind = 'db_size')
+    or not exists (select 1 from public.notifications where user_id = alice and kind = 'inactive_warning') then
+    raise exception 'FAIL: Spec §4 The nightly tidy runs every part'; end if;
+
   if has_function_privilege('authenticated', 'public.tidy_up(bigint, integer)', 'execute') then
     raise exception 'FAIL: Spec §8: only the scheduled job runs the tidy'; end if;
+  if has_function_privilege('authenticated', 'public.tidy_inactive_accounts(integer)', 'execute')
+    or has_function_privilege('authenticated', 'public.warn_db_size(bigint)', 'execute') then
+    raise exception 'FAIL: Spec §8: only the scheduled job runs the tidy''s parts'; end if;
 
   raise exception 'PASS: nightly tidy checks passed (test data rolled back)';
 end

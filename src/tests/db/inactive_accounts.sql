@@ -1,5 +1,4 @@
--- Checks for inactive accounts and the nightly folding of trophy rows (SPEC §4 Keeping the database small). Always
--- rolls back. Run: npm run test:db
+-- Checks for inactive accounts (SPEC §4 Keeping the database small). Always rolls back. Run: npm run test:db
 do $$
 declare
   alice constant uuid := '11111111-1111-1111-1111-111111111111';
@@ -27,10 +26,7 @@ begin
   update public.profiles set last_active_at = now() - interval '18 months' - interval '1 day' where user_id = bob;
   update public.profiles set last_active_at = now() - interval '20 months', inactive_warned_at = now() - interval '31 days'
   where user_id = carol;
-  -- One old deleted task, for the folding.
-  insert into public.tasks (user_id, title, deleted_at) values (alice, 'old', now() - interval '100 days');
-
-  perform public.tidy_up();
+  perform public.tidy_inactive_accounts();
 
   select count(*) into n from public.notifications where user_id = alice and kind = 'inactive_warning';
   if n <> 0 then raise exception 'FAIL: Spec §4 Inactive accounts: no alert before 18 months'; end if;
@@ -42,13 +38,11 @@ begin
   if n <> 0 then raise exception 'FAIL: Spec §4 Inactive accounts: deleted the same way as Delete My Account'; end if;
   select count(*) into n from auth.users where id in (alice, bob);
   if n <> 2 then raise exception 'FAIL: Spec §4 Inactive accounts: an account within its 30 days is kept'; end if;
-  select coalesce(sum(tasks_created), 0) into n from public.lifetime_tally where user_id = alice;
-  if n <> 1 then raise exception 'FAIL: Spec §4 Trophies stay right: the nightly tidy folds an old deleted task into the tally'; end if;
 
   -- Sent once, and the 7-day alert expiry leaves it.
   update public.notifications set sent_at = now() - interval '8 days' where user_id = bob and kind = 'inactive_warning';
   perform public.expire_notifications();
-  perform public.tidy_up();
+  perform public.tidy_inactive_accounts();
   select count(*) into n from public.notifications where user_id = bob and kind = 'inactive_warning' and deleted_at is null;
   if n <> 1 then raise exception 'FAIL: Spec §4 Inactive accounts: the alert is sent once and stays (% found)', n; end if;
 
@@ -67,7 +61,7 @@ begin
   -- Warned 31 days ago but used since: kept.
   update public.profiles set inactive_warned_at = now() - interval '31 days', last_active_at = now() - interval '1 day'
   where user_id = alice;
-  perform public.tidy_up();
+  perform public.tidy_inactive_accounts();
   select count(*) into n from auth.users where id = alice;
   if n <> 1 then raise exception 'FAIL: Spec §4 Inactive accounts: an account used after the alert is kept'; end if;
 

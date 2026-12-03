@@ -12,7 +12,7 @@ import { byIdOrName, fit, PRIORITY, Refusal, shortTitle, tagWritten, type Change
 import { toggleDone } from '@/tasks/rules'
 import { checkedReminder } from '@/tasks/newTask'
 import { dayStatus } from '@/habits/rules'
-import { deletedWith, edited, habitGone, toggled, type HabitLogChange, type Moment } from '@/habits/changes'
+import { edited, habitGone, toggled, type HabitLogChange, type Moment } from '@/habits/changes'
 import { routineGone } from '@/routines/changes'
 import { orphanGone } from '@/capture/capture'
 import { withRoutineRules } from '@/routines/newRoutine'
@@ -259,20 +259,17 @@ export async function updateItem(db: ConnectorDb, a: Asker, kind: ItemKind, id: 
 /** Delete one of my things by id: a soft delete, like the app's, taking along what the app's delete takes. */
 export async function deleteItem(db: ConnectorDb, a: Asker, kind: ItemKind, id: string): Promise<Change> {
   const row = await rowOf<{ id: string } & Record<string, unknown>>(db, kind, id)
-  // A deleted habit or routine keeps its best streak for trophies (SPEC §4 Keeping the database small).
+  // A habit's or routine's delete is worked out by its change module, as in the app (CODING_STANDARDS §3).
+  let gone: Record<string, { id: string }[]> = { [TABLE[kind]]: [soft(row, a)] }
   if (kind === 'habit') {
     const logs = await db.rows<HabitLogRow>('habit_logs', { eq: { column: 'habit_id', value: row.id } })
-    await db.save('habits', [habitGone(row as unknown as HabitRow, logs, a)])
+    const steps = await db.rows<RoutineStepRow>('routine_steps', { eq: { column: 'habit_id', value: row.id } })
+    gone = habitGone(row as unknown as HabitRow, logs, steps, a)
   } else if (kind === 'routine') {
     const runs = await db.rows<RoutineRunRow>('routine_runs', { eq: { column: 'routine_id', value: row.id } })
-    await db.save('routines', [routineGone(row as unknown as RoutineRow, runs, a)])
-  } else {
-    await db.save(TABLE[kind], [soft(row, a)])
+    gone = routineGone(row as unknown as RoutineRow, runs, a)
   }
-  if (kind === 'habit') {
-    const steps = await db.rows<RoutineStepRow>('routine_steps', { eq: { column: 'habit_id', value: row.id } })
-    await db.save('routine_steps', deletedWith(row.id, steps).map((s) => soft(s, a)))
-  }
+  for (const [table, rows] of Object.entries(gone)) if (rows.length) await db.save(table, rows)
   if (kind === 'orphan') {
     const cleared = orphanGone(await db.rows<InboxRow>('inbox'), a.userId, a.now)
     if (cleared) await db.save('activity_log', [cleared])

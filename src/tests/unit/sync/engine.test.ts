@@ -333,7 +333,7 @@ describe('Spec §7: deleted rows do not pile up on the device', () => {
 describe('SPEC §4 Keeping the database small: devices match the server', () => {
   const tally: LifetimeTallyRow = {
     id: 'tally', tasks_created: 0, tasks_completed: 0, habits_created: 0, habit_checkins: 0, routines_finished: 0, quests_finished: 0,
-    quest_energies: [], vault_items: 0, vault_buckets: 0, adulting_cancelled_months: [], best_habit_streak: 0, best_routine_streak: 0,
+    quest_energies: [], quest_months: {}, vault_items: 0, vault_buckets: 0, adulting_cancelled_months: [], best_habit_streak: 0, best_routine_streak: 0,
     deleted_before: '2026-09-01T00:00:00Z', finished_before: '2025-11-01T00:00:00Z', deleted_at: null,
   }
   const deleted = (id: string, at: string): TaskRow => ({ ...task(id, id), deleted_at: at })

@@ -73,8 +73,8 @@ function bestRun(flags: boolean[]): number {
 }
 
 /** The most of anything on one key (a day or a month). */
-function mostOnOneKey(keys: string[]): number {
-  const counts = new Map<string, number>()
+function mostOnOneKey(keys: string[], already: Record<string, number> = {}): number {
+  const counts = new Map<string, number>(Object.entries(already))
   for (const k of keys) counts.set(k, (counts.get(k) ?? 0) + 1)
   return Math.max(0, ...counts.values())
 }
@@ -136,23 +136,11 @@ function addMonth(month: string): string {
 }
 
 /**
- * The Vault rows that count toward my trophies (SPEC §5 Shared Vaults): items I added and buckets I own. Items in a
- * bucket the tally has counted (someone else's too) are left out first, since the server counted them for me when it
- * removed the bucket (SPEC §4 Keeping the database small).
+ * The rows my trophies count, from everything this device holds (SPEC §4 Keeping the database small, §5 Shared
+ * Vaults). The order matters: first the rows the tally already counts go (parents before children, whoever owns the
+ * parent, so an item I added to someone else's removed bucket counts once), then only my Vault items and buckets stay.
  */
-export function myVault(items: VaultItemRow[], buckets: VaultBucketRow[], tally: LifetimeTallyRow | null, uid: string) {
-  const counted = countedIds(tally, { vault_buckets: buckets, vault_items: items })
-  return {
-    vaultItems: items.filter((i) => !counted.has(i.id) && (i.added_by ?? i.user_id ?? uid) === uid),
-    vaultBuckets: buckets.filter((b) => !b.user_id || b.user_id === uid),
-  }
-}
-
-/**
- * My history without the rows the tally already counts (SPEC §4 Keeping the database small): a row both here and
- * before the tally's cutoffs must count once.
- */
-function notTallied(h: TrophyHistory): TrophyHistory {
+export function countedHistory(h: TrophyHistory): TrophyHistory {
   const counted = countedIds(h.tally, {
     tasks: h.tasks,
     vault_buckets: h.vaultBuckets,
@@ -166,13 +154,13 @@ function notTallied(h: TrophyHistory): TrophyHistory {
     events: h.events,
     event_invites: h.invites,
   })
-  if (!counted.size) return h
-  const here = <T extends { id: string }>(rows: T[]) => rows.filter((r) => !counted.has(r.id))
+  const here = <T extends { id: string }>(rows: T[]) => (counted.size ? rows.filter((r) => !counted.has(r.id)) : rows)
+  const uid = h.userId
   return {
     ...h,
     tasks: here(h.tasks),
-    vaultBuckets: here(h.vaultBuckets),
-    vaultItems: here(h.vaultItems),
+    vaultBuckets: here(h.vaultBuckets).filter((b) => !b.user_id || b.user_id === uid),
+    vaultItems: here(h.vaultItems).filter((i) => (i.added_by ?? i.user_id ?? uid) === uid),
     quests: here(h.quests),
     questLogs: here(h.questLogs),
     habits: here(h.habits),
@@ -186,7 +174,7 @@ function notTallied(h: TrophyHistory): TrophyHistory {
 
 /** Every value the trophies are measured by (SPEC §5 Trophies): the rows here plus my lifetime tally. */
 export function trophyValues(history: TrophyHistory, now: Date, timeZone: string): Record<TrophyId, number> {
-  const h = notTallied(history)
+  const h = countedHistory(history)
   const t = h.tally
   const today = todayIn(timeZone, now)
   const habits = live(h.habits)
@@ -256,7 +244,7 @@ export function trophyValues(history: TrophyHistory, now: Date, timeZone: string
   const questById = new Map(h.quests.map((q) => [q.id, q]))
   const questLogs = live(h.questLogs)
   v.every_energy = new Set([...questLogs.map((l) => questById.get(l.quest_id)?.energy_level), ...(t?.quest_energies ?? [])].filter(Boolean)).size
-  v.quest_month = mostOnOneKey(questLogs.map((l) => l.date.slice(0, 7)))
+  v.quest_month = mostOnOneKey(questLogs.map((l) => l.date.slice(0, 7)), t?.quest_months)
 
   // Taking care of myself: a priority habit done on its days, in a row; a whole month of a priority habit. (High tasks
   // never repeat, so they can't make a run; SPEC §5 Trophies, 2026-11-18.)

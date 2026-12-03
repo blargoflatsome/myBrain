@@ -73,15 +73,20 @@ export function edited(before: HabitRow | undefined, edited: HabitRow, h: Omit<H
 }
 
 /**
- * A habit as deleted: it keeps its best streak, as the trophy rules work it out, so it goes on counting toward Habit
- * streak, and the lifetime tally keeps it after the server removes it (SPEC §4 Keeping the database small).
+ * Everything deleting a habit saves (SPEC §5 Routines, §4 Keeping the database small): the habit, keeping its best
+ * streak as the trophy rules work it out (it goes on counting toward Habit streak, and the lifetime tally keeps it after
+ * the server removes it), and any routine step that is this habit, removed too.
  */
-export function habitGone(habit: HabitRow, logs: readonly HabitLogRow[], at: Pick<Moment, 'now' | 'timeZone'>): HabitRow {
+export function habitGone(
+  habit: HabitRow,
+  logs: readonly HabitLogRow[],
+  steps: readonly RoutineStepRow[],
+  at: Pick<Moment, 'now' | 'timeZone'>,
+): { habits: HabitRow[]; routine_steps: RoutineStepRow[] } {
+  const deletedAt = at.now.toISOString()
   const best = bestHabitStreak(habit, completedSet(logs.filter((l) => l.habit_id === habit.id)), todayIn(at.timeZone, at.now))
-  return { ...habit, best_streak: best, deleted_at: at.now.toISOString() }
-}
-
-/** What else goes when a habit is deleted: any routine step that is this habit (SPEC §5 Routines). */
-export function deletedWith(habitId: string, steps: readonly RoutineStepRow[]): RoutineStepRow[] {
-  return steps.filter((s) => s.habit_id === habitId && !s.deleted_at)
+  return {
+    habits: [{ ...habit, best_streak: best, deleted_at: deletedAt }],
+    routine_steps: steps.filter((s) => s.habit_id === habit.id && !s.deleted_at).map((s) => ({ ...s, deleted_at: deletedAt })),
+  }
 }

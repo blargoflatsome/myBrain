@@ -658,3 +658,7 @@ The fourth `/improve-codebase-architecture` pass (`docs/ARCHITECTURE_REVIEW_TASK
 
 ## 2026-12-06 Lifetime tally: review fixes (user said "Fix")
 - **Claude's calls, from the branch review:** a Yes to someone else's event stops counting toward Adulting once the host deletes it, as my own deleted events already did, so the tally never has to keep Yes counts; a dropped-out invitation still rules its month out. Habits deleted before deleting recorded the trophy rule's best streak start at 0 (their saved number was the Habits page streak, which only a recorded miss breaks). Items I added to someone else's deleted bucket are left out of my trophies once the tally counts them, and my cutoffs wait for them.
+
+## 2026-12-06 Data cleanup: architecture review (user: yes to all)
+- **Decided (user):** the Trophy rules and the nightly fold share one contract, `src/tests/support/tallyCases.json`, checked on both sides (`tallyContract.test.ts`, `tally_contract.sql`); the nightly tidy is split into parts (`tidy_logs`, `tidy_deleted`, `tidy_trophy_rows`, `tidy_inactive_accounts`, `warn_db_size`), one failing part still stopping the night's run; `countedHistory` in `src/trophies/rules.ts` owns which rows count (tally first, then Shared Vaults' "mine"); `habitGone` and `routineGone` return every row their delete saves.
+- **Decided (user), not to re-suggest:** the app keeps its own once-an-hour limit on noting activity (`src/session/activity.ts`) even though the server's `mark_active` also writes at most hourly: it saves a call each time a phone comes back to the app.

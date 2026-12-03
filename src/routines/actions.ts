@@ -46,7 +46,9 @@ export function routineActions({ ready }: ActionContext, completeHabit: (habit: 
   async function deleteRoutine(id: string, now = new Date(), timeZone = deviceTimeZone()) {
     const { engine: e, local } = ready()
     const routine = await local.routines.get(id)
-    if (routine) await e.save('routines', routineGone(routine, await local.routine_runs.where('routine_id').equals(id).toArray(), { now, timeZone }))
+    if (!routine) return
+    const gone = routineGone(routine, await local.routine_runs.where('routine_id').equals(id).toArray(), { now, timeZone })
+    for (const row of gone.routines) await e.save('routines', row)
   }
 
   /** Press Skip or Completed on the routine's current step for today. */

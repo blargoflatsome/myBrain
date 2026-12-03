@@ -433,6 +433,8 @@ export interface LifetimeTallyRow extends BaseRow {
   routines_finished: number
   quests_finished: number
   quest_energies: string[]
+  /** Quests finished in each month ("2026-05": 3), for Quests in one month. */
+  quest_months: Record<string, number>
   vault_items: number
   vault_buckets: number
   /** Months ('YYYY-MM') a removed cancelled event (or dropped-out invitation) ruled out for Adulting. */

@@ -2,7 +2,7 @@
 import type { HabitLogRow, HabitPauseRow, HabitRow } from '@/sync/types'
 import type { ActionContext } from '@/sync/actions'
 import { pauseFrom, resumeAfter, toggleAction } from '@/habits/rules'
-import { deletedWith, edited, habitGone, refreshed, toggled, type HabitLogChange, type Moment } from '@/habits/changes'
+import { edited, habitGone, refreshed, toggled, type HabitLogChange, type Moment } from '@/habits/changes'
 import { habitFrom, type HabitFields } from '@/habits/newHabit'
 import { deviceTimeZone, todayIn } from '@/time/days'
 import { live } from '@/sync/live'
@@ -45,8 +45,10 @@ export function habitActions({ ready, habitsReady }: ActionContext) {
   async function deleteHabit(id: string, now = new Date(), timeZone = deviceTimeZone()) {
     const { engine: e, local } = ready()
     const habit = await local.habits.get(id)
-    if (habit) await e.save('habits', habitGone(habit, await local.habit_logs.where('habit_id').equals(id).toArray(), { now, timeZone }))
-    await e.removeMany('routine_steps', deletedWith(id, await local.routine_steps.toArray()).map((s) => s.id))
+    if (!habit) return
+    const gone = habitGone(habit, await local.habit_logs.where('habit_id').equals(id).toArray(), await local.routine_steps.toArray(), { now, timeZone })
+    for (const row of gone.habits) await e.save('habits', row)
+    for (const row of gone.routine_steps) await e.save('routine_steps', row)
   }
 
   function moment(now: Date, timeZone: string): Moment {
