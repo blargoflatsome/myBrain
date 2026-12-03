@@ -8,8 +8,10 @@ test.use({ timezoneId: 'America/New_York', locale: 'en-US' })
 const NOW = new Date('2026-11-10T14:00:00Z')
 
 let server: FakeSupabase
-/** Server functions that only read. */
-const READS = ['people_with_accounts', 'trophy_counts', 'cheer_am_stuck', 'incoming_connection_requests', 'sent_connection_requests', 'my_connections', 'my_connect_links', 'my_paired_devices', 'my_assistants', 'my_assistant_actions']
+/** Server functions that change none of my data. */
+const READS = ['people_with_accounts', 'trophy_counts', 'cheer_am_stuck', 'incoming_connection_requests', 'sent_connection_requests', 'my_connections', 'my_connect_links', 'my_paired_devices', 'my_assistants', 'my_assistant_actions',
+  // Housekeeping: noting that I used the app (SPEC §4 Inactive accounts) changes nothing I keep.
+  'note_active']
 
 async function open(page: Page, path = '/habits', time = NOW) {
   await page.clock.install({ time })

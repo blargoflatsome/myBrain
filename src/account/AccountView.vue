@@ -162,6 +162,7 @@
       <button type="button" class="mt-auto min-h-11 self-start rounded-xl border border-danger px-4 font-semibold text-danger" @click="askDelete">
         {{ m.deleteButton }}
       </button>
+      <p class="mt-2 text-sm text-muted" data-testid="inactive-deletion">{{ m.inactiveDeletion }}</p>
     </section>
 
 

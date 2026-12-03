@@ -77,6 +77,8 @@ export async function handleMcp(req: Request, env: ConnectorEnv, find: typeof ca
   const permissions = await permissionsOf(caller.db)
   // Disconnected on the Account page: the assistant has to sign in (and be allowed) again.
   if (!permissions) return unauthorized(origin, 'invalid_token')
+  // SPEC §4 Inactive accounts: using My Brain from Claude keeps the account (the server writes at most hourly).
+  await caller.db.call('note_active').catch(() => {})
   installDomShim()
   const timeZone = await timeZoneOf(caller.db)
   const server = createConnector(caller.db, () => ({ userId: caller.userId, timeZone, now: new Date() }), permissions)

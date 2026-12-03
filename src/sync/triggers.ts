@@ -32,16 +32,19 @@ export interface SyncTriggers {
   onlineChanged: (online: boolean) => void
   /** After the catch-up that coming back online starts (a first sync may have started offline). */
   caughtUp: () => Promise<void>
+  /** Coming back to the app or back online (SPEC §4 Inactive accounts: any use keeps my account). */
+  cameBack?: () => void
 }
 
 /** Start syncing at the right moments. Returns the function that stops it all. */
 export function startSyncTriggers(
-  { engine, remote, onlineChanged, caughtUp }: SyncTriggers,
+  { engine, remote, onlineChanged, caughtUp, cameBack }: SyncTriggers,
   { window: win, document: doc }: Surroundings = { window, document },
 ): () => void {
   const goOnline = () => {
     onlineChanged(true)
     background(engine.sync().then(caughtUp))
+    cameBack?.()
   }
   const goOffline = () => {
     onlineChanged(false)
@@ -49,7 +52,11 @@ export function startSyncTriggers(
   }
   // Coming back to the app catches up (Realtime misses changes while a device sleeps), and leaving it uploads anything
   // queued, because a phone may stop a hidden app before it gets another chance.
-  const onVisibility = () => background(doc.visibilityState === 'visible' ? engine.sync() : engine.flush())
+  const onVisibility = () => {
+    const visible = doc.visibilityState === 'visible'
+    background(visible ? engine.sync() : engine.flush())
+    if (visible) cameBack?.()
+  }
   const onPageHide = () => background(engine.flush())
   // A dropped request (weak signal) does not fire the browser's "online" event, so queued changes are retried while
   // the app is open, instead of waiting for the next app start.
