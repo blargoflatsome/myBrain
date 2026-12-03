@@ -164,8 +164,8 @@ function onKey(event: KeyboardEvent, id: WidgetId) {
   void apply(moveWidget(store.layout, id, step), id, `[data-handle="${id}"]`)
 }
 
-// Dragging: a picture of the tile follows the pointer (one pointer, captured by the list so it survives the grid
-// appearing), the drop grid shows every place it can go, and the zone under the pointer fills in. The layout changes
+// Dragging: a picture of the tile follows the pointer (one pointer, captured by the list once it moves so it survives
+// the grid appearing), the drop grid shows every place it can go, and the zone under the pointer fills in. The layout changes
 // once, on release over a zone; anywhere else it stays as it was (SPEC §5 Widgets, Arrange).
 interface Drag { id: WidgetId; pointerId: number; x0: number; y0: number; x: number; y: number; offsetX: number; offsetY: number; width: number; started: boolean }
 const drag = ref<Drag | null>(null)
@@ -185,7 +185,7 @@ let frame = 0
 function grab(event: PointerEvent, id: WidgetId) {
   if (drag.value || event.button !== 0 || !list.value) return
   const tile = (event.currentTarget as HTMLElement).closest<HTMLElement>('[data-tile]')!.getBoundingClientRect()
-  list.value.setPointerCapture(event.pointerId)
+  // The pointer is captured only once it moves (in follow), so a plain tap still clicks the handle.
   drag.value = { id, pointerId: event.pointerId, x0: event.clientX, y0: event.clientY, x: event.clientX, y: event.clientY, offsetX: event.clientX - tile.left, offsetY: event.clientY - tile.top, width: tile.width, started: false }
   window.addEventListener('pointermove', follow)
   window.addEventListener('pointerup', release)
@@ -201,6 +201,7 @@ function follow(event: PointerEvent) {
   if (!d.started && Math.hypot(d.x - d.x0, d.y - d.y0) < 4) return
   if (!d.started) {
     d.started = true
+    list.value?.setPointerCapture(d.pointerId)
     moving.value = null
     frame = requestAnimationFrame(scrollStep)
   }

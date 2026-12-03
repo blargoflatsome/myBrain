@@ -392,7 +392,7 @@ Matches the migrations as of 2026-11-24 (docs review). Planned tables that were 
   - "Put #house in a task's title or notes and it's tagged house."
   - "Add steps to a big task to break it into small pieces."
   - "Tap the star on a Vault item or journal day to keep it near the top."
-  - "Arrange on the Dashboard lets you drag any part up, down or side by side."
+  - "The sliders button on the Dashboard lets you drag any part up, down or side by side."
 
 ### Focus timer (Pomodoro)
 - **Focus timer** in the menu opens a full-screen timer: a black screen with only the time counting down and a line saying what to do now, **"Time to work"**, **"Short break"** or **"Long break"**, plus the round ("Round 2 of 4").

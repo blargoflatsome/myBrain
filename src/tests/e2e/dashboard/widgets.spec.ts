@@ -70,6 +70,16 @@ test('Arrange turns the Dashboard into tiles: hide a part, move one with the key
   await expect(page.getByTestId('dash-important')).toBeVisible()
 })
 
+test('tapping a tile’s handle shows its move buttons, which move it without dragging (SPEC §2 Sort by dragging)', { tag: '@phone' }, async ({ page }) => {
+  await open(page)
+  await page.getByTestId('dash-arrange').click()
+  const arrange = page.getByTestId('arrange-dashboard')
+  await arrange.getByTestId('arrange-trophies').getByRole('button', { name: msg.routines.editor.drag(m.widgets.trophies.name) }).click()
+  await arrange.getByRole('group', { name: msg.routines.editor.moveGroup(m.widgets.trophies.name) }).getByRole('button', { name: msg.moveUp }).click()
+  await expect(arrange.getByTestId('arrange-row').nth(3).getByTestId('arrange-trophies')).toBeVisible()
+  await expect(arrange.getByTestId('arrange-status')).toHaveText(m.moved(m.widgets.trophies.name, 4, 5))
+})
+
 test('Up next and From the Vault sit side by side, and stack on a phone (SPEC §5 Widgets, Side by side)', { tag: '@phone' }, async ({ page }) => {
   server.seed('vault_items', [{ id: 'old', bucket_id: 'bucket-1', title: 'Try the ramen place', created_at: '2026-06-01T00:00:00Z' }])
   await open(page)
