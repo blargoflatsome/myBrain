@@ -83,6 +83,7 @@
     <!-- Habit: the full habit form (SPEC §5 Quick capture) -->
     <HabitFields
       v-if="type === 'habit'"
+      v-model:notes="notes"
       v-model:week-interval="habitInterval"
       v-model:monthly="habitMonthly"
       v-model:weekdays="habitDays"
@@ -92,6 +93,7 @@
       v-model:is-priority="habitPriority"
       :min-start="habitToday"
       :field-class="fieldOnPage"
+      notes-test-id="capture-notes"
     />
 
     <!-- Quest: the shared quest form, defaults Ugh / 30 min (SPEC §5 Forms). -->

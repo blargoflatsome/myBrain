@@ -58,8 +58,8 @@ export function captureActions({ ready }: ActionContext, adds: CaptureAdds) {
         const h = input.habit
         const row = await adds.addHabit(
           h
-            ? { title, weekdays: h.weekdays, week_interval: h.weekInterval, monthly: !!h.monthly, start_date: h.startDate ?? undefined, notify_time: h.notifyTime, timer_minutes: h.timerMinutes, is_priority: h.isPriority }
-            : { title },
+            ? { title, notes, weekdays: h.weekdays, week_interval: h.weekInterval, monthly: !!h.monthly, start_date: h.startDate ?? undefined, notify_time: h.notifyTime, timer_minutes: h.timerMinutes, is_priority: h.isPriority }
+            : { title, notes },
           now,
         )
         return { table: 'habits', id: row!.id }

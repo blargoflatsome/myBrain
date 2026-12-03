@@ -35,6 +35,8 @@ test.describe('Spec §5 Account page: grouped into sections that open and close'
     await page.getByTestId('account-group-events').locator('summary').click()
     await expect(page.getByTestId('event-settings')).toBeVisible()
     await expect(page.getByTestId('availability')).toBeVisible()
+    // The browser saves which groups are open a moment after the tap (its toggle event comes later): wait for that.
+    await expect.poll(() => page.evaluate(() => localStorage.getItem('my-brain:account-open'))).toContain('events')
     await page.reload()
     await expect(page.getByTestId('event-settings')).toBeVisible()
   })

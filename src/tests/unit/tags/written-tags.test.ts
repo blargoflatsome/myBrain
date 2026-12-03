@@ -69,6 +69,14 @@ describe('SPEC §5 Global search and tags, #tags as I write', () => {
     expect((await brain.db!.routines.get(routine.id))!.title).toBe('Morning')
     expect(await tagNames('routine', routine.id)).toEqual(['home'])
   })
+
+  it('a habit takes #tags from its notes, when added and when its notes are edited (SPEC §5 Habits notes)', async () => {
+    const brain = useBrainStore()
+    const habit = (await brain.addHabit({ title: 'Stretch', notes: '<p>after #work</p>' }, NOW))!
+    expect(await tagNames('habit', habit.id)).toEqual(['work'])
+    await brain.saveHabit({ ...habit, notes: '<p>after #work and #gym</p>' }, undefined, NOW)
+    expect(await tagNames('habit', habit.id)).toEqual(['gym', 'work'])
+  })
 })
 
 describe('SPEC §5 Tasks, Steps: ticking and adding steps from the list', () => {

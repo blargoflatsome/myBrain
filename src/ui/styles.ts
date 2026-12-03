@@ -43,6 +43,8 @@ export const rowToggle = (on: boolean) => ['flex min-h-11 shrink-0 items-center 
 export const newButton = 'flex min-h-11 shrink-0 items-center gap-1.5 rounded-xl border border-accent bg-accent/10 px-3 text-sm font-semibold text-ink'
 /** The trash can at the end of a list row (SPEC §2 Rows look alike). */
 export const rowDelete = 'flex size-11 shrink-0 items-center justify-center rounded-xl text-muted hover:bg-bg hover:text-ink'
+/** The red trash can (SPEC §5 Dashboard: Up next's stuck task). */
+export const rowDeleteDanger = 'flex size-11 shrink-0 items-center justify-center rounded-xl text-danger hover:bg-bg'
 /** The quiet Delete link at the bottom of an editor (it asks first or offers Undo). */
 export const deleteLink = 'self-start text-sm text-danger underline'
 /** The confirming action of something that affects other people (Cancel event, Drop out): orange, not red (SPEC §2). */

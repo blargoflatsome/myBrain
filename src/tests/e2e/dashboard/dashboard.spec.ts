@@ -112,37 +112,54 @@ const upNext = (page: Page) => page.getByTestId('up-next')
 const u = msg.dashboard.upNext
 
 test.describe('Spec §5 Dashboard: Up next', () => {
-  test('Do it crosses off the next task; Something else skips it until tomorrow', async ({ page }) => {
+  test('Do it crosses off the shown task; the carousel arrows (and arrow keys) step through, none past either end', async ({ page }, info) => {
+    test.skip(isPhone(info), 'the arrows are computer only (phones swipe or tap a dot)')
     server.seed('tasks', [task('t1', 'Pay rent', '2026-11-10', { priority: 3 }), task('t2', 'Email Sam', '2026-11-10')])
     await open(page)
-    await expect(upNext(page).getByTestId('up-next-title')).toHaveText('Pay rent')
-    await upNext(page).getByTestId('up-next-do').click()
-    await expect(upNext(page).getByTestId('up-next-title')).toHaveText('Email Sam')
-    await expect.poll(() => server.written('tasks').at(-1)).toMatchObject({ id: 't1', status: 'done' })
+    const title = upNext(page).getByTestId('up-next-title')
+    await expect(title).toHaveText('Pay rent')
+    await expect(upNext(page).getByTestId('up-next-prev')).toHaveCount(0)
+    // The mouse anywhere above the buttons' line shows the arrows, the heading included.
+    await expect(upNext(page).getByTestId('up-next-next')).toHaveCSS('opacity', '0')
+    await upNext(page).getByRole('heading', { name: u.heading }).hover()
+    await expect(upNext(page).getByTestId('up-next-next')).toHaveCSS('opacity', '1')
+    await upNext(page).getByTestId('up-next-next').click()
+    await expect(title).toHaveText('Email Sam')
+    await upNext(page).getByTestId('up-next-next').click()
+    await expect(title).toHaveText(u.journalTitle) // 9 pm: tonight's journal
+    await expect(upNext(page).getByTestId('up-next-count')).toHaveText(msg.carousel.position(3, 3))
+    await expect(upNext(page).getByTestId('up-next-next')).toHaveCount(0)
+    // The arrow that went away hands focus to the other one, so the keyboard isn't lost.
+    await expect(upNext(page).getByTestId('up-next-prev')).toBeFocused()
+    await page.keyboard.press('ArrowLeft')
+    await expect(title).toHaveText('Email Sam')
 
-    await upNext(page).getByTestId('up-next-skip').click()
-    await expect(upNext(page).getByTestId('up-next-title')).toHaveText(u.journalTitle) // 9 pm: tonight's journal
-    await page.reload()
-    await expect(upNext(page).getByTestId('up-next-title')).toHaveText(u.journalTitle)
+    await upNext(page).getByTestId('up-next-do').click()
+    await expect.poll(() => server.written('tasks').at(-1)).toMatchObject({ id: 't2', status: 'done' })
+    await expect(title).toHaveText(u.journalTitle) // the next one takes its place
   })
 
-  test('a task carried over 3 times can move to today, with Undo', async ({ page }) => {
+  test("tapping the title opens the item's editor", async ({ page }) => {
+    server.seed('tasks', [task('t1', 'Pay rent', '2026-11-10')])
+    await open(page)
+    // Rows arrive a moment after the page opens (until then tonight's journal leads, with no editor).
+    await expect(upNext(page).getByTestId('up-next-title')).toHaveText('Pay rent')
+    await upNext(page).getByTestId('up-next-title').click()
+    await expect(page).toHaveURL(/\/tasks/)
+    await expect(page.getByRole('dialog').getByRole('textbox', { name: msg.tasks.editor.title })).toHaveValue('Pay rent')
+  })
+
+  test('a task carried over 3 times asks "Still want this?" at the bottom; its red trash can deletes it, with Undo', async ({ page }) => {
     server.seed('tasks', [task('t1', 'Fix the bike', '2026-11-07')])
     await open(page)
-    await expect(upNext(page).getByTestId('up-next-reason')).toHaveText(u.stuck(3))
-    await upNext(page).getByTestId('up-next-today').click()
-    await expect.poll(() => server.written('tasks').at(-1)).toMatchObject({ id: 't1', due_date: '2026-11-10' })
-    await expect(upNext(page).getByTestId('up-next-title')).toHaveText('Fix the bike') // now a normal task for today
-    await page.getByTestId('undo-line').getByRole('button', { name: msg.undo.undo }).click()
-    await expect.poll(() => server.written('tasks').at(-1)?.due_date).toBe('2026-11-07')
-  })
-
-  test('with everything skipped, Show skipped brings them back', async ({ page }) => {
-    await open(page)
-    await upNext(page).getByTestId('up-next-skip').click() // the journal
-    await expect(upNext(page).getByTestId('up-next-title')).toHaveText(u.allSkippedTitle)
-    await upNext(page).getByTestId('up-next-do').click()
+    await expect(upNext(page).getByTestId('up-next-stuck')).toHaveText(u.stuck(3))
+    await expect(upNext(page).getByTestId('up-next-do')).toHaveCount(0)
+    await upNext(page).getByRole('button', { name: u.deleteStuck('Fix the bike') }).click()
+    await expect.poll(() => server.written('tasks').at(-1)).toMatchObject({ id: 't1', deleted_at: expect.any(String) })
     await expect(upNext(page).getByTestId('up-next-title')).toHaveText(u.journalTitle)
+    await page.getByTestId('undo-line').getByRole('button', { name: msg.undo.undo }).click()
+    await expect.poll(() => server.written('tasks').at(-1)).toMatchObject({ id: 't1', deleted_at: null })
+    await expect(upNext(page).getByTestId('up-next-title')).toHaveText('Fix the bike')
   })
 
   test('a long title wraps at 320 px without sideways scrolling', async ({ page }) => {

@@ -11,6 +11,7 @@
   >
     <TitleField v-model="title" :label="m.editor.title" :error="titleError" hashtags />
     <HabitFields
+      v-model:notes="notes"
       v-model:week-interval="weekInterval"
       v-model:monthly="monthly"
       v-model:weekdays="weekdays"
@@ -43,13 +44,14 @@ import EditorDialog from '@/components/EditorDialog.vue'
 import TitleField from '@/components/TitleField.vue'
 import { useFieldError } from '@/composables/useFieldError'
 import HabitFields from '@/habits/components/HabitFields.vue'
-// New or edit habit: title, reminder time, timer, weekdays (SPEC §5 Habits). Delete asks first (SPEC §2).
+// New or edit habit: title, notes, reminder time, timer, weekdays (SPEC §5 Habits). Delete asks first (SPEC §2).
 import { computed, ref, watch } from 'vue'
 import type { HabitRow } from '@/sync/types'
 import { ALL_WEEKDAYS } from '@/habits/rules'
 import { messages } from '@/messages'
 import ConfirmDialog from '@/components/ConfirmDialog.vue'
 import { field } from '@/ui/styles'
+import { storedNotes } from '@/journal/body'
 import TagInput from '@/tags/components/TagInput.vue'
 import { useItemTags } from '@/tags/useItemTags'
 import { deviceTimeZone, todayIn } from '@/time/days'
@@ -62,6 +64,7 @@ const confirmDialog = ref<InstanceType<typeof ConfirmDialog> | null>(null)
 const title = ref('')
 // SPEC §5 Forms: an empty title is refused, beside the title box.
 const titleError = useFieldError()
+const notes = ref('')
 const notifyTime = ref('')
 const timer = ref<number | null>(null)
 const weekdays = ref<number[]>([...ALL_WEEKDAYS])
@@ -79,6 +82,7 @@ watch(
     if (!h) return
     titleError.clear()
     title.value = h.title
+    notes.value = h.notes ?? ''
     notifyTime.value = h.notify_time?.slice(0, 5) ?? ''
     timer.value = h.timer_minutes ?? null
     weekdays.value = [...h.weekdays]
@@ -103,6 +107,7 @@ function save() {
   emit('save', {
     ...props.habit,
     title: title.value.trim(),
+    notes: storedNotes(notes.value),
     notify_time: notifyTime.value || null,
     timer_minutes: notifyTime.value ? timer.value : null,
     weekdays: weekdays.value,

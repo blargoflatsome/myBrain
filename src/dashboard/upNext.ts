@@ -1,5 +1,6 @@
 // SPEC §5 Dashboard "Up next": one suggestion at a time of what to do now, in a fixed order of what matters most.
-// Pure rules: the Dashboard reads the rows, this decides; skipped suggestions are left out by the caller's list.
+// Pure rules: the Dashboard reads the rows, this decides; the card steps through them with Prev and Next.
+import type { ItemLink } from '@/router/links'
 import type { DayData } from '@/journal/stats'
 import type { EventInviteRow, EventRow, InboxRow, JournalEntryRow, TaskRow } from '@/sync/types'
 import { dayStatus, deadline, isScheduled as habitScheduled, streaks } from '@/habits/rules'
@@ -134,7 +135,21 @@ export function upNextFrom(data: UpNextFacts, now: Date, timeZone: string, journ
   return out
 }
 
-/** Skipped suggestions are kept for today only (SPEC §5 Dashboard). */
-export function skippedToday(saved: { date: string; keys: string[] } | null, today: string): string[] {
-  return saved?.date === today ? saved.keys : []
+/** What tapping a suggestion's title opens: its editor (SPEC §5 Dashboard). Orphans and the journal have none. */
+export function suggestionLink(s: Suggestion | null): ItemLink | null {
+  switch (s?.kind) {
+    case 'priority_habit':
+    case 'habit':
+      return { kind: 'habit', id: s.id }
+    case 'priority_task':
+    case 'stuck_task':
+    case 'task':
+      return { kind: 'task', id: s.id }
+    case 'routine':
+      return { kind: 'routine', id: s.id }
+    case 'event':
+      return { kind: 'event', id: s.id, date: s.date }
+    default:
+      return null
+  }
 }

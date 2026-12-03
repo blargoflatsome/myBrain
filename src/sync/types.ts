@@ -252,6 +252,8 @@ export interface InboxRow extends BaseRow {
 }
 
 export interface HabitRow extends BaseRow {
+  /** Formatted notes (SPEC §5 Habits), like a task's. */
+  notes?: string | null
   /** 1 = every week, 2 = every 2 weeks (counted from the week it started). */
   week_interval?: number
   /** Every month on the start date's day of the month (SPEC §5 Habits). */

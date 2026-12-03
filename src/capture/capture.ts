@@ -9,7 +9,7 @@ export interface CaptureInput {
   /** The title (or the Decide later text). The only required field. */
   text: string
   destination: Destination
-  /** Task notes, vault item notes, or quest details. Optional. */
+  /** Task, habit or vault item notes, or quest details. Optional. */
   notes?: string | null
   /** Task only. Optional: blank means the Undated list. Format YYYY-MM-DD. */
   dueDate?: string | null

@@ -628,3 +628,9 @@ The fourth `/improve-codebase-architecture` pass (`docs/ARCHITECTURE_REVIEW_TASK
 - Important: its type chips sit behind a funnel button beside the heading; rows drop the star.
 - Favorite buckets: bucket names only, styled like Important's rows, no star and no newest items.
 - Card buttons (`primaryButtonSmall`, `smallButton`) are 36 px tall, not 44: still too big at 44; 36 is above WCAG 2.2's 24 px.
+
+## 2026-12-02 — Up next as a carousel; habit notes; matching card text (user)
+- Up next: Previous and Next step through the suggestions ("2 of 5", stopping at the ends, arrow keys too) in place of Something else; skipping and Show skipped are gone, so nothing is remembered on the device. The title opens the item's editor (task, habit, routine, event); Orphans, the journal and the all-done line have none.
+- Habits have formatted Notes like tasks, right under the title in the editor and Capture (no + Add steps). Migration `20261202060000_habit_notes` (nullable, 20,000-character limit); search reads them. The TV's snapshot lists its habit fields by name, so notes never reach it.
+- Up next and From the Vault share text sizes: heading `text-lg` bold, title bold at body size, grey lines `text-sm` (the bucket name was `text-xs`).
+- Correction the same day (user): no Previous / Next buttons; every carousel works like the Post Its (one shared `ArrowCarousel.vue`: hover arrows and "2 of 5" on a computer, dots and swipe on a phone, arrow keys; SPEC §2 Carousels). Up next's stuck task drops Today, Misc. and Cancel task: "Carried over N times. Still want this?" sits where the buttons go, followed by a red trash can that deletes it with Undo.
