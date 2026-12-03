@@ -35,6 +35,8 @@ export default defineConfig({
     command: 'npx vite build && npx vite build --config vite.tv.config.ts && node scripts/check-tv-bundle.mjs && npm run preview',
     url: `http://localhost:${PORT}`,
     reuseExistingServer: false,
+    // SPEC §10: a client id so the Account page shows Connect Claude.
+    env: { VITE_CLAUDE_CLIENT_ID: 'test-claude-client' },
     timeout: 120_000,
   },
 })

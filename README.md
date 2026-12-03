@@ -48,6 +48,14 @@ Everything below uses free tiers. You need Node 22+, Git, a GitHub account, a Su
 7. **Deploy on Netlify.** Add new site → Import from GitHub → your fork. The build settings come from `netlify.toml`. Under Site configuration → Environment variables add every value from `.env.local` except the dev-only ones. Deploy.
 8. **Connect reminders to the push function** (optional). In Supabase → Project Settings → Vault add two secrets: `push_function_url` = `https://<your-site>.netlify.app/.netlify/functions/send-push`, and `push_secret` = the same `PUSH_SECRET`. The reminder jobs are already scheduled by the migrations (Supabase Cron).
 
+9. **Let people use My Brain from Claude** (optional; SPEC §10 Assistant connector). The connector is the `/mcp` Netlify Function, already deployed with the site; it needs no extra secrets, as it acts with each person's own sign-in.
+   1. In Supabase → Authentication → OAuth Server, turn it on with the authorization path `/oauth/consent`, leave **dynamic client registration off** (otherwise anyone could register a lookalike app), and switch the project to asymmetric JWT signing keys if it asks.
+   2. In Authentication → OAuth Apps, register Claude: a **public** client named `Claude` with the redirect URI `https://claude.ai/api/mcp/auth_callback`. Copy its client ID.
+   3. Put that client ID in `VITE_CLAUDE_CLIENT_ID` (in `.env.local` and Netlify), then redeploy. It is not a secret: a public client has none, and its sign-ins can only go back to Claude. Each Supabase project registers Claude separately, so dev and production have different IDs (set Netlify's variable per deploy context).
+   4. Account → Connected assistants now shows **Connect Claude** with the connector address (`https://<your-site>/mcp`) and the client ID. Anyone with an account adds a custom connector in Claude (Settings → Connectors → Add custom connector), pastes the address and, under Advanced settings, the client ID, then signs in with Google and chooses what Claude may do. Each person only ever reaches their own rows.
+
+   Other assistants (ChatGPT, Gemini) are registered the same way, each with its own redirect URI; add their sites to `src/assistant/knownSites.ts` so the consent page doesn't warn about them.
+
 Check it all with `npm run test:quick`. The spec in [docs/SPEC.md](docs/SPEC.md) explains every feature, and [CLAUDE.md](CLAUDE.md) is the rulebook if you build with Claude Code.
 
 ## Testing
