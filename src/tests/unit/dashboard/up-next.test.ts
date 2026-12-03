@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { EventRow, HabitLogRow, HabitRow, RoutineRow, TaskRow } from '@/sync/types'
-import { skippedToday, upNext, type UpNextData } from '@/dashboard/upNext'
+import { suggestionLink, upNext, type UpNextData } from '@/dashboard/upNext'
 import { closestTrophy, type BoardItem } from '@/trophies/board'
 import { yesterdayLeftovers } from '@/dashboard/stats'
 
@@ -118,10 +118,19 @@ describe('SPEC §5 Dashboard Up next: each rule', () => {
     expect(keys(d, at(from), time)).toEqual([])
   })
 
-  it('skipped suggestions are kept for today only', () => {
-    expect(skippedToday({ date: TODAY, keys: ['orphans'] }, TODAY)).toEqual(['orphans'])
-    expect(skippedToday({ date: '2026-11-09', keys: ['orphans'] }, TODAY)).toEqual([])
-    expect(skippedToday(null, TODAY)).toEqual([])
+  it.each([
+    [{ key: 'h', kind: 'priority_habit', id: 'h1', title: 'Meds' }, { kind: 'habit', id: 'h1' }],
+    [{ key: 'h', kind: 'habit', id: 'h1', title: 'Walk', by: 0, streak: 0 }, { kind: 'habit', id: 'h1' }],
+    [{ key: 't', kind: 'priority_task', id: 't1', title: 'Rent', date: TODAY }, { kind: 'task', id: 't1' }],
+    [{ key: 't', kind: 'stuck_task', id: 't1', title: 'Bike', times: 3 }, { kind: 'task', id: 't1' }],
+    [{ key: 't', kind: 'task', id: 't1', title: 'Email' }, { kind: 'task', id: 't1' }],
+    [{ key: 'r', kind: 'routine', id: 'r1', title: 'Morning', started: false }, { kind: 'routine', id: 'r1' }],
+    [{ key: 'e', kind: 'event', id: 'e1', title: 'Lunch', date: TODAY, time: '12:00' }, { kind: 'event', id: 'e1', date: TODAY }],
+    [{ key: 'orphans', kind: 'orphans', count: 2 }, null],
+    [{ key: 'journal', kind: 'journal' }, null],
+    [null, null],
+  ] as const)('the title of %o opens its editor: %o', (s, link) => {
+    expect(suggestionLink(s)).toEqual(link)
   })
 })
 

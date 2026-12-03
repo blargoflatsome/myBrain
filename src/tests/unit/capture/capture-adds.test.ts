@@ -54,10 +54,10 @@ describe('SPEC §5 Quick capture: a captured item is the same as one added on it
       add: (b: Brain) => b.addQuest({ title: 'kayak the river' }, NOW),
     },
     {
-      kind: 'habit (weekdays in order; a timer needs a reminder time)',
+      kind: 'habit with notes (weekdays in order; a timer needs a reminder time)',
       table: 'habits',
-      capture: { destination: 'habit', text: 'Stretch', habit: { weekdays: [5, 1, 3], weekInterval: 2, notifyTime: null, timerMinutes: 30, isPriority: true } },
-      add: (b: Brain) => b.addHabit({ title: 'Stretch', weekdays: [5, 1, 3], week_interval: 2, notify_time: null, timer_minutes: 30, is_priority: true }, NOW),
+      capture: { destination: 'habit', text: 'Stretch', notes: 'ten minutes', habit: { weekdays: [5, 1, 3], weekInterval: 2, notifyTime: null, timerMinutes: 30, isPriority: true } },
+      add: (b: Brain) => b.addHabit({ title: 'Stretch', notes: 'ten minutes', weekdays: [5, 1, 3], week_interval: 2, notify_time: null, timer_minutes: 30, is_priority: true }, NOW),
     },
   ] as const)('$kind', async ({ table, capture, add }) => {
     const brain = useBrainStore()

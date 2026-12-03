@@ -110,7 +110,7 @@ export function searchDocs(data: SearchData): SearchDoc[] {
       .map(({ j, words }) => doc('journal_entry', j, j.date, words, { date: j.date, important: !!j.important, ...(words ? {} : { haystack: '' }) })),
     ...data.quests.filter((q) => !q.deleted_at).map((q) => doc('quest', q, q.title, plainText(q.details ?? ''))),
     ...data.events.filter((e) => shownToMe(e, data.invites, data.me)).map((e) => doc('event', e, e.title, plainText(e.notes ?? ''), { date: e.start_date, byOther: myPlace(e, data.invites, data.me) !== 'mine' })),
-    ...data.habits.filter((h) => !h.deleted_at).map((h) => doc('habit', h, h.title, '', { important: !!h.is_priority })),
+    ...data.habits.filter((h) => !h.deleted_at).map((h) => doc('habit', h, h.title, plainText(h.notes ?? ''), { important: !!h.is_priority })),
     ...data.routines.filter((r) => !r.deleted_at).map((r) => doc('routine', r, r.title, '')),
     ...data.buckets.filter((b) => !b.deleted_at).map((b) =>
       doc('vault_item', b, b.name, '', { bucket: true, bucketId: b.id, tagIds: tagsByItem.get(`vault_bucket:${b.id}`) ?? new Set() }),

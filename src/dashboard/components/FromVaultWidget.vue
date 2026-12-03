@@ -3,8 +3,8 @@
     <h2 id="dash-from-vault-heading" class="text-lg font-semibold">{{ m.heading }}</h2>
     <UndoLine v-for="l in undoable.ownLines('from-vault')" :key="l.key" :line="l" tag="p" in-box class="!pl-0" @undo="(el) => undoable.run(l, el)" />
     <template v-if="current">
-      <p class="text-xs text-muted">{{ bucketName(current.bucket_id) }}</p>
-      <RouterLink :to="linkTo({ kind: 'vault_item', id: current.id, bucket: current.bucket_id })" class="self-start text-lg font-medium underline-offset-4 hover:underline [overflow-wrap:anywhere]" data-testid="from-vault-title">
+      <p class="text-sm text-muted">{{ bucketName(current.bucket_id) }}</p>
+      <RouterLink :to="linkTo({ kind: 'vault_item', id: current.id, bucket: current.bucket_id })" class="self-start font-semibold underline-offset-4 hover:underline [overflow-wrap:anywhere]" data-testid="from-vault-title">
         {{ current.title }}
       </RouterLink>
       <p v-if="firstLine" class="line-clamp-2 text-sm text-muted [overflow-wrap:anywhere]">{{ firstLine }}</p>

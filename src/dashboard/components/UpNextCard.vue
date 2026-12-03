@@ -1,21 +1,41 @@
 <template>
-  <!-- SPEC §5 Dashboard Up next: one suggestion at a time, never a list. -->
+  <!-- SPEC §5 Dashboard Up next: one suggestion at a time, never a list, in the shared carousel (SPEC §2 Carousels). -->
   <section :class="card" data-testid="up-next" aria-labelledby="up-next-heading">
-    <h2 id="up-next-heading" class="text-sm font-semibold text-muted">{{ u.heading }}</h2>
-    <!-- SPEC §2 Undo in place: the next suggestion takes the moved task's place, so its Undo shows above it. -->
-    <UndoLine v-for="l in undoable.ownLines()" :key="l.key" :line="l" tag="p" @undo="(el) => undoable.run(l, el)" />
-    <div class="flex min-w-0 flex-col gap-1" aria-live="polite">
-      <p v-if="reason" class="text-sm text-muted" data-testid="up-next-reason">{{ reason }}</p>
-      <p class="text-xl font-semibold break-words" data-testid="up-next-title">{{ title }}</p>
+    <!-- The mouse anywhere in the card above the line before its buttons shows the carousel's arrows (padding included);
+         they sit at the card's edges, centred up and down on the suggestion and its "1 of 2". -->
+    <div class="group/carousel -mx-5 -mt-5 -mb-3 flex flex-col gap-3 px-5 pt-5 pb-3">
+      <h2 id="up-next-heading" class="text-lg font-semibold">{{ u.heading }}</h2>
+      <!-- SPEC §2 Undo in place: the next suggestion takes the deleted task's place, so its Undo shows above it. -->
+      <UndoLine v-for="l in undoable.ownLines()" :key="l.key" :line="l" tag="p" @undo="(el) => undoable.run(l, el)" />
+      <!-- The arrows sit at the card's edges, so the suggestion leaves room for them on a computer. -->
+      <ArrowCarousel
+        :index="index"
+        :count="suggestions.length"
+        :label="u.heading"
+        :dot-label="u.showSuggestion"
+        test-prefix="up-next"
+        prev-class="-left-3"
+        next-class="-right-3"
+        centre-on-all
+        @update:index="show"
+      >
+        <div class="flex min-w-0 flex-col gap-1" :class="suggestions.length > 1 ? 'md:px-12' : ''" aria-live="polite">
+          <p v-if="reason" class="text-sm text-muted" data-testid="up-next-reason">{{ reason }}</p>
+          <!-- Tapping the title opens the item's editor; Orphans, the journal and "cleared the decks" have none. -->
+          <RouterLink v-if="link" :to="linkTo(link)" class="self-start font-semibold underline-offset-4 hover:underline [overflow-wrap:anywhere]" data-testid="up-next-title">
+            {{ title }}
+          </RouterLink>
+          <p v-else class="font-semibold [overflow-wrap:anywhere]" data-testid="up-next-title">{{ title }}</p>
+        </div>
+      </ArrowCarousel>
     </div>
     <div :class="cardActions">
-      <template v-if="current?.kind === 'stuck_task'">
-        <button type="button" :class="primaryButtonSmall" data-testid="up-next-today" @click="moveStuck(today)">{{ u.today }}</button>
-        <button type="button" :class="smallButton" data-testid="up-next-undated" @click="moveStuck(null)">{{ m.undated }}</button>
-        <button type="button" :class="smallButton" data-testid="up-next-cancel" @click="cancelStuck">{{ messages.tasks.cancel }}</button>
-      </template>
+      <!-- A task carried over 3+ times: the question where the buttons go, and a red trash can to delete it. -->
+      <div v-if="current?.kind === 'stuck_task'" class="flex w-full items-center gap-1">
+        <p class="text-sm text-muted" data-testid="up-next-stuck">{{ u.stuck(current.times) }}</p>
+        <RowDelete :label="u.deleteStuck(current.title)" danger @click="deleteStuck" />
+      </div>
       <button v-else type="button" :class="primaryButtonSmall" data-testid="up-next-do" @click="doIt">{{ action }}</button>
-      <button v-if="current" type="button" :class="smallButton" data-testid="up-next-skip" @click="skip">{{ u.somethingElse }}</button>
     </div>
   </section>
 </template>
@@ -23,10 +43,10 @@
 <script setup lang="ts">
 import { linkTo } from '@/router/links'
 // SPEC §5 Dashboard Up next: the first thing worth doing now (see upNext.ts for the order). The main button does it
-// here where it can, otherwise opens the right page; Something else skips it for today, on this device.
+// here where it can, otherwise opens the right page; the carousel's arrows, dots, swipes and keys step through the rest.
 import { readDayData } from '@/journal/dayData'
 import { useDeviceQuery, findRow } from '@/sync/useRows'
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { readTables } from '@/sync/db'
 import { useBrainStore } from '@/stores/brain'
@@ -35,12 +55,12 @@ import UndoLine from '@/components/UndoLine.vue'
 import { useUndoInPlace } from '@/composables/useUndoInPlace'
 import { useNow } from '@/composables/useNow'
 import { useToday } from '@/composables/useToday'
-import { skippedToday, upNext, type Suggestion } from '@/dashboard/upNext'
+import { suggestionLink, upNext, type Suggestion } from '@/dashboard/upNext'
 import { suggestionReason, suggestionTitle } from '@/dashboard/upNextText'
-import { cancelTask, moveTask } from '@/tasks/rules'
 import { messages } from '@/messages'
-import { readJson, writeJson } from '@/ui/storage'
-import { card, cardActions, primaryButtonSmall, smallButton } from '@/ui/styles'
+import ArrowCarousel from '@/components/ArrowCarousel.vue'
+import RowDelete from '@/components/RowDelete.vue'
+import { card, cardActions, primaryButtonSmall } from '@/ui/styles'
 
 const m = messages.dashboard
 const u = m.upNext
@@ -68,27 +88,30 @@ const suggestions = useDeviceQuery<Suggestion[]>(
   [now, today, journalTime],
 )
 
-// Skipped suggestions, kept for today on this device.
-const SKIP_KEY = 'my-brain:up-next-skipped'
-const saved = ref<{ date: string; keys: string[] } | null>(readJson(SKIP_KEY))
-const skipped = computed(() => skippedToday(saved.value, today.value))
-const left = computed(() => suggestions.value.filter((s) => !skipped.value.includes(s.key)))
-const current = computed<Suggestion | null>(() => left.value[0] ?? null)
-const allSkipped = computed(() => !current.value && suggestions.value.length > 0)
-
-function saveSkips(keys: string[]) {
-  saved.value = { date: today.value, keys }
-  writeJson(SKIP_KEY, saved.value)
+// It opens on the first suggestion and follows the list's order until I press Prev or Next (rows load a moment after
+// the page opens). From then on the one shown is kept by key, so it stays put when the list around it changes; once
+// it's done (or no longer applies) the one now in its place shows, or the last one past the end.
+const index = ref(0)
+const shownKey = ref<string | null>(null)
+const browsed = ref(false)
+watch(suggestions, (list) => {
+  const at = browsed.value && shownKey.value ? list.findIndex((s) => s.key === shownKey.value) : -1
+  index.value = at >= 0 ? at : browsed.value ? Math.max(0, Math.min(index.value, list.length - 1)) : 0
+  shownKey.value = list[index.value]?.key ?? null
+})
+const current = computed<Suggestion | null>(() => suggestions.value[index.value] ?? null)
+function show(i: number) {
+  browsed.value = true
+  index.value = Math.max(0, Math.min(i, suggestions.value.length - 1))
+  shownKey.value = suggestions.value[index.value]?.key ?? null
 }
-function skip() {
-  if (current.value) saveSkips([...skipped.value, current.value.key])
-}
-
-const title = computed(() => (!current.value && allSkipped.value ? u.allSkippedTitle : suggestionTitle(current.value)))
-const reason = computed(() => suggestionReason(current.value, timeZone.value))
+const title = computed(() => suggestionTitle(current.value))
+const link = computed(() => suggestionLink(current.value))
+// A stuck task's question goes at the bottom, with its trash can.
+const reason = computed(() => (current.value?.kind === 'stuck_task' ? '' : suggestionReason(current.value, timeZone.value)))
 const action = computed(() => {
   const s = current.value
-  if (!s) return allSkipped.value ? u.showSkipped : u.pickQuest
+  if (!s) return u.pickQuest
   if (s.kind === 'routine') return s.started ? u.carryOn : u.startRoutine
   if (s.kind === 'event') return u.openEvent
   if (s.kind === 'orphans') return u.sortThem
@@ -98,11 +121,7 @@ const action = computed(() => {
 
 async function doIt() {
   const s = current.value
-  if (!s) {
-    if (allSkipped.value) saveSkips([])
-    else await router.push({ name: 'quests' })
-    return
-  }
+  if (!s) return router.push({ name: 'quests' })
   switch (s.kind) {
     case 'priority_habit':
     case 'habit': {
@@ -125,21 +144,11 @@ async function doIt() {
   }
 }
 
-// A task carried over 3+ times: Today, Undated or Cancel task, each with Undo (SPEC §5 Dashboard).
-async function stuckTask() {
+// A task carried over 3+ times: the trash can deletes it straight away, with Undo in place (SPEC §5 Dashboard, §2).
+async function deleteStuck() {
   const s = current.value
-  return s?.kind === 'stuck_task' ? findRow('tasks', s.id) : null
-}
-async function moveStuck(dueDate: string | null) {
-  const task = await stuckTask()
-  if (!task) return
-  await brain.saveTask(moveTask(task, dueDate))
-  undoable.offer(dueDate ? messages.undo.movedToday(task.title) : messages.undo.movedUndated(task.title), () => brain.saveTask(task))
-}
-async function cancelStuck() {
-  const task = await stuckTask()
-  if (!task) return
-  await brain.saveTask(cancelTask(task))
-  undoable.offer(messages.undo.cancelled(task.title), () => brain.saveTask(task))
+  if (s?.kind !== 'stuck_task') return
+  const putBack = await brain.deleteTask(s.id)
+  undoable.offer(messages.undo.deleted(s.title), putBack)
 }
 </script>

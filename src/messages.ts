@@ -1281,8 +1281,6 @@ export const messages = {
     cancel: 'Cancel',
     removed: 'Post It deleted.',
     position: (n: number, total: number) => `${n} of ${total}`,
-    previous: 'Previous',
-    next: 'Next',
     showNote: (n: number, total: number) => `Show Post It ${n} of ${total}`,
   },
   dashboard: {
@@ -1351,7 +1349,7 @@ export const messages = {
     upNext: {
       heading: 'Up next',
       doIt: 'Do it',
-      somethingElse: 'Something else',
+      showSuggestion: (n: number, total: number) => `Show suggestion ${n} of ${total}`,
       priority: 'A priority for today',
       dueBy: (time: string) => `Due by ${time}`,
       keepGoing: (days: number, time: string) => `On a ${days}-day run. Today keeps it going. Due by ${time}`,
@@ -1360,8 +1358,8 @@ export const messages = {
       carryOn: 'Carry on',
       event: (time: string) => `Starts at ${time}`,
       openEvent: 'Open event',
-      stuck: (times: number) => `Carried over ${times} times. Still want this?`,
-      today: 'Today',
+      stuck: (times: number) => `Carried over ${times} times. Toss it?`,
+      deleteStuck: (title: string) => `Delete ${title}`,
       task: "Next on today's list",
       orphansTitle: (n: number) => (n === 1 ? '1 thought waiting for a home' : `${n} thoughts waiting for a home`),
       orphans: 'Orphans',
@@ -1371,8 +1369,6 @@ export const messages = {
       write: 'Write',
       doneTitle: 'Past you cleared the decks.',
       pickQuest: 'Pick a quest',
-      allSkippedTitle: 'Nothing else for now.',
-      showSkipped: 'Show skipped',
     },
   },
   vault: {
@@ -1825,6 +1821,8 @@ export const messages = {
   },
   // A list from the server that couldn't load (SPEC §7). Draft wording for the user to check.
   serverList: { failed: 'That didn’t load. Try again in a moment.', retry: 'Try again' },
+  /** SPEC §2 Carousels: the arrows and "2 of 5" every carousel shares. */
+  carousel: { previous: 'Previous', next: 'Next', position: (n: number, total: number) => `${n} of ${total}` },
   pages: { previous: 'Previous', next: 'Next', position: (page: number, count: number) => `Page ${page} of ${count}` },
   timeInput: { placeholder: 'Type a time, like 8:30 am', listLabel: 'Suggested times' },
   /** SPEC §5 Date fields. */
