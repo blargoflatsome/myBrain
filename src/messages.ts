@@ -1301,6 +1301,8 @@ export const messages = {
     important: {
       heading: 'Important',
       show: 'Show',
+      filter: 'Filter',
+      filterOn: (type: string) => `Filter, ${type} on`,
       empty: 'Nothing marked Important yet. Set a task to High, or star a Vault item or journal day.',
       seeAll: (n: number) => `See all (${n})`,
     },
@@ -1336,7 +1338,7 @@ export const messages = {
       yesterday: { name: 'How past you did yesterday', about: 'Yesterday’s numbers and leftovers.' },
       important: { name: 'Important', about: 'High tasks, priority habits and starred things.' },
       fromVault: { name: 'From the Vault', about: 'Old Vault items, one at a time: keep it or let it go.' },
-      favorites: { name: 'Favorite buckets', about: 'The newest items in your starred buckets.' },
+      favorites: { name: 'Favorite buckets', about: 'Your starred buckets, by name.' },
       trophies: { name: 'Trophies', about: 'Your newest trophies. You still earn them when hidden.' },
     },
     /** SPEC §5 Dashboard: tasks due yesterday that are still open. */
@@ -1810,7 +1812,7 @@ export const messages = {
       { text: 'On a computer, you can type “next Friday” or “in 3 days” into any date box.' },
       { text: 'On your phone, Speak it in Capture fills the form for you. Try “add milk to my shopping list”.', help: 'capture' },
       { text: 'Make a bucket your default in its Bucket settings, and Capture picks it first.', help: 'vault' },
-      { text: 'Star a bucket to see its newest items on the Dashboard.', help: 'vault' },
+      { text: 'Star a bucket to keep it on the Dashboard.', help: 'vault' },
       { text: 'Share a Vault bucket with a friend from its Bucket settings.', help: 'vault' },
       { text: 'Search works offline and finds words anywhere in your notes.', help: 'search' },
       { text: 'The funnel beside the search box narrows it to one type, bucket or tag.', help: 'search' },

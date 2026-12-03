@@ -183,7 +183,7 @@ const query = ref('')
 const filters = reactive<SearchFilters>(emptyFilters())
 const panelOpen = ref(false)
 const more = ref(false)
-const filterChip = (on: boolean) => ['min-h-9 shrink-0 rounded-full border px-3 text-sm', on ? selected : 'border-line text-ink']
+const filterChip = (on: boolean) => ['min-h-9 shrink-0 rounded-md border px-3 text-xs', on ? selected : 'border-line text-ink']
 
 // Built only while the window is open: building it reads every searchable row, so keeping it up to date in the
 // background would redo that work after every save anywhere in the app.

@@ -18,23 +18,23 @@ export const fieldCompact = 'min-h-11 w-full rounded-xl border border-line bg-bg
 export const selected = 'choice-on border-accent bg-accent/10 font-semibold text-ink'
 const unselected = 'border-line bg-surface text-ink'
 
-/** A round toggle chip (a choice in a row of choices). */
-export const chip = (on: boolean) => ['min-h-11 min-w-11 rounded-full border px-3 text-sm', on ? selected : unselected]
+/** A toggle chip, slightly rounded (a choice in a row of choices). */
+export const chip = (on: boolean) => ['min-h-11 min-w-11 rounded-md border px-3 text-xs', on ? selected : unselected]
 /** A narrow chip for weekday pickers, so seven fit in a row. */
-export const dayChip = (on: boolean) => ['min-h-11 min-w-11 rounded-full border px-2 text-sm', on ? selected : unselected]
+export const dayChip = (on: boolean) => ['min-h-11 min-w-11 rounded-md border px-2 text-xs', on ? selected : unselected]
 /** A quieter filter chip: the chosen one gets a soft tint and a check mark (add the check in the template). */
-export const filterChip = (on: boolean) => ['min-h-11 rounded-full border px-3 text-sm', on ? selected : unselected]
+export const filterChip = (on: boolean) => ['min-h-11 rounded-md border px-3 text-xs', on ? selected : unselected]
 /** One of two or three side-by-side answers (Yes / No, Going / Maybe / No). */
 export const choice = (on: boolean) => ['min-h-11 flex-1 rounded-xl border px-3 font-semibold', on ? selected : 'border-line']
 
 /** The main action of a form or window (Save task, Send). */
 export const primaryButton = 'min-h-12 rounded-xl bg-accent px-4 font-semibold text-accent-ink'
 /** The main action on a card or page section (Up next, From the Vault, Orphans), beside `smallButton`s (SPEC §2 Buttons in a card). */
-export const primaryButtonSmall = 'min-h-11 rounded-xl bg-accent px-3 text-sm font-semibold text-accent-ink'
+export const primaryButtonSmall = 'min-h-9 rounded-xl bg-accent px-3 text-sm font-semibold text-accent-ink'
 /** A secondary action (Close, Cancel, Keep it). */
 export const secondaryButton = 'min-h-12 rounded-xl border border-line px-4'
 /** A secondary action on a card or page section (Something else, Delete, Settings, Clear crossed-off). */
-export const smallButton = 'min-h-11 rounded-xl border border-line px-3 text-sm'
+export const smallButton = 'min-h-9 rounded-xl border border-line px-3 text-sm'
 /** A small action at the end of a list row (Edit, Cancel), the same in every list (SPEC §2 Calm by design). */
 export const rowAction = 'flex min-h-11 shrink-0 items-center gap-1.5 rounded-xl border border-line px-3 text-sm font-medium'
 /** An on/off button beside a heading, shaped like rowAction (the journal's Important). */

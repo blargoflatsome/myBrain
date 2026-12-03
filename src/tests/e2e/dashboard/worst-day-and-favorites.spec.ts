@@ -45,7 +45,7 @@ test.describe('Spec §5 Dashboard: worst day and favorite buckets', () => {
     await goTo(page, 'Dashboard')
     const card = page.getByTestId('dash-favorite')
     await expect(card).toHaveCount(1)
-    await expect(card.getByRole('listitem')).toHaveText(['Jam', 'Bread', 'Eggs'])
+    await expect(card).toHaveText('Shopping list')
     await card.click()
     await expect(page.getByRole('textbox', { name: 'Add to Shopping list' })).toBeVisible()
   })

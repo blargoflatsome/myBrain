@@ -1,12 +1,31 @@
 <template>
   <section :class="card" data-testid="dash-important" aria-labelledby="dash-important-heading">
-    <h2 id="dash-important-heading" class="text-lg font-semibold">{{ m.heading }}</h2>
+    <div class="flex items-center justify-between gap-3">
+      <h2 id="dash-important-heading" class="text-lg font-semibold">{{ m.heading }}</h2>
+      <!-- SPEC §2 Folded away, never out of sight: the funnel is tinted while a type is chosen. -->
+      <button
+        v-if="all.length && typeOptions.length > 2"
+        type="button"
+        class="flex size-11 shrink-0 items-center justify-center rounded-xl border"
+        :class="filterOpen || shownType !== 'all' ? selected : 'border-line text-ink'"
+        :aria-expanded="filterOpen"
+        aria-controls="dash-important-filter"
+        :aria-label="shownType === 'all' ? m.filter : m.filterOn(messages.search.types[shownType])"
+        :title="m.filter"
+        data-testid="dash-important-filter"
+        @click="filterOpen = !filterOpen"
+      >
+        <AppIcon name="filter" size="size-5" />
+      </button>
+    </div>
     <p v-if="!all.length" class="text-muted">{{ m.empty }}</p>
     <template v-else>
-      <ChoiceChips v-if="typeOptions.length > 2" :label="m.show" :options="typeOptions" :model-value="shownType" test-id="dash-important-type" @update:model-value="choose" />
-      <div v-for="g in groups" :key="g.type" class="flex flex-col gap-1">
-        <h3 v-if="shownType === 'all'" class="px-1 text-xs font-semibold text-muted">{{ messages.search.types[g.type] }}</h3>
-        <SearchResultRow v-for="r in g.items" :key="r.id" :doc="r" query="" @open="open(r)" />
+      <div v-if="filterOpen && typeOptions.length > 2" id="dash-important-filter">
+        <ChoiceChips :label="m.show" :options="typeOptions" :model-value="shownType" test-id="dash-important-type" @update:model-value="choose" />
+      </div>
+      <div v-for="g in groups" :key="g.type" class="flex flex-col gap-2">
+        <h3 class="px-1 text-xs font-semibold text-muted">{{ messages.search.types[g.type] }}</h3>
+        <SearchResultRow v-for="r in g.items" :key="r.id" :doc="r" query="" :star="false" class="border border-line hover:border-accent" @open="open(r)" />
       </div>
       <button v-if="shownCount < total" type="button" class="min-h-11 self-start px-3 text-sm font-medium text-accent" data-testid="dash-important-all" @click="seeAll">
         {{ m.seeAll(total) }}
@@ -27,8 +46,9 @@ import { searchTarget } from '@/search/targets'
 import { useSearchStore } from '@/stores/search'
 import SearchResultRow from '@/search/components/SearchResultRow.vue'
 import ChoiceChips from '@/components/ChoiceChips.vue'
+import AppIcon from '@/components/AppIcon.vue'
 import { messages } from '@/messages'
-import { card } from '@/ui/styles'
+import { card, selected } from '@/ui/styles'
 import { readKey, writeKey } from '@/ui/storage'
 
 const m = messages.dashboard.important
@@ -49,6 +69,8 @@ const UNDER_ALL = 3
 const ONE_TYPE = 8
 const KEY = 'my-brain:dash-important-type'
 const saved = readKey(KEY)
+// The type chips stay folded behind the funnel until asked for.
+const filterOpen = ref(false)
 const type = ref<SearchType | 'all'>(saved === 'task' || saved === 'habit' || saved === 'vault_item' || saved === 'journal_entry' ? saved : 'all')
 function choose(t: SearchType | 'all') {
   type.value = t

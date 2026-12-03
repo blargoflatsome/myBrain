@@ -622,3 +622,9 @@ The fourth `/improve-codebase-architecture` pass (`docs/ARCHITECTURE_REVIEW_TASK
 - **Decided (user):** a Dashboard widget's buttons always sit at the card's bottom under a thin line, about 10 px above and below (`cardActions`); Claude's call to include Trophies' See all / See locked buttons.
 - **Decided (user, after trying it):** side by side was unclear (only some parts could pair, and the left/right edges were hidden). Now: Days since your worst day and Post Its are one widget, the **Chalkboard** (hiding it hides both); any widget can sit beside any other, two to a row; dragging shows a drop grid: New row bars between rows and Left / Right halves over tiles alone in their row; full rows show none. Tap and keyboard get Put left / Put right.
 - **Claude's calls:** two per row stays (a third card is too narrow at 768 px); an old layout's two parts become the Chalkboard where the first of them was, hidden only if both were; dropping outside a zone puts the tile back; the live reflow preview is replaced by the grid (the zones would jump under the finger if the tiles moved).
+
+## 2026-12-02 — Chips and the Dashboard's Important and Favorite buckets (user)
+- Every choice and filter chip has slightly rounded corners (not pills) and small text.
+- Important: its type chips sit behind a funnel button beside the heading; rows drop the star.
+- Favorite buckets: bucket names only, styled like Important's rows, no star and no newest items.
+- Card buttons (`primaryButtonSmall`, `smallButton`) are 36 px tall, not 44: still too big at 44; 36 is above WCAG 2.2's 24 px.

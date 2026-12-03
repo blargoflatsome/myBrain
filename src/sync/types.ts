@@ -99,7 +99,7 @@ export interface VaultBucketRow extends BaseRow {
   position: number
   /** Items can be checked off (SPEC §5 The Vault; on for the Shopping list). */
   checkable?: boolean
-  /** Starred: shown as a card on the Dashboard with its newest items. */
+  /** Starred: listed by name on the Dashboard. */
   starred?: boolean
   /** Shown read-only to my connections on my profile (SPEC §5 The Vault, Shared Vaults). */
   on_profile?: boolean
