@@ -63,7 +63,7 @@ already on main:
   Add it to the Realtime publication if the synced tables are in it (check how `badges` is set up).
   Columns, all `integer not null default 0` unless noted: `tasks_created`, `tasks_completed`, `habits_created`,
   `habit_checkins`, `routines_finished`, `quests_finished`, `quest_energies text[] not null default '{}'`,
-  `vault_items`, `vault_buckets`, `best_habit_streak`, `best_routine_streak`, `deleted_before timestamptz`,
+  `vault_items`, `vault_buckets`, `adulting_cancelled_months text[] not null default '{}'`, `best_habit_streak`, `best_routine_streak`, `deleted_before timestamptz`,
   `finished_before timestamptz`.
 - `routines.best_streak integer` (nullable). Habits already have `best_streak`.
 - `public.tidy_trophy_rows(deleted_cutoff timestamptz default now() - interval '90 days', finished_cutoff timestamptz
@@ -86,8 +86,9 @@ read the rule before writing each part.
 | A deleted habit | `habits_created` +1; its live completed logs: `habit_checkins` +n; `best_habit_streak` = greatest(current, `habits.best_streak`) | its logs, `item_tags` |
 | A deleted routine | its live finished runs: `routines_finished` +n; `best_routine_streak` = greatest(current, `routines.best_streak`) | steps, runs, step logs, `item_tags` |
 | A deleted event that **isn't** cancelled | nothing (the rule ignores it) | its invites, `invite_recipients` |
+| A deleted **cancelled** event | its month (`YYYY-MM` of its start) added to `adulting_cancelled_months` (no duplicates) of everyone the Adulting rule would have counted it for: the host, and each invitee whose Yes counted (read the rule) | its invites, `invite_recipients` |
 
-- Never removed: cancelled events, steps removed from a live routine, anything in `journal_entries`, `badges`,
+- Never removed: steps removed from a live routine, anything in `journal_entries`, `badges`,
   `activity_log`, `cheer_tally`, `profiles`.
 - **Cutoffs:** after the deletes, set a person's `deleted_before = deleted_cutoff` and `finished_before =
   finished_cutoff` (creating their tally row if needed) **only when none of their rows older than the cutoff remain**
@@ -104,7 +105,7 @@ read the rule before writing each part.
 - **`src/trophies/rules.ts`**: `TrophyHistory` gains `tally: LifetimeTallyRow | null`. `trophyValues` first drops the
   rows `countedByTally` says the tally holds, then adds the tally: each total plus its column; `every_energy` from the
   union of the energies; `habit_streak` = max of the tally's best, live habits' `bestHabitStreak`, and deleted habits
-  still here (their `best_streak`); `routine_streak` the same with a new exported `bestRoutineStreak(routine, runs,
+  still here (their `best_streak`); Adulting treats the tally's `adulting_cancelled_months` as months with a cancelled event; `routine_streak` the same with a new exported `bestRoutineStreak(routine, runs,
   today)` (pull it out of the existing inline code). Export `bestHabitStreak`. `src/trophies/actions.ts` reads
   `lifetime_tally` with the other tables.
 - **Deleting a habit or routine records its best streak:** `habitGone(habit, logs, today)` in
@@ -121,7 +122,7 @@ read the rule before writing each part.
 
 ### Tests (named after the spec rule)
 - `src/tests/db/lifetime_tally.sql`: each table row above folds exactly once and the row is gone; live rows,
-  journal entries, cancelled events and a live routine's removed step stay; cutoffs move only when nothing older is
+  journal entries and a live routine's removed step stay; a removed cancelled event's month still rules Adulting out; cutoffs move only when nothing older is
   left (seed more than the batch limit, or pass a small limit for the test); another person can't read my tally and I
   can't write mine.
 - `src/tests/unit/trophies/trophies.test.ts`: a total keeps its value when rows move into the tally; a row both on
