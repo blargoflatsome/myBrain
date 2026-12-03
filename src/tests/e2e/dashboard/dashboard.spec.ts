@@ -112,7 +112,8 @@ const upNext = (page: Page) => page.getByTestId('up-next')
 const u = msg.dashboard.upNext
 
 test.describe('Spec §5 Dashboard: Up next', () => {
-  test('Do it crosses off the shown task; the carousel arrows (and arrow keys) step through, none past either end', async ({ page }) => {
+  test('Do it crosses off the shown task; the carousel arrows (and arrow keys) step through, none past either end', async ({ page }, info) => {
+    test.skip(isPhone(info), 'the arrows are computer only (phones swipe or tap a dot)')
     server.seed('tasks', [task('t1', 'Pay rent', '2026-11-10', { priority: 3 }), task('t2', 'Email Sam', '2026-11-10')])
     await open(page)
     const title = upNext(page).getByTestId('up-next-title')
