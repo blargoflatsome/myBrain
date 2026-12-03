@@ -90,8 +90,8 @@ test.describe('SPEC §10 Connected assistants', () => {
     await expect(connect.getByTestId('connector-address')).toHaveText(new URL('/mcp', page.url()).href)
     await expect(connect.getByTestId('connector-client-id')).toHaveText('test-claude-client')
 
-    await connect.getByRole('button', { name: msg.connectedAssistants.copyLabel(msg.connectedAssistants.clientId) }).click()
-    await expect(connect.getByRole('status')).toHaveText(msg.connectedAssistants.copied(msg.connectedAssistants.clientId))
+    await connect.getByRole('button', { name: msg.connectedAssistants.copyLabel(msg.connectedAssistants.clientIdName) }).click()
+    await expect(connect.getByRole('status')).toHaveText(msg.connectedAssistants.copied(msg.connectedAssistants.clientIdName))
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('test-claude-client')
   })
 

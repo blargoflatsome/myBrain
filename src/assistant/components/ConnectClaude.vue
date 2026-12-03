@@ -5,7 +5,7 @@
         <dt class="font-medium">{{ item.label }}</dt>
         <dd class="flex min-w-0 flex-wrap items-center gap-2">
           <code class="min-w-0 break-all" :data-testid="item.testId">{{ item.value }}</code>
-          <button type="button" :class="smallButton" :aria-label="m.copyLabel(item.label)" @click="copy(item)">{{ m.copy }}</button>
+          <button type="button" :class="smallButton" :aria-label="m.copyLabel(item.name)" @click="copy(item)">{{ m.copy }}</button>
         </dd>
       </div>
     </dl>
@@ -26,15 +26,15 @@ defineProps<{ startOpen?: boolean }>()
 const m = messages.connectedAssistants
 const clientId = import.meta.env.VITE_CLAUDE_CLIENT_ID ?? ''
 const items = [
-  { label: m.address, value: `${location.origin}/mcp`, testId: 'connector-address' },
-  { label: m.clientId, value: clientId, testId: 'connector-client-id' },
+  { label: m.address, name: m.addressName, value: `${location.origin}/mcp`, testId: 'connector-address' },
+  { label: m.clientId, name: m.clientIdName, value: clientId, testId: 'connector-client-id' },
 ]
 const status = ref('')
 
 async function copy(item: (typeof items)[number]) {
   try {
     await navigator.clipboard.writeText(item.value)
-    status.value = m.copied(item.label)
+    status.value = m.copied(item.name)
   } catch {
     status.value = m.copyFailed
   }

@@ -1920,6 +1920,8 @@ export const messages = {
     connectHint: 'In Claude, add a custom connector with these two.',
     address: 'Connector address',
     clientId: 'Client ID (under Advanced settings)',
+    addressName: 'connector address',
+    clientIdName: 'client ID',
     copy: 'Copy',
     copyLabel: (what: string) => `Copy the ${what}`,
     copied: (what: string) => `Copied the ${what}.`,
