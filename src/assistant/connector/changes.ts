@@ -4,14 +4,16 @@
 import type { ConnectorDb } from '@/assistant/connector/db'
 import type { Asker } from '@/assistant/connector/reading'
 import type {
-  ActivityLogRow, HabitLogRow, HabitPauseRow, HabitRow, InboxRow, PostItColor, PostItRow, QuestRow, RoutineRow, RoutineStepRow,
+  HabitLogRow, HabitPauseRow, HabitRow, InboxRow, PostItColor, PostItRow, QuestRow, RoutineRow, RoutineStepRow,
   TaskRow, VaultItemRow, EnergyLevel, TimeBucket,
 } from '@/sync/types'
 import { messages } from '@/messages'
 import { byIdOrName, fit, PRIORITY, Refusal, shortTitle, tagWritten, type Change, type PriorityName } from '@/assistant/connector/capture'
 import { toggleDone } from '@/tasks/rules'
 import { checkedReminder } from '@/tasks/newTask'
-import { dayStatus, habitRefresh, logIdFor, toggleAction, withHabitRules } from '@/habits/rules'
+import { dayStatus } from '@/habits/rules'
+import { deletedWith, edited, toggled, type HabitLogChange, type Moment } from '@/habits/changes'
+import { orphanGone } from '@/capture/capture'
 import { withRoutineRules } from '@/routines/newRoutine'
 import { clampRating } from '@/vault/rules'
 import { clipTitle, NOTES_MAX } from '@/lib/titles'
@@ -65,32 +67,34 @@ export async function completeTask(db: ConnectorDb, a: Asker, wanted: string): P
 
 // ---------- check_in_habit ----------
 
-/** A habit's logs, pauses and refreshed streak, written the way the app's refresh writes them. */
-async function refreshHabit(db: ConnectorDb, a: Asker, habit: HabitRow, logs: HabitLogRow[], pauses: HabitPauseRow[]) {
-  const { remove, add, current, best } = habitRefresh(habit, logs, a.now, a.timeZone, pauses, a.userId)
-  await db.save('habit_logs', [...remove.map((l) => soft(l, a)), ...add])
-  if (current !== habit.current_streak || best !== habit.best_streak) await db.save('habits', [{ ...habit, current_streak: current, best_streak: best }])
-  return { current, best }
+const moment = (a: Asker): Moment => ({ now: a.now, timeZone: a.timeZone, userId: a.userId })
+
+/** A habit's logs and my pauses: all of them, since the server reads them fresh. */
+async function historyOf(db: ConnectorDb, habitId: string) {
+  const [logs, pauses] = await Promise.all([
+    db.rows<HabitLogRow>('habit_logs', { eq: { column: 'habit_id', value: habitId } }),
+    db.rows<HabitPauseRow>('habit_pauses'),
+  ])
+  return { logs, pauses, allHere: true }
+}
+
+/** Write a habit change's logs, and its streak numbers when they changed. */
+async function saveLogs(db: ConnectorDb, a: Asker, habit: HabitRow, { saveLogs, removeLogs, streak }: HabitLogChange) {
+  await db.save('habit_logs', [...removeLogs.map((l) => soft(l, a)), ...saveLogs])
+  if (streak?.changed) await db.save('habits', [{ ...habit, current_streak: streak.current, best_streak: streak.best }])
 }
 
 /** Check in today's habit, counting exactly as a tap in the app does (SPEC §5 Habits); never undoes a check-in. */
 export async function checkInHabit(db: ConnectorDb, a: Asker, wanted: string): Promise<Change> {
   const habit = byIdOrName(await db.rows<HabitRow>('habits'), wanted)
   if (!habit) throw new Refusal(m.noHabit(wanted))
-  const [logs, pauses] = await Promise.all([
-    db.rows<HabitLogRow>('habit_logs', { eq: { column: 'habit_id', value: habit.id } }),
-    db.rows<HabitPauseRow>('habit_pauses'),
-  ])
-  const date = todayIn(a.timeZone, a.now)
-  const status = dayStatus(habit, date, logs, a.now, a.timeZone, pauses)
+  const history = { habit, ...(await historyOf(db, habit.id)) }
+  const status = dayStatus(habit, todayIn(a.timeZone, a.now), history.logs, a.now, a.timeZone, history.pauses)
   if (status === 'completed') return { answer: { id: habit.id, title: habit.title, alreadyDone: true, streak: habit.current_streak ?? 0 } }
-  if (toggleAction(habit, date, logs, a.now, a.timeZone, pauses).kind !== 'complete') {
-    throw new Refusal(status === 'not_scheduled' ? m.notDue(habit.title) : m.missedToday(habit.title))
-  }
-  const done: HabitLogRow = { id: logIdFor(habit.id, date), user_id: a.userId, habit_id: habit.id, date, status: 'completed', completed_at: a.now.toISOString(), deleted_at: null }
-  await db.save('habit_logs', [done])
-  const { current, best } = await refreshHabit(db, a, habit, [...logs.filter((l) => l.id !== done.id), done], pauses)
-  return { answer: { checkedIn: 'habit', id: habit.id, title: habit.title, streak: current, bestStreak: best }, summary: log.checkedIn(shortTitle(habit.title)) }
+  const change = toggled(history, moment(a))
+  if (change.kind !== 'complete') throw new Refusal(status === 'not_scheduled' ? m.notDue(habit.title) : m.missedToday(habit.title))
+  await saveLogs(db, a, habit, change)
+  return { answer: { checkedIn: 'habit', id: habit.id, title: habit.title, streak: change.streak!.current, bestStreak: change.streak!.best }, summary: log.checkedIn(shortTitle(habit.title)) }
 }
 
 // ---------- update_item ----------
@@ -165,24 +169,18 @@ export async function updateItem(db: ConnectorDb, a: Asker, kind: ItemKind, id: 
     const before = await rowOf<HabitRow>(db, kind, id)
     const { title, notes } = retitled(changes, before.notes)
     checkNotes(notes)
-    const today = todayIn(a.timeZone, a.now)
-    // The same rules as the habit editor: a start date already past is kept.
-    const next = withHabitRules({
+    const change = edited(before, {
       ...before,
-      title: title !== undefined ? withoutHashTags(title) : before.title,
+      title: title ?? before.title,
       notes: notes?.trim() || null,
       notify_time: changes.reminderTime !== undefined ? changes.reminderTime : before.notify_time,
       is_priority: changes.highPriority ?? before.is_priority,
-    }, before.start_date < today ? before.start_date : today)
+    }, await historyOf(db, before.id), moment(a))
+    const next = change.habit
     if (!next.title) throw new Refusal(m.empty)
     await db.save('habits', [next])
-    if (title !== undefined || changes.notes !== undefined) await tagWritten(db, a, 'habit', before.id, writtenTags(title ?? before.title, next.notes))
-    // A new reminder time moves a timer habit's deadline, so its streak is worked out again, as the app does.
-    const [logs, pauses] = await Promise.all([
-      db.rows<HabitLogRow>('habit_logs', { eq: { column: 'habit_id', value: before.id } }),
-      db.rows<HabitPauseRow>('habit_pauses'),
-    ])
-    await refreshHabit(db, a, next, logs, pauses)
+    await tagWritten(db, a, 'habit', before.id, change.tags)
+    await saveLogs(db, a, next, { ...change, streak: null })
     return { answer: { changed: kind, id: before.id, title: next.title, reminderTime: next.notify_time ?? undefined, priority: next.is_priority || undefined }, summary: log.changed(label, shortTitle(next.title)) }
   }
 
@@ -262,14 +260,12 @@ export async function deleteItem(db: ConnectorDb, a: Asker, kind: ItemKind, id: 
   const row = await rowOf<{ id: string } & Record<string, unknown>>(db, kind, id)
   await db.save(TABLE[kind], [soft(row, a)])
   if (kind === 'habit') {
-    // A routine step that is this habit goes too (SPEC §5 Routines).
     const steps = await db.rows<RoutineStepRow>('routine_steps', { eq: { column: 'habit_id', value: row.id } })
-    await db.save('routine_steps', steps.map((s) => soft(s, a)))
+    await db.save('routine_steps', deletedWith(row.id, steps).map((s) => soft(s, a)))
   }
-  if (kind === 'orphan' && !(await db.rows<InboxRow>('inbox')).length) {
-    // Emptying Orphans counts toward a trophy, as it does in the app (SPEC §5 Trophies).
-    const cleared: ActivityLogRow = { id: crypto.randomUUID(), user_id: a.userId, kind: 'orphans_cleared', at: a.now.toISOString(), detail: {}, deleted_at: null }
-    await db.save('activity_log', [cleared])
+  if (kind === 'orphan') {
+    const cleared = orphanGone(await db.rows<InboxRow>('inbox'), a.userId, a.now)
+    if (cleared) await db.save('activity_log', [cleared])
   }
   const name = nameOf(kind, row)
   return { answer: { deleted: kind, id: row.id, title: name }, summary: log.deleted(log.kinds[kind], name) }
