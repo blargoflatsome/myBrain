@@ -1655,6 +1655,8 @@ export const messages = {
     deleteHeading: 'Delete my account',
     deleteHint: 'Removes your account and everything in it, for good.',
     deleteButton: 'Delete My Account',
+    // SPEC §4 Inactive accounts (the user's words).
+    inactiveDeletion: 'Inactive accounts get automatically deleted after 18 months',
     deleteConfirm: {
       heading: 'Delete your account?',
       body: 'This permanently deletes your account and everything in it: tasks, habits, routines, priority tasks, journal, The Vault, quests, Orphans and settings, on all your devices. It cannot be undone.',

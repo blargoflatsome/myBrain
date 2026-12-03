@@ -33,6 +33,7 @@ import { alertActions } from '@/notifications/actions'
 import { focusActions } from '@/focus/actions'
 import { breatheActions } from '@/breathe/actions'
 import { useProfileStore } from '@/stores/profile'
+import { noteActive } from '@/session/activity'
 import { messages } from '@/messages'
 
 export const useBrainStore = defineStore('brain', () => {
@@ -85,6 +86,7 @@ export const useBrainStore = defineStore('brain', () => {
       onlineChanged: (now) => (online.value = now),
       // Coming back online counts as a finished download (a first sync may have started offline).
       caughtUp: synced,
+      cameBack: () => background(noteActive(uid)),
     })
     habitsReady.value = false
     badgesReady.value = false
@@ -96,6 +98,7 @@ export const useBrainStore = defineStore('brain', () => {
       await synced()
     }))
     keeper.start()
+    background(noteActive(uid))
   }
 
   function stop() {

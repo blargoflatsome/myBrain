@@ -39,6 +39,14 @@ How much energy a quest takes: Ugh, Fun, Needs setup or Medicated.
 A reward for something done in the app, most with levels from Bronze to Legendary.
 _Avoid_: Achievement
 
+**Lifetime tally**:
+What rows the nightly tidy removed for good still count toward my trophies, one row per person, written only by the server.
+_Avoid_: Archive, history
+
+**Nightly tidy**:
+The scheduled server job that removes, a batch at a time, what was deleted or finished long ago, server logs past their keep time and unused accounts.
+_Avoid_: Cleanup job, purge
+
 **First**:
 Any trophy for doing something for the first time.
 _Avoid_: Badge

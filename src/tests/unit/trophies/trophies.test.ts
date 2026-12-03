@@ -1,13 +1,13 @@
 // SPEC §5 Trophies: what history earns, levels, and comebacks.
 import 'fake-indexeddb/auto'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 import { useBrainStore } from '@/stores/brain'
 import { FakeRemote } from '@/tests/support/fakeRemote'
 import { journalComeback, newLevels, shownLevel, taskComeback, trophyStates, trophyValues, type TrophyHistory } from '@/trophies/rules'
 import { levelFor, TIERS, TROPHIES, trophyRowId } from '@/trophies/definitions'
 import { badgeId, BADGES } from '@/celebrate/rules'
-import type { ActivityKind, HabitRow, JournalEntryRow, TaskRow } from '@/sync/types'
+import type { ActivityKind, HabitRow, JournalEntryRow, RoutineRow, TaskRow } from '@/sync/types'
 import { addDays, localMoment } from '@/time/days'
 
 const TZ = 'America/New_York'
@@ -15,7 +15,7 @@ const U = '11111111-1111-4111-8111-111111111111'
 const NOW = new Date('2026-11-10T17:00:00Z') // Tue Nov 10, noon in New York
 const empty = (): TrophyHistory => ({
   tasks: [], habits: [], habitLogs: [], routines: [], routineRuns: [], journalEntries: [], quests: [], questLogs: [], vaultItems: [],
-  vaultBuckets: [], events: [], invites: [], activity: [], userId: U, accountCreated: null, connections: null, blocks: null, cheers: null,
+  vaultBuckets: [], events: [], invites: [], activity: [], userId: U, accountCreated: null, connections: null, blocks: null, cheers: null, tally: null,
 })
 const habit = (id: string, extra: Partial<HabitRow> = {}): HabitRow => ({ id, title: id, notify_time: null, timer_minutes: null, weekdays: [0, 1, 2, 3, 4, 5, 6], start_date: '2026-10-01', deleted_at: null, ...extra })
 const done = (habitId: string, date: string) => ({ id: `${habitId}-${date}`, habit_id: habitId, date, status: 'completed' as const, completed_at: `${date}T15:00:00Z`, deleted_at: null })
@@ -90,6 +90,115 @@ describe('SPEC §7: deleted tasks stay on the device because trophies count them
       const history = await brain.trophyHistory({ accountCreated: null, connections: null, blocks: null, cheers: null })
       expect(trophyValues(history, NOW, TZ).tasks_created).toBe(2)
     } finally {
+      const db = brain.db
+      brain.stop()
+      await db?.delete()
+    }
+  })
+})
+
+describe('SPEC §4 Keeping the database small: trophies stay right', () => {
+  // What each removed row adds to the tally is proved by the shared contract (tallyContract.test.ts).
+  const gone = '2026-06-01T00:00:00Z'
+  const routine = (id: string, extra: Partial<RoutineRow> = {}): RoutineRow => ({ id, title: id, weekdays: [0, 1, 2, 3, 4, 5, 6], start_date: '2026-05-01', deleted_at: null, ...extra })
+  it('a deleted habit or routine keeps counting for its best streak, and nothing else from its days', () => {
+    const v = values({ habits: [habit('walk', { deleted_at: gone, best_streak: 4 })], routines: [routine('morning', { deleted_at: gone, best_streak: 3 })] })
+    expect(v).toMatchObject({ habit_streak: 4, routine_streak: 3, perfect_streak: 0 })
+  })
+
+  it('deleting a habit or routine in the app records the best streak the trophy rules work out', async () => {
+    setActivePinia(createPinia())
+    const brain = useBrainStore()
+    brain.online = false
+    brain.start(`u-${crypto.randomUUID()}`, new FakeRemote())
+    try {
+      await brain.db!.habits.put(habit('walk', { start_date: '2026-11-01', best_streak: 0 }))
+      await brain.db!.habit_logs.bulkPut(days('2026-11-02', 3).map((d) => done('walk', d)))
+      await brain.db!.routines.put(routine('morning', { start_date: '2026-11-07' }))
+      await brain.db!.routine_runs.bulkPut(days('2026-11-07', 2).map((d) => ({ id: d, routine_id: 'morning', date: d, started_at: `${d}T12:00:00Z`, finished_at: `${d}T12:10:00Z`, deleted_at: null })))
+      await brain.db!.meta.bulkPut([{ key: 'downloaded:habit_logs', value: 'yes' }, { key: 'downloaded:routine_runs', value: 'yes' }])
+      await brain.deleteHabit('walk', NOW, TZ)
+      await brain.deleteRoutine('morning', NOW, TZ)
+      expect(await brain.db!.habits.get('walk')).toMatchObject({ best_streak: 3, deleted_at: NOW.toISOString() })
+      expect(await brain.db!.routines.get('morning')).toMatchObject({ best_streak: 2, deleted_at: NOW.toISOString() })
+    } finally {
+      const db = brain.db
+      brain.stop()
+      await db?.delete()
+    }
+  })
+
+  it('deleting on a device that has not downloaded the history yet fetches it first', async () => {
+    setActivePinia(createPinia())
+    const brain = useBrainStore()
+    const remote = new FakeRemote()
+    brain.online = false
+    brain.start(`u-${crypto.randomUUID()}`, remote)
+    try {
+      await brain.db!.habits.put(habit('walk', { start_date: '2026-11-01', best_streak: 0 }))
+      for (const log of days('2026-11-02', 3).map((d) => done('walk', d))) remote.tables.habit_logs.set(log.id, { ...log, updated_at: `${log.date}T16:00:00Z` })
+      await brain.db!.routines.put(routine('morning', { start_date: '2026-11-07' }))
+      for (const d of days('2026-11-07', 2)) remote.tables.routine_runs.set(d, { id: d, routine_id: 'morning', date: d, started_at: `${d}T12:00:00Z`, finished_at: `${d}T12:10:00Z`, deleted_at: null, updated_at: `${d}T12:10:00Z` })
+      brain.online = true
+      await brain.deleteHabit('walk', NOW, TZ)
+      await brain.deleteRoutine('morning', NOW, TZ)
+      expect(await brain.db!.habits.get('walk')).toMatchObject({ best_streak: 3 })
+      expect(await brain.db!.routines.get('morning')).toMatchObject({ best_streak: 2 })
+    } finally {
+      const db = brain.db
+      brain.stop()
+      await db?.delete()
+    }
+  })
+
+  it('deleting keeps a change to the habit or routine that arrives while its history downloads', async () => {
+    setActivePinia(createPinia())
+    const brain = useBrainStore()
+    const remote = new FakeRemote()
+    brain.online = false
+    brain.start(`u-${crypto.randomUUID()}`, remote)
+    try {
+      await brain.db!.habits.put(habit('walk', { start_date: '2026-11-01' }))
+      await brain.db!.routines.put(routine('morning', { start_date: '2026-11-07' }))
+      const pullSince = remote.pullSince.bind(remote)
+      remote.pullSince = (async (table: 'habit_logs', since: string | null) => {
+        // An edit from another device lands meanwhile.
+        if (table === 'habit_logs') await brain.db!.habits.put(habit('walk', { start_date: '2026-11-01', title: 'Walk the dog' }))
+        if ((table as string) === 'routine_runs') await brain.db!.routines.put(routine('morning', { start_date: '2026-11-07', title: 'Sunrise' }))
+        return pullSince(table, since)
+      }) as typeof remote.pullSince
+      brain.online = true
+      await brain.deleteHabit('walk', NOW, TZ)
+      await brain.deleteRoutine('morning', NOW, TZ)
+      expect(await brain.db!.habits.get('walk')).toMatchObject({ title: 'Walk the dog', deleted_at: NOW.toISOString() })
+      expect(await brain.db!.routines.get('morning')).toMatchObject({ title: 'Sunrise', deleted_at: NOW.toISOString() })
+    } finally {
+      const db = brain.db
+      brain.stop()
+      await db?.delete()
+    }
+  })
+
+  it('deleting still works when the history cannot be fetched, keeping the best streak it had', async () => {
+    setActivePinia(createPinia())
+    const brain = useBrainStore()
+    const remote = new FakeRemote()
+    brain.online = false
+    brain.start(`u-${crypto.randomUUID()}`, remote)
+    try {
+      await brain.db!.habits.put(habit('walk', { start_date: '2026-11-01', best_streak: 5 }))
+      await brain.db!.routines.put(routine('morning', { start_date: '2026-11-07', best_streak: 4 }))
+      brain.online = true
+      remote.pullSince = (async () => {
+        throw new Error('JWT expired')
+      }) as typeof remote.pullSince
+      vi.spyOn(console, 'error').mockImplementation(() => {})
+      await brain.deleteHabit('walk', NOW, TZ)
+      await brain.deleteRoutine('morning', NOW, TZ)
+      expect(await brain.db!.habits.get('walk')).toMatchObject({ best_streak: 5, deleted_at: NOW.toISOString() })
+      expect(await brain.db!.routines.get('morning')).toMatchObject({ best_streak: 4, deleted_at: NOW.toISOString() })
+    } finally {
+      vi.restoreAllMocks()
       const db = brain.db
       brain.stop()
       await db?.delete()
@@ -189,6 +298,18 @@ describe('SPEC §5 Trophies: events (Adulting)', () => {
     const events = ['2026-10-02', '2026-10-09', '2026-10-16', '2026-10-23'].map((d, i) => ev(`e${i}`, d))
     expect(values({ events }).adulting).toBe(1)
     expect(values({ events: [...events, ev('x', '2026-10-30', { cancelled_at: '2026-10-29T00:00:00Z' })] }).adulting).toBe(0)
+  })
+
+  it("someone else's events I said Yes to count; once the host deletes one it doesn't, and dropping out still rules the month out", () => {
+    const BOB = '22222222-2222-4222-8222-222222222222'
+    const events = ['2026-10-02', '2026-10-09', '2026-10-16', '2026-10-23', '2026-10-30'].map((d, i) => ev(`e${i}`, d, { user_id: BOB }))
+    const invite = (event: string, response: 'yes' | 'dropped') => ({ id: `i-${event}`, event_id: event, response, deleted_at: null }) as never
+    const yes = events.slice(0, 4).map((e) => invite(e.id, 'yes'))
+    expect(values({ events, invites: yes }).adulting).toBe(1)
+    const deleted = [{ ...events[0]!, deleted_at: '2026-10-25T00:00:00Z' }, ...events.slice(1)]
+    expect(values({ events: deleted, invites: yes }).adulting).toBe(0)
+    const dropped = [...yes, invite('e4', 'dropped')]
+    expect(values({ events: [...events.slice(0, 4), { ...events[4]!, deleted_at: '2026-10-31T00:00:00Z' }], invites: dropped }).adulting).toBe(0)
   })
 })
 

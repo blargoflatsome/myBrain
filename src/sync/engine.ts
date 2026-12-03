@@ -1,5 +1,7 @@
 import type { LocalDb, OutboxEntry } from './db'
 import { NetworkError, READ_ONLY_TABLES, SYNC_TABLES, type Remote, type RowTypes, type SyncStatus, type SyncTable } from './types'
+import { countedIds, TALLY_TABLES } from './tally'
+import { live } from './live'
 
 /**
  * Offline-first sync (SPEC §7).
@@ -27,11 +29,23 @@ const KEEP_DELETED_MS = 30 * 86_400_000
  * events, Vault items and quests ("events I deleted", "tasks created").
  */
 const PURGEABLE = ['notifications', 'habit_logs', 'item_tags', 'post_its', 'inbox', 'people', 'quest_logs'] as const satisfies readonly SyncTable[]
+/**
+ * A device that hasn't pulled for this long downloads everything again, so it can't keep rows the server has removed
+ * (SPEC §4 Keeping the database small: the server removes deleted rows after 90 days).
+ */
+const FULL_PULL_AFTER_MS = 80 * 86_400_000
+const LAST_PULL_KEY = 'lastPullAt'
+/** The tally cutoffs the last purge of counted rows used: the same cutoffs leave nothing new to remove. */
+const PURGED_TALLY_KEY = 'purgedTally'
 
 export class SyncEngine {
   private flushing: Promise<void> | null = null
   private flushAgain = false
   private status: SyncStatus = { state: 'synced', pending: 0 }
+  /** A running full download: other pulls wait for it instead of starting their own. */
+  private fullPull: Promise<void> | null = null
+  /** Ids written on this device to each table whose full download is running, so it doesn't remove them. */
+  private readonly writtenDuring = new Map<SyncTable, Set<string>>()
 
   constructor(
     private readonly db: LocalDb,
@@ -54,6 +68,7 @@ export class SyncEngine {
       await this.db.rows(table).put(row)
       await this.db.outbox.add({ table, rowId: row.id, row })
     })
+    this.noteWritten(table, [row.id])
     await this.refreshPending()
     this.flush().catch(() => {}) // failures are reported through status; the change stays queued
     return row
@@ -78,6 +93,7 @@ export class SyncEngine {
       changed = true
     })
     if (changed) {
+      this.noteWritten(table, [id])
       await this.refreshPending()
       this.flush().catch(() => {})
     }
@@ -105,6 +121,7 @@ export class SyncEngine {
       }
     })
     if (!changed) return
+    this.noteWritten(table, ids)
     await this.refreshPending()
     this.flush().catch(() => {})
   }
@@ -222,6 +239,35 @@ export class SyncEngine {
         await this.db.rows(table).bulkDelete(old)
       })
     }
+    await this.purgeTallied()
+  }
+
+  /**
+   * SPEC §4 Devices match the server: remove rows the server has removed and counted in my lifetime tally, unless a
+   * change to one is queued. Only once the tally has downloaded (until then nothing here is known to be counted).
+   */
+  private async purgeTallied(): Promise<void> {
+    if (!(await this.db.meta.get('downloaded:lifetime_tally'))) return
+    const tally = live(await this.db.lifetime_tally.toArray())[0] ?? null
+    if (!tally) return
+    // Counted rows are gone from the server, so no pull brings one back: unchanged cutoffs leave nothing to remove.
+    const cutoffs = `${tally.deleted_before ?? ''}|${tally.finished_before ?? ''}`
+    if ((await this.db.meta.get(PURGED_TALLY_KEY))?.value === cutoffs) return
+    const tables = TALLY_TABLES.map((t) => this.db.rows(t))
+    await this.db.transaction('rw', [...tables, this.db.outbox, this.db.meta], async () => {
+      const queued = new Set((await this.db.outbox.toArray()).map((e) => e.rowId))
+      const rows = Object.fromEntries(await Promise.all(TALLY_TABLES.map(async (t) => [t, await this.db.rows(t).toArray()] as const)))
+      const counted = countedIds(tally, rows)
+      let keptQueued = false
+      for (const table of TALLY_TABLES) {
+        const gone = (rows[table] as { id: string }[]).filter((r) => counted.has(r.id)).map((r) => r.id)
+        keptQueued ||= gone.some((id) => queued.has(id))
+        const now = gone.filter((id) => !queued.has(id))
+        if (now.length) await this.db.rows(table).bulkDelete(now)
+      }
+      // A counted row kept for its queued change is looked at again next time.
+      if (!keptQueued) await this.db.meta.put({ key: PURGED_TALLY_KEY, value: cutoffs })
+    })
   }
 
   /** Pull changes from the server. A row with changes still queued on this device is left alone. */
@@ -231,13 +277,16 @@ export class SyncEngine {
       return
     }
     try {
-      // A few tables at a time: one after another, a sync waited on every table's round trip in turn.
-      const queue = [...tables]
-      const worker = async () => {
-        for (let table = queue.shift(); table; table = queue.shift()) await this.pullTable(table)
-      }
-      await Promise.all(Array.from({ length: Math.min(PULL_AT_ONCE, queue.length) }, worker))
-      await this.afterPull()
+      if (this.fullPull) return await this.fullPull
+      // Away too long: download every table from the start, dropping rows the server no longer has.
+      const last = (await this.db.meta.get(LAST_PULL_KEY))?.value
+      const full = !!last && Date.now() - Date.parse(last) > FULL_PULL_AFTER_MS
+      if (this.fullPull) return await this.fullPull // another pull started one while this one looked
+      if (!full) return await this.pullTables(tables, false)
+      this.fullPull = this.pullTables(SYNC_TABLES, true).finally(() => {
+        this.fullPull = null
+      })
+      await this.fullPull
     } catch (err) {
       if (err instanceof NetworkError) {
         await this.setState('offline')
@@ -247,18 +296,71 @@ export class SyncEngine {
     }
   }
 
+  private async pullTables(tables: readonly SyncTable[], full: boolean) {
+    // A few tables at a time: one after another, a sync waited on every table's round trip in turn.
+    const queue = [...tables]
+    const worker = async () => {
+      for (let table = queue.shift(); table; table = queue.shift()) await (full ? this.pullWhole(table) : this.pullTable(table))
+    }
+    await Promise.all(Array.from({ length: Math.min(PULL_AT_ONCE, queue.length) }, worker))
+    // Only a pull of every table counts as caught up: one table alone (a Realtime change) leaves the others behind.
+    if (full || SYNC_TABLES.every((t) => tables.includes(t))) await this.db.meta.put({ key: LAST_PULL_KEY, value: new Date().toISOString() })
+    await this.afterPull()
+  }
+
   private async pullTable(table: SyncTable) {
     const key = `pulled:${table}`
     const since = (await this.db.meta.get(key))?.value ?? null
     const rows = await this.remote.pullSince(table, since)
     if (rows.length) await this.store(table, rows, key, since)
-    // Note that this device has the server's copy of the table, even when it was empty: only once its rows are
-    // stored, so nothing treats a half-written table as downloaded.
+    await this.markDownloaded(table)
+  }
+
+  /**
+   * Note that this device has the server's copy of the table, even when it was empty: only once its rows are stored,
+   * so nothing treats a half-written table as downloaded.
+   */
+  private async markDownloaded(table: SyncTable) {
     const downloaded = `downloaded:${table}`
     if (!(await this.db.meta.get(downloaded))) {
       await this.db.meta.put({ key: downloaded, value: 'yes' })
       this.onDownloaded(table)
     }
+  }
+
+  /**
+   * Download a whole table again and remove the rows here the server didn't send. A row is kept when a change to it is
+   * queued, was queued as the download started (it may have uploaded since), or was written here while it ran.
+   */
+  private async pullWhole(table: SyncTable) {
+    const key = `pulled:${table}`
+    const written = new Set<string>()
+    this.writtenDuring.set(table, written)
+    try {
+      const queuedAtStart = await this.queuedIds(table)
+      const rows = await this.remote.pullSince(table, null)
+      await this.store(table, rows, key, null)
+      const sent = new Set(rows.map((r) => r.id))
+      await this.db.transaction('rw', [this.db.rows(table), this.db.outbox], async () => {
+        const queued = await this.queuedIds(table)
+        const gone = (await this.db.rows(table).toCollection().primaryKeys()).filter(
+          (id) => !sent.has(id) && !queued.has(id) && !queuedAtStart.has(id) && !written.has(id),
+        )
+        if (gone.length) await this.db.rows(table).bulkDelete(gone)
+      })
+    } finally {
+      this.writtenDuring.delete(table)
+    }
+    await this.markDownloaded(table)
+  }
+
+  private noteWritten(table: SyncTable, ids: readonly string[]) {
+    const written = this.writtenDuring.get(table)
+    for (const id of ids) written?.add(id)
+  }
+
+  private async queuedIds(table: SyncTable): Promise<Set<string>> {
+    return new Set((await this.db.outbox.where('table').equals(table).toArray()).map((e) => e.rowId))
   }
 
   private async store(table: SyncTable, rows: RowTypes[SyncTable][], key: string, since: string | null) {
@@ -277,6 +379,7 @@ export class SyncEngine {
       }
       if (latest) await this.db.meta.put({ key, value: latest })
     })
+    this.noteWritten(table, rows.map((r) => r.id))
   }
 
   /**

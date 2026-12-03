@@ -8,6 +8,7 @@ import { getRow } from '@/sync/db'
 import { activeSteps, completeSkipped, currentRun, habitDoneStepIds, recordStep, resumableRun, stepsForDay, takesDayId } from '@/routines/rules'
 import { deviceTimeZone, todayIn } from '@/time/days'
 import { achieved } from '@/celebrate/bus'
+import { routineGone } from '@/routines/changes'
 
 export function routineActions({ ready }: ActionContext, completeHabit: (habit: HabitRow, now: Date) => Promise<void>) {
   /** A new routine (SPEC §5 Routines): starts today, runs any time, no steps yet. */
@@ -41,8 +42,18 @@ export function routineActions({ ready }: ActionContext, completeHabit: (habit: 
     await e.removeMany('routine_steps', existing.filter((old) => !keep.has(old.id)).map((old) => old.id))
   }
 
-  async function deleteRoutine(id: string) {
-    await ready().engine.remove('routines', id)
+  /** Delete a routine; it keeps its best streak for Routine streak (SPEC §4 Keeping the database small). */
+  async function deleteRoutine(id: string, now = new Date(), timeZone = deviceTimeZone()) {
+    const { engine: e, local } = ready()
+    // Its best streak is worked out from all its runs: fetch them first if this device hasn't yet.
+    // If they can't be fetched (offline, server trouble) it is deleted anyway, keeping the best streak it had.
+    if (!(await local.meta.get('downloaded:routine_runs'))) await e.pull(['routine_runs']).catch((err: unknown) => console.error(err))
+    const history = !!(await local.meta.get('downloaded:routine_runs'))
+    // Read after the download, so a change that arrived meanwhile is kept.
+    const routine = await local.routines.get(id)
+    if (!routine) return
+    const gone = routineGone(routine, await local.routine_runs.where('routine_id').equals(id).toArray(), { now, timeZone })
+    for (const row of gone.routines) await e.save('routines', history ? row : { ...row, best_streak: routine.best_streak })
   }
 
   /** Press Skip or Completed on the routine's current step for today. */

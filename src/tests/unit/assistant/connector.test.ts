@@ -441,9 +441,18 @@ describe('SPEC §10 Assistant connector: updating tools', () => {
 
   it("delete_item deletes softly, and a habit's routine steps go with it", async () => {
     await callTool(db(MAY_DELETE), 'delete_item', { kind: 'habit', id: ID.teeth })
-    expect(saved('habits', ID.teeth)).toMatchObject({ deleted_at: NOW.toISOString() })
+    // It keeps its best streak for trophies, as deleting it in the app does (SPEC §4 Keeping the database small).
+    expect(saved('habits', ID.teeth)).toMatchObject({ deleted_at: NOW.toISOString(), best_streak: 2 })
     expect(saved('routine_steps', ID.habitStep)).toMatchObject({ deleted_at: NOW.toISOString() })
     expect(saved('routine_steps', ID.wordsStep)).toMatchObject({ deleted_at: null })
+  })
+
+  it('deleting a routine from Claude keeps its best streak, as in the app (SPEC §4 Keeping the database small)', async () => {
+    const morning = '00000000-0000-4000-8000-0000000000c9'
+    tables.routines = [row({ id: morning, title: 'Morning', weekdays: [0, 1, 2, 3, 4, 5, 6], start_date: '2026-11-30', week_interval: 1 })]
+    tables.routine_runs = ['2026-11-30', '2026-12-01'].map((d) => row({ id: `run-${d}`, routine_id: morning, date: d, started_at: `${d}T12:00:00Z`, finished_at: `${d}T12:10:00Z` }))
+    await callTool(db(MAY_DELETE), 'delete_item', { kind: 'routine', id: morning })
+    expect(saved('routines', morning)).toMatchObject({ deleted_at: NOW.toISOString(), best_streak: 2 })
   })
 
   it('deleting the last Orphan counts toward the Orphans trophy, as in the app', async () => {

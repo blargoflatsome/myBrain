@@ -64,6 +64,7 @@ export class FakeSupabase {
     availability_exceptions: new Map(),
     journal_keys: new Map(),
     journal_passkeys: new Map(),
+    lifetime_tally: new Map(),
     profiles: new Map(),
   }
   readonly writes: { table: string; row: Row }[] = []
@@ -180,6 +181,11 @@ export class FakeSupabase {
       const result = this.rpcResults[table]
       if (result === undefined) return { status: 204, body: '' }
       return { json: typeof result === 'function' ? (result as (a: Record<string, unknown>) => unknown)(args) : result }
+    }
+    if (req.method() === 'POST' && table === 'lifetime_tally') {
+      // Only the server's nightly tidy writes the tally (SPEC §4 Keeping the database small).
+      console.error('FakeSupabase: the device wrote lifetime_tally, which the real server refuses')
+      return { status: 403, json: { code: '42501', message: 'permission denied for table lifetime_tally' } }
     }
     if (req.method() === 'POST') {
       const body = req.postDataJSON() as Row | Row[]
