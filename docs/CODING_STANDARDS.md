@@ -156,7 +156,11 @@ it's missing, make it shared first, then use it in every place.
   (2026-12-02, user). Adding is fine in one step: a new table, a nullable column or one with a default, a function,
   an index, a policy. Removing or renaming a table, column or function, making a column required, or tightening a
   rule old code relies on takes two steps: first add the new shape and move the code to it; drop the old one in a
-  later step, once main no longer uses it.
+  later step, once main no longer uses it. **(lint: `scripts/check-migrations.mjs`; a statement safe anyway says why
+  with `-- safe for main: <why>`.)**
+- **An action that waits on the network (`pull`, `serverCall`) reads the rows it writes back after the wait** (or uses
+  `engine.patch`, which reads and writes in one step), so a change that arrived meanwhile isn't overwritten by an older
+  copy (2026-12-03).
 - **Database safety (2026-11-15, from Supabase's agent skills; details in the `supabase-postgres-best-practices`
   skill):**
   - Policies name their role (`to authenticated`) and still check ownership: `using ((select auth.uid()) = user_id)`.
