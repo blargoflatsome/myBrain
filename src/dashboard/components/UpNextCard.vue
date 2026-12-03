@@ -8,14 +8,14 @@
       <p v-if="reason" class="text-sm text-muted" data-testid="up-next-reason">{{ reason }}</p>
       <p class="text-xl font-semibold break-words" data-testid="up-next-title">{{ title }}</p>
     </div>
-    <div class="flex flex-wrap gap-2">
+    <div :class="cardActions">
       <template v-if="current?.kind === 'stuck_task'">
-        <button type="button" :class="primaryButton" data-testid="up-next-today" @click="moveStuck(today)">{{ u.today }}</button>
-        <button type="button" :class="secondaryButton" data-testid="up-next-undated" @click="moveStuck(null)">{{ m.undated }}</button>
-        <button type="button" :class="secondaryButton" data-testid="up-next-cancel" @click="cancelStuck">{{ messages.tasks.cancel }}</button>
+        <button type="button" :class="primaryButtonSmall" data-testid="up-next-today" @click="moveStuck(today)">{{ u.today }}</button>
+        <button type="button" :class="smallButton" data-testid="up-next-undated" @click="moveStuck(null)">{{ m.undated }}</button>
+        <button type="button" :class="smallButton" data-testid="up-next-cancel" @click="cancelStuck">{{ messages.tasks.cancel }}</button>
       </template>
-      <button v-else type="button" :class="primaryButton" data-testid="up-next-do" @click="doIt">{{ action }}</button>
-      <button v-if="current" type="button" :class="secondaryButton" data-testid="up-next-skip" @click="skip">{{ u.somethingElse }}</button>
+      <button v-else type="button" :class="primaryButtonSmall" data-testid="up-next-do" @click="doIt">{{ action }}</button>
+      <button v-if="current" type="button" :class="smallButton" data-testid="up-next-skip" @click="skip">{{ u.somethingElse }}</button>
     </div>
   </section>
 </template>
@@ -40,7 +40,7 @@ import { suggestionReason, suggestionTitle } from '@/dashboard/upNextText'
 import { cancelTask, moveTask } from '@/tasks/rules'
 import { messages } from '@/messages'
 import { readJson, writeJson } from '@/ui/storage'
-import { card, primaryButton, secondaryButton } from '@/ui/styles'
+import { card, cardActions, primaryButtonSmall, smallButton } from '@/ui/styles'
 
 const m = messages.dashboard
 const u = m.upNext

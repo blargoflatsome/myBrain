@@ -27,7 +27,7 @@
       <p v-if="!earned.length" class="text-sm text-muted">{{ t.none }}</p>
     </div>
 
-    <div class="flex flex-wrap gap-2">
+    <div :class="cardActions">
       <button
         type="button"
         :class="smallButton"
@@ -73,7 +73,7 @@ import TrophyDetailsDialog from '@/trophies/components/TrophyDetailsDialog.vue'
 import { closestTrophy, newest, trophyName, type BoardItem } from '@/trophies/board'
 import { TIERS } from '@/trophies/definitions'
 import { messages } from '@/messages'
-import { card, dialogBox, secondaryButton, smallButton } from '@/ui/styles'
+import { card, cardActions, dialogBox, secondaryButton, smallButton } from '@/ui/styles'
 
 const props = defineProps<{ items: BoardItem[] }>()
 const cm = messages.celebrations

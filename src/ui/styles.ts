@@ -29,11 +29,11 @@ export const choice = (on: boolean) => ['min-h-11 flex-1 rounded-xl border px-3 
 
 /** The main action of a form or window (Save task, Send). */
 export const primaryButton = 'min-h-12 rounded-xl bg-accent px-4 font-semibold text-accent-ink'
-/** The same, a little smaller, for an action inside a card or list. */
-export const primaryButtonSmall = 'min-h-11 rounded-xl bg-accent px-4 font-semibold text-accent-ink'
+/** The main action on a card or page section (Up next, From the Vault, Orphans), beside `smallButton`s (SPEC §2 Buttons in a card). */
+export const primaryButtonSmall = 'min-h-11 rounded-xl bg-accent px-3 text-sm font-semibold text-accent-ink'
 /** A secondary action (Close, Cancel, Keep it). */
 export const secondaryButton = 'min-h-12 rounded-xl border border-line px-4'
-/** A smaller secondary action inside a page or card (Settings, Clear crossed-off, Download my data). */
+/** A secondary action on a card or page section (Something else, Delete, Settings, Clear crossed-off). */
 export const smallButton = 'min-h-11 rounded-xl border border-line px-3 text-sm'
 /** A small action at the end of a list row (Edit, Cancel), the same in every list (SPEC §2 Calm by design). */
 export const rowAction = 'flex min-h-11 shrink-0 items-center gap-1.5 rounded-xl border border-line px-3 text-sm font-medium'
@@ -62,6 +62,8 @@ export const priorityDot = { high: 'bg-prio-high', medium: 'bg-prio-medium', low
 
 /** A Dashboard card and its big number. */
 export const card = 'flex flex-col gap-3 rounded-2xl border border-line bg-surface p-5'
+/** A card's buttons: always at its bottom, under a line with about 10 px each side (the card's gap above, padding below; SPEC §2 Buttons in a card). */
+export const cardActions = 'mt-auto flex flex-wrap gap-2 border-t border-line pt-2.5'
 export const bigNumber = 'text-3xl font-bold tabular-nums'
 /** A smaller number, for a row of counts like yesterday's. */
 export const smallNumber = 'text-xl font-semibold tabular-nums'

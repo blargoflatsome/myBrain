@@ -90,7 +90,9 @@ than copying it.
 
 - Tailwind classes, with colours from the theme tokens in `src/style.css` (`bg-surface`, `text-muted`, `text-danger`,
   ...). No hard-coded colours except the Post It paper colours.
-- Use the shared class lists in `src/ui/styles.ts` for fields, chips, answers, buttons, windows and cards.
+- Use the shared class lists in `src/ui/styles.ts` for fields, chips, answers, buttons, windows and cards. Buttons on a
+  card or page section are `primaryButtonSmall` (the main one) and `smallButton`; `primaryButton` and `secondaryButton`
+  are for windows and forms (SPEC §2 Buttons in a card, 2026-12-02).
 - Every screen works in light and dark, at 320 px wide with no sideways scrolling.
 
 ### Forms and page parts are shared, never copied (2026-11-12, user)
@@ -149,6 +151,11 @@ it's missing, make it shared first, then use it in every place.
 - Every limit a server function keeps raises `errcode = 'P0429'` (SPEC §7) **(lint: `scripts/check-limit-codes.mjs`)**.
 - Schema changes are migrations in `supabase/migrations/`, applied to dev, checked with `npm run test:db`, then prod
   before merging. Constraints added to existing tables use `NOT VALID` so old rows can't block the change.
+- Every migration works with the code already on main, because prod gets it before CI passes and the deploy follows
+  (2026-12-02, user). Adding is fine in one step: a new table, a nullable column or one with a default, a function,
+  an index, a policy. Removing or renaming a table, column or function, making a column required, or tightening a
+  rule old code relies on takes two steps: first add the new shape and move the code to it; drop the old one in a
+  later step, once main no longer uses it.
 - **Database safety (2026-11-15, from Supabase's agent skills; details in the `supabase-postgres-best-practices`
   skill):**
   - Policies name their role (`to authenticated`) and still check ownership: `using ((select auth.uid()) = user_id)`.
