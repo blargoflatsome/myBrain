@@ -1913,6 +1913,15 @@ export const messages = {
     offline: 'Disconnecting needs the internet.',
     failed: 'That didn’t go through. Try again in a moment.',
   },
+  /** SPEC §10 Assistant connector: what the connector's tools say back, for the assistant to pass on to me. */
+  assistantTools: {
+    writeOff: 'Past you only let this assistant see your things. To let it add and change them, disconnect it on the Account page and connect it again.',
+    empty: 'There were no words to save.',
+    tooLong: 'That’s more than My Brain keeps in one place (20,000 characters). Split it up, or keep the long part somewhere else.',
+    reminderPast: 'That reminder time has already gone. Pick a later time, or leave the reminder off.',
+    noRoutine: (name: string) => `Past you hasn’t made a routine called “${name}”.`,
+    noHabit: (name: string) => `Past you hasn’t made a habit called “${name}”.`,
+  },
   /** SPEC §9 TV app: the screens on the TV itself. */
   tv: {
     title: 'My Brain',

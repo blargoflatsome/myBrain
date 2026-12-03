@@ -1,6 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { handleMcp, permissionsOf, type Caller } from '@/assistant/connector/http'
 import type { ConnectorDb } from '@/assistant/connector/db'
+import { messages } from '@/messages'
+import { tagIdFor } from '@/tags/rules'
 
 // SPEC §10 Assistant connector: the /mcp endpoint, run through the real MCP transport with a fake database.
 const ENV = { supabaseUrl: 'https://project.supabase.co', supabaseAnonKey: 'anon' }
@@ -14,6 +16,14 @@ function fakeDb(tables: Tables, grant: Record<string, unknown>[] = []): Connecto
     async rows<T>(table: string, options: { since?: { column: string; value: string } } = {}) {
       const rows = (tables[table] ?? []).filter((r) => !r.deleted_at && (!options.since || String(r[options.since.column]) >= options.since.value))
       return rows as T[]
+    },
+    async save<T extends { id: string }>(table: string, rows: T[]) {
+      const list = (tables[table] ??= [])
+      for (const r of rows) {
+        const at = list.findIndex((x) => x.id === r.id)
+        if (at >= 0) list[at] = { ...r }
+        else list.push({ ...r })
+      }
     },
     async call<T>(fn: string) {
       if (fn !== 'assistant_grant') throw new Error(`unexpected ${fn}`)
@@ -32,10 +42,15 @@ function rpc(method: string, params: Record<string, unknown> = {}) {
   })
 }
 
-async function callTool(db: ConnectorDb, name: string, args: Record<string, unknown> = {}) {
+async function callToolRaw(db: ConnectorDb, name: string, args: Record<string, unknown> = {}) {
   const res = await handleMcp(rpc('tools/call', { name, arguments: args }), ENV, caller(db))
-  const body = (await res.json()) as { result: { content: { text: string }[] } }
-  return JSON.parse(body.result.content[0]!.text)
+  const body = (await res.json()) as { result: { content: { text: string }[]; isError?: boolean } }
+  return { text: body.result.content[0]!.text, isError: !!body.result.isError }
+}
+
+async function callTool(db: ConnectorDb, name: string, args: Record<string, unknown> = {}) {
+  const { text } = await callToolRaw(db, name, args)
+  return JSON.parse(text)
 }
 
 const row = (fields: Record<string, unknown>) => ({ deleted_at: null, user_id: ME, created_at: '2026-11-01T00:00:00Z', updated_at: '2026-11-01T00:00:00Z', ...fields })
@@ -114,5 +129,162 @@ describe('SPEC §10 Assistant connector: reading tools', () => {
   it('search finds tasks, Orphans and Post Its by every word given', async () => {
     const found = await callTool(fakeDb(tables), 'search', { query: 'dent' })
     expect(found.results.map((r: { kind: string; id: string }) => `${r.kind}:${r.id}`).sort()).toEqual(['orphan:o1', 'post_it:p1', 'task:t-today'])
+  })
+})
+
+describe('SPEC §10 Assistant connector: capture tools', () => {
+  const MAY_WRITE = [{ can_write: true, can_delete: false, ended: false }]
+  const LONG = 'Remember to ask the landlord about the leaking tap in the upstairs bathroom before the end of the month, and also check whether the boiler service is still booked for next week because the reminder email never arrived and I am not sure it went through properly at all.'
+  const LINK = 'https://example.com/a/really/long/pasted/link/that/never/breaks/anywhere/because/it/has/no/spaces/at/all/and/keeps/going/and/going/until/it/is/well/past/the/edge?with=query&and=more'
+  let tables: Tables
+  const db = (grant = MAY_WRITE) => fakeDb(tables, grant)
+
+  beforeEach(() => {
+    tables = {
+      profiles: [row({ id: 'p', timezone: 'America/New_York' })],
+      tasks: [],
+      tags: [],
+      item_tags: [],
+      habits: [row({ id: 'h-teeth', title: 'Brush teeth', weekdays: [0, 1, 2, 3, 4, 5, 6], start_date: '2026-11-01', week_interval: 1 })],
+      routines: [row({ id: 'r-evening', title: 'Evening routine', weekdays: [0, 1, 2, 3, 4, 5, 6], start_date: '2026-11-01', week_interval: 1 })],
+      routine_steps: [
+        row({ id: 's1', routine_id: 'r-evening', position: 0, title: 'Wash face', start_date: '2026-11-01' }),
+        row({ id: 's2', routine_id: 'r-evening', position: 4, title: 'Read', start_date: '2026-11-01' }),
+        row({ id: 's-gone', routine_id: 'r-evening', position: 9, title: 'Removed step', start_date: '2026-11-01', deleted_at: '2026-11-20T00:00:00Z' }),
+      ],
+      vault_buckets: [row({ id: 'b-shop', name: 'Shopping list', position: 0 }), row({ id: 'b-movies', name: 'Movies', position: 3 })],
+      vault_items: [],
+      quests: [],
+      inbox: [],
+      post_its: [row({ id: 'p1', body: '<p>Dentist</p>', color: 'yellow', position: 0 })],
+    }
+  })
+
+  const saved = (table: string, id: string) => tables[table]!.find((r) => r.id === id)
+
+  it('the capture tools are marked as adding: not read-only and not destructive', async () => {
+    const res = await handleMcp(rpc('tools/list'), ENV, caller(db()))
+    const { result } = (await res.json()) as { result: { tools: { name: string; annotations: Record<string, boolean> }[] } }
+    const capture = result.tools.filter((t) => ['quick_capture', 'create_task', 'create_habit', 'create_routine', 'add_routine_step', 'add_vault_item', 'add_quest', 'add_post_it'].includes(t.name))
+    expect(capture).toHaveLength(8)
+    for (const t of capture) expect(t.annotations).toMatchObject({ readOnlyHint: false, destructiveHint: false })
+  })
+
+  it.each([
+    ['quick_capture', { text: 'Dentist plan' }],
+    ['create_task', { title: 'Call the dentist' }],
+    ['create_habit', { title: 'Floss' }],
+    ['create_routine', { title: 'Morning' }],
+    ['add_routine_step', { routine: 'Evening routine', step: { title: 'Floss' } }],
+    ['add_vault_item', { bucket: 'Movies', title: 'Arrival' }],
+    ['add_quest', { title: 'Build a birdhouse' }],
+    ['add_post_it', { text: 'Buy stamps' }],
+  ])('%s is refused, saving nothing, when Add and change is off', async (name, args) => {
+    const before = JSON.stringify(tables)
+    const reply = await callToolRaw(db([{ can_write: false, can_delete: false, ended: false }]), name, args)
+    expect(reply).toEqual({ isError: true, text: messages.assistantTools.writeOff })
+    expect(JSON.stringify(tables)).toBe(before)
+  })
+
+  it('quick_capture saves the words to Orphans and answers with the new id', async () => {
+    const reply = await callTool(db(), 'quick_capture', { text: `  ${LONG}\n\n${LINK}  ` })
+    expect(saved('inbox', reply.id)).toMatchObject({ user_id: ME, body: `${LONG}\n\n${LINK}`, deleted_at: null })
+  })
+
+  it('create_task starts as the app does: low priority, undated, from capture, open', async () => {
+    const reply = await callTool(db(), 'create_task', { title: 'Call the dentist' })
+    expect(saved('tasks', reply.id)).toMatchObject({ user_id: ME, title: 'Call the dentist', priority: 1, due_date: null, reminder_time: null, status: 'open', source: 'capture', deleted_at: null })
+  })
+
+  it('create_task keeps the title to one line of 500 characters, moving the rest into the notes', async () => {
+    const title = `${LONG} ${LONG} ${LONG}`
+    const reply = await callTool(db(), 'create_task', { title: `${title}\n${LINK}`, notes: 'Bring the letter' })
+    const task = saved('tasks', reply.id)!
+    expect((task.title as string).length).toBeLessThanOrEqual(500)
+    expect(task.notes).toBe(`${title}\n${LINK}\n\nBring the letter`)
+  })
+
+  it.each([
+    ['a High task with a date keeps it', { priority: 'high', date: '2026-12-03' }, '18:30'],
+    ['a Medium task drops it', { priority: 'medium', date: '2026-12-03' }, null],
+    ['a High task with no date drops it', { priority: 'high' }, null],
+  ])('create_task reminder time: %s', async (_, fields, expected) => {
+    const reply = await callTool(db(), 'create_task', { title: 'Renew passport', reminderTime: '18:30', ...fields })
+    expect(saved('tasks', reply.id)!.reminder_time).toBe(expected)
+  })
+
+  it('create_task refuses a reminder whose time has already gone today, saving nothing', async () => {
+    const reply = await callToolRaw(db(), 'create_task', { title: 'Call the bank', priority: 'high', date: '2026-12-02', reminderTime: '09:00' })
+    expect(reply).toEqual({ isError: true, text: messages.assistantTools.reminderPast })
+    expect(tables.tasks).toEqual([])
+  })
+
+  it('create_task makes a #word in the title a tag on the task and takes it out of the title', async () => {
+    const reply = await callTool(db(), 'create_task', { title: 'Book flights #travel' })
+    expect(saved('tasks', reply.id)!.title).toBe('Book flights')
+    const tagId = tagIdFor(ME, 'travel')
+    expect(saved('tags', tagId)).toMatchObject({ name: 'travel', user_id: ME })
+    expect(tables.item_tags).toEqual([expect.objectContaining({ tag_id: tagId, item_type: 'task', item_id: reply.id })])
+  })
+
+  it('create_task refuses notes past the 20,000-character limit once the long title moves into them', async () => {
+    const reply = await callToolRaw(db(), 'create_task', { title: `Plan\n${'x'.repeat(15000)}`, notes: 'y'.repeat(15000) })
+    expect(reply).toEqual({ isError: true, text: messages.assistantTools.tooLong })
+    expect(tables.tasks).toEqual([])
+  })
+
+  it("create_habit gets the habit form's defaults: every day from today in my time zone, no reminder or timer", async () => {
+    vi.setSystemTime(new Date('2026-12-03T03:00:00Z')) // still 2 December in New York
+    const reply = await callTool(db(), 'create_habit', { title: 'Floss', timerMinutes: 30 })
+    expect(saved('habits', reply.id)).toMatchObject({ user_id: ME, title: 'Floss', weekdays: [0, 1, 2, 3, 4, 5, 6], week_interval: 1, monthly: false, start_date: '2026-12-02', notify_time: null, timer_minutes: null, is_priority: false, current_streak: 0, best_streak: 0 })
+  })
+
+  it('create_routine with no weekdays runs any time (no reminder), with a habit step named in any case', async () => {
+    const reply = await callTool(db(), 'create_routine', { title: 'Wind down', reminderTime: '21:00', steps: [{ title: 'Phone away' }, { habit: 'BRUSH TEETH' }] })
+    expect(saved('routines', reply.id)).toMatchObject({ user_id: ME, title: 'Wind down', weekdays: null, notify_time: null, start_date: '2026-12-02' })
+    const steps = tables.routine_steps!.filter((s) => s.routine_id === reply.id)
+    expect(steps).toEqual([
+      expect.objectContaining({ position: 0, title: 'Phone away', habit_id: null }),
+      expect.objectContaining({ position: 1, title: 'Brush teeth', habit_id: 'h-teeth' }),
+    ])
+  })
+
+  it('create_routine refuses a habit step for a habit I don\'t have, saving nothing', async () => {
+    const reply = await callToolRaw(db(), 'create_routine', { title: 'Wind down', steps: [{ habit: 'Meditate' }] })
+    expect(reply).toEqual({ isError: true, text: messages.assistantTools.noHabit('Meditate') })
+    expect(tables.routines).toHaveLength(1)
+  })
+
+  it('add_routine_step puts the step after the last current step (removed steps ignored)', async () => {
+    const reply = await callTool(db(), 'add_routine_step', { routine: 'evening ROUTINE', step: { title: 'Floss' } })
+    expect(saved('routine_steps', reply.id)).toMatchObject({ routine_id: 'r-evening', position: 5, title: 'Floss', habit_id: null, start_date: '2026-12-02' })
+  })
+
+  it("add_routine_step refuses a routine I don't have", async () => {
+    const reply = await callToolRaw(db(), 'add_routine_step', { routine: 'Morning', step: { title: 'Floss' } })
+    expect(reply).toEqual({ isError: true, text: messages.assistantTools.noRoutine('Morning') })
+  })
+
+  it('add_vault_item saves into the bucket of that name in any case, making no new bucket', async () => {
+    const reply = await callTool(db(), 'add_vault_item', { bucket: 'shopping LIST', title: 'Milk', link: LINK })
+    expect(saved('vault_items', reply.id)).toMatchObject({ bucket_id: 'b-shop', title: 'Milk', link: LINK, checked: false, important: false, rating: null })
+    expect(tables.vault_buckets).toHaveLength(2)
+  })
+
+  it("add_vault_item makes a bucket I don't have yet, after the others", async () => {
+    const reply = await callTool(db(), 'add_vault_item', { bucket: 'Books to read', title: 'Piranesi' })
+    const bucket = tables.vault_buckets!.find((b) => b.name === 'Books to read')
+    expect(bucket).toMatchObject({ user_id: ME, position: 4 })
+    expect(saved('vault_items', reply.id)).toMatchObject({ bucket_id: bucket!.id })
+  })
+
+  it('add_quest starts as Ugh and 30 min unless told otherwise', async () => {
+    const reply = await callTool(db(), 'add_quest', { title: 'Build a birdhouse' })
+    expect(saved('quests', reply.id)).toMatchObject({ title: 'Build a birdhouse', energy_level: 'ugh', time_bucket: '30m', status: 'open', times_picked: 0 })
+  })
+
+  it('add_post_it goes in front of the other Post Its, yellow unless told otherwise', async () => {
+    const reply = await callTool(db(), 'add_post_it', { text: LONG })
+    expect(saved('post_its', reply.id)).toMatchObject({ color: 'yellow', position: -1, body: `<p>${LONG}</p>` })
   })
 })

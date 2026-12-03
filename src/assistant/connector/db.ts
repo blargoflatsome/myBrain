@@ -5,6 +5,11 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 export interface ConnectorDb {
   /** My live (not deleted) rows of a table, optionally only rows whose `column` is on or after `since`. */
   rows<T>(table: string, options?: { since?: { column: string; value: string } }): Promise<T[]>
+  /**
+   * Save new rows of mine (each with its id, made here, and my user id). A row whose id is already there is written
+   * over, as the app's sync does: only ids that come from a name (tags) can meet an old, deleted row and bring it back.
+   */
+  save<T extends { id: string }>(table: string, rows: T[]): Promise<void>
   /** One server function's answer. */
   call<T>(fn: string, args?: Record<string, unknown>): Promise<T>
 }
@@ -20,6 +25,11 @@ export function supabaseDb(client: SupabaseClient): ConnectorDb {
       const { data, error } = await q.limit(ROW_LIMIT)
       if (error) throw new Error(`${table}: ${error.message}`)
       return (data ?? []) as T[]
+    },
+    async save<T extends { id: string }>(table: string, rows: T[]) {
+      if (!rows.length) return
+      const { error } = await client.from(table).upsert(rows, { onConflict: 'id' })
+      if (error) throw new Error(`${table}: ${error.message}`)
     },
     async call<T>(fn: string, args: Record<string, unknown> = {}) {
       const { data, error } = await client.rpc(fn, args)

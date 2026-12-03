@@ -2,16 +2,15 @@
 import type { PostItColor, PostItRow } from '@/sync/types'
 import { removeWithUndo, type ActionContext } from '@/sync/actions'
 import { normalizeBody } from '@/journal/body'
-import { frontPosition } from '@/postits/rules'
+import { newPostIt } from '@/postits/rules'
 import { achieved } from '@/celebrate/bus'
 
 export function postItActions({ ready }: ActionContext) {
   /** A new Post It goes in front of the others. Returns null when nothing was written. */
   async function addPostIt(html: string, color: PostItColor, now = new Date()) {
     const { engine: e, uid, local } = ready()
-    const body = normalizeBody(html)
-    if (!body) return null
-    const row: PostItRow = { id: crypto.randomUUID(), user_id: uid, body, color, position: frontPosition(await local.post_its.toArray()), created_at: now.toISOString(), deleted_at: null }
+    const row = newPostIt(html, color, await local.post_its.toArray(), uid, now)
+    if (!row) return null
     const saved = await e.save('post_its', row)
     achieved({ kind: 'postit' })
     return saved

@@ -1,21 +1,16 @@
 // Reading and writing habits and their logs (SPEC §5 Habits).
 import type { HabitLogRow, HabitPauseRow, HabitRow } from '@/sync/types'
 import type { ActionContext } from '@/sync/actions'
-import { logIdFor, missedDaysToRecord, newHabit, pauseFrom, resumeAfter, streaks, toggleAction, withHabitRules, wrongMisses } from '@/habits/rules'
+import { logIdFor, missedDaysToRecord, pauseFrom, resumeAfter, streaks, toggleAction, withHabitRules, wrongMisses } from '@/habits/rules'
+import { habitFrom, type HabitFields } from '@/habits/newHabit'
 import { deviceTimeZone, todayIn } from '@/time/days'
 import { live } from '@/sync/live'
 import { achieved } from '@/celebrate/bus'
 import { saveWrittenTags } from '@/tags/actions'
-import { hashTagsIn, withoutHashTags } from '@/tags/rules'
-import { plainText } from '@/journal/body'
-
-/** The #tags written in a habit's title or notes (SPEC §5 #tags as I write). */
-const writtenTags = (title: string, notes?: string | null) => hashTagsIn(`${title}
-${plainText(notes ?? '')}`)
+import { withoutHashTags, writtenTags } from '@/tags/rules'
 
 /** A new habit as Capture, Orphans or the habit editor gives it: a name, and any settings chosen (the rest are defaults). */
-export type HabitDraft = Partial<Omit<HabitRow, 'user_id' | 'current_streak' | 'best_streak' | 'deleted_at' | 'created_at'>> & {
-  title: string
+export type HabitDraft = HabitFields & {
   /** Tag names from the editor, saved after the habit. */
   tags?: string[]
 }
@@ -24,11 +19,9 @@ export function habitActions({ ready, habitsReady }: ActionContext) {
   /** Add a habit (SPEC §5 Habits): every day from today unless chosen otherwise. Returns null when it has no name. */
   async function addHabit(draft: HabitDraft, now = new Date(), timeZone = deviceTimeZone()) {
     const { engine: e, uid } = ready()
-    if (!draft.title.trim()) return null
-    const base = newHabit(withoutHashTags(draft.title), uid, timeZone, now, draft.id)
     const { tags, ...fields } = draft
-    const chosen = Object.fromEntries(Object.entries(fields).filter(([, v]) => v !== undefined))
-    const row = withHabitRules({ ...base, ...chosen, title: base.title, id: base.id, user_id: uid, current_streak: 0, best_streak: 0, deleted_at: null, created_at: now.toISOString() }, base.start_date)
+    const row = habitFrom(fields, uid, timeZone, now)
+    if (!row) return null
     const saved = await e.save('habits', row)
     await saveWrittenTags(ready, 'habit', saved.id, writtenTags(draft.title, draft.notes), tags)
     return saved

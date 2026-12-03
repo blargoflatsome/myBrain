@@ -88,6 +88,12 @@ export function splitTitle(text: string): { title: string; rest: string } {
   return { title: first.trim(), rest: more.join('\n').trim() }
 }
 
+/** The row for a new Orphan (SPEC §5 Orphans): the words as written, trimmed. Null when there are none. */
+export function newOrphan(text: string, userId: string, now = new Date()): InboxRow | null {
+  const body = text.trim()
+  return body ? { id: crypto.randomUUID(), user_id: userId, body, created_at: now.toISOString(), deleted_at: null } : null
+}
+
 export function buildBucket(name: string, position: number, userId: string, newId: () => string = () => crypto.randomUUID()): VaultBucketRow {
   const trimmed = name.trim()
   if (!trimmed) throw new CaptureError('bucket-name')

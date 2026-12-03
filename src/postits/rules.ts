@@ -1,5 +1,6 @@
 // Post Its (SPEC §5 Quick capture and Dashboard): sticky notes for quick reminders and scratch ideas.
 import type { PostItColor, PostItRow } from '@/sync/types'
+import { normalizeBody } from '@/journal/body'
 
 // Pink was removed as a choice (user, 2026-11-10); notes made pink before still show pink.
 export const POST_IT_COLORS: PostItColor[] = ['yellow', 'blue', 'green']
@@ -16,4 +17,11 @@ export function boardOrder(notes: PostItRow[]): PostItRow[] {
 export function frontPosition(notes: PostItRow[]): number {
   const live = notes.filter((n) => !n.deleted_at)
   return live.length ? Math.min(...live.map((n) => n.position)) - 1 : 0
+}
+
+/** The row for a new Post It, in front of `others`. Null when nothing was written. */
+export function newPostIt(html: string, color: PostItColor, others: PostItRow[], userId: string, now = new Date()): PostItRow | null {
+  const body = normalizeBody(html)
+  if (!body) return null
+  return { id: crypto.randomUUID(), user_id: userId, body, color, position: frontPosition(others), created_at: now.toISOString(), deleted_at: null }
 }

@@ -6,13 +6,11 @@ import { buildBucket } from '@/capture/capture'
 import { live } from '@/sync/live'
 import { achieved } from '@/celebrate/bus'
 import { isStar, ownsBucket } from '@/vault/sharing'
-import { clampRating } from '@/vault/rules'
-import { clipTitle } from '@/lib/titles'
+import { newVaultItem, type VaultItemDraft } from '@/vault/newVaultItem'
 import { saveItemTags, saveWrittenTags } from '@/tags/actions'
 import { hashTagsIn, withoutHashTags } from '@/tags/rules'
 
-/** A new Vault item as Capture, Orphans or a bucket's add box gives it. */
-export type VaultItemDraft = Partial<Pick<VaultItemRow, 'notes' | 'rating' | 'link' | 'important'>> & { title: string }
+export type { VaultItemDraft } from '@/vault/newVaultItem'
 
 export function vaultActions({ ready, onServer }: ActionContext) {
   /** Make a bucket; a `#word` in its name becomes one of my tags on it and leaves the name (SPEC §5 Bucket tags). */
@@ -38,22 +36,9 @@ export function vaultActions({ ready, onServer }: ActionContext) {
   /** Save something to the Vault (SPEC §5 The Vault). Returns null when it has no name. */
   async function addVaultItem(bucketId: string, draft: VaultItemDraft, now = new Date()) {
     const { engine: e, uid } = ready()
-    const title = clipTitle(draft.title)
-    if (!title) return null
-    const saved = await e.save('vault_items', {
-      id: crypto.randomUUID(),
-      user_id: uid,
-      bucket_id: bucketId,
-      title,
-      notes: draft.notes?.trim() || null,
-      rating: clampRating(draft.rating),
-      link: draft.link?.trim() || null,
-      checked: false,
-      important: !!draft.important,
-      // Set here too, so items keep the order they were added in before they reach the server.
-      created_at: now.toISOString(),
-      deleted_at: null,
-    })
+    const row = newVaultItem(bucketId, draft, uid, now)
+    if (!row) return null
+    const saved = await e.save('vault_items', row)
     achieved({ kind: 'vault' })
     return saved
   }

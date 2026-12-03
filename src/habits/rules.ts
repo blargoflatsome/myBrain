@@ -7,6 +7,8 @@ import { clipTitle } from '@/lib/titles'
 /** 'paused': a scheduled day while Pause all streaks was on (SPEC §5 Habits); it neither extends nor breaks a streak. */
 export type DayStatus = 'not_scheduled' | 'completed' | 'missed' | 'open' | 'paused'
 export const ALL_WEEKDAYS = [0, 1, 2, 3, 4, 5, 6]
+/** How long after its reminder a habit can be done, in minutes (SPEC §5 Habits); none means by midnight. */
+export const TIMER_OPTIONS = [15, 30, 60, 120, 180, 240] as const
 
 /** The chosen weekdays with one day switched on or off, in order; the last chosen day can't be switched off. */
 export function toggleWeekday(days: readonly number[], day: number): number[] {

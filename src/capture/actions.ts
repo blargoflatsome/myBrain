@@ -8,7 +8,7 @@ import type { taskActions } from '@/tasks/actions'
 import type { trophyActions } from '@/trophies/actions'
 import type { vaultActions } from '@/vault/actions'
 import type { postItActions } from '@/postits/actions'
-import { CaptureError, fitTitle, type CaptureInput, type Captured } from '@/capture/capture'
+import { CaptureError, fitTitle, newOrphan, type CaptureInput, type Captured } from '@/capture/capture'
 import { DEFAULT_POST_IT_COLOR } from '@/postits/rules'
 import { toEditorHtml } from '@/journal/body'
 import { achieved } from '@/celebrate/bus'
@@ -34,7 +34,7 @@ export function captureActions({ ready }: ActionContext, adds: CaptureAdds) {
     if (!input.text.trim()) throw new CaptureError('empty')
     if (input.destination === 'later') {
       const { engine: e, uid } = ready()
-      const row = await e.save('inbox', { id: crypto.randomUUID(), user_id: uid, body: input.text.trim(), created_at: now.toISOString(), deleted_at: null })
+      const row = await e.save('inbox', newOrphan(input.text, uid, now)!)
       return { table: 'inbox', id: row.id }
     }
     // A title is one line; anything after the first line (or past 500 characters) moves into the notes.

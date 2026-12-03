@@ -1,5 +1,6 @@
 // Tag rules (SPEC §5 Global search and tags): names, ids that match on every device, and what changes on save.
 import type { ItemTagRow, TaggedType, TagRow } from '@/sync/types'
+import { plainText } from '@/journal/body'
 
 export const TAG_MAX = 40
 
@@ -20,6 +21,12 @@ export function hashTagsIn(text: string): string[] {
     if (!names.some((n) => n.toLowerCase() === name.toLowerCase())) names.push(name)
   }
   return names
+}
+
+/** The #tags written in an item's title or notes (SPEC §5 #tags as I write). */
+export function writtenTags(title: string, notes?: string | null): string[] {
+  return hashTagsIn(`${title}
+${plainText(notes ?? '')}`)
 }
 
 /** A title with its `#words` taken out, so it stays readable; a title that is only #words is kept as it is. */
