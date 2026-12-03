@@ -3,10 +3,13 @@
 import type { HabitLogRow, HabitPauseRow, HabitRow } from '@/sync/types'
 import { addDays, onWeek, todayIn, weekdayOf, zonedTime } from '@/time/days'
 import { clipTitle } from '@/lib/titles'
+import { logIdFor } from '@/sync/ids'
 
 /** 'paused': a scheduled day while Pause all streaks was on (SPEC §5 Habits); it neither extends nor breaks a streak. */
 export type DayStatus = 'not_scheduled' | 'completed' | 'missed' | 'open' | 'paused'
 export const ALL_WEEKDAYS = [0, 1, 2, 3, 4, 5, 6]
+/** How long after its reminder a habit can be done, in minutes (SPEC §5 Habits); none means by midnight. */
+export const TIMER_OPTIONS = [15, 30, 60, 120, 180, 240] as const
 
 /** The chosen weekdays with one day switched on or off, in order; the last chosen day can't be switched off. */
 export function toggleWeekday(days: readonly number[], day: number): number[] {
@@ -167,6 +170,29 @@ export function streaks(habit: HabitRow, logs: readonly HabitLogRow[], now: Date
     else if (status === 'missed') current = 0
   }
   return { current, best: Math.max(best, current) }
+}
+
+/**
+ * What bringing a habit up to date changes (the app's refresh and the assistant connector, SPEC §10): "missed" logs
+ * whose day is still open go, a "missed" log is added for each scheduled day whose deadline passed with nothing
+ * logged, and the streak numbers are worked out from the logs that result.
+ */
+export function habitRefresh(
+  habit: HabitRow,
+  logs: readonly HabitLogRow[],
+  now: Date,
+  timeZone: string,
+  pauses: readonly HabitPauseRow[],
+  userId: string,
+): { remove: HabitLogRow[]; add: HabitLogRow[]; current: number; best: number } {
+  const remove = wrongMisses(habit, logs, now, timeZone)
+  const gone = new Set(remove.map((l) => l.id))
+  let kept = logs.map((l) => (gone.has(l.id) ? { ...l, deleted_at: now.toISOString() } : l))
+  const add = missedDaysToRecord(habit, kept, now, timeZone, pauses).map(
+    (date): HabitLogRow => ({ id: logIdFor(habit.id, date), user_id: userId, habit_id: habit.id, date, status: 'missed', deleted_at: null }),
+  )
+  kept = [...kept, ...add]
+  return { remove, add, ...streaks(habit, kept, now, timeZone, pauses) }
 }
 
 /**

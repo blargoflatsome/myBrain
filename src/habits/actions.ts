@@ -1,21 +1,17 @@
 // Reading and writing habits and their logs (SPEC §5 Habits).
 import type { HabitLogRow, HabitPauseRow, HabitRow } from '@/sync/types'
 import type { ActionContext } from '@/sync/actions'
-import { logIdFor, missedDaysToRecord, newHabit, pauseFrom, resumeAfter, streaks, toggleAction, withHabitRules, wrongMisses } from '@/habits/rules'
+import { pauseFrom, resumeAfter, toggleAction } from '@/habits/rules'
+import { deletedWith, edited, refreshed, toggled, type HabitLogChange, type Moment } from '@/habits/changes'
+import { habitFrom, type HabitFields } from '@/habits/newHabit'
 import { deviceTimeZone, todayIn } from '@/time/days'
 import { live } from '@/sync/live'
 import { achieved } from '@/celebrate/bus'
 import { saveWrittenTags } from '@/tags/actions'
-import { hashTagsIn, withoutHashTags } from '@/tags/rules'
-import { plainText } from '@/journal/body'
-
-/** The #tags written in a habit's title or notes (SPEC §5 #tags as I write). */
-const writtenTags = (title: string, notes?: string | null) => hashTagsIn(`${title}
-${plainText(notes ?? '')}`)
+import { writtenTags } from '@/tags/rules'
 
 /** A new habit as Capture, Orphans or the habit editor gives it: a name, and any settings chosen (the rest are defaults). */
-export type HabitDraft = Partial<Omit<HabitRow, 'user_id' | 'current_streak' | 'best_streak' | 'deleted_at' | 'created_at'>> & {
-  title: string
+export type HabitDraft = HabitFields & {
   /** Tag names from the editor, saved after the habit. */
   tags?: string[]
 }
@@ -24,11 +20,9 @@ export function habitActions({ ready, habitsReady }: ActionContext) {
   /** Add a habit (SPEC §5 Habits): every day from today unless chosen otherwise. Returns null when it has no name. */
   async function addHabit(draft: HabitDraft, now = new Date(), timeZone = deviceTimeZone()) {
     const { engine: e, uid } = ready()
-    if (!draft.title.trim()) return null
-    const base = newHabit(withoutHashTags(draft.title), uid, timeZone, now, draft.id)
     const { tags, ...fields } = draft
-    const chosen = Object.fromEntries(Object.entries(fields).filter(([, v]) => v !== undefined))
-    const row = withHabitRules({ ...base, ...chosen, title: base.title, id: base.id, user_id: uid, current_streak: 0, best_streak: 0, deleted_at: null, created_at: now.toISOString() }, base.start_date)
+    const row = habitFrom(fields, uid, timeZone, now)
+    if (!row) return null
     const saved = await e.save('habits', row)
     await saveWrittenTags(ready, 'habit', saved.id, writtenTags(draft.title, draft.notes), tags)
     return saved
@@ -39,15 +33,11 @@ export function habitActions({ ready, habitsReady }: ActionContext) {
    * Its streak is worked out again, since changing its days or start changes which days count. With `tags`, those too.
    */
   async function saveHabit(habit: HabitRow, tags?: string[], now = new Date(), timeZone = deviceTimeZone()) {
-    const { engine: e, uid, local } = ready()
-    const today = todayIn(timeZone, now)
-    const before = await local.habits.get(habit.id)
-    const earliest = before && before.start_date < today ? before.start_date : today
-    const saved = await e.save('habits', withHabitRules({ ...habit, user_id: uid, title: withoutHashTags(habit.title) }, earliest))
-    // Only words written in this save count, so ticking a habit off never brings back a tag I deleted.
-    const rewritten = !before || before.title !== habit.title || (before.notes ?? '') !== (habit.notes ?? '')
-    await saveWrittenTags(ready, 'habit', saved.id, rewritten ? writtenTags(habit.title, habit.notes) : [], tags)
-    await refreshHabit(saved, now, timeZone)
+    const { engine: e, local } = ready()
+    const change = edited(await local.habits.get(habit.id), habit, await historyOf(habit.id), moment(now, timeZone))
+    const saved = await e.save('habits', change.habit)
+    await saveWrittenTags(ready, 'habit', saved.id, change.tags, tags)
+    await saveLogs(change)
     return saved
   }
 
@@ -55,23 +45,41 @@ export function habitActions({ ready, habitsReady }: ActionContext) {
   async function deleteHabit(id: string) {
     const { engine: e, local } = ready()
     await e.remove('habits', id)
-    await e.removeMany('routine_steps', live(await local.routine_steps.toArray()).filter((s) => s.habit_id === id).map((s) => s.id))
+    await e.removeMany('routine_steps', deletedWith(id, await local.routine_steps.toArray()).map((s) => s.id))
   }
 
-  async function logsFor(habitId: string): Promise<HabitLogRow[]> {
-    return ready().local.habit_logs.where('habit_id').equals(habitId).toArray()
+  function moment(now: Date, timeZone: string): Moment {
+    return { now, timeZone, userId: ready().uid }
   }
-  async function pauses(): Promise<HabitPauseRow[]> {
-    return live(await ready().local.habit_pauses.toArray())
+
+  /** A habit's logs and every pause, and whether all of them have downloaded to this device. */
+  async function historyOf(habitId: string) {
+    const { local } = ready()
+    const logs: HabitLogRow[] = await local.habit_logs.where('habit_id').equals(habitId).toArray()
+    const pauses: HabitPauseRow[] = live(await local.habit_pauses.toArray())
+    return { logs, pauses, allHere: habitsReady.value }
+  }
+
+  /** Write a change's logs, and its streak numbers onto the latest copy in one step, so an edit saved meanwhile is kept. */
+  async function saveLogs({ saveLogs, removeLogs, streak }: HabitLogChange, habitId?: string) {
+    const { engine: e } = ready()
+    for (const wrong of removeLogs) await e.remove('habit_logs', wrong.id)
+    for (const log of saveLogs) await e.save('habit_logs', log)
+    if (habitId && streak) {
+      await e.patch('habits', habitId, (fresh) =>
+        streak.current !== fresh.current_streak || streak.best !== fresh.best_streak ? { current_streak: streak.current, best_streak: streak.best } : null,
+      )
+    }
   }
 
   /** Pause all streaks from today, or end the pause after today (SPEC §5 Habits). */
   async function setStreaksPaused(on: boolean, now = new Date(), timeZone = deviceTimeZone()) {
-    const { engine: e, uid } = ready()
+    const { engine: e, uid, local } = ready()
     const today = todayIn(timeZone, now)
-    const change = on ? pauseFrom(await pauses(), today, uid) : resumeAfter(await pauses(), today)
+    const pauses = live(await local.habit_pauses.toArray())
+    const change = on ? pauseFrom(pauses, today, uid) : resumeAfter(pauses, today)
     if (change) await e.save('habit_pauses', change)
-    for (const habit of live(await ready().local.habits.toArray())) await refreshHabit(habit, now, timeZone)
+    for (const habit of live(await local.habits.toArray())) await refreshHabit(habit, now, timeZone)
   }
 
   /**
@@ -80,53 +88,21 @@ export function habitActions({ ready, habitsReady }: ActionContext) {
    */
   async function refreshHabit(habit: HabitRow, now = new Date(), timeZone = deviceTimeZone()) {
     if (!habitsReady.value) return
-    const { engine: e, uid } = ready()
-    let logs = await logsFor(habit.id)
-    // Remove "missed" logs whose day is still open (written too early, e.g. on the day the habit was created).
-    for (const wrong of wrongMisses(habit, logs, now, timeZone)) {
-      await e.remove('habit_logs', wrong.id)
-      logs = logs.map((l) => (l.id === wrong.id ? { ...l, deleted_at: now.toISOString() } : l))
-    }
-    const paused = await pauses()
-    for (const date of missedDaysToRecord(habit, logs, now, timeZone, paused)) {
-      const log: HabitLogRow = { id: logIdFor(habit.id, date), user_id: uid, habit_id: habit.id, date, status: 'missed', deleted_at: null }
-      await e.save('habit_logs', log)
-      logs = [...logs, log]
-    }
-    const { current, best } = streaks(habit, logs, now, timeZone, paused)
-    // Update only the cached numbers on the latest copy, in one step, so an edit saved meanwhile is kept.
-    await e.patch('habits', habit.id, (fresh) =>
-      current !== fresh.current_streak || best !== fresh.best_streak ? { current_streak: current, best_streak: best } : null,
-    )
+    await saveLogs(refreshed({ habit, ...(await historyOf(habit.id)) }, moment(now, timeZone)), habit.id)
   }
 
   /** Complete today's habit, or undo a completion before its deadline. */
   async function toggleHabit(habit: HabitRow, now = new Date(), timeZone = deviceTimeZone()) {
-    const { engine: e, uid } = ready()
-    const date = todayIn(timeZone, now)
-    const action = toggleAction(habit, date, await logsFor(habit.id), now, timeZone, await pauses())
-    if (action.kind === 'complete') {
-      await e.save('habit_logs', {
-        id: logIdFor(habit.id, date),
-        user_id: uid,
-        habit_id: habit.id,
-        date,
-        status: 'completed',
-        completed_at: now.toISOString(),
-        deleted_at: null,
-      })
-    } else if (action.kind === 'undo') {
-      await e.remove('habit_logs', action.log.id)
-    }
-    await refreshHabit(habit, now, timeZone)
-    if (action.kind === 'complete') achieved({ kind: 'habit', habit })
-    return action.kind
+    const change = toggled({ habit, ...(await historyOf(habit.id)) }, moment(now, timeZone))
+    await saveLogs(change, habit.id)
+    if (change.kind === 'complete') achieved({ kind: 'habit', habit })
+    return change.kind
   }
 
   /** Complete a habit for today if it is still open (never undoes a completion). */
   async function completeHabit(habit: HabitRow, now = new Date(), timeZone = deviceTimeZone()) {
-    const date = todayIn(timeZone, now)
-    if (toggleAction(habit, date, await logsFor(habit.id), now, timeZone, await pauses()).kind === 'complete') await toggleHabit(habit, now, timeZone)
+    const { logs, pauses } = await historyOf(habit.id)
+    if (toggleAction(habit, todayIn(timeZone, now), logs, now, timeZone, pauses).kind === 'complete') await toggleHabit(habit, now, timeZone)
   }
 
   return { addHabit, saveHabit, deleteHabit, refreshHabit, toggleHabit, completeHabit, setStreaksPaused }

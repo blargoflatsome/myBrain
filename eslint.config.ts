@@ -40,7 +40,8 @@ export default defineConfigWithVueTs(
   },
   {
     files: ['src/**/*.ts'],
-    ignores: ['src/tests/**', 'src/server/server.ts'],
+    // The assistant connector runs on the server with the assistant's own sign-in (SPEC §10), not through the app's seam.
+    ignores: ['src/tests/**', 'src/server/server.ts', 'src/assistant/connector/**'],
     rules: { 'no-restricted-syntax': ['error', { selector: "CallExpression[callee.property.name='rpc']", message: 'Call the server through src/server/server.ts (a brain action when it changes my tables), not supabase.rpc.' }] },
   },
   {

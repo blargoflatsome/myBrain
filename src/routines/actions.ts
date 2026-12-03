@@ -1,7 +1,8 @@
 // Reading and writing routines, their steps and runs (SPEC §5 Routines).
 import type { HabitRow, RoutineRow, RoutineStepRow } from '@/sync/types'
 import { saveWrittenTags } from '@/tags/actions'
-import { hashTagsIn, withoutHashTags } from '@/tags/rules'
+import { hashTagsIn } from '@/tags/rules'
+import { newRoutine as buildRoutine, newRoutineStep, withRoutineRules } from '@/routines/newRoutine'
 import type { ActionContext } from '@/sync/actions'
 import { getRow } from '@/sync/db'
 import { activeSteps, completeSkipped, currentRun, habitDoneStepIds, recordStep, resumableRun, stepsForDay, takesDayId } from '@/routines/rules'
@@ -9,18 +10,8 @@ import { deviceTimeZone, todayIn } from '@/time/days'
 import { achieved } from '@/celebrate/bus'
 
 export function routineActions({ ready }: ActionContext, completeHabit: (habit: HabitRow, now: Date) => Promise<void>) {
-  /** A new routine starts today, runs every day, with no steps yet. */
-  function newRoutine(userId: string | null): RoutineRow {
-    return {
-      id: crypto.randomUUID(),
-      user_id: userId ?? undefined,
-      title: '',
-      notify_time: null,
-      weekdays: null, // a new routine runs any time until I give it a schedule (SPEC §5 Routines)
-      start_date: todayIn(deviceTimeZone()),
-      deleted_at: null,
-    }
-  }
+  /** A new routine (SPEC §5 Routines): starts today, runs any time, no steps yet. */
+  const newRoutine = (userId: string | null) => buildRoutine(userId ?? undefined, todayIn(deviceTimeZone()))
 
   /**
    * Save a routine and its ordered steps. Steps keep their ids so history stays attached; steps no longer in the
@@ -30,7 +21,7 @@ export function routineActions({ ready }: ActionContext, completeHabit: (habit: 
   async function saveRoutine(routine: RoutineRow, steps: { id?: string; title: string; habitId?: string | null }[], tags?: string[]) {
     const { engine: e, uid, local } = ready()
     const before = await local.routines.get(routine.id)
-    await e.save('routines', { ...routine, user_id: uid, title: withoutHashTags(routine.title) })
+    await e.save('routines', withRoutineRules({ ...routine, user_id: uid }))
     await saveWrittenTags(ready, 'routine', routine.id, before?.title === routine.title ? [] : hashTagsIn(routine.title), tags)
     const existing = activeSteps(await local.routine_steps.where('routine_id').equals(routine.id).toArray(), routine.id)
     const keep = new Set<string>()
@@ -41,7 +32,7 @@ export function routineActions({ ready }: ActionContext, completeHabit: (habit: 
       const habitId = s.habitId ?? null
       const row: RoutineStepRow = before
         ? { ...before, title: s.title.trim(), position, habit_id: habitId }
-        : { id: crypto.randomUUID(), user_id: uid, routine_id: routine.id, position, title: s.title.trim(), habit_id: habitId, start_date: today, deleted_at: null }
+        : newRoutineStep(routine.id, position, { title: s.title, habitId }, uid, today)
       keep.add(row.id)
       if (!before || before.title !== row.title || before.position !== row.position || (before.habit_id ?? null) !== habitId) {
         await e.save('routine_steps', row)

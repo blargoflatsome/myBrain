@@ -127,6 +127,7 @@
 
     <AccountGroup id="devices" :title="g.devicesTitle" :summary="g.devices">
       <PairedDevices />
+      <ConnectedAssistants />
     </AccountGroup>
 
 
@@ -259,6 +260,7 @@ import EventSettings from '@/events/components/EventSettings.vue'
 import MyPeople from '@/events/components/MyPeople.vue'
 import ConnectionsPanel from '@/connections/components/ConnectionsPanel.vue'
 import PairedDevices from '@/tv/components/PairedDevices.vue'
+import ConnectedAssistants from '@/assistant/components/ConnectedAssistants.vue'
 import AvailabilityCard from '@/events/components/AvailabilityCard.vue'
 import { downloadMyData } from '@/account/export'
 import { checkbox, confirmBox, field, fieldLabel, primaryButtonSmall, smallButton } from '@/ui/styles'

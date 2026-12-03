@@ -1,5 +1,5 @@
 // Quick capture (SPEC §5): one thought, filed as a task, vault item, quest, habit, or saved to Orphans to decide later.
-import type { EnergyLevel, InboxRow, PostItColor, TimeBucket, VaultBucketRow } from '@/sync/types'
+import type { ActivityLogRow, EnergyLevel, InboxRow, PostItColor, TimeBucket, VaultBucketRow } from '@/sync/types'
 import { toEditorHtml } from '@/journal/body'
 import { TITLE_MAX } from '@/lib/titles'
 
@@ -86,6 +86,21 @@ export function oldestFirst(items: InboxRow[]): InboxRow[] {
 export function splitTitle(text: string): { title: string; rest: string } {
   const [first = '', ...more] = text.trim().split(/\r?\n/)
   return { title: first.trim(), rest: more.join('\n').trim() }
+}
+
+/** The row for a new Orphan (SPEC §5 Orphans): the words as written, trimmed. Null when there are none. */
+export function newOrphan(text: string, userId: string, now = new Date()): InboxRow | null {
+  const body = text.trim()
+  return body ? { id: crypto.randomUUID(), user_id: userId, body, created_at: now.toISOString(), deleted_at: null } : null
+}
+
+/**
+ * What else an Orphan going (filed or deleted) writes: emptying the list counts toward a trophy (SPEC §5 Trophies).
+ * `left` is the Orphans still there afterwards.
+ */
+export function orphanGone(left: readonly InboxRow[], userId: string, now = new Date()): ActivityLogRow | null {
+  if (left.some((o) => !o.deleted_at)) return null
+  return { id: crypto.randomUUID(), user_id: userId, kind: 'orphans_cleared', at: now.toISOString(), detail: {}, deleted_at: null }
 }
 
 export function buildBucket(name: string, position: number, userId: string, newId: () => string = () => crypto.randomUUID()): VaultBucketRow {

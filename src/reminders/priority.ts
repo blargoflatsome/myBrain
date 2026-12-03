@@ -2,7 +2,7 @@
 // The server sends the notifications; the app shows the full-screen reminder while one is due.
 import type { HabitLogRow, HabitPauseRow, HabitRow, ReminderStateRow, TaskRow } from '@/sync/types'
 import { dayStatus, isScheduled } from '@/habits/rules'
-import { deviceTimeZone, todayIn, zonedTime } from '@/time/days'
+import { clockIn, deviceTimeZone, todayIn, zonedTime } from '@/time/days'
 import { HIGH } from '@/tasks/rules'
 
 export const SNOOZE_MINUTES = 10
@@ -49,11 +49,12 @@ export function reminderInPast(
   next: { due_date: string | null; reminder_time: string | null },
   before: { due_date: string | null; reminder_time?: string | null } | null,
   now: Date = new Date(),
+  timeZone = deviceTimeZone(),
 ): boolean {
   if (!next.reminder_time || !next.due_date) return false
   if (before && before.reminder_time?.slice(0, 5) === next.reminder_time && before.due_date === next.due_date) return false
-  const nowTime = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`
-  const today = todayIn(deviceTimeZone(), now)
+  const nowTime = clockIn(now.getTime(), timeZone)
+  const today = todayIn(timeZone, now)
   return !isLater(next.due_date, next.reminder_time, today, nowTime)
 }
 

@@ -2,7 +2,7 @@
   <main class="legal mx-auto flex w-full max-w-2xl flex-col gap-8 px-5 pt-8 md:px-8 pb-16">
     <RouterLink to="/" class="text-sm text-muted underline">← {{ messages.legal.back }}</RouterLink>
     <h1 class="text-2xl font-bold">Privacy policy</h1>
-    <p class="text-sm text-muted">Draft · last updated November 19, 2026</p>
+    <p class="text-sm text-muted">Draft · last updated December 2, 2026</p>
 
     <p>My Brain is a small personal productivity app. This page explains, in plain words, what it keeps about you and who can see it.</p>
 
@@ -18,6 +18,7 @@
       <li><strong>Connections:</strong> who you're connected with, connection requests you sent (the email or phone you typed) and received, and anyone you blocked. A request never tells you whether an address belongs to an account.</li>
       <li><strong>Cheers:</strong> what you post and when (deleted 3 days later), the reactions you gave, anyone whose posts you hid (with a copy of the post you hid them from, so you can show them again), and a running count of the cheers you've given, for trophies. Finished Breathe sessions are noted for trophies too; nothing else about Breathe is kept.</li>
       <li><strong>Focus room:</strong> while your Focus timer runs (unless you turn off Show me in the focus room), the part you're in and when it ends, checked in once a minute and deleted when you stop. Finished Focus sessions are noted for trophies, including whether anyone else was in the room.</li>
+      <li><strong>Connected assistants:</strong> if you connect an AI assistant (such as Claude), which assistants you allowed and what each may do, a count of its calls for the last day (for the limits), and a list of what each one changed, kept for 30 days. You can see that list and disconnect an assistant on the Account page.</li>
       <li><strong>Availability:</strong> your weekly and one-off unavailable times. Only your connections can see when you're free or busy, never what your plans are, and you can turn this off.</li>
     </ul>
 
@@ -37,6 +38,7 @@
       <li><strong>Supabase</strong> stores the data and signs you in. <strong>Netlify</strong> hosts the website and sends phone notifications.</li>
       <li><strong>Google</strong> handles sign-in. If you use voice input, your browser (Chrome) sends the audio to Google to turn it into text.</li>
       <li><strong>Web Push</strong> services (from your browser's maker) deliver notifications.</li>
+      <li><strong>Your AI assistant</strong>, if you connect one, is run by its own company on your own plan with them; what you say to it and what it reads from My Brain are covered by their privacy policy. Nothing that comes through an assistant is used for training by My Brain or shared with anyone.</li>
       <li>We don't sell your data, show ads, or use trackers.</li>
     </ul>
 

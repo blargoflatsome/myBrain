@@ -1,6 +1,5 @@
 // Filing captured thoughts and Orphans (SPEC §5 Quick capture, Orphans).
 import { getRow } from '@/sync/db'
-import { live } from '@/sync/live'
 import { removeWithUndo, type ActionContext, type Undo } from '@/sync/actions'
 import type { habitActions } from '@/habits/actions'
 import type { questActions } from '@/quests/actions'
@@ -8,7 +7,7 @@ import type { taskActions } from '@/tasks/actions'
 import type { trophyActions } from '@/trophies/actions'
 import type { vaultActions } from '@/vault/actions'
 import type { postItActions } from '@/postits/actions'
-import { CaptureError, fitTitle, type CaptureInput, type Captured } from '@/capture/capture'
+import { CaptureError, fitTitle, newOrphan, orphanGone, type CaptureInput, type Captured } from '@/capture/capture'
 import { DEFAULT_POST_IT_COLOR } from '@/postits/rules'
 import { toEditorHtml } from '@/journal/body'
 import { achieved } from '@/celebrate/bus'
@@ -34,7 +33,7 @@ export function captureActions({ ready }: ActionContext, adds: CaptureAdds) {
     if (!input.text.trim()) throw new CaptureError('empty')
     if (input.destination === 'later') {
       const { engine: e, uid } = ready()
-      const row = await e.save('inbox', { id: crypto.randomUUID(), user_id: uid, body: input.text.trim(), created_at: now.toISOString(), deleted_at: null })
+      const row = await e.save('inbox', newOrphan(input.text, uid, now)!)
       return { table: 'inbox', id: row.id }
     }
     // A title is one line; anything after the first line (or past 500 characters) moves into the notes.
@@ -99,10 +98,12 @@ export function captureActions({ ready }: ActionContext, adds: CaptureAdds) {
     }
   }
 
-  // Emptying the Orphans list counts toward a trophy (SPEC §5 Trophies). Returns the count's row, if it made one.
+  // Emptying the Orphans list counts toward a trophy (SPEC §5 Trophies). Returns the count's row id, if it made one.
   async function afterOrphanGone() {
-    if (live(await ready().local.inbox.toArray()).length) return null
-    return adds.logActivity('orphans_cleared')
+    const { engine: e, uid, local } = ready()
+    const cleared = orphanGone(await local.inbox.toArray(), uid)
+    if (cleared) await e.save('activity_log', cleared)
+    return cleared?.id ?? null
   }
 
   return { capture, fileOrphan, removeOrphan }

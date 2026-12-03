@@ -48,6 +48,7 @@ import DateInput from '@/components/DateInput.vue'
 import MoreOptions from '@/components/MoreOptions.vue'
 import NotesEditor from '@/components/NotesEditor.vue'
 import { messages } from '@/messages'
+import { TIMER_OPTIONS } from '@/habits/rules'
 import { checkbox, fieldLabel } from '@/ui/styles'
 import WeekdayPicker from '@/components/WeekdayPicker.vue'
 
@@ -64,7 +65,6 @@ const isPriority = defineModel<boolean>('isPriority', { required: true })
 const m = messages.habits
 const f = messages.forms
 const uid = useId()
-const TIMER_OPTIONS = [15, 30, 60, 120, 180, 240]
 
 // A timer starts at the reminder time, so it needs one.
 watch(notifyTime, (t) => {

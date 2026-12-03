@@ -10,27 +10,45 @@ function escapeHtml(text: string) {
   return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 }
 
-/** Entries written before formatting existed are plain text: each line becomes a paragraph. */
-export function toEditorHtml(body: string): string {
-  if (!body) return ''
-  if (body.trimStart().startsWith('<')) return body
-  return body
+/** Plain text as formatted text: each line a paragraph, every character shown as written. */
+function paragraphs(text: string): string {
+  return text
     .split('\n')
     .map((line) => `<p>${escapeHtml(line)}</p>`)
     .join('')
 }
 
-// The only form control the editor makes is a checklist box: any other input (a password box, a button) is removed.
-DOMPurify.addHook('uponSanitizeElement', (node, data) => {
-  if (data.tagName === 'input' && (node as Element).getAttribute?.('type') !== 'checkbox') node.parentNode?.removeChild(node)
-})
+/** Entries written before formatting existed are plain text: each line becomes a paragraph. */
+export function toEditorHtml(body: string): string {
+  if (!body) return ''
+  if (body.trimStart().startsWith('<')) return body
+  return paragraphs(body)
+}
+
+let hooked = false
+function purifier() {
+  // The only form control the editor makes is a checklist box: any other input (a password box, a button) is removed.
+  if (!hooked) {
+    DOMPurify.addHook('uponSanitizeElement', (node, data) => {
+      if (data.tagName === 'input' && (node as Element).getAttribute?.('type') !== 'checkbox') node.parentNode?.removeChild(node)
+    })
+    hooked = true
+  }
+  return DOMPurify
+}
 
 /** Only the formatting the editor offers survives; scripts, styles and event handlers are removed. Links open safely. */
 export function cleanHtml(html: string): string {
+  // On the server (the assistant connector, SPEC §10) DOMPurify has no browser to work in, so only the words are
+  // kept, each line a plain paragraph: nothing written there can carry markup.
+  if (!DOMPurify.isSupported) {
+    const lines = textLines(toEditorHtml(html)).trim()
+    return lines ? paragraphs(lines) : ''
+  }
   // Links may only be web, email or phone links. `type` is listed as safe so a checklist box keeps type="checkbox"
   // (with a strict link rule, DOMPurify otherwise drops any attribute whose value doesn't look like an allowed link);
   // the hook above already removes every input that isn't a checkbox.
-  const clean = DOMPurify.sanitize(toEditorHtml(html), {
+  const clean = purifier().sanitize(toEditorHtml(html), {
     ALLOWED_TAGS,
     ALLOWED_ATTR,
     ALLOWED_URI_REGEXP: /^(?:https?:|mailto:|tel:)/i,
