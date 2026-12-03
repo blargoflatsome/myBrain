@@ -2,6 +2,10 @@
   <main class="mx-auto flex w-full max-w-md flex-col gap-6 px-5 pt-8 pb-28 [overflow-wrap:anywhere] md:px-8" data-testid="assistant-consent">
     <template v-if="request?.ask">
       <PageHeading :heading="m.heading(name)" :intro="m.intro" />
+      <div class="flex flex-col gap-2">
+        <p class="text-sm" data-testid="consent-site">{{ request.site ? m.sendsBack(request.site) : m.noSite }}</p>
+        <p v-if="!known" class="rounded-xl border border-line px-4 py-3 text-sm" data-testid="consent-unknown-site">{{ m.unknownSite }}</p>
+      </div>
       <form class="flex flex-col gap-5" aria-labelledby="consent-choices" @submit.prevent="onAllow">
         <fieldset class="flex min-w-0 flex-col gap-1 rounded-xl border border-line px-4 py-3">
           <legend id="consent-choices" class="px-1 font-semibold">{{ m.legend(name) }}</legend>
@@ -33,11 +37,13 @@
 
 <script setup lang="ts">
 // SPEC §10 Assistant connector, the consent page: names the assistant, asks what it may do (See my things always,
-// Add and change on, Delete off), then Allow or Deny sends the browser back to the assistant.
+// Add and change on, Delete off), and which site it sends me back to (with a warning for an unknown one); then Allow or
+// Deny sends the browser back to the assistant.
 import { computed, onMounted, reactive, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import PageHeading from '@/components/PageHeading.vue'
 import { allow, deny, loadConsent, DEFAULT_CHOICE, type ConsentRequest } from '@/assistant/consent'
+import { isKnownSite } from '@/assistant/knownSites'
 import { sayWhy } from '@/server/server'
 import { messages } from '@/messages'
 import { checkbox, primaryButton, secondaryButton } from '@/ui/styles'
@@ -49,6 +55,8 @@ const choice = reactive({ ...DEFAULT_CHOICE })
 const busy = ref(false)
 const failure = ref('')
 const name = computed(() => (request.value?.ask && request.value.clientName) || m.unnamed)
+// SPEC §10 The consent page: an app that sends me anywhere but a known assistant gets the warning.
+const known = computed(() => !!request.value?.ask && isKnownSite(request.value.site))
 
 const why = (err: unknown) => sayWhy(err, { offline: m.offline, limit: m.failed, failed: m.failed })
 

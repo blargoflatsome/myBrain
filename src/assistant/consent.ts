@@ -1,9 +1,11 @@
 // SPEC §10 Assistant connector, the consent page: Supabase's OAuth server sends me here with an authorization id
 // after Google sign-in. My choice for the assistant is saved first, then Supabase hands it its sign-in.
 import { serverCall } from '@/server/server'
+import { siteOf } from '@/assistant/knownSites'
 
-/** What the consent page shows: the assistant asking, or nothing to ask (send the browser on). */
-export type ConsentRequest = { ask: true; clientId: string; clientName: string } | { ask: false; redirectUrl: string }
+/** What the consent page shows: the assistant asking, with the site it sends me back to (its redirect address's
+ *  host; '' if it has none), or nothing to ask (send the browser on). */
+export type ConsentRequest = { ask: true; clientId: string; clientName: string; site: string } | { ask: false; redirectUrl: string }
 
 export interface AssistantChoice {
   canWrite: boolean
@@ -33,7 +35,7 @@ export async function loadConsent(authorizationId: string): Promise<ConsentReque
   if (await serverCall<boolean>('has_assistant_grant', { client: clientId })) {
     return { ask: false, redirectUrl: await approve(authorizationId) }
   }
-  return { ask: true, clientId, clientName: data.client.name || '' }
+  return { ask: true, clientId, clientName: data.client.name || '', site: siteOf(data.redirect_uri) }
 }
 
 async function approve(authorizationId: string): Promise<string> {

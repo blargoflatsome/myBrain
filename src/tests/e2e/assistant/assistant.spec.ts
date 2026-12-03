@@ -14,9 +14,9 @@ test.beforeEach(async ({ page }) => {
 const calls = (name: string) => server.rpcArgs.filter((c) => c.name === name)
 
 /** Supabase's answers for one authorization: its details, and what consenting answers. */
-async function authorization(page: Page, decisions: string[] = []) {
+async function authorization(page: Page, decisions: string[] = [], redirectUri = CALLBACK) {
   await page.route('**/auth/v1/oauth/authorizations/auth-1', (route) =>
-    route.fulfill({ json: { authorization_id: 'auth-1', redirect_uri: CALLBACK, scope: 'email', client: { id: 'claude-client', name: 'Claude', uri: '', logo_uri: '' }, user: { id: 'u', email: 'e' } } }),
+    route.fulfill({ json: { authorization_id: 'auth-1', redirect_uri: redirectUri, scope: 'email', client: { id: 'claude-client', name: 'Claude', uri: '', logo_uri: '' }, user: { id: 'u', email: 'e' } } }),
   )
   await page.route('**/auth/v1/oauth/authorizations/auth-1/consent', (route) => {
     const action = (route.request().postDataJSON() as { action: string }).action
@@ -44,6 +44,19 @@ test.describe('SPEC §10 The consent page', () => {
     expect(decisions).toEqual(['approve'])
     expect(server.rpcProblems).toEqual([])
   })
+
+  for (const [what, redirectUri, site, warned] of [
+    ['a known assistant’s site shows no warning', 'https://claude.ai/api/mcp/auth_callback', 'claude.ai', false],
+    ['any other site gets the warning', 'https://claude-ai.example/callback', 'claude-ai.example', true],
+  ] as const) {
+    test(`it says which site the assistant sends me back to: ${what}`, async ({ page }) => {
+      await authorization(page, [], redirectUri)
+      server.rpcResults.has_assistant_grant = false
+      await page.goto('/oauth/consent?authorization_id=auth-1')
+      await expect(page.getByTestId('consent-site')).toHaveText(msg.assistantConsent.sendsBack(site))
+      await expect(page.getByTestId('consent-unknown-site')).toHaveCount(warned ? 1 : 0)
+    })
+  }
 
   test('Deny tells the assistant no and saves nothing', async ({ page }) => {
     const decisions: string[] = []

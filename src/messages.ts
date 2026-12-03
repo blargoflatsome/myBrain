@@ -1876,6 +1876,9 @@ export const messages = {
   assistantConsent: {
     heading: (name: string) => `Let ${name} into My Brain?`,
     intro: 'It can sort your brain dumps into My Brain and answer questions about what’s there.',
+    sendsBack: (site: string) => `Sends you back to ${site}`,
+    noSite: 'This assistant doesn’t say which site it sends you back to.',
+    unknownSite: 'This isn’t a site My Brain knows. Only allow it if you just added My Brain in your assistant.',
     legend: (name: string) => `What ${name} may do`,
     see: 'See my things',
     seeAlways: '(always)',

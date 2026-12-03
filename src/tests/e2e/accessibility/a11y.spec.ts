@@ -398,7 +398,7 @@ for (const scheme of ['light', 'dark'] as const) {
 
     test('Assistant consent page, with a long assistant name, also at 320 px (SPEC §10)', async ({ page }) => {
       await page.route('**/auth/v1/oauth/authorizations/a-long', (route) =>
-        route.fulfill({ json: { authorization_id: 'a-long', redirect_uri: 'https://claude.ai/cb', scope: 'email', client: { id: 'c-new', name: LONG_WORD, uri: '', logo_uri: '' }, user: { id: 'u', email: 'e' } } }),
+        route.fulfill({ json: { authorization_id: 'a-long', redirect_uri: 'https://a-really-long-assistant-site-name-that-someone-registered.example.com/callback', scope: 'email', client: { id: 'c-new', name: LONG_WORD, uri: '', logo_uri: '' }, user: { id: 'u', email: 'e' } } }),
       )
       server.rpcResults.has_assistant_grant = false
       await page.goto('/oauth/consent?authorization_id=a-long')
