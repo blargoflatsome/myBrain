@@ -136,6 +136,19 @@ function addMonth(month: string): string {
 }
 
 /**
+ * The Vault rows that count toward my trophies (SPEC §5 Shared Vaults): items I added and buckets I own. Items in a
+ * bucket the tally has counted (someone else's too) are left out first, since the server counted them for me when it
+ * removed the bucket (SPEC §4 Keeping the database small).
+ */
+export function myVault(items: VaultItemRow[], buckets: VaultBucketRow[], tally: LifetimeTallyRow | null, uid: string) {
+  const counted = countedIds(tally, { vault_buckets: buckets, vault_items: items })
+  return {
+    vaultItems: items.filter((i) => !counted.has(i.id) && (i.added_by ?? i.user_id ?? uid) === uid),
+    vaultBuckets: buckets.filter((b) => !b.user_id || b.user_id === uid),
+  }
+}
+
+/**
  * My history without the rows the tally already counts (SPEC §4 Keeping the database small): a row both here and
  * before the tally's cutoffs must count once.
  */
@@ -297,12 +310,14 @@ export function trophyValues(history: TrophyHistory, now: Date, timeZone: string
   }
   for (const e of mine) if (!e.deleted_at || e.cancelled_at) add(e.start_date.slice(0, 7), !!e.cancelled_at)
   for (const month of t?.adulting_cancelled_months ?? []) add(month, true)
-  const eventDate = new Map(h.events.map((e) => [e.id, e.start_date]))
+  const eventById = new Map(h.events.map((e) => [e.id, e]))
   for (const i of live(h.invites)) {
-    const date = eventDate.get(i.event_id)
-    if (mineIds.has(i.event_id) || !date) continue
-    // Dropping out counts as cancelling.
-    if (i.response === 'yes' || i.response === 'dropped') add(date.slice(0, 7), i.response === 'dropped')
+    const event = eventById.get(i.event_id)
+    if (mineIds.has(i.event_id) || !event) continue
+    // Dropping out counts as cancelling, even once the host deletes the event (the tally keeps that month too). A Yes
+    // to an event the host deleted no longer counts, like my own deleted events (SPEC §4 Keeping the database small).
+    if (i.response === 'dropped') add(event.start_date.slice(0, 7), true)
+    else if (i.response === 'yes' && !event.deleted_at) add(event.start_date.slice(0, 7), false)
   }
   v.adulting = [...byMonth.entries()].some(([month, m]) => monthEnd(month) < today && m.count >= 4 && !m.cancelled) ? 1 : 0
 

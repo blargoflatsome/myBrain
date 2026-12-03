@@ -4,7 +4,7 @@ import type { ActionContext } from '@/sync/actions'
 import { readTables } from '@/sync/db'
 import { live } from '@/sync/live'
 import { trophyRowId, type TrophyId } from '@/trophies/definitions'
-import type { TrophyHistory } from '@/trophies/rules'
+import { myVault, type TrophyHistory } from '@/trophies/rules'
 import { badgeId, type BadgeKind } from '@/celebrate/rules'
 
 export function trophyActions({ ready, badgesReady }: ActionContext) {
@@ -59,11 +59,9 @@ export function trophyActions({ ready, badgesReady }: ActionContext) {
       tally: 'lifetime_tally',
       // Trophies count deleted tasks, habits, events and so on (SPEC §7); the rules drop deleted rows where they shouldn't count.
     }, { includeDeleted: true })
-    // Shared Vaults (SPEC §5): only items I added and buckets I own count toward my trophies.
-    const vaultItems = history.vaultItems.filter((i) => (i.added_by ?? i.user_id ?? uid) === uid)
-    const vaultBuckets = history.vaultBuckets.filter((b) => !b.user_id || b.user_id === uid)
-    const { tally, ...rows } = history
-    return { ...rows, vaultItems, vaultBuckets, tally: live(tally)[0] ?? null, userId: uid, ...extra }
+    const { tally: tallyRows, ...rows } = history
+    const tally = live(tallyRows)[0] ?? null
+    return { ...rows, ...myVault(history.vaultItems, history.vaultBuckets, tally, uid), tally, userId: uid, ...extra }
   }
 
   /** An alert the app gives me itself (the next-day congratulations). Same id on every device, so it comes once. */

@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 import { useBrainStore } from '@/stores/brain'
 import { FakeRemote } from '@/tests/support/fakeRemote'
-import { journalComeback, newLevels, shownLevel, taskComeback, trophyStates, trophyValues, type TrophyHistory } from '@/trophies/rules'
+import { journalComeback, myVault, newLevels, shownLevel, taskComeback, trophyStates, trophyValues, type TrophyHistory } from '@/trophies/rules'
 import { levelFor, TIERS, TROPHIES, trophyRowId } from '@/trophies/definitions'
 import { badgeId, BADGES } from '@/celebrate/rules'
 import type { ActivityKind, EventRow, HabitRow, JournalEntryRow, LifetimeTallyRow, RoutineRow, TaskRow } from '@/sync/types'
@@ -133,6 +133,13 @@ describe('SPEC §4 Keeping the database small: trophies stay right', () => {
     expect(pick(values({ ...kept, tally }))).toEqual(before)
   })
 
+  it("an item I added to someone else's bucket counts once after the server removes that bucket", () => {
+    const bucket = { id: 'theirs', user_id: 'bob', name: 'Films', position: 0, deleted_at: gone } as never
+    const item = { id: 'mine', bucket_id: 'theirs', title: 'Film', added_by: U, deleted_at: null } as never
+    expect(myVault([item], [bucket], null, U).vaultItems).toHaveLength(1)
+    expect(myVault([item], [bucket], tally, U)).toEqual({ vaultItems: [], vaultBuckets: [] })
+  })
+
   it('a deleted habit or routine keeps counting for its best streak, and nothing else from its days', () => {
     const v = values({ habits: [habit('walk', { deleted_at: gone, best_streak: 4 })], routines: [routine('morning', { deleted_at: gone, best_streak: 3 })] })
     expect(v).toMatchObject({ habit_streak: 4, routine_streak: 3, perfect_streak: 0 })
@@ -252,6 +259,18 @@ describe('SPEC §5 Trophies: events (Adulting)', () => {
     const events = ['2026-10-02', '2026-10-09', '2026-10-16', '2026-10-23'].map((d, i) => ev(`e${i}`, d))
     expect(values({ events }).adulting).toBe(1)
     expect(values({ events: [...events, ev('x', '2026-10-30', { cancelled_at: '2026-10-29T00:00:00Z' })] }).adulting).toBe(0)
+  })
+
+  it("someone else's events I said Yes to count; once the host deletes one it doesn't, and dropping out still rules the month out", () => {
+    const BOB = '22222222-2222-4222-8222-222222222222'
+    const events = ['2026-10-02', '2026-10-09', '2026-10-16', '2026-10-23', '2026-10-30'].map((d, i) => ev(`e${i}`, d, { user_id: BOB }))
+    const invite = (event: string, response: 'yes' | 'dropped') => ({ id: `i-${event}`, event_id: event, response, deleted_at: null }) as never
+    const yes = events.slice(0, 4).map((e) => invite(e.id, 'yes'))
+    expect(values({ events, invites: yes }).adulting).toBe(1)
+    const deleted = [{ ...events[0]!, deleted_at: '2026-10-25T00:00:00Z' }, ...events.slice(1)]
+    expect(values({ events: deleted, invites: yes }).adulting).toBe(0)
+    const dropped = [...yes, invite('e4', 'dropped')]
+    expect(values({ events: [...events.slice(0, 4), { ...events[4]!, deleted_at: '2026-10-31T00:00:00Z' }], invites: dropped }).adulting).toBe(0)
   })
 })
 

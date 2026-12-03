@@ -99,6 +99,14 @@ begin
     or (select deleted_before from public.lifetime_tally where user_id = carol) is null then
     raise exception 'FAIL: Spec §4 Devices match the server: the cutoffs move once nothing older is left'; end if;
 
+  -- Carol's cutoff also waits for an item she added to Alice's deleted bucket (batch 0: nothing is removed tonight).
+  update public.lifetime_tally set deleted_before = null where user_id = carol;
+  insert into public.vault_buckets (id, user_id, name, deleted_at) values (party, alice, 'Shared', now() - interval '100 days');
+  insert into public.vault_items (user_id, bucket_id, title, added_by) values (alice, party, 'Hers', carol);
+  perform public.tidy_trophy_rows(batch => 0);
+  if (select deleted_before from public.lifetime_tally where user_id = carol) is not null then
+    raise exception 'FAIL: Spec §4 Devices match the server: the cutoffs wait for my items in someone else''s deleted bucket'; end if;
+
   -- Only I can read my tally, and no one can write it.
   execute 'set local role authenticated';
   perform set_config('request.jwt.claims', json_build_object('sub', bob, 'role', 'authenticated')::text, true);
