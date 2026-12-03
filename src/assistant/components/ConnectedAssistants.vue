@@ -14,6 +14,15 @@
           <span class="block text-muted">{{ m.allowed(dayOfLabel(a.created_at)) }}</span>
         </span>
         <button type="button" :class="smallButton" :aria-label="m.disconnectLabel(a.client_name)" @click="ask(a)">{{ m.disconnect }}</button>
+        <MoreOptions v-if="actions.state.value === 'ready'" class="w-full" :title="m.changesHeading(changesOf(a).length)" :summary="m.changesHint" test-id="assistant-changes">
+          <p v-if="!changesOf(a).length" class="text-sm text-muted">{{ m.changesNone }}</p>
+          <ul v-else class="flex flex-col gap-2 text-sm">
+            <li v-for="(c, i) in changesOf(a)" :key="i" class="min-w-0" data-testid="assistant-change">
+              <span class="block break-words">{{ c.summary }}</span>
+              <span class="block text-muted">{{ momentLabel(c.created_at) }}</span>
+            </li>
+          </ul>
+        </MoreOptions>
       </li>
     </ul>
     <p v-if="failure" class="text-sm text-danger" role="alert">{{ failure }}</p>
@@ -35,15 +44,19 @@
 import { ref } from 'vue'
 import ConfirmDialog from '@/components/ConfirmDialog.vue'
 import ListFailed from '@/components/ListFailed.vue'
+import MoreOptions from '@/components/MoreOptions.vue'
 import { useServerList } from '@/server/useServerList'
-import { disconnectAssistant, myAssistants, type ConnectedAssistant } from '@/assistant/assistants'
+import { disconnectAssistant, myAssistantActions, myAssistants, type AssistantAction, type ConnectedAssistant } from '@/assistant/assistants'
 import { sayWhy } from '@/server/server'
-import { dayOfLabel } from '@/ui/dates'
+import { dayOfLabel, momentLabel } from '@/ui/dates'
 import { messages } from '@/messages'
 import { smallButton } from '@/ui/styles'
 
 const m = messages.connectedAssistants
 const assistants = useServerList(myAssistants, [] as ConnectedAssistant[])
+// What each assistant changed, under it (SPEC §10 Rules); a list that couldn't load just leaves this out.
+const actions = useServerList(myAssistantActions, [] as AssistantAction[])
+const changesOf = (a: ConnectedAssistant) => actions.value.value.filter((c) => c.client_id === a.client_id)
 const confirmDialog = ref<InstanceType<typeof ConfirmDialog> | null>(null)
 const asking = ref<ConnectedAssistant | null>(null)
 const failure = ref('')

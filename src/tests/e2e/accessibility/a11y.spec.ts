@@ -52,6 +52,7 @@ ${LONG_WORD}`, due_date: day, priority: 2, status: 'open', source: 'manual', cre
   server.rpcResults.tv_pair_poll = [{ status: 'waiting', device_key: null }]
   // SPEC §10 Connected assistants: an assistant whose name is one unbroken string.
   server.rpcResults.my_assistants = [{ client_id: 'c-long', client_name: LONG_WORD, can_write: true, can_delete: false, created_at: '2026-11-09T12:00:00Z' }]
+  server.rpcResults.my_assistant_actions = [{ client_id: 'c-long', tool: 'create_task', summary: `Added the task “${LONG_WORD}”`, created_at: '2026-11-09T12:30:00Z' }]
   server.rpcResults.cheer_feed = [
     { id: 'c1', kind: 'did_it', body: LONG_WORD, created_at: '2026-11-10T13:00:00Z', mine: false, my_reaction: null, got_this: null, proud: null, strength: null, celebrate: null },
     { id: 'c2', kind: 'did_it', body: LONG_LINE, created_at: '2026-11-10T12:00:00Z', mine: true, my_reaction: null, got_this: 3, proud: 1, strength: 0, celebrate: 2 },

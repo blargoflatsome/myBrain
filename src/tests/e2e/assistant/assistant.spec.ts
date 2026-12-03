@@ -105,4 +105,23 @@ test.describe('SPEC §10 Connected assistants', () => {
     expect(calls('disconnect_assistant').map((c) => c.args)).toEqual([{ client: 'claude-client' }])
     await expect.poll(() => revoked).toEqual(['claude-client'])
   })
+
+  test("each assistant's fold-out lists what it changed, and only what it changed", async ({ page }) => {
+    server.rpcResults.my_assistants = [
+      { client_id: 'claude-client', client_name: 'Claude', can_write: true, can_delete: false, created_at: '2026-11-30T12:00:00Z' },
+      { client_id: 'other-client', client_name: 'Other assistant', can_write: true, can_delete: false, created_at: '2026-11-30T12:00:00Z' },
+    ]
+    server.rpcResults.my_assistant_actions = [
+      { client_id: 'claude-client', tool: 'create_task', summary: msg.assistantLog.added('task', 'Call the dentist'), created_at: '2026-12-01T15:00:00Z' },
+      { client_id: 'claude-client', tool: 'complete_task', summary: msg.assistantLog.completed('Call the dentist'), created_at: '2026-12-01T16:00:00Z' },
+    ]
+    await page.goto('/account')
+    const [claude, other] = [page.getByTestId('connected-assistant').first(), page.getByTestId('connected-assistant').last()]
+    await claude.getByText(msg.connectedAssistants.changesHeading(2)).click()
+    await expect(claude.getByTestId('assistant-change')).toHaveCount(2)
+    await expect(claude.getByTestId('assistant-change').first()).toContainText(msg.assistantLog.added('task', 'Call the dentist'))
+    await expect(claude.getByTestId('assistant-change').last()).toContainText(msg.assistantLog.completed('Call the dentist'))
+    await other.getByText(msg.connectedAssistants.changesHeading(0)).click()
+    await expect(other).toContainText(msg.connectedAssistants.changesNone)
+  })
 })

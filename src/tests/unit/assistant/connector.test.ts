@@ -1,8 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { handleMcp, permissionsOf, type Caller } from '@/assistant/connector/http'
-import type { ConnectorDb } from '@/assistant/connector/db'
+import { DbError, type ConnectorDb, type RowFilter } from '@/assistant/connector/db'
 import { messages } from '@/messages'
 import { tagIdFor } from '@/tags/rules'
+import { logIdFor } from '@/sync/ids'
 
 // SPEC §10 Assistant connector: the /mcp endpoint, run through the real MCP transport with a fake database.
 const ENV = { supabaseUrl: 'https://project.supabase.co', supabaseAnonKey: 'anon' }
@@ -11,10 +12,14 @@ const NOW = new Date('2026-12-02T15:00:00Z') // 10:00 am in New York, Wednesday
 
 type Tables = Record<string, Record<string, unknown>[]>
 
-function fakeDb(tables: Tables, grant: Record<string, unknown>[] = []): ConnectorDb {
+/** The connector's database, with the server's call limit (`limitReached`) and action log (`tables.assistant_actions`). */
+function fakeDb(tables: Tables, grant: Record<string, unknown>[] = [], { limitReached = false } = {}): ConnectorDb {
   return {
-    async rows<T>(table: string, options: { since?: { column: string; value: string } } = {}) {
-      const rows = (tables[table] ?? []).filter((r) => !r.deleted_at && (!options.since || String(r[options.since.column]) >= options.since.value))
+    async rows<T>(table: string, options: RowFilter = {}) {
+      const rows = (tables[table] ?? []).filter((r) =>
+        !r.deleted_at
+        && (!options.since || String(r[options.since.column]) >= options.since.value)
+        && (!options.eq || r[options.eq.column] === options.eq.value))
       return rows as T[]
     },
     async save<T extends { id: string }>(table: string, rows: T[]) {
@@ -25,9 +30,17 @@ function fakeDb(tables: Tables, grant: Record<string, unknown>[] = []): Connecto
         else list.push({ ...r })
       }
     },
-    async call<T>(fn: string) {
-      if (fn !== 'assistant_grant') throw new Error(`unexpected ${fn}`)
-      return grant as T
+    async call<T>(fn: string, args: Record<string, unknown> = {}) {
+      if (fn === 'assistant_grant') return grant as T
+      if (fn === 'assistant_call') {
+        if (limitReached) throw new DbError('Too many calls from this assistant this hour', 'P0429')
+        return undefined as T
+      }
+      if (fn === 'assistant_log') {
+        ;(tables.assistant_actions ??= []).push(args)
+        return undefined as T
+      }
+      throw new Error(`unexpected ${fn}`)
     },
   }
 }
@@ -286,5 +299,155 @@ describe('SPEC §10 Assistant connector: capture tools', () => {
   it('add_post_it goes in front of the other Post Its, yellow unless told otherwise', async () => {
     const reply = await callTool(db(), 'add_post_it', { text: LONG })
     expect(saved('post_its', reply.id)).toMatchObject({ color: 'yellow', position: -1, body: `<p>${LONG}</p>` })
+  })
+})
+
+describe('SPEC §10 Assistant connector: rules (call limits and the action log)', () => {
+  const tables = (): Tables => ({
+    profiles: [row({ id: 'p', timezone: 'America/New_York' })],
+    tasks: [row({ id: 't1', title: 'Call the dentist', due_date: '2026-12-02', status: 'open', priority: 1, source: 'manual' })],
+    tags: [],
+    item_tags: [],
+  })
+  const MAY_WRITE = [{ can_write: true, can_delete: false, ended: false }]
+
+  it.each([
+    ['a reading tool', 'list_tasks', {}],
+    ['a changing tool', 'complete_task', { task: 't1' }],
+  ])('past the call limit, %s is refused and changes nothing', async (_, name, args) => {
+    const t = tables()
+    const before = JSON.stringify(t)
+    const reply = await callToolRaw(fakeDb(t, MAY_WRITE, { limitReached: true }), name, args)
+    expect(reply).toEqual({ isError: true, text: messages.assistantTools.limit })
+    expect(JSON.stringify(t)).toBe(before)
+  })
+
+  it('every change is recorded with the tool and a one-line summary; reading and a refused change are not', async () => {
+    const t = tables()
+    const db = fakeDb(t, MAY_WRITE)
+    await callTool(db, 'list_tasks')
+    await callTool(db, 'create_task', { title: 'Buy stamps #errands' })
+    await callTool(db, 'complete_task', { task: 'Call the dentist' })
+    await callToolRaw(db, 'delete_item', { kind: 'task', id: 't1' })
+    expect(t.assistant_actions).toEqual([
+      { tool: 'create_task', summary: messages.assistantLog.added('task', 'Buy stamps') },
+      { tool: 'complete_task', summary: messages.assistantLog.completed('Call the dentist') },
+    ])
+  })
+})
+
+describe('SPEC §10 Assistant connector: updating tools', () => {
+  // Ids are uuids, as the connector expects.
+  const ID = {
+    doneTask: '00000000-0000-4000-8000-0000000000a0',
+    task: '00000000-0000-4000-8000-0000000000a1',
+    teeth: '00000000-0000-4000-8000-0000000000b1',
+    weekend: '00000000-0000-4000-8000-0000000000b2',
+    habitStep: '00000000-0000-4000-8000-0000000000c1',
+    wordsStep: '00000000-0000-4000-8000-0000000000c2',
+    milk: '00000000-0000-4000-8000-0000000000d1',
+    quest: '00000000-0000-4000-8000-0000000000e1',
+    orphan: '00000000-0000-4000-8000-0000000000f1',
+  }
+  const MAY_WRITE = [{ can_write: true, can_delete: false, ended: false }]
+  const MAY_DELETE = [{ can_write: true, can_delete: true, ended: false }]
+  const LONG = 'Ask the landlord about the leaking tap in the upstairs bathroom before the end of the month, and check whether the boiler service is still booked for next week because the reminder email never arrived and I am not sure it went through properly at all, which would be annoying again.'
+  let tables: Tables
+  const db = (grant = MAY_WRITE) => fakeDb(tables, grant)
+  const saved = (table: string, id: string) => tables[table]!.find((r) => r.id === id)
+
+  beforeEach(() => {
+    tables = {
+      profiles: [row({ id: 'p', timezone: 'America/New_York' })],
+      tasks: [
+        row({ id: ID.doneTask, title: 'Call the dentist', due_date: '2026-11-30', status: 'done', completed_at: '2026-11-30T12:00:00Z', priority: 1, source: 'manual' }),
+        row({ id: ID.task, title: 'Call the dentist', due_date: '2026-12-02', status: 'open', priority: 1, source: 'manual' }),
+      ],
+      tags: [],
+      item_tags: [],
+      // Every day since Sunday: Sunday and Monday kept, so today makes 3 in a row.
+      habits: [
+        row({ id: ID.teeth, title: 'Brush teeth', weekdays: [0, 1, 2, 3, 4, 5, 6], start_date: '2026-11-29', week_interval: 1, current_streak: 0, best_streak: 0 }),
+        row({ id: ID.weekend, title: 'Long run', weekdays: [0, 6], start_date: '2026-11-01', week_interval: 1 }),
+      ],
+      habit_logs: [
+        row({ id: logIdFor(ID.teeth, '2026-11-30'), habit_id: ID.teeth, date: '2026-11-30', status: 'completed' }),
+        row({ id: logIdFor(ID.teeth, '2026-12-01'), habit_id: ID.teeth, date: '2026-12-01', status: 'completed' }),
+      ],
+      habit_pauses: [],
+      routine_steps: [
+        row({ id: ID.habitStep, routine_id: 'r1', position: 0, title: 'Brush teeth', habit_id: ID.teeth, start_date: '2026-11-01' }),
+        row({ id: ID.wordsStep, routine_id: 'r1', position: 1, title: 'Wash face', habit_id: null, start_date: '2026-11-01' }),
+      ],
+      vault_items: [row({ id: ID.milk, bucket_id: 'b-shop', title: 'Milk', checked: false, rating: 4, link: 'https://example.com/milk' })],
+      quests: [row({ id: ID.quest, title: 'Paint the fence', energy_level: 'ugh', time_bucket: '2h', status: 'open' })],
+      inbox: [row({ id: ID.orphan, body: 'Dentist plan' })],
+      activity_log: [],
+    }
+  })
+
+  it('complete_task crosses off the open task of that title, not a done one with the same name', async () => {
+    await callTool(db(), 'complete_task', { task: 'call the DENTIST' })
+    expect(saved('tasks', ID.task)).toMatchObject({ status: 'done', completed_at: NOW.toISOString() })
+    expect(saved('tasks', ID.doneTask)).toMatchObject({ completed_at: '2026-11-30T12:00:00Z' })
+  })
+
+  it('check_in_habit counts like a tap in the app: today is logged as kept and the streak goes up', async () => {
+    const reply = await callTool(db(), 'check_in_habit', { habit: 'Brush teeth' })
+    expect(saved('habit_logs', logIdFor(ID.teeth, '2026-12-02'))).toMatchObject({ habit_id: ID.teeth, date: '2026-12-02', status: 'completed', deleted_at: null })
+    expect(saved('habits', ID.teeth)).toMatchObject({ current_streak: 3, best_streak: 3 })
+    expect(reply).toMatchObject({ streak: 3 })
+  })
+
+  it("check_in_habit refuses a habit that isn't due today, logging nothing", async () => {
+    const reply = await callToolRaw(db(), 'check_in_habit', { habit: 'Long run' })
+    expect(reply).toEqual({ isError: true, text: messages.assistantTools.notDue('Long run') })
+    expect(tables.habit_logs).toHaveLength(2)
+  })
+
+  it('update_item changes only the fields given', async () => {
+    await callTool(db(), 'update_item', { kind: 'vault_item', id: ID.milk, checked: true })
+    expect(saved('vault_items', ID.milk)).toMatchObject({ title: 'Milk', checked: true, rating: 4, link: 'https://example.com/milk' })
+  })
+
+  it('update_item fits a long new title like Capture (the rest into the notes) and makes #words tags', async () => {
+    await callTool(db(), 'update_item', { kind: 'task', id: ID.task, title: `Dentist #health\n${LONG}` })
+    expect(saved('tasks', ID.task)).toMatchObject({ title: 'Dentist', notes: LONG })
+    expect(tables.item_tags).toEqual([expect.objectContaining({ item_id: ID.task, tag_id: tagIdFor(ME, 'health') })])
+  })
+
+  it.each([
+    ['a field the kind does not have', { kind: 'quest', id: ID.quest, priority: 'high' }, messages.assistantTools.notFor('priority', 'quest')],
+    ['a reminder time already gone today', { kind: 'task', id: ID.task, priority: 'high', reminderTime: '09:00' }, messages.assistantTools.reminderPast],
+    ['a step that is a habit', { kind: 'routine_step', id: ID.habitStep, title: 'Floss' }, messages.assistantTools.stepIsHabit],
+    ['an id that is not mine', { kind: 'task', id: 'someone-elses' }, messages.assistantTools.noItem('task')],
+  ])('update_item refuses %s, saving nothing', async (_, args, text) => {
+    const before = JSON.stringify(tables)
+    expect(await callToolRaw(db(), 'update_item', { title: 'New title', ...args })).toEqual({ isError: true, text })
+    expect(JSON.stringify(tables)).toBe(before)
+  })
+
+  it('delete_item is marked destructive, so the assistant asks first', async () => {
+    const res = await handleMcp(rpc('tools/list'), ENV, caller(db()))
+    const { result } = (await res.json()) as { result: { tools: { name: string; annotations: Record<string, boolean> }[] } }
+    expect(result.tools.find((t) => t.name === 'delete_item')?.annotations).toMatchObject({ destructiveHint: true })
+  })
+
+  it('delete_item is refused, deleting nothing, when Delete is off', async () => {
+    const reply = await callToolRaw(db(MAY_WRITE), 'delete_item', { kind: 'quest', id: ID.quest })
+    expect(reply).toEqual({ isError: true, text: messages.assistantTools.deleteOff })
+    expect(saved('quests', ID.quest)).toMatchObject({ deleted_at: null })
+  })
+
+  it("delete_item deletes softly, and a habit's routine steps go with it", async () => {
+    await callTool(db(MAY_DELETE), 'delete_item', { kind: 'habit', id: ID.teeth })
+    expect(saved('habits', ID.teeth)).toMatchObject({ deleted_at: NOW.toISOString() })
+    expect(saved('routine_steps', ID.habitStep)).toMatchObject({ deleted_at: NOW.toISOString() })
+    expect(saved('routine_steps', ID.wordsStep)).toMatchObject({ deleted_at: null })
+  })
+
+  it('deleting the last Orphan counts toward the Orphans trophy, as in the app', async () => {
+    await callTool(db(MAY_DELETE), 'delete_item', { kind: 'orphan', id: ID.orphan })
+    expect(tables.activity_log).toEqual([expect.objectContaining({ kind: 'orphans_cleared', user_id: ME })])
   })
 })

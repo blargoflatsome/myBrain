@@ -1912,6 +1912,9 @@ export const messages = {
     disconnected: (name: string) => `Disconnected ${name}.`,
     offline: 'Disconnecting needs the internet.',
     failed: 'That didn’t go through. Try again in a moment.',
+    changesHeading: (n: number) => `What it changed (${n})`,
+    changesNone: 'Nothing changed in the last 30 days.',
+    changesHint: 'The last 30 days, newest first.',
   },
   /** SPEC §10 Assistant connector: what the connector's tools say back, for the assistant to pass on to me. */
   assistantTools: {
@@ -1921,6 +1924,26 @@ export const messages = {
     reminderPast: 'That reminder time has already gone. Pick a later time, or leave the reminder off.',
     noRoutine: (name: string) => `Past you hasn’t made a routine called “${name}”.`,
     noHabit: (name: string) => `Past you hasn’t made a habit called “${name}”.`,
+    noTask: (name: string) => `Past you hasn’t made a task called “${name}”.`,
+    noItem: (kind: string) => `There’s no ${kind} with that id. Look it up again with a list or search first.`,
+    deleteOff: 'Past you didn’t let this assistant delete things. To let it, disconnect it on the Account page and connect it again with Delete things on.',
+    limit: 'That’s as much as past you lets assistants do for now: 300 calls an hour for each assistant, 1,000 a day in all. Try again later.',
+    notDue: (name: string) => `“${name}” isn’t due today, so there’s nothing to check in.`,
+    missedToday: (name: string) => `Today’s chance for “${name}” has already gone.`,
+    notFor: (field: string, kind: string) => `A ${kind} doesn’t have ${field}.`,
+    nothingToChange: 'Nothing was given to change.',
+    stepIsHabit: 'That step is one of your habits. Change the habit itself instead.',
+  },
+  /** SPEC §10 Assistant connector: the one-line summary of each change, shown under the assistant on the Account page. */
+  assistantLog: {
+    kinds: { task: 'task', habit: 'habit', routine: 'routine', routine_step: 'routine step', vault_item: 'Vault item', quest: 'quest', post_it: 'Post It', orphan: 'Orphan' },
+    added: (kind: string, title: string) => `Added the ${kind} “${title}”`,
+    addedStep: (step: string, routine: string) => `Added “${step}” to the routine “${routine}”`,
+    addedToBucket: (title: string, bucket: string) => `Added “${title}” to ${bucket}`,
+    completed: (title: string) => `Crossed off “${title}”`,
+    checkedIn: (title: string) => `Checked in “${title}”`,
+    changed: (kind: string, title: string) => `Changed the ${kind} “${title}”`,
+    deleted: (kind: string, title: string) => `Deleted the ${kind} “${title}”`,
   },
   /** SPEC §9 TV app: the screens on the TV itself. */
   tv: {

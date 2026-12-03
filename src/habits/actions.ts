@@ -1,7 +1,7 @@
 // Reading and writing habits and their logs (SPEC §5 Habits).
 import type { HabitLogRow, HabitPauseRow, HabitRow } from '@/sync/types'
 import type { ActionContext } from '@/sync/actions'
-import { logIdFor, missedDaysToRecord, pauseFrom, resumeAfter, streaks, toggleAction, withHabitRules, wrongMisses } from '@/habits/rules'
+import { habitRefresh, logIdFor, pauseFrom, resumeAfter, toggleAction, withHabitRules } from '@/habits/rules'
 import { habitFrom, type HabitFields } from '@/habits/newHabit'
 import { deviceTimeZone, todayIn } from '@/time/days'
 import { live } from '@/sync/live'
@@ -74,19 +74,9 @@ export function habitActions({ ready, habitsReady }: ActionContext) {
   async function refreshHabit(habit: HabitRow, now = new Date(), timeZone = deviceTimeZone()) {
     if (!habitsReady.value) return
     const { engine: e, uid } = ready()
-    let logs = await logsFor(habit.id)
-    // Remove "missed" logs whose day is still open (written too early, e.g. on the day the habit was created).
-    for (const wrong of wrongMisses(habit, logs, now, timeZone)) {
-      await e.remove('habit_logs', wrong.id)
-      logs = logs.map((l) => (l.id === wrong.id ? { ...l, deleted_at: now.toISOString() } : l))
-    }
-    const paused = await pauses()
-    for (const date of missedDaysToRecord(habit, logs, now, timeZone, paused)) {
-      const log: HabitLogRow = { id: logIdFor(habit.id, date), user_id: uid, habit_id: habit.id, date, status: 'missed', deleted_at: null }
-      await e.save('habit_logs', log)
-      logs = [...logs, log]
-    }
-    const { current, best } = streaks(habit, logs, now, timeZone, paused)
+    const { remove, add, current, best } = habitRefresh(habit, await logsFor(habit.id), now, timeZone, await pauses(), uid)
+    for (const wrong of remove) await e.remove('habit_logs', wrong.id)
+    for (const log of add) await e.save('habit_logs', log)
     // Update only the cached numbers on the latest copy, in one step, so an edit saved meanwhile is kept.
     await e.patch('habits', habit.id, (fresh) =>
       current !== fresh.current_streak || best !== fresh.best_streak ? { current_streak: current, best_streak: best } : null,

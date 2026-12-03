@@ -1,10 +1,11 @@
 // SPEC §10 Assistant connector, the capture tools: an assistant adds what it sorted out of a brain dump. Each new row
 // is made by the same builder the app's actions use (`src/<feature>/new*.ts`), so it gets the same defaults, size
 // limits and #tags; it is saved with the assistant's sign-in. Answers name what was made (ids included, for later
-// changes); a refusal is a past-you line from messages.ts, for the assistant to pass on.
+// changes) and give the one-line summary for the action log; a refusal is a past-you line from messages.ts, for the
+// assistant to pass on.
 import type { ConnectorDb } from '@/assistant/connector/db'
 import type { Asker } from '@/assistant/connector/reading'
-import type { HabitRow, PostItColor, PostItRow, RoutineRow, RoutineStepRow, TaggedType, TagRow, VaultBucketRow, EnergyLevel, TimeBucket } from '@/sync/types'
+import type { HabitRow, ItemTagRow, PostItColor, PostItRow, RoutineRow, RoutineStepRow, TaggedType, TagRow, VaultBucketRow, EnergyLevel, TimeBucket } from '@/sync/types'
 import { messages } from '@/messages'
 import { fitTitle, newOrphan, buildBucket } from '@/capture/capture'
 import { newTask } from '@/tasks/newTask'
@@ -14,23 +15,41 @@ import { activeSteps } from '@/routines/rules'
 import { newVaultItem } from '@/vault/newVaultItem'
 import { newQuest } from '@/quests/newQuest'
 import { newPostIt } from '@/postits/rules'
-import { hashTagsIn, tagChanges, withoutHashTags, writtenTags } from '@/tags/rules'
-import { toEditorHtml } from '@/journal/body'
+import { hashTagsIn, mergeTagNames, tagChanges, tagsOf, withoutHashTags, writtenTags } from '@/tags/rules'
+import { plainText, toEditorHtml } from '@/journal/body'
 import { todayIn } from '@/time/days'
 import { NOTES_MAX } from '@/lib/titles'
 
 const m = messages.assistantTools
+const log = messages.assistantLog
 
-/** Why a capture tool didn't save: its past-you line. */
+/** Why a tool didn't save: its past-you line. */
 export class Refusal extends Error {}
 
-const PRIORITY = { low: 1, medium: 2, high: 3 } as const
+/** What a tool that changes things did: its answer, and its line for the action log (none when nothing changed). */
+export interface Change {
+  answer: unknown
+  summary?: string
+}
+
+export const PRIORITY = { low: 1, medium: 2, high: 3 } as const
 export type PriorityName = keyof typeof PRIORITY
 
-/** Put the #tags written in a new item's words on it, making any tag I don't have yet (SPEC §5 #tags as I write). */
-async function tagNew(db: ConnectorDb, a: Asker, type: TaggedType, itemId: string, names: string[]) {
+/** A title short enough for one line of the action log. */
+export const shortTitle = (text: string, max = 80) => {
+  const line = text.trim().split(/\r?\n/)[0]!.trim()
+  return line.length > max ? `${line.slice(0, max - 1).trimEnd()}…` : line
+}
+
+/**
+ * Put the #tags written in an item's words on it, keeping the tags it has and making any tag I don't have yet
+ * (SPEC §5 #tags as I write).
+ */
+export async function tagWritten(db: ConnectorDb, a: Asker, type: TaggedType, itemId: string, names: string[]) {
   if (!names.length) return
-  const { newTags, add } = tagChanges(a.userId, type, itemId, names, await db.rows<TagRow>('tags'), [])
+  const [tags, itemTags] = await Promise.all([db.rows<TagRow>('tags'), db.rows<ItemTagRow>('item_tags', { eq: { column: 'item_id', value: itemId } })])
+  const have = tagsOf(itemTags, tags, type, itemId).map((t) => t.name)
+  const { newTags, add } = tagChanges(a.userId, type, itemId, mergeTagNames(have, names), tags, itemTags)
   await db.save('tags', newTags)
   await db.save('item_tags', add)
 }
@@ -39,25 +58,25 @@ async function tagNew(db: ConnectorDb, a: Asker, type: TaggedType, itemId: strin
  * Like Capture: a title is one line; anything after the first line (or past 500 characters) moves into the notes,
  * which must still fit the server's limit.
  */
-function fit(text: string, notes?: string) {
+export function fit(text: string, notes?: string | null) {
   const fitted = fitTitle(text, notes)
   if ((fitted.notes?.length ?? 0) > NOTES_MAX) throw new Refusal(m.tooLong)
   return fitted
 }
 
 /** A thing named by its id or its name (any case), among my live rows. */
-const byIdOrName = <T extends { id: string; title: string }>(rows: T[], wanted: string) => {
+export const byIdOrName = <T extends { id: string; title: string }>(rows: T[], wanted: string) => {
   const lower = wanted.trim().toLowerCase()
   return rows.find((r) => r.id === wanted.trim()) ?? rows.find((r) => r.title.trim().toLowerCase() === lower)
 }
 
 // ---------- quick_capture ----------
 
-export async function quickCapture(db: ConnectorDb, a: Asker, text: string) {
+export async function quickCapture(db: ConnectorDb, a: Asker, text: string): Promise<Change> {
   const row = newOrphan(text, a.userId, a.now)
   if (!row) throw new Refusal(m.empty)
   await db.save('inbox', [row])
-  return { added: 'orphan', id: row.id }
+  return { answer: { added: 'orphan', id: row.id }, summary: log.added(log.kinds.orphan, shortTitle(row.body)) }
 }
 
 // ---------- create_task ----------
@@ -70,14 +89,17 @@ export interface TaskInput {
   reminderTime?: string
 }
 
-export async function createTask(db: ConnectorDb, a: Asker, input: TaskInput) {
+export async function createTask(db: ConnectorDb, a: Asker, input: TaskInput): Promise<Change> {
   const { title, notes } = fit(input.title, input.notes)
   const row = newTask({ title, notes, due_date: input.date, priority: PRIORITY[input.priority ?? 'low'], reminder_time: input.reminderTime, source: 'capture' }, a.userId, a.now, a.timeZone)
   if (row === 'empty') throw new Refusal(m.empty)
   if (row === 'past') throw new Refusal(m.reminderPast)
   await db.save('tasks', [row])
-  await tagNew(db, a, 'task', row.id, writtenTags(title, notes))
-  return { added: 'task', id: row.id, title: row.title, date: row.due_date, priority: input.priority ?? 'low', reminderTime: row.reminder_time ?? undefined }
+  await tagWritten(db, a, 'task', row.id, writtenTags(title, notes))
+  return {
+    answer: { added: 'task', id: row.id, title: row.title, date: row.due_date, priority: input.priority ?? 'low', reminderTime: row.reminder_time ?? undefined },
+    summary: log.added(log.kinds.task, shortTitle(row.title)),
+  }
 }
 
 // ---------- create_habit ----------
@@ -110,13 +132,16 @@ async function addHabit(db: ConnectorDb, a: Asker, input: HabitInput): Promise<H
   }, a.userId, a.timeZone, a.now)
   if (!row) throw new Refusal(m.empty)
   await db.save('habits', [row])
-  await tagNew(db, a, 'habit', row.id, writtenTags(title, notes))
+  await tagWritten(db, a, 'habit', row.id, writtenTags(title, notes))
   return row
 }
 
-export async function createHabit(db: ConnectorDb, a: Asker, input: HabitInput) {
+export async function createHabit(db: ConnectorDb, a: Asker, input: HabitInput): Promise<Change> {
   const row = await addHabit(db, a, input)
-  return { added: 'habit', id: row.id, title: row.title, weekdays: row.weekdays, everyTwoWeeks: row.week_interval === 2 || undefined, monthly: row.monthly || undefined, startDate: row.start_date, reminderTime: row.notify_time ?? undefined, timerMinutes: row.timer_minutes ?? undefined, priority: row.is_priority || undefined }
+  return {
+    answer: { added: 'habit', id: row.id, title: row.title, weekdays: row.weekdays, everyTwoWeeks: row.week_interval === 2 || undefined, monthly: row.monthly || undefined, startDate: row.start_date, reminderTime: row.notify_time ?? undefined, timerMinutes: row.timer_minutes ?? undefined, priority: row.is_priority || undefined },
+    summary: log.added(log.kinds.habit, shortTitle(row.title)),
+  }
 }
 
 // ---------- create_routine and add_routine_step ----------
@@ -147,7 +172,7 @@ export interface RoutineInput {
   steps?: StepInput[]
 }
 
-export async function createRoutine(db: ConnectorDb, a: Asker, input: RoutineInput) {
+export async function createRoutine(db: ConnectorDb, a: Asker, input: RoutineInput): Promise<Change> {
   const today = todayIn(a.timeZone, a.now)
   const habits = input.steps?.some((s) => s.habit) ? await db.rows<HabitRow>('habits') : []
   const steps = (input.steps ?? []).map((s) => stepFrom(s, habits))
@@ -163,11 +188,14 @@ export async function createRoutine(db: ConnectorDb, a: Asker, input: RoutineInp
   const stepRows = steps.map((s, i) => newRoutineStep(row.id, i, s, a.userId, today))
   await db.save('routines', [row])
   await db.save('routine_steps', stepRows)
-  await tagNew(db, a, 'routine', row.id, hashTagsIn(input.title))
-  return { added: 'routine', id: row.id, title: row.title, weekdays: row.weekdays ?? 'any time', everyTwoWeeks: row.week_interval === 2 || undefined, reminderTime: row.notify_time ?? undefined, steps: stepRows.map((s) => ({ id: s.id, title: s.title, habitId: s.habit_id ?? undefined })) }
+  await tagWritten(db, a, 'routine', row.id, hashTagsIn(input.title))
+  return {
+    answer: { added: 'routine', id: row.id, title: row.title, weekdays: row.weekdays ?? 'any time', everyTwoWeeks: row.week_interval === 2 || undefined, reminderTime: row.notify_time ?? undefined, steps: stepRows.map((s) => ({ id: s.id, title: s.title, habitId: s.habit_id ?? undefined })) },
+    summary: log.added(log.kinds.routine, shortTitle(row.title)),
+  }
 }
 
-export async function addRoutineStep(db: ConnectorDb, a: Asker, routineName: string, step: StepInput) {
+export async function addRoutineStep(db: ConnectorDb, a: Asker, routineName: string, step: StepInput): Promise<Change> {
   const [routines, steps, habits] = await Promise.all([
     db.rows<RoutineRow>('routines'),
     db.rows<RoutineStepRow>('routine_steps'),
@@ -180,7 +208,10 @@ export async function addRoutineStep(db: ConnectorDb, a: Asker, routineName: str
   const position = current.length ? current[current.length - 1]!.position + 1 : 0
   const row = newRoutineStep(routine.id, position, fields, a.userId, todayIn(a.timeZone, a.now))
   await db.save('routine_steps', [row])
-  return { added: 'routine_step', id: row.id, routine: routine.title, title: row.title, habitId: row.habit_id ?? undefined, position: current.length + 1 }
+  return {
+    answer: { added: 'routine_step', id: row.id, routine: routine.title, title: row.title, habitId: row.habit_id ?? undefined, position: current.length + 1 },
+    summary: log.addedStep(shortTitle(row.title), shortTitle(routine.title)),
+  }
 }
 
 // ---------- add_vault_item ----------
@@ -194,7 +225,7 @@ export interface VaultInput {
   important?: boolean
 }
 
-export async function addVaultItem(db: ConnectorDb, a: Asker, input: VaultInput) {
+export async function addVaultItem(db: ConnectorDb, a: Asker, input: VaultInput): Promise<Change> {
   const buckets = await db.rows<VaultBucketRow>('vault_buckets')
   const name = withoutHashTags(input.bucket)
   let bucket = buckets.find((b) => b.name.trim().toLowerCase() === name.toLowerCase())
@@ -209,10 +240,13 @@ export async function addVaultItem(db: ConnectorDb, a: Asker, input: VaultInput)
   if (!row) throw new Refusal(m.empty)
   if (madeBucket) {
     await db.save('vault_buckets', [bucket])
-    await tagNew(db, a, 'vault_bucket', bucket.id, hashTagsIn(input.bucket))
+    await tagWritten(db, a, 'vault_bucket', bucket.id, hashTagsIn(input.bucket))
   }
   await db.save('vault_items', [row])
-  return { added: 'vault_item', id: row.id, title: row.title, bucket: bucket.name, newBucket: madeBucket || undefined }
+  return {
+    answer: { added: 'vault_item', id: row.id, title: row.title, bucket: bucket.name, newBucket: madeBucket || undefined },
+    summary: log.addedToBucket(shortTitle(row.title), shortTitle(bucket.name)),
+  }
 }
 
 // ---------- add_quest ----------
@@ -224,20 +258,20 @@ export interface QuestInput {
   time?: TimeBucket
 }
 
-export async function addQuest(db: ConnectorDb, a: Asker, input: QuestInput) {
+export async function addQuest(db: ConnectorDb, a: Asker, input: QuestInput): Promise<Change> {
   const { title, notes } = fit(input.title, input.details)
   const row = newQuest({ title, details: notes, energy_level: input.energy, time_bucket: input.time }, a.userId, a.now)
   if (!row) throw new Refusal(m.empty)
   await db.save('quests', [row])
-  return { added: 'quest', id: row.id, title: row.title, energy: row.energy_level, time: row.time_bucket }
+  return { answer: { added: 'quest', id: row.id, title: row.title, energy: row.energy_level, time: row.time_bucket }, summary: log.added(log.kinds.quest, shortTitle(row.title)) }
 }
 
 // ---------- add_post_it ----------
 
-export async function addPostIt(db: ConnectorDb, a: Asker, text: string, color: PostItColor) {
+export async function addPostIt(db: ConnectorDb, a: Asker, text: string, color: PostItColor): Promise<Change> {
   const row = newPostIt(toEditorHtml(text), color, await db.rows<PostItRow>('post_its'), a.userId, a.now)
   if (!row) throw new Refusal(m.empty)
   if (row.body.length > NOTES_MAX) throw new Refusal(m.tooLong)
   await db.save('post_its', [row])
-  return { added: 'post_it', id: row.id, color: row.color }
+  return { answer: { added: 'post_it', id: row.id, color: row.color }, summary: log.added(log.kinds.post_it, shortTitle(plainText(row.body))) }
 }

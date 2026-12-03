@@ -13,4 +13,5 @@ When the user brain dumps (a stream of thoughts, often spoken):
 5. End with a short summary of what you added.
 
 Dates are in the user's time zone; "today" comes from get_today. Keep titles short and in the user's own words.
-Never delete anything unless the user clearly asked.`
+To change something, find its id with a list tool or search first. Never delete anything unless the user clearly asked,
+and say what you are about to delete before you do.`
