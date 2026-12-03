@@ -325,6 +325,6 @@ const types: Destination[] = ['task', 'vault', 'quest', 'habit', 'postit', 'late
 // Post Its live only on the Dashboard, so with them hidden there, Post It leaves the chips too (SPEC §5 Dashboard, Widgets).
 const dashboard = useDashboardStore()
 const typeOptions = computed(() =>
-  types.filter((d) => d !== 'postit' || dashboard.isShown('postIts') || type.value === 'postit').map((d) => ({ value: d, label: m.destinations[d] })),
+  types.filter((d) => d !== 'postit' || dashboard.isShown('chalkboard') || type.value === 'postit').map((d) => ({ value: d, label: m.destinations[d] })),
 )
 </script>

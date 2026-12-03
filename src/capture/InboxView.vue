@@ -11,8 +11,8 @@
         <p class="text-lg font-medium break-words" data-testid="tidy-title">{{ tidyCurrent.title }}</p>
         <p v-if="tidyCurrent.notes" class="line-clamp-3 text-sm text-muted [overflow-wrap:anywhere]">{{ plainText(tidyCurrent.notes) }}</p>
         <div class="flex flex-wrap gap-2">
-          <button type="button" :class="primaryButton" data-testid="tidy-keep" @click="tidyKeep(tidyCurrent)">{{ t.keep }}</button>
-          <button type="button" :class="secondaryButton" data-testid="tidy-toss" @click="tidyToss(tidyCurrent)">{{ t.toss }}</button>
+          <button type="button" :class="primaryButtonSmall" data-testid="tidy-keep" @click="tidyKeep(tidyCurrent)">{{ t.keep }}</button>
+          <button type="button" :class="smallButton" data-testid="tidy-toss" @click="tidyToss(tidyCurrent)">{{ t.toss }}</button>
           <button type="button" :class="smallButton" data-testid="tidy-edit" @click="editing = tidyCurrent">{{ t.edit }}</button>
         </div>
       </section>
@@ -64,7 +64,7 @@ import { messages } from '@/messages'
 import type { CaptureInput } from '@/capture/capture'
 import type { InboxRow } from '@/sync/types'
 import { oldestFirst } from '@/capture/capture'
-import { primaryButton, secondaryButton, smallButton } from '@/ui/styles'
+import { primaryButtonSmall, smallButton } from '@/ui/styles'
 import VaultItemEditor from '@/vault/components/VaultItemEditor.vue'
 import { useVisibleBuckets } from '@/vault/useVisibleBuckets'
 import { staleItems } from '@/vault/resurface'

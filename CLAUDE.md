@@ -9,8 +9,8 @@
 - Spec first: propose spec changes and get the user's OK before building something new or different. Update `docs/SPEC.md` in the same change as the code.
 - Don't guess: if the spec is silent or unclear, ask, then write the answer into the spec (and log it at the end of `docs/DECISIONS.md`).
 - **Tests:** named after the spec rule they prove. Follow the `writing-tests` skill for every new, changed or failing test. Text people type is tested long (long sentence, paragraph, pasted link; samples in `src/tests/e2e/accessibility/a11y.spec.ts`, at 320 px). Mock the clock for anything time-dependent. Run `npm run test:quick` after each change; never the full suite or screenshots unasked.
-- **Stacked branches** (several steps, one PR): `/code-review medium` on each branch's own diff (`git diff <branch below>...<branch>`) as it's committed.
-- **Only when the user says to merge:** `/code-review medium` on the branch (tell the user only if the level it reports findings at isn't `medium`; its header's effort label can differ and doesn't count), fix what it finds (each bug with a test that fails without the fix), update Help (`/help`), the signed-out home page for main features and `npm run docs:images` for affected pictures (SPEC §5 Home page and Help), apply migrations to prod (`npx supabase db push --remote=lcpmvpjjvdkzebbpbymy --yes`, read its output), then `npm run test:all` (plus `npm run test:db` when migrations changed); if it passes, `gh pr merge --auto --merge` (lands once CI passes). Tell the user what was tested.
+- **Stacked branches** (several steps, one PR): `/code-review low` on each branch's own diff (`git diff <branch below>...<branch>`) as it's committed (the merge review at `medium` covers the whole branch).
+- **Only when the user says to merge:** follow the `merge-step` skill. Never merge or push migrations to prod otherwise.
 - Update `PROGRESS.md` at the end of each session; keep it short by moving merged sections to `docs/PROGRESS_ARCHIVE.md`.
 - Secrets live only in `.env.local` (gitignored) and Netlify env vars. Only the Supabase anon key may reach the browser. Ask for each credential when first needed.
 - Every table: `id, user_id, created_at, updated_at (server-set), deleted_at`, with RLS. Database work uses the `supabase-postgres-best-practices` skill with CODING_STANDARDS §9 (ours wins).
@@ -30,11 +30,10 @@ The footer credit "Conceived of by Jordan Buermann © <this year>" (`src/compone
 - Changing its look or position is fine as long as the credit and link stay visible on every page.
 
 ## Commands
-- `npm run dev` / `npm run build` / `npm run lint` / `npm run typecheck`
 - `npm test` — Vitest (`src/tests/unit/`, `src/tests/integration/`)
 - `npm run test:quick` — lint (warnings fail), types, Vitest, desktop browser tests (~3 min)
 - `npm run test:e2e:quick -- <file>` — one desktop browser test file
-- `npm run test:all` — everything CI runs, incl. Android and iPhone for listed files and `@phone`-tagged tests (tag tests that depend on screen size, touch or engine)
+- `npm run test:all` — everything CI runs (only when asked; CI runs it before every merge), incl. Android and iPhone for listed files and `@phone`-tagged tests (tag tests that depend on screen size, touch or engine)
 - `npm run test:db` — SQL rule checks against dev (rolls back); after a dev migration and at merge
 - `npm run dev:accounts` / `npm run test:flows` — dev test accounts (Alice, Bob, Carol) and the sharing flows against dev
 - `npx supabase db push --remote --yes` — apply migrations to dev (no Docker)

@@ -4,9 +4,9 @@
     <p v-if="!brain.online" class="rounded-xl bg-bg p-3 text-sm" role="status" data-testid="cheers-offline">{{ m.offline }}</p>
 
     <div v-if="cheers.draft === null" class="flex flex-wrap gap-2">
-      <button type="button" :class="primaryButton" :disabled="!brain.online" data-testid="cheers-did-it" @click="startDidIt">{{ m.didIt }}</button>
-      <button v-if="cheers.stuckToday()" type="button" :class="secondaryButton" :disabled="!brain.online || posting" data-testid="cheers-unstuck" @click="postUnstuck">{{ m.unstuck }}</button>
-      <button v-else type="button" :class="secondaryButton" :disabled="!brain.online || posting" data-testid="cheers-stuck" @click="postStuck">{{ m.stuck }}</button>
+      <button type="button" :class="primaryButtonSmall" :disabled="!brain.online" data-testid="cheers-did-it" @click="startDidIt">{{ m.didIt }}</button>
+      <button v-if="cheers.stuckToday()" type="button" :class="smallButton" :disabled="!brain.online || posting" data-testid="cheers-unstuck" @click="postUnstuck">{{ m.unstuck }}</button>
+      <button v-else type="button" :class="smallButton" :disabled="!brain.online || posting" data-testid="cheers-stuck" @click="postStuck">{{ m.stuck }}</button>
     </div>
 
     <form v-else :class="card" novalidate data-testid="did-it-form" @submit.prevent="postDidIt">
@@ -39,7 +39,7 @@
       <h2 id="stuck-heading" class="text-lg font-semibold">{{ stuckPanel.others > 0 ? m.notAlone : m.stuck }}</h2>
       <p v-if="stuckPanel.others > 0" data-testid="stuck-others">{{ m.othersStuck(stuckPanel.others) }}</p>
       <p data-testid="stuck-line">{{ stuckPanel.line }}</p>
-      <button type="button" :class="[secondaryButton, 'flex items-center gap-2 self-start']" data-testid="stuck-breathe" @click="breathe.open()">
+      <button type="button" :class="[smallButton, 'flex items-center gap-2 self-start']" data-testid="stuck-breathe" @click="breathe.open()">
         <AppIcon name="wind" size="size-5" />
         {{ m.breathe }}
       </button>
@@ -98,7 +98,7 @@ import { useRoute, useRouter } from 'vue-router'
 import UndoLine from '@/components/UndoLine.vue'
 import { useUndoInPlace } from '@/composables/useUndoInPlace'
 import { dayOfLabel } from '@/ui/dates'
-import { card, field, fieldLabel, primaryButton, primaryButtonSmall, rowAction, secondaryButton, smallButton } from '@/ui/styles'
+import { card, field, fieldLabel, primaryButtonSmall, rowAction, smallButton } from '@/ui/styles'
 import { messages } from '@/messages'
 
 const m = messages.cheers

@@ -26,7 +26,7 @@ export function suggestionReason(s: Suggestion | null, timeZone: string): string
     case 'habit':
       return s.streak >= KEEP_GOING_DAYS ? u.keepGoing(s.streak, clock(s.by)) : u.dueBy(clock(s.by))
     case 'routine':
-      return s.started ? u.routineStarted : u.routine
+      return s.started ? u.routineStarted : ''
     case 'event':
       return u.event(timeLabel(s.time))
     case 'stuck_task':

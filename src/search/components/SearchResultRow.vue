@@ -2,7 +2,7 @@
   <button type="button" class="flex flex-col items-start gap-0.5 rounded-xl px-3 py-2 text-left hover:bg-surface" data-testid="search-result" @click="emit('open')">
     <span class="flex w-full items-baseline justify-between gap-2">
       <span class="min-w-0 font-medium [overflow-wrap:anywhere]">
-        <template v-if="doc.important"><AppIcon name="star" filled class="mr-1 text-star" /><span class="sr-only">{{ messages.important.hint }}: </span></template>{{ title }}
+        <template v-if="doc.important"><AppIcon name="star" class="mr-1 text-star" /><span class="sr-only">{{ messages.important.hint }}: </span></template>{{ title }}
       </span>
       <span class="shrink-0 text-xs text-muted">{{ context }}</span>
     </span>
@@ -31,5 +31,6 @@ const context = computed(() => {
   if ((d.type === 'task' || d.type === 'event') && d.date) return dayLabel(d.date)
   return ''
 })
-const piece = computed(() => snippet(props.doc, props.query))
+// A journal day with nothing searched for (the Important widget) shows just its date, never its words.
+const piece = computed(() => (props.doc.type === 'journal_entry' && !props.query.trim() ? '' : snippet(props.doc, props.query)))
 </script>

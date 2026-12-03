@@ -291,7 +291,7 @@ for (const scheme of ['light', 'dark'] as const) {
       expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0)
     })
 
-    test('Arrange my Dashboard window (SPEC §5 Dashboard, Widgets)', async ({ page }) => {
+    test('Dashboard arrange mode (SPEC §5 Dashboard, Widgets)', async ({ page }) => {
       await page.goto('/')
       await page.getByTestId('dash-arrange').click()
       await expect(page.getByTestId('arrange-dashboard').getByRole('switch').first()).toBeVisible()

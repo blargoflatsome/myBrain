@@ -25,18 +25,19 @@ test.beforeEach(async ({ page }) => {
   ])
 })
 
-test('From the Vault brings back one old item: Keep holds it off and says another comes tomorrow; Show another shows the next (SPEC §5 From the Vault)', async ({ page }) => {
+test('From the Vault brings back old items one at a time: Keep holds one off and shows the next; Delete shows the next with Undo (SPEC §5 From the Vault)', async ({ page }) => {
   await open(page, '/')
   const card = page.getByTestId('dash-from-vault')
   await expect(card.getByTestId('from-vault-title')).toHaveText('Try the ramen place')
-  await card.getByTestId('from-vault-another').click()
-  await expect(card.getByTestId('from-vault-title')).toHaveText('Learn to juggle')
   await card.getByTestId('from-vault-keep').click()
-  await expect(card.getByTestId('from-vault-tomorrow')).toBeVisible()
-  await expect.poll(() => lastItem()).toMatchObject({ id: 'v2', resurfaced_at: expect.stringMatching(/^2027-03-01T/) })
+  await expect.poll(() => lastItem()).toMatchObject({ id: 'v1', resurfaced_at: expect.stringMatching(/^2027-03-01T/) })
+  await expect(card.getByTestId('from-vault-title')).toHaveText('Learn to juggle')
 
-  await page.reload()
-  await expect(card.getByTestId('from-vault-tomorrow')).toBeVisible() // remembered for the day on this device
+  await card.getByTestId('from-vault-delete').click()
+  await expect.poll(() => lastItem()).toMatchObject({ id: 'v2', deleted_at: expect.any(String) })
+  await expect(card.getByTestId('from-vault-title')).toHaveCount(0) // nothing left, but the Undo line stays
+  await card.getByTestId('undo-line').getByRole('button', { name: msg.undo.undo }).click()
+  await expect(card.getByTestId('from-vault-title')).toHaveText('Learn to juggle')
 })
 
 test('long typed text in From the Vault and the Tidy up card fits at 320 px with no sideways scroll', async ({ page }) => {
