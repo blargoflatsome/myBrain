@@ -270,6 +270,15 @@ for (const scheme of ['light', 'dark'] as const) {
       expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0)
     })
 
+    test('Help Topics window, also at 320 px (SPEC §5 Help)', async ({ page }) => {
+      await page.setViewportSize({ width: 320, height: 640 })
+      await page.goto('/help')
+      await page.getByTestId('help-topics-button').click()
+      await expect(page.getByTestId('help-topics-window')).toBeVisible()
+      await scan(page, 'Help Topics window')
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0)
+    })
+
     test('Search window with results', async ({ page }) => {
       await page.goto('/tasks')
       // Wait for the page to be ready, or the click can land before Search is wired up.
