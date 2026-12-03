@@ -25,6 +25,7 @@
         </MoreOptions>
       </li>
     </ul>
+    <ConnectClaude :start-open="assistants.state.value === 'ready' && !assistants.value.value.length" />
     <p v-if="failure" class="text-sm text-danger" role="alert">{{ failure }}</p>
     <p class="text-sm" role="status">{{ done }}</p>
     <ConfirmDialog
@@ -43,6 +44,7 @@
 // can't be undone (it has to connect again), so it asks first (SPEC §2 Confirm before impact).
 import { ref } from 'vue'
 import ConfirmDialog from '@/components/ConfirmDialog.vue'
+import ConnectClaude from '@/assistant/components/ConnectClaude.vue'
 import ListFailed from '@/components/ListFailed.vue'
 import MoreOptions from '@/components/MoreOptions.vue'
 import { useServerList } from '@/server/useServerList'
