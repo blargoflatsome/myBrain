@@ -7,6 +7,11 @@ import { live } from '@/sync/live'
 import { achieved } from '@/celebrate/bus'
 import { saveWrittenTags } from '@/tags/actions'
 import { hashTagsIn, withoutHashTags } from '@/tags/rules'
+import { plainText } from '@/journal/body'
+
+/** The #tags written in a habit's title or notes (SPEC §5 #tags as I write). */
+const writtenTags = (title: string, notes?: string | null) => hashTagsIn(`${title}
+${plainText(notes ?? '')}`)
 
 /** A new habit as Capture, Orphans or the habit editor gives it: a name, and any settings chosen (the rest are defaults). */
 export type HabitDraft = Partial<Omit<HabitRow, 'user_id' | 'current_streak' | 'best_streak' | 'deleted_at' | 'created_at'>> & {
@@ -25,7 +30,7 @@ export function habitActions({ ready, habitsReady }: ActionContext) {
     const chosen = Object.fromEntries(Object.entries(fields).filter(([, v]) => v !== undefined))
     const row = withHabitRules({ ...base, ...chosen, title: base.title, id: base.id, user_id: uid, current_streak: 0, best_streak: 0, deleted_at: null, created_at: now.toISOString() }, base.start_date)
     const saved = await e.save('habits', row)
-    await saveWrittenTags(ready, 'habit', saved.id, hashTagsIn(draft.title), tags)
+    await saveWrittenTags(ready, 'habit', saved.id, writtenTags(draft.title, draft.notes), tags)
     return saved
   }
 
@@ -39,7 +44,9 @@ export function habitActions({ ready, habitsReady }: ActionContext) {
     const before = await local.habits.get(habit.id)
     const earliest = before && before.start_date < today ? before.start_date : today
     const saved = await e.save('habits', withHabitRules({ ...habit, user_id: uid, title: withoutHashTags(habit.title) }, earliest))
-    await saveWrittenTags(ready, 'habit', saved.id, before?.title === habit.title ? [] : hashTagsIn(habit.title), tags)
+    // Only words written in this save count, so ticking a habit off never brings back a tag I deleted.
+    const rewritten = !before || before.title !== habit.title || (before.notes ?? '') !== (habit.notes ?? '')
+    await saveWrittenTags(ready, 'habit', saved.id, rewritten ? writtenTags(habit.title, habit.notes) : [], tags)
     await refreshHabit(saved, now, timeZone)
     return saved
   }
