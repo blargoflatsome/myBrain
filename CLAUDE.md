@@ -1,5 +1,7 @@
 # My Brain — Claude Code rules
 
+**AI Wiki:** Before any task, read F:\Brain\llm Wiki\Mentok\README.md and follow its routing table. Pull the wiki first (git pull) and commit + push any wiki changes you make. Where the wiki and this file disagree, this file wins.
+
 **Start each session with [PROGRESS.md](PROGRESS.md) only. Then read just what the task touches:**
 - **[docs/SPEC.md](docs/SPEC.md)** (the source of truth): `grep -n '^#' docs/SPEC.md` lists sections; read the ones the task covers. Any screen work also reads §2 Guiding principles (calm design, accessibility, Undo in place, voice).
 - **[docs/CODING_STANDARDS.md](docs/CODING_STANDARDS.md)** (how code is written): before writing code, read §3 Where code goes plus the sections for the kind of work (`grep -n '^#' docs/CODING_STANDARDS.md`).
