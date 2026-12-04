@@ -1,0 +1,10 @@
+{
+  "enabledPlugins": {
+    "obsidian@inline": false,
+    "obsidian-notes@inline": false,
+    "anti-ai-writing@inline": false,
+    "catacombs-vault-gm@inline": false,
+    "inspire@inline": false,
+    "jordan-writing-style@inline": false
+  }
+}
