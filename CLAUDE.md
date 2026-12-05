@@ -4,17 +4,17 @@
 
 **Start with [PROGRESS.md](PROGRESS.md), then only what the task touches:**
 - [docs/SPEC.md](docs/SPEC.md) is the spec: `grep -n '^#'` for sections. Screen work also reads §2 Guiding principles.
-- [docs/CODING_STANDARDS.md](docs/CODING_STANDARDS.md): read §3 Where code goes + the sections for the work. Ours wins over `supabase-postgres-best-practices` (§9).
+- [docs/CODING_STANDARDS.md](docs/CODING_STANDARDS.md): read §3 Where code goes + the sections for the work. DB work loads `supabase-postgres-best-practices`; §9 wins over it.
 - Search, never read whole: docs/DECISIONS.md (log spec answers at its end), docs/PROGRESS_ARCHIVE.md (move merged PROGRESS sections there).
 
 ## Project rules
-- Tests: follow the `writing-tests` skill. Long-text samples in `src/tests/e2e/accessibility/a11y.spec.ts`; new pages/windows get an axe check there. Run `npm run test:quick` after each change.
+- Tests: follow the `writing-tests` skill. Long-text samples in `src/tests/e2e/accessibility/a11y.spec.ts`; new pages/windows get an axe check there; review by hand what axe can't. Run `npm run test:quick` after each change.
 - Stacked branches: `/code-review low` on each branch's own diff (`git diff <below>...<branch>`) when committed.
 - Merge only via the `merge-step` skill when told. Never push migrations to prod otherwise.
 - Wording lives in `src/messages.ts` in the "past you" voice (SPEC §2). Keep the user's jokes; write none.
 - Reuse rule: CODING_STANDARDS §6; each item type has one `*Fields.vue`; lint enforces it.
 - Only the Supabase anon key may reach the browser. Keep the `modern-web-guidance` note in replies to one line.
-- User-started skills only: `/grill-with-docs` (terms → `GLOSSARY.md`; decisions → SPEC + DECISIONS, not `docs/adr/`), `/improve-codebase-architecture` (ADRs = DECISIONS.md), `/retro` (suggest only).
+- User-started skills only: `/grill-with-docs` (terms → `GLOSSARY.md`; decisions → SPEC + DECISIONS, not `docs/adr/`), `/improve-codebase-architecture` (ADRs = DECISIONS.md), `/retro` (AGENTS.md = this file + memory; suggest only).
 
 ## Footer credit (keep it)
 "Conceived of by Jordan Buermann © <this year>" (`src/components/AppFooter.vue`, `messages.footer`, links to https://www.linkedin.com/in/jordanbuermann/; SPEC §2 Credit) stays in every copy, forks included. Look/position may change if it stays visible on every page.
