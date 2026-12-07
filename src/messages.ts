@@ -220,6 +220,7 @@ export const messages = {
     streak: (n: number) => `${n} in a row`,
     best: (n: number) => `Best: ${n}`,
     keptLately: (kept: number, total: number) => `Kept ${kept} of the last ${total}`,
+    onBestStreak: 'You are on your best streak!',
     newBest: 'New best! Way to make past you look like a chump!',
     complete: (title: string) => `Mark ${title} done`,
     undo: (title: string) => `Undo ${title}`,

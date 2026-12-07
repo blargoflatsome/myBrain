@@ -22,7 +22,8 @@
           }}</span>
           <span data-testid="habit-streak" :class="{ 'celebrate-bounce': justDone }"><AppIcon name="flame" class="mr-1" />{{ m.streak(streak.current) }}</span>
           <span data-testid="habit-best">{{ m.best(streak.best) }}</span>
-          <span v-if="kept.total" data-testid="habit-kept">{{ m.keptLately(kept.kept, kept.total) }}</span>
+          <span v-if="onBestStreak(streak)" data-testid="habit-kept">{{ m.onBestStreak }}</span>
+          <span v-else-if="kept.total" data-testid="habit-kept">{{ m.keptLately(kept.kept, kept.total) }}</span>
           <span v-if="habit.is_priority" class="text-carried"><AppIcon name="alert" class="mr-1" />{{ m.priorityBadge }}</span>
         </span>
       </button>
@@ -38,7 +39,8 @@
         <span>{{ habit.weekdays.map((d) => m.weekdayNames[d]).join(' ') }}</span>
         <span><AppIcon name="flame" class="mr-1" />{{ m.streak(streak.current) }}</span>
         <span>{{ m.best(streak.best) }}</span>
-        <span v-if="kept.total">{{ m.keptLately(kept.kept, kept.total) }}</span>
+        <span v-if="onBestStreak(streak)">{{ m.onBestStreak }}</span>
+        <span v-else-if="kept.total">{{ m.keptLately(kept.kept, kept.total) }}</span>
       </span>
     </button>
     <RowDelete :label="m.deleteLabel(habit.title)" @click="emit('delete')" />
@@ -52,7 +54,7 @@ import AppIcon from '@/components/AppIcon.vue'
 import CheckCircle from '@/components/CheckCircle.vue'
 import RowDelete from '@/components/RowDelete.vue'
 import { messages } from '@/messages'
-import type { DayStatus } from '@/habits/rules'
+import { onBestStreak, type DayStatus } from '@/habits/rules'
 import type { HabitRow } from '@/sync/types'
 
 defineProps<{
