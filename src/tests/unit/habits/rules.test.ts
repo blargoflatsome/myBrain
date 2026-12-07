@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { HabitLogRow, HabitPauseRow, HabitRow } from '@/sync/types'
-import { dayStatus, deadline, isScheduled, keptLately, pauseFrom, resumeAfter, logIdFor, missedDaysToRecord, newHabit, streaks, toggleAction, wrongMisses } from '@/habits/rules'
+import { dayStatus, deadline, isScheduled, keptLately, keptWindow, onBestStreak, pauseFrom, resumeAfter, logIdFor, missedDaysToRecord, newHabit, streaks, toggleAction, wrongMisses } from '@/habits/rules'
 
 import { addDays, weekdayOf, zonedTime } from '@/time/days'
 
@@ -167,6 +167,19 @@ describe('Spec §5 Habits: missed is not failure (Kept N of the last M)', () => 
   it('looks back 30 days only', () => {
     const logs = Array.from({ length: 40 }, (_, i) => done(addDays('2026-10-01', i))) // Oct 1 to Nov 9
     expect(keptLately(habit({ start_date: '2026-10-01' }), logs, at('2026-11-10T15:00:00Z'), NY)).toEqual({ kept: 29, total: 29 })
+  })
+
+  it('looks back as far as the best streak once it passes 30 days', () => {
+    expect(keptWindow(12)).toBe(30)
+    expect(keptWindow(50)).toBe(50)
+    const logs = Array.from({ length: 40 }, (_, i) => done(addDays('2026-10-01', i))) // Oct 1 to Nov 9
+    expect(keptLately(habit({ start_date: '2026-10-01' }), logs, at('2026-11-10T15:00:00Z'), NY, [], keptWindow(40))).toEqual({ kept: 39, total: 39 })
+  })
+
+  it('says you are on your best streak once the current streak reaches the best', () => {
+    expect(onBestStreak({ current: 32, best: 32 })).toBe(true)
+    expect(onBestStreak({ current: 35, best: 50 })).toBe(false)
+    expect(onBestStreak({ current: 0, best: 0 })).toBe(false)
   })
 
   it('days the habit is not scheduled are left out', () => {

@@ -197,7 +197,8 @@ export function habitRefresh(
 
 /**
  * "Kept 26 of the last 30" (SPEC §5 Habits): of the scheduled days in the last `days` days, how many were kept,
- * out of those already settled (today counts only once it's kept or missed).
+ * out of those already settled (today counts only once it's kept or missed). Pass the best streak as `days` once it
+ * passes 30, so the window grows with it (see keptWindow).
  */
 export function keptLately(
   habit: HabitRow,
@@ -216,6 +217,12 @@ export function keptLately(
   }
   return { kept, total }
 }
+
+/** How far back "Kept N of the last M" looks (SPEC §5 Habits): 30 days, or the best streak once it is longer. */
+export const keptWindow = (best: number) => Math.max(30, best)
+
+/** On a best streak (SPEC §5 Habits): the current streak has reached the best, so that line replaces "Kept N of M". */
+export const onBestStreak = (streak: { current: number; best: number }) => streak.current > 0 && streak.current >= streak.best
 
 /** Scheduled days whose deadline passed with nothing logged: these get a "missed" log (SPEC §5 Habits). */
 export function missedDaysToRecord(
