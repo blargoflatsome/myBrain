@@ -1,5 +1,5 @@
 <template>
-  <main class="mx-auto flex w-full max-w-md flex-col gap-6 px-5 pt-8 md:px-8 pb-28">
+  <AppPage width="narrow">
     <div>
       <h1 class="text-2xl font-bold">{{ m.heading }}</h1>
       <p class="text-muted">{{ m.body }}</p>
@@ -14,10 +14,11 @@
       <p v-if="error" class="text-sm text-danger" role="alert">{{ error }}</p>
       <AppButton kind="primary" type="submit" :disabled="saving">{{ m.save }}</AppButton>
     </form>
-  </main>
+  </AppPage>
 </template>
 
 <script setup lang="ts">
+import AppPage from '@/components/AppPage.vue'
 import TextInput from '@/components/TextInput.vue'
 import AppButton from '@/components/AppButton.vue'
 import { notSaved, useProfileStore } from '@/stores/profile'

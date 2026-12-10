@@ -1,5 +1,5 @@
 <template>
-  <section class="flex flex-col gap-4 rounded-xl border border-line p-4" data-testid="availability">
+  <SectionCard data-testid="availability">
     <div>
       <h3 class="font-semibold">{{ m.heading }}</h3>
       <p class="text-xs text-muted">{{ m.intro }}</p>
@@ -83,11 +83,12 @@
       </form>
       <AppButton v-else kind="small" class="self-start border-dashed" @click="addingException = true">{{ m.addException }}</AppButton>
     </div>
-  </section>
+  </SectionCard>
 </template>
 
 <script setup lang="ts">
 // SPEC §5 Availability schedule: weekly times I'm never free, and one-off days (unavailable, or available after all).
+import SectionCard from '@/components/SectionCard.vue'
 import TextInput from '@/components/TextInput.vue'
 import SelectField from '@/components/SelectField.vue'
 import CheckBox from '@/components/CheckBox.vue'

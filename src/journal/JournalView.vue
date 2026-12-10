@@ -1,5 +1,5 @@
 <template>
-  <main class="mx-auto flex w-full max-w-xl flex-col gap-6 px-5 pt-8 md:px-8 pb-28">
+  <AppPage>
     <div>
       <h1 class="text-2xl font-bold">{{ m.heading }}</h1>
       <p class="text-muted">{{ m.subtitle }}</p>
@@ -93,12 +93,13 @@
       </article>
       <PageControls v-model:page="page" :page-count="pageCount" :label="m.olderHeading" />
     </section>
-  </main>
+  </AppPage>
 </template>
 
 <script setup lang="ts">
 // SPEC §5 Journal: end-of-day check-in with the day's stats, formatted writing (full screen if wanted), and every
 // past entry, always editable. Tasks for tomorrow are added with Capture, like anywhere else.
+import AppPage from '@/components/AppPage.vue'
 import AppButton from '@/components/AppButton.vue'
 import { useRows, useDeviceQuery } from '@/sync/useRows'
 import { useNow } from '@/composables/useNow'

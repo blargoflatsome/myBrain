@@ -1,5 +1,5 @@
 <template>
-  <main class="mx-auto flex w-full max-w-xl flex-col gap-6 px-5 pt-8 md:px-8 pb-28">
+  <AppPage>
     <h1 class="text-2xl font-bold">{{ m.heading }}</h1>
     <p v-if="uses.length" class="text-sm text-muted">{{ m.intro }}</p>
     <p v-else class="text-muted">{{ m.empty }}</p>
@@ -19,12 +19,13 @@
       </template>
     </ul>
     <TagEditor :tag="editing" :tags="uses.map((u) => u.tag)" @rename="rename" @merge="merge" @delete="remove" @search="showItems" @close="editing = null" />
-  </main>
+  </AppPage>
 </template>
 
 <script setup lang="ts">
 // SPEC §5 Tags page: every tag A to Z with what it's on; tap one to open its window (rename, merge, delete, or see
 // everything on it in Search); the trash can deletes it. Each change happens straight away with Undo (SPEC §2 Calm by design).
+import AppPage from '@/components/AppPage.vue'
 import AppButton from '@/components/AppButton.vue'
 import { readTables } from '@/sync/db'
 import { useDeviceQuery } from '@/sync/useRows'

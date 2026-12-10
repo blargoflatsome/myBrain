@@ -1,5 +1,5 @@
 <template>
-  <section class="flex flex-col gap-4 rounded-xl border border-line p-4" data-testid="event-settings">
+  <SectionCard data-testid="event-settings">
     <h3 class="font-semibold">{{ m.heading }}</h3>
     <template v-if="loaded">
       <label :class="fieldLabel">
@@ -26,11 +26,12 @@
         <p v-if="!settingSave.failed && settingSave.notice" class="text-sm text-muted" role="status">{{ settingSave.notice }}</p>
       </div>
     </template>
-  </section>
+  </SectionCard>
 </template>
 
 <script setup lang="ts">
 // SPEC §5 Accounts and contact info, Cancelling: phone number, whether my free/busy is shared, and my two cancellation messages.
+import SectionCard from '@/components/SectionCard.vue'
 import TextInput from '@/components/TextInput.vue'
 import TextArea from '@/components/TextArea.vue'
 import CheckBox from '@/components/CheckBox.vue'

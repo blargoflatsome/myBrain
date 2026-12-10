@@ -1,5 +1,5 @@
 <template>
-  <section class="flex flex-col gap-4 rounded-xl border border-line p-4" aria-labelledby="connected-assistants" data-testid="connected-assistants">
+  <SectionCard aria-labelledby="connected-assistants" data-testid="connected-assistants">
     <div>
       <h3 id="connected-assistants" class="font-semibold">{{ m.heading }}</h3>
       <p class="text-sm text-muted">{{ m.hint }}</p>
@@ -36,12 +36,13 @@
       :keep-label="m.keep"
       @confirm="confirmDisconnect"
     />
-  </section>
+  </SectionCard>
 </template>
 
 <script setup lang="ts">
 // SPEC §10 Assistant connector: each assistant I've allowed, what it may do and when, and Disconnect. Disconnecting
 // can't be undone (it has to connect again), so it asks first (SPEC §2 Confirm before impact).
+import SectionCard from '@/components/SectionCard.vue'
 import AppButton from '@/components/AppButton.vue'
 import { ref } from 'vue'
 import ConfirmDialog from '@/components/ConfirmDialog.vue'

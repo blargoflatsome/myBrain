@@ -1,5 +1,5 @@
 <template>
-  <main class="mx-auto flex w-full max-w-md flex-col gap-6 px-5 pt-8 md:px-8 pb-28 text-center">
+  <AppPage width="narrow" class="text-center">
     <h1 class="text-2xl font-bold">{{ m.linkHeading }}</h1>
     <p v-if="state === 'loading'" class="text-muted" role="status">{{ m.linkLoading }}</p>
     <template v-else-if="state === 'ready' && who">
@@ -10,12 +10,13 @@
     <p v-else-if="state === 'done'" role="status" data-testid="link-done">{{ m.accepted(name) }}</p>
     <p v-else role="alert" data-testid="link-problem">{{ problem || m.linkGone }}</p>
     <RouterLink to="/connections" class="text-accent underline">{{ m.heading }}</RouterLink>
-  </main>
+  </AppPage>
 </template>
 
 <script setup lang="ts">
 // SPEC §10 Connections, part 2: someone opened my connect link; they see whose it is and tap Connect, which connects
 // us straight away (I shared it). An expired, used or cancelled link says it no longer works.
+import AppPage from '@/components/AppPage.vue'
 import AppButton from '@/components/AppButton.vue'
 import { onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'

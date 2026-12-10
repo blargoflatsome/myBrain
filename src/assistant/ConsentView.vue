@@ -1,5 +1,5 @@
 <template>
-  <main class="mx-auto flex w-full max-w-md flex-col gap-6 px-5 pt-8 pb-28 [overflow-wrap:anywhere] md:px-8" data-testid="assistant-consent">
+  <AppPage width="narrow" class="[overflow-wrap:anywhere]" data-testid="assistant-consent">
     <template v-if="request?.ask">
       <PageHeading :heading="m.heading(name)" :intro="m.intro" />
       <div class="flex flex-col gap-2">
@@ -32,13 +32,14 @@
     <PageHeading v-else-if="failure" :heading="m.failedHeading" />
     <p v-else class="text-muted" role="status">{{ m.loading }}</p>
     <p v-if="failure" class="text-sm text-danger" role="alert" data-testid="consent-failed">{{ failure }}</p>
-  </main>
+  </AppPage>
 </template>
 
 <script setup lang="ts">
 // SPEC §10 Assistant connector, the consent page: names the assistant, asks what it may do (See my things always,
 // Add and change on, Delete off), and which site it sends me back to (with a warning for an unknown one); then Allow or
 // Deny sends the browser back to the assistant.
+import AppPage from '@/components/AppPage.vue'
 import CheckBox from '@/components/CheckBox.vue'
 import AppButton from '@/components/AppButton.vue'
 import { computed, onMounted, reactive, ref } from 'vue'

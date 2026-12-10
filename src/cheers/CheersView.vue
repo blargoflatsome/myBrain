@@ -1,5 +1,5 @@
 <template>
-  <main class="mx-auto flex w-full max-w-xl flex-col gap-6 px-5 pt-8 pb-28 md:px-8">
+  <AppPage>
     <PageHeading :heading="m.heading" :intro="m.subtitle" intro-test-id="cheers-subtitle" />
     <p v-if="!brain.online" class="rounded-xl bg-bg p-3 text-sm" role="status" data-testid="cheers-offline">{{ m.offline }}</p>
 
@@ -72,12 +72,13 @@
         </li>
       </ul>
     </MoreOptions>
-  </main>
+  </AppPage>
 </template>
 
 <script setup lang="ts">
 // SPEC §5 Cheers: the anonymous 48-hour feed, I did it!, I'm stuck (with Breathe), reactions and Hide posts from this
 // person. Everything comes from the server; nothing here is kept on the device.
+import AppPage from '@/components/AppPage.vue'
 import TextArea from '@/components/TextArea.vue'
 import AppButton from '@/components/AppButton.vue'
 import { computed, nextTick, ref, useId, watch } from 'vue'

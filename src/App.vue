@@ -40,14 +40,7 @@
             <AppIcon :name="moreOpen ? 'chevronUp' : 'chevronDown'" />
           </span>
         </AppButton>
-        <ul v-show="moreOpen" id="nav-more" class="flex flex-col gap-1 pl-2">
-          <li v-for="item in MORE_NAV" :key="item.to">
-            <RouterLink :to="item.to" class="flex min-h-12 items-center gap-3 rounded-xl px-3 text-base text-muted hover:bg-surface" exact-active-class="!bg-surface !text-ink font-semibold">
-              <AppIcon :name="item.icon" size="size-5" /><span class="flex-1">{{ item.label }}</span>
-              <span v-if="item.to === '/orphans' && inboxCount" class="rounded-full bg-accent px-2 text-xs text-accent-ink" data-testid="inbox-count">{{ inboxCount }}</span>
-            </RouterLink>
-          </li>
-        </ul>
+        <MoreNavLinks v-show="moreOpen" id="nav-more" :inbox-count="inboxCount" />
       </nav>
     </div>
 
@@ -88,15 +81,16 @@
 </template>
 
 <script setup lang="ts">
+import MoreNavLinks from '@/components/MoreNavLinks.vue'
+import AppButton from '@/components/AppButton.vue'
 import { useRows } from '@/sync/useRows'
 import AppIcon from '@/components/AppIcon.vue'
-import AppButton from '@/components/AppButton.vue'
 import { computed, ref, watch } from 'vue'
 import AppHeader from '@/components/AppHeader.vue'
 import AppFooter from '@/components/AppFooter.vue'
 import AlertBanner from '@/notifications/components/AlertBanner.vue'
 import BottomTabs from '@/components/BottomTabs.vue'
-import { MAIN_NAV, MORE_NAV, inMore } from '@/ui/nav'
+import { MAIN_NAV, inMore } from '@/ui/nav'
 import { RouterLink, RouterView, useRoute, useRouter } from 'vue-router'
 import PriorityReminder from '@/reminders/components/PriorityReminder.vue'
 import FocusTimer from '@/focus/components/FocusTimer.vue'

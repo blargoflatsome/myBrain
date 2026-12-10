@@ -1,5 +1,5 @@
 <template>
-  <main class="mx-auto flex w-full max-w-xl flex-col gap-6 px-5 pt-8 md:px-8 pb-28">
+  <AppPage>
     <PageHeading :heading="m.heading" :intro="m.intro">
       <NewButton :label="m.newQuest" data-testid="new-quest" @click="startNew" />
     </PageHeading>
@@ -108,12 +108,13 @@
 
     <ConfirmCompleteParent ref="confirmComplete" @confirm="(t) => finishTask(t.id)" />
     <QuestEditor :quest="editing" :is-new="isNew" @save="saveEdit" @delete="remove" @close="editing = null" />
-  </main>
+  </AppPage>
 </template>
 
 <script setup lang="ts">
-import AppButton from '@/components/AppButton.vue'
+import AppPage from '@/components/AppPage.vue'
 import FilterChip from '@/components/FilterChip.vue'
+import AppButton from '@/components/AppButton.vue'
 import { useOpenLinked } from '@/router/links'
 // SPEC §5 Random Quest: pick a project from the bucket list when bored, filtered by time and energy.
 import { useRows } from '@/sync/useRows'

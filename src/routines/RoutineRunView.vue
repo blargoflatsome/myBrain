@@ -1,5 +1,5 @@
 <template>
-  <main class="mx-auto flex w-full max-w-xl flex-col gap-6 px-5 pt-8 md:px-8 pb-28">
+  <AppPage>
     <template v-if="routine">
       <div>
         <RouterLink to="/routines" class="text-sm text-muted underline">{{ m.run.back }}</RouterLink>
@@ -40,12 +40,13 @@
       <p v-else class="text-muted">{{ m.noSteps }}</p>
     </template>
     <p v-else-if="routine === undefined" class="text-muted">{{ m.run.missing }}</p>
-  </main>
+  </AppPage>
 </template>
 
 <script setup lang="ts">
 // SPEC §5 Routines: one step at a time (the steps themselves run in useRoutineRun, shared with the TV).
 // A routine's reminder notification opens this screen directly (/routines/<id>/run).
+import AppPage from '@/components/AppPage.vue'
 import AppButton from '@/components/AppButton.vue'
 import { useRows, useRow } from '@/sync/useRows'
 import AppIcon from '@/components/AppIcon.vue'

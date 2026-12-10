@@ -1,5 +1,5 @@
 <template>
-  <main class="mx-auto flex w-full max-w-xl flex-col gap-6 px-5 pt-8 md:px-8 pb-28">
+  <AppPage>
     <template v-if="!bucket">
       <PageHeading :heading="m.heading" :intro="m.intro" />
       <form class="flex gap-2" @submit.prevent="createBucket">
@@ -133,10 +133,11 @@
       <!-- SPEC §5 Bucket tags: my tags on someone else's bucket are mine alone, saved as I change them. -->
       <TagInput v-if="bucket" class="mt-4" :model-value="memberTags.names.value" @update:model-value="(names) => saveMemberTags(names)" />
     </ConfirmDialog>
-  </main>
+  </AppPage>
 </template>
 
 <script setup lang="ts">
+import AppPage from '@/components/AppPage.vue'
 import TextInput from '@/components/TextInput.vue'
 import AppButton from '@/components/AppButton.vue'
 import { useOpenLinked } from '@/router/links'

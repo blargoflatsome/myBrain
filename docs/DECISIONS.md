@@ -763,3 +763,9 @@ Fourth of the shared-components steps (each its own PR). Only `AppDialog` (`src/
 - **Prevention:** lint refuses a raw `dialog` in any `.vue` file (`vue/no-restricted-html-elements`) and importing `dialogBox`, `confirmBox` or `dialogLooks` outside `AppDialog`.
 - **Exceptions:** the TV page (`src/tv/screen/**`).
 - **Claude's calls:** the `open` prop defaults to `undefined`, not `false`, so a window opened by `showModal()` isn't closed by a prop nobody set.
+
+## 2026-12-10: Every page is one column (user)
+Fifth of the shared-components steps (each its own PR). The page column is `AppPage` (`src/components/AppPage.vue`, a `<main>` with a `width`: `narrow` max-w-md, `normal` max-w-xl, `wide` max-w-3xl, `full` max-w-5xl), used by every app `*View.vue`; extra classes and attributes (`text-center`, `data-testid`) land on the `<main>`. The outlined settings section is `SectionCard` (Account, `ConnectedAssistants`, `AvailabilityCard`, `EventSettings`, `MyPeople`, `PairedDevices`). The More list is `MoreNavLinks`, used by the side menu in `App.vue` and the phone's More panel in `BottomTabs` (`inSheet` for the panel's look; `go` closes the panel).
+- **Look changes:** none. No Help picture changed.
+- **Prevention:** none in lint: a raw `<main>` or `<section>` is still allowed (the exceptions below and plain sections need them); step 6's duplicate-code check catches copied class strings.
+- **Exceptions:** `GuestRsvpView`, `HelpView`, `LandingView`, the legal pages and the TV page (`src/tv/screen/**`) keep their own layout.
