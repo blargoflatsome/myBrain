@@ -1,5 +1,5 @@
 <template>
-  <section class="flex flex-col gap-4 rounded-xl border border-line p-4" aria-labelledby="my-people-settings" data-testid="my-people-settings">
+  <SectionCard aria-labelledby="my-people-settings" data-testid="my-people-settings">
     <h3 id="my-people-settings" class="font-semibold">{{ m.heading }}</h3>
     <p class="text-sm text-muted">{{ m.hint }}</p>
     <div>
@@ -39,11 +39,12 @@
       </form>
       <CloseX @click="editor?.close()" />
     </AppDialog>
-  </section>
+  </SectionCard>
 </template>
 
 <script setup lang="ts">
 // SPEC §5 Calendar, my people: on the Account page I can fix a saved person's name, email or phone, or remove them.
+import SectionCard from '@/components/SectionCard.vue'
 import TextInput from '@/components/TextInput.vue'
 import AppDialog from '@/components/AppDialog.vue'
 import AppButton from '@/components/AppButton.vue'

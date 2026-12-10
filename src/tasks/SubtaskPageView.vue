@@ -1,5 +1,5 @@
 <template>
-  <main class="mx-auto flex w-full max-w-xl flex-col gap-6 px-5 pt-8 md:px-8 pb-28">
+  <AppPage>
     <p v-if="step === null" class="text-muted" role="status">{{ m.stepGone }}</p>
     <template v-else-if="step && parent">
       <RouterLink :to="{ name: 'task', params: { id: parent.id } }" :class="backLink" data-testid="step-back">‹ {{ m.backToParent(parent.title) }}</RouterLink>
@@ -21,12 +21,13 @@
         <AppButton v-else-if="step.status === 'done'" kind="secondary" class="col-span-3" data-testid="step-reopen" @click="reopen">{{ m.markIncomplete }}</AppButton>
       </nav>
     </template>
-  </main>
+  </AppPage>
 </template>
 
 <script setup lang="ts">
 // SPEC §5 Tasks, Sub-tasks: one step's page: a link back to its Parent Task, Title, Notes, date and (for a High parent
 // with a date) a reminder, then Prev, Complete and Next at the bottom. No priority, repeat, checklist, tags or Cancel.
+import AppPage from '@/components/AppPage.vue'
 import AppButton from '@/components/AppButton.vue'
 import { computed, onScopeDispose, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'

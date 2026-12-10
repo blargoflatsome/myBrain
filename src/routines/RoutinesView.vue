@@ -1,5 +1,5 @@
 <template>
-  <main class="mx-auto flex w-full max-w-xl flex-col gap-6 px-5 pt-8 md:px-8 pb-28">
+  <AppPage>
     <PageHeading :heading="m.heading" :intro="m.intro">
       <NewButton :label="m.add" data-testid="new-routine" @click="startNew" />
     </PageHeading>
@@ -64,10 +64,11 @@
       :keep-label="m.confirmDelete.keep"
       @confirm="deleting && remove(deleting)"
     />
-  </main>
+  </AppPage>
 </template>
 
 <script setup lang="ts">
+import AppPage from '@/components/AppPage.vue'
 import AppButton from '@/components/AppButton.vue'
 import { useOpenLinked } from '@/router/links'
 // SPEC §5 Routines: the list of routines, today's progress, and completion stats.

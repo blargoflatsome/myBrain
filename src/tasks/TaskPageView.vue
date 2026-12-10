@@ -1,5 +1,5 @@
 <template>
-  <main class="mx-auto flex w-full max-w-xl flex-col gap-6 px-5 pt-8 md:px-8 pb-28">
+  <AppPage>
     <RouterLink :to="{ name: 'tasks' }" :class="backLink" data-testid="task-back">‹ {{ m.back }}</RouterLink>
     <p v-if="task === null" class="text-muted" role="status">{{ m.notFound }}</p>
     <template v-else-if="task">
@@ -65,12 +65,13 @@
     <ConfirmTaskDelete ref="confirmStep" @confirm="(id) => brain.deleteStep(id)" />
     <ConfirmCompleteParent ref="confirmComplete" @confirm="(t) => brain.toggleTask(t)" />
     <ConfirmBreakDown ref="confirmBreak" />
-  </main>
+  </AppPage>
 </template>
 
 <script setup lang="ts">
 // SPEC §5 Tasks, Sub-tasks: a Parent Task's page: its steps by title, in my order (drag, or Move up / Move down),
 // completed ones crossed out at the bottom, Add a step, and the task's own Edit, Complete and Delete.
+import AppPage from '@/components/AppPage.vue'
 import DragHandle from '@/components/DragHandle.vue'
 import TextInput from '@/components/TextInput.vue'
 import AppButton from '@/components/AppButton.vue'

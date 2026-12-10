@@ -36,14 +36,7 @@
   >
     <div class="flex flex-col gap-1 p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
       <h2 class="px-3 pb-1 text-sm font-semibold text-muted">{{ messages.nav.more }}</h2>
-      <ul class="flex flex-col gap-1">
-        <li v-for="item in MORE_NAV" :key="item.to">
-          <RouterLink :to="item.to" class="flex min-h-12 items-center gap-3 rounded-xl px-3 text-base hover:bg-bg" exact-active-class="bg-bg font-semibold" @click="sheet?.close()">
-            <AppIcon :name="item.icon" size="size-5" /><span class="flex-1">{{ item.label }}</span>
-            <span v-if="item.to === '/orphans' && inboxCount" class="rounded-full bg-accent px-2 text-xs text-accent-ink" data-testid="inbox-count">{{ inboxCount }}</span>
-          </RouterLink>
-        </li>
-      </ul>
+      <MoreNavLinks :inbox-count="inboxCount" in-sheet @go="sheet?.close()" />
       <AppButton kind="secondary" class="mt-2" @click="sheet?.close()">{{ messages.nav.closeMore }}</AppButton>
     </div>
     <CloseX @click="sheet?.close()" />
@@ -53,13 +46,14 @@
 <script setup lang="ts">
 // SPEC §2 Navigation: on phones, a tab bar along the bottom (Tasks, Habits, Calendar, The Vault, More); More opens a
 // panel from the bottom with everything else. The Dashboard is "My Brain" in the header.
+import MoreNavLinks from '@/components/MoreNavLinks.vue'
 import AppDialog from '@/components/AppDialog.vue'
 import AppButton from '@/components/AppButton.vue'
 import CloseX from '@/components/CloseX.vue'
 import { computed, ref, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import { messages } from '@/messages'
-import { MAIN_NAV, MORE_NAV, inMore } from '@/ui/nav'
+import { MAIN_NAV, inMore } from '@/ui/nav'
 import AppIcon from '@/components/AppIcon.vue'
 
 defineProps<{ inboxCount: number }>()

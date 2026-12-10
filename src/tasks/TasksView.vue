@@ -1,5 +1,5 @@
 <template>
-  <main class="mx-auto flex w-full max-w-xl flex-col gap-6 px-5 pt-8 md:px-8 pb-28">
+  <AppPage>
     <PageHeading :heading="m.heading" intro-test-id="tasks-intro">
       <NewButton :label="m.newTask" data-testid="new-task" @click="startNew" />
     </PageHeading>
@@ -67,10 +67,11 @@
     <ConfirmTaskDelete ref="confirmDelete" @confirm="remove" />
     <ConfirmCompleteParent ref="confirmComplete" @confirm="(t) => brain.toggleTask(t)" />
     <ConfirmBreakDown ref="confirmBreak" />
-  </main>
+  </AppPage>
 </template>
 
 <script setup lang="ts">
+import AppPage from '@/components/AppPage.vue'
 import AppButton from '@/components/AppButton.vue'
 import { useOpenLinked } from '@/router/links'
 // SPEC §5 Tasks: daily list (with carry-over), scheduling for other days, and the Undated list.

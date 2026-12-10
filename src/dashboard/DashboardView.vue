@@ -1,5 +1,5 @@
 <template>
-  <main class="mx-auto flex w-full max-w-3xl flex-col gap-6 px-5 pt-8 md:px-8 pb-28">
+  <AppPage width="wide">
     <div class="flex items-start justify-between gap-3">
       <div class="min-w-0">
         <h1 class="text-2xl font-bold">{{ m.heading }}</h1>
@@ -124,10 +124,11 @@
       {{ m.hiddenCount(dashboard.hiddenCount) }} ·
       <AppButton kind="link" @click="startArranging">{{ m.arrange }}</AppButton>
     </p>
-  </main>
+  </AppPage>
 </template>
 
 <script setup lang="ts">
+import AppPage from '@/components/AppPage.vue'
 import AppButton from '@/components/AppButton.vue'
 import { linkTo } from '@/router/links'
 // SPEC §5 Dashboard: its parts (widgets) in my order: days since your worst day, Post Its, Up next, yesterday,

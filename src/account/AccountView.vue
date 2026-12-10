@@ -1,5 +1,5 @@
 <template>
-  <main class="mx-auto flex w-full max-w-3xl flex-col gap-6 px-5 pt-8 md:px-8 pb-28">
+  <AppPage width="wide">
     <div class="flex items-center gap-4">
       <UserAvatar :url="avatarUrl" size="lg" />
       <h1 class="text-2xl font-bold">{{ displayName || m.heading }}</h1>
@@ -103,13 +103,13 @@
 
     <AccountGroup id="people" :title="g.peopleTitle" :summary="g.people">
       <!-- SPEC §5 Account page, People group: Connections in full, then Offsite connections. -->
-      <section class="flex flex-col gap-4 rounded-xl border border-line p-4" aria-labelledby="account-connections" data-testid="account-connections">
+      <SectionCard aria-labelledby="account-connections" data-testid="account-connections">
         <div>
           <h3 id="account-connections" class="font-semibold">{{ messages.connections.heading }}</h3>
           <p class="text-sm text-muted">{{ g.connectionsHint }}</p>
         </div>
         <ConnectionsPanel nested />
-      </section>
+      </SectionCard>
       <MyPeople />
     </AccountGroup>
 
@@ -221,11 +221,13 @@
       <AppButton kind="small" class="self-start" data-testid="export-skip" @click="exportAfterUnlock">{{ messages.journalLock.exportSkip }}</AppButton>
       <CloseX :label="messages.journalLock.close" @click="exportUnlock?.close()" />
     </AppDialog>
-  </main>
+  </AppPage>
 </template>
 
 <script setup lang="ts">
 // SPEC §5 Account page: display name and avatar, then settings. Streaks are on the Habits page.
+import SectionCard from '@/components/SectionCard.vue'
+import AppPage from '@/components/AppPage.vue'
 import TextInput from '@/components/TextInput.vue'
 import SelectField from '@/components/SelectField.vue'
 import CheckBox from '@/components/CheckBox.vue'
