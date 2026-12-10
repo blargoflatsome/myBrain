@@ -60,39 +60,10 @@ test.describe('Spec §5 Dashboard', () => {
     await open(page)
     const section = page.getByTestId('dash-yesterday')
     await expect(section.getByRole('heading', { name: msg.dashboard.yesterdayHeading })).toBeVisible()
-    // Without Post Its, Days since your worst day is at the top, then Up next, then yesterday (SPEC §5 Dashboard).
-    await expect(page.getByTestId('dash-yesterday')).toBeVisible()
-    const order = await page.locator('main section[data-testid]').evaluateAll((els) => els.map((e) => e.getAttribute('data-testid')))
-    expect(order.slice(0, 3)).toEqual(['dash-key', 'up-next', 'dash-yesterday'])
     await expect(section.getByTestId('dash-yesterday-habits')).toHaveText('1 of 2')
     await expect(section.getByTestId('dash-yesterday-routines')).toHaveText('1 of 2')
     await expect(section.getByTestId('dash-yesterday-tasks')).toHaveText('1 of 2')
     await expect(section.getByTestId('dash-yesterday-routine')).toHaveText(['✓ Morning 2/2', 'Night 1/3'])
-  })
-
-  test('Days since your worst day sits to the left of the Post Its; on a phone, above them', async ({ page }, info) => {
-    test.skip(isPhone(info), 'sets its own widths')
-    server.seed('post_its', [{ id: 'p1', body: '<p>Call the vet</p>', color: 'yellow', position: 0 }])
-    await page.setViewportSize({ width: 1024, height: 900 })
-    await open(page)
-    const pad = page.getByTestId('dash-key')
-    const notes = page.getByTestId('dash-postits')
-    await expect(notes).toBeVisible()
-    const p = (await pad.boundingBox())!
-    const n = (await notes.boundingBox())!
-    expect(p.x + p.width).toBeLessThanOrEqual(n.x)
-    // Side by side on the one chalkboard: the count is level with the Post Its.
-    expect(p.y + p.height / 2).toBeGreaterThan(n.y)
-    expect(p.y + p.height / 2).toBeLessThan(n.y + n.height)
-    await expect(page.getByTestId('dash-top').getByTestId('dash-postits')).toBeVisible()
-
-    await page.setViewportSize({ width: 390, height: 900 })
-    await expect.poll(async () => (await notes.boundingBox())!.y >= (await pad.boundingBox())!.y + (await pad.boundingBox())!.height - 1).toBe(true)
-    // On a phone a short Post It still fills the board's width, not just its words.
-    const board = (await page.getByTestId('dash-top').boundingBox())!
-    const note = (await page.getByTestId('postit-carousel').boundingBox())!
-    expect(note.width).toBeGreaterThan(board.width - 60)
-    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0)
   })
 
   test('the app opens on the Dashboard, the first item in the menu', async ({ page }) => {

@@ -146,7 +146,7 @@ test.describe('Spec §2 Calm by design', () => {
 
 })
 
-test.describe('UI consistency (feedback, 2026-11-10)', () => {
+test.describe('Spec §2 Calm by design: the same look everywhere', () => {
   test('a chosen option is a soft tint with a check mark, not a solid fill (routine form)', async ({ page }) => {
     await open(page, '/routines')
     await page.getByRole('button', { name: /New routine/ }).click()

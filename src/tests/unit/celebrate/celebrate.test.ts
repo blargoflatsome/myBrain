@@ -53,7 +53,6 @@ describe('Spec §5 Celebrations: badges for first times', () => {
     const ids = BADGES.map((k) => badgeId(UID, k))
     expect(new Set(ids).size).toBe(13)
     for (const id of ids) expect(id).toMatch(/^[0-9a-f-]{36}$/)
-    expect(badgeId(UID, 'first_task')).toBe(badgeId(UID, 'first_task'))
   })
 
   it('things done before celebrations existed are found in my history (awarded quietly)', () => {

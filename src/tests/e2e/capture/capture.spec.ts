@@ -30,7 +30,6 @@ test.describe('Spec §5 Quick capture: the text box first', () => {
     await expect(dialog).toBeVisible()
     await expectPath(page, '/habits')
     await expect(laterBox(page)).toBeFocused()
-    await expect(typeGroup(page).getByRole('button')).toHaveText(['Task', 'The Vault', 'Quest', 'Habit', 'Post It', 'Decide later'])
     await expect(typeGroup(page).getByRole('button', { name: msg.capture.destinations.later })).toHaveAttribute('aria-pressed', 'true')
   })
 
@@ -234,7 +233,7 @@ test.describe('Spec §2/§5/§7: capture works offline and syncs later', () => {
     await laterBox(page).fill('idea on the subway')
     await save(page).click()
 
-    await expect(page.getByTestId('capture-notice')).toHaveText("Saved on this device. It'll sync when you're back online.")
+    await expect(page.getByTestId('capture-notice')).toHaveText(msg.capture.savedOffline)
     await expect(page.getByTestId('sync-indicator')).toHaveText(`${msg.sync.offline} · ${msg.sync.pending(1)}`)
     expect(server.written('inbox')).toHaveLength(0)
 

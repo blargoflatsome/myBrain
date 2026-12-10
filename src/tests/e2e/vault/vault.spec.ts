@@ -95,7 +95,7 @@ test.describe('Spec §5 The Vault', () => {
   test('an address opens in maps', async ({ page }) => {
     server.seed('vault_items', [{ id: 'v1', bucket_id: 'bucket-2', title: 'Beach', link: '12 Ocean Ave, Santa Monica' }])
     await open(page, '/vault?bucket=bucket-2')
-    await expect(page.getByRole('link', { name: 'Open in maps: 12 Ocean Ave, Santa Monica' })).toHaveAttribute(
+    await expect(page.getByRole('link', { name: `${msg.vault.openMap}: 12 Ocean Ave, Santa Monica` })).toHaveAttribute(
       'href',
       'https://www.google.com/maps/search/?api=1&query=12%20Ocean%20Ave%2C%20Santa%20Monica',
     )

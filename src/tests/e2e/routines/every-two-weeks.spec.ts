@@ -42,7 +42,7 @@ test.describe('Spec §5 Every week or every 2 weeks', () => {
     await dialog.getByLabel(msg.capture.titleLabel, { exact: true }).fill('Deep clean')
     await dialog.getByRole('checkbox', { name: /Run anytime/ }).uncheck()
     await dialog.getByLabel(msg.howOften.startDate).fill('2026-12-01')
-    await howOften(dialog).getByRole('radio', { name: 'Every month on the 1st' }).click()
+    await howOften(dialog).getByRole('radio', { name: msg.howOften.monthlyOn(1) }).click()
     await expect(dialog.getByRole('group', { name: msg.howOften.weekdays })).toHaveCount(0)
     await dialog.getByRole('button', { name: msg.capture.save }).click()
     await expect.poll(() => lastWrite('routines')).toMatchObject({ title: 'Deep clean', start_date: '2026-12-01', monthly: true })
