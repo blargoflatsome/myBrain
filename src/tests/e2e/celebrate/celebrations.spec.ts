@@ -190,6 +190,7 @@ test.describe('Spec §5 Celebrations: the setting', () => {
     await page.getByRole('button', { name: msg.tasks.crossOff('water plants') }).click()
     await expect(message(page)).toHaveText(msg.celebrations.badgeEarned(msg.celebrations.badges.first_task))
     await expect(page.getByTestId('confetti')).toHaveCount(0)
+    await expect(page.locator('html')).toHaveAttribute('data-celebrate', 'gentle')
   })
 
   test('confetti is hidden from screen readers and never catches a tap; the message is a polite live region', async ({ page }) => {
