@@ -15,14 +15,7 @@
       </div>
       <p v-if="cancelled" class="rounded-xl bg-bg p-3 text-sm" role="status">{{ m.cancelledNote }}</p>
       <template v-else-if="!dropped">
-        <div class="flex flex-col gap-2">
-          <span class="text-sm font-medium">{{ answer === 'pending' ? m.pendingLabel : m.answer }}</span>
-          <div class="flex gap-2" role="group" :aria-label="m.answer">
-            <button type="button" :class="choice(answer === 'yes')" :aria-pressed="answer === 'yes'" @click="respond('yes')">{{ m.yes }}</button>
-            <button type="button" :class="choice(answer === 'maybe')" :aria-pressed="answer === 'maybe'" @click="respond('maybe')">{{ m.maybe }}</button>
-            <button type="button" :class="choice(answer === 'no')" :aria-pressed="answer === 'no'" @click="respond('no')">{{ m.no }}</button>
-          </div>
-        </div>
+        <ChoiceChips :label="answer === 'pending' ? m.pendingLabel : m.answer" :options="answers" :model-value="answer === 'pending' || answer === 'dropped' ? null : answer" wide @update:model-value="respond($event as 'yes' | 'maybe' | 'no')" />
         <section v-if="attendees.length" class="flex flex-col gap-2" aria-labelledby="whos-going" data-testid="whos-going">
           <h3 id="whos-going" class="text-sm font-medium">{{ c.whosGoing }}</h3>
           <ul class="flex flex-col gap-1">
@@ -39,11 +32,7 @@
           <input v-model="showMe" type="checkbox" :class="checkbox" @change="saveShowMe">
         </label>
         <form class="flex flex-col gap-2" @submit.prevent="send">
-          <span class="text-sm font-medium">{{ m.message }}</span>
-          <div class="flex gap-2 text-sm" role="radiogroup" :aria-label="m.message">
-            <label class="flex items-center gap-1"><input v-model="audience" type="radio" value="host" class="accent-[var(--accent)]">{{ m.messageHost }}</label>
-            <label class="flex items-center gap-1"><input v-model="audience" type="radio" value="everyone" class="accent-[var(--accent)]">{{ m.messageEveryone }}</label>
-          </div>
+          <ChoiceChips v-model="audience" :label="m.message" :options="audiences" />
           <textarea v-model="text" rows="2" maxlength="2000" class="rounded-xl border border-line bg-bg px-3 py-2 text-base" :placeholder="m.messagePlaceholder" :aria-label="m.messagePlaceholder" />
           <AppButton kind="small" type="submit" class="self-start">{{ m.send }}</AppButton>
           <p v-if="notice" class="text-sm" role="status">{{ notice }}</p>
@@ -63,6 +52,7 @@
 <script setup lang="ts">
 // SPEC §5 Shared events: an event I was invited to. Read-only; I answer Yes / Maybe / No, message the host or
 // everyone going, or drop out (cancel and notify).
+import ChoiceChips from '@/components/ChoiceChips.vue'
 import AppButton from '@/components/AppButton.vue'
 import CloseX from '@/components/CloseX.vue'
 import RichNotes from '@/components/RichNotes.vue'
@@ -74,11 +64,20 @@ import { sayWhy } from '@/server/server'
 import { eventAttendees, setEventVisibility, type Attendee } from '@/connections/connections'
 import { messages } from '@/messages'
 import type { EventInviteRow, EventRow } from '@/sync/types'
-import { checkbox, choice } from '@/ui/styles'
+import { checkbox } from '@/ui/styles'
 
 const props = defineProps<{ event: EventRow | null; invite: EventInviteRow | null }>()
 const emit = defineEmits<{ close: []; dropOut: [EventRow] }>()
 const m = messages.invites
+const answers = [
+  { value: 'yes', label: m.yes },
+  { value: 'maybe', label: m.maybe },
+  { value: 'no', label: m.no },
+] as const
+const audiences = [
+  { value: 'host', label: m.messageHost },
+  { value: 'everyone', label: m.messageEveryone },
+] as const
 const c = messages.connections
 const brain = useBrainStore()
 

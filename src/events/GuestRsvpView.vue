@@ -25,12 +25,8 @@
           </span>
         </div>
         <div class="flex flex-col gap-3 rounded-2xl border border-line p-4">
-          <p class="font-medium">{{ data.guest_name ? m.hi(data.guest_name) : '' }} {{ m.going }}</p>
-          <div class="flex gap-2" role="group" :aria-label="m.going">
-            <button type="button" :class="btn(data.response === 'yes')" :aria-pressed="data.response === 'yes'" @click="answer('yes')">{{ m.yes }}</button>
-            <button type="button" :class="btn(data.response === 'maybe')" :aria-pressed="data.response === 'maybe'" @click="answer('maybe')">{{ m.maybe }}</button>
-            <button type="button" :class="btn(data.response === 'no')" :aria-pressed="data.response === 'no'" @click="answer('no')">{{ m.no }}</button>
-          </div>
+          <p v-if="data.guest_name" class="font-medium">{{ m.hi(data.guest_name) }}</p>
+          <ChoiceChips :label="m.going" :options="answers" :model-value="data.response === 'pending' || data.response === 'dropped' ? null : data.response" wide @update:model-value="answer($event as 'yes' | 'maybe' | 'no')" />
           <p v-if="thanks" class="text-sm" role="status">{{ thanks }}</p>
           <p v-else-if="data.response !== 'pending'" class="text-sm text-muted">{{ m.yourAnswer(m.answers[data.response]) }}</p>
         </div>
@@ -71,6 +67,7 @@
 <script setup lang="ts">
 // SPEC §5 Shared events: the public page a guest opens from their private link. No account needed: see the event,
 // answer Yes / Maybe / No, message the host, add it to a calendar, or stop the emails.
+import ChoiceChips from '@/components/ChoiceChips.vue'
 import AppButton from '@/components/AppButton.vue'
 import AppIcon from '@/components/AppIcon.vue'
 import { computed, onMounted, ref } from 'vue'
@@ -88,6 +85,11 @@ import { fieldLabel } from '@/ui/styles'
 
 const route = useRoute()
 const m = messages.guest
+const answers = [
+  { value: 'yes', label: m.yes },
+  { value: 'maybe', label: m.maybe },
+  { value: 'no', label: m.no },
+] as const
 const invite = computed(() => String(route.params.invite))
 const token = computed(() => String(route.params.token))
 
@@ -181,5 +183,4 @@ function addToCalendar() {
   if (!d) return
   downloadIcs({ uid: invite.value, title: d.title, notes: d.notes, start_date: d.start_date, start_time: d.start_time, end_date: d.end_date, end_time: d.end_time, repeat: d.repeat, timezone: d.timezone, organizer: d.host_name })
 }
-const btn = (on: boolean) => ['min-h-12 flex-1 rounded-xl border px-4 text-lg font-semibold', on ? 'choice-on border-accent bg-accent/10 text-ink' : 'border-line bg-surface']
 </script>
