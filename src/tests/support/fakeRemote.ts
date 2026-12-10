@@ -40,6 +40,7 @@ export class FakeRemote implements Remote {
     journal_keys: new Map(),
     journal_passkeys: new Map(),
     lifetime_tally: new Map(),
+    daily_quests: new Map(),
   }
 
   private now() {

@@ -29,6 +29,18 @@
       "tally": { "tasks_created": 2, "tasks_completed": 1 }
     },
     {
+      "name": "a sub-task counts as a task of its own: done ones as finished, a step left when its parent goes stays",
+      "rows": {
+        "tasks": [
+          { "id": "c2100000-0000-4000-8000-000000000001", "user_id": "11111111-1111-1111-1111-111111111111", "title": "Parent", "status": "done", "completed_at": "2025-06-01T12:00:00Z", "created_at": "2025-05-01T12:00:00Z", "updated_at": "2025-06-01T12:00:00Z" },
+          { "id": "c2100000-0000-4000-8000-000000000002", "user_id": "11111111-1111-1111-1111-111111111111", "title": "Step done with it", "status": "done", "parent_id": "c2100000-0000-4000-8000-000000000001", "completed_with_parent": true, "completed_at": "2025-06-01T12:00:00Z", "created_at": "2025-05-01T12:00:00Z", "updated_at": "2025-06-01T12:00:00Z" },
+          { "id": "c2100000-0000-4000-8000-000000000003", "user_id": "11111111-1111-1111-1111-111111111111", "title": "Step done lately", "status": "done", "parent_id": "c2100000-0000-4000-8000-000000000001", "completed_at": "2026-06-01T12:00:00Z", "created_at": "2025-05-01T12:00:00Z", "updated_at": "2026-06-01T12:00:00Z" }
+        ]
+      },
+      "removed": ["c2100000-0000-4000-8000-000000000001", "c2100000-0000-4000-8000-000000000002"],
+      "tally": { "tasks_created": 2, "tasks_completed": 2 }
+    },
+    {
       "name": "a deleted Vault item counts; a deleted bucket counts with its items",
       "rows": {
         "vault_buckets": [

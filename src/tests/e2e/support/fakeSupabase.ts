@@ -65,6 +65,7 @@ export class FakeSupabase {
     journal_keys: new Map(),
     journal_passkeys: new Map(),
     lifetime_tally: new Map(),
+    daily_quests: new Map(),
     profiles: new Map(),
   }
   readonly writes: { table: string; row: Row }[] = []
