@@ -3,7 +3,7 @@
 </template>
 
 <script setup lang="ts" generic="T">
-// SPEC §2 Every control is one control, §5 Forms Choices: the one dropdown, for lists longer than ChoiceChips takes.
+// SPEC §2 Every field is one field, §5 Forms Choices: the one dropdown, for lists longer than ChoiceChips takes.
 // Its options come in the slot; `v-model.number` gives numbers back.
 import { ref } from 'vue'
 import { fieldLooks, type FieldSurface } from '@/ui/styles'

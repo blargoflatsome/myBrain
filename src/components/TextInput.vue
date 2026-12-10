@@ -3,7 +3,7 @@
 </template>
 
 <script setup lang="ts" generic="T extends string | number | null | undefined">
-// SPEC §2 Every control is one control: the one text box, so every box looks and sizes the same. The input is the
+// SPEC §2 Every field is one field: the one text box, so every box looks and sizes the same. The input is the
 // root, so a label's `for`, `v-field-error` and any attribute land on it.
 import { ref } from 'vue'
 import { fieldLooks, type FieldSurface } from '@/ui/styles'

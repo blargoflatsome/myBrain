@@ -3,7 +3,7 @@
 </template>
 
 <script setup lang="ts" generic="T">
-// SPEC §2 Every control is one control: the one checkbox, ticked in the accent colour (orange where ticking it affects
+// SPEC §2 Every field is one field: the one checkbox, ticked in the accent colour (orange where ticking it affects
 // other people). v-model is a boolean, or a list that `value` is added to and taken from.
 import { ref } from 'vue'
 import { checkbox, checkboxWarning } from '@/ui/styles'

@@ -3,7 +3,7 @@
 </template>
 
 <script setup lang="ts">
-// SPEC §2 Every control is one control: the one longer text box (messages, cheers, a Later thought). The textarea is
+// SPEC §2 Every field is one field: the one longer text box (messages, cheers, a Later thought). The textarea is
 // the root, so a label's `for`, `v-field-error` and any attribute land on it.
 import { ref } from 'vue'
 import { fieldLooks, type FieldSurface } from '@/ui/styles'
