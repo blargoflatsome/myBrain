@@ -18,7 +18,7 @@ let server: FakeServer
 let fake: FakeSession
 let restore: (() => void)[] = []
 let uid: string
-const REMEMBERED = 'my-brain:appearance'
+const REMEMBERED = 'my-brain:remembered-setting'
 
 beforeEach(() => {
   setActivePinia(createPinia())
@@ -153,7 +153,7 @@ describe('SPEC §5 Tasks: my profile’s time zone is kept in step with the devi
   })
 })
 
-describe('SPEC §3 Appearance, §5 Celebrations: settings on this device', () => {
+describe('SPEC §5 Celebrations: settings on this device', () => {
   it('my Celebrations setting comes with my profile when I sign in', async () => {
     fake.profile = { ...fake.profile, celebrations: 'off' }
     await signedIn()

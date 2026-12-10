@@ -9,7 +9,7 @@ import { pairedTv, tvRoutine, tvSnapshot } from '../support/tv'
 // Wording comes from the messages file, so changing a message never breaks a test.
 import { messages as msg } from '../../../messages'
 
-// SPEC §2: every screen meets WCAG 2.2 Level AA. axe checks every page and the main windows, in light and dark.
+// SPEC §2: every screen meets WCAG 2.2 Level AA. axe checks every page and the main windows (dark only, SPEC §3).
 // What axe can't check (keyboard order, meaning, zoom and reflow) is reviewed by hand and covered by other tests.
 test.use({ timezoneId: 'America/New_York', locale: 'en-US' })
 const NOW = new Date('2026-11-11T01:00:00Z') // Tue Nov 10 2026, 8:00 pm in New York
@@ -156,7 +156,7 @@ const PAGES: [string, string, (page: Page) => Promise<void>][] = [
   ['Page not found', '/no-such-page', (p) => expect(p.getByRole('heading', { name: msg.notFound.heading, level: 1 })).toBeVisible()],
 ]
 
-for (const scheme of ['light', 'dark'] as const) {
+for (const scheme of ['dark'] as const) {
   test.describe(`Spec §2 WCAG 2.2 AA (${scheme})`, () => {
     test.beforeEach(async ({ page }) => {
       server = new FakeSupabase()

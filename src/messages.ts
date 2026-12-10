@@ -1306,11 +1306,6 @@ export const messages = {
       hint: 'Reduce motion on this device always makes it Gentle.',
     },
   },
-  /** SPEC §3 Visual style: Appearance. */
-  appearance: {
-    label: 'Appearance',
-    options: { system: 'System: follow this device', light: 'Light', dark: 'Dark' },
-  },
   /** SPEC §5 Habits: Pause all streaks. */
   pauseStreaks: {
     label: 'Pause all streaks',
@@ -1822,7 +1817,7 @@ export const messages = {
       { image: 'home-dashboard', title: 'Dashboard, Post Its and Trophies', body: "Your home page, arranged your way: quick notes, one suggestion for what's next, what matters most, a quest for each day, and trophies for keeping at it.", alt: 'The Dashboard with a Post It on a chalkboard.' },
     ],
     extrasHeading: 'Also',
-    extras: ['Works offline, and keeps your phone and computer in step', 'Reminders on Android and iPhone', 'Calm design, in light and dark', 'Lock your journal so only you can read it', 'Cheers: anonymous encouragement from everyone using My Brain', 'Breathe: 5 calm minutes with a breathing ring', 'Focus timer with a quiet room: glowing dots for others focusing too', 'Download your data any time', 'Use it from Claude: ask what’s left today, or hand it a brain dump to sort'],
+    extras: ['Works offline, and keeps your phone and computer in step', 'Reminders on Android and iPhone', 'Calm design, in dark colours', 'Lock your journal so only you can read it', 'Cheers: anonymous encouragement from everyone using My Brain', 'Breathe: 5 calm minutes with a breathing ring', 'Focus timer with a quiet room: glowing dots for others focusing too', 'Download your data any time', 'Use it from Claude: ask what’s left today, or hand it a brain dump to sort'],
     endHeading: 'Ready when you are.',
     endBody: 'Past you will be glad you did.',
   },

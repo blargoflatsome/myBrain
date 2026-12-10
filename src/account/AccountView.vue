@@ -51,18 +51,6 @@
         <p v-else class="text-muted">{{ m.offline }}</p>
       </section>
 
-      <!-- SPEC §3 Appearance: System, Light or Dark, saved as soon as I change it. -->
-      <section class="rounded-xl border border-line px-4 py-3" :aria-label="as.label" data-testid="appearance-settings">
-        <div class="flex flex-col gap-3">
-          <label :class="fieldLabel">
-            <span class="pb-2">{{ as.label }}</span>
-            <select v-model="appearanceChoice" :class="field" data-testid="appearance-setting" @change="saveAppearance">
-              <option v-for="a in APPEARANCES" :key="a" :value="a">{{ as.options[a] }}</option>
-            </select>
-          </label>
-          <p class="min-h-5 text-sm text-muted" role="status">{{ appearanceSave.notice }}</p>
-        </div>
-      </section>
 
       <!-- SPEC §5 Tags page: reached from here. -->
       <section class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line px-4 py-3" aria-labelledby="account-tags" data-testid="account-tags">
@@ -265,7 +253,6 @@ import ConnectedAssistants from '@/assistant/components/ConnectedAssistants.vue'
 import AvailabilityCard from '@/events/components/AvailabilityCard.vue'
 import { downloadMyData } from '@/account/export'
 import { checkbox, confirmBox, field, fieldLabel, primaryButtonSmall, smallButton } from '@/ui/styles'
-import { appearance, APPEARANCES, type Appearance } from '@/ui/appearance'
 import { openPause } from '@/habits/rules'
 import { useCelebrateStore } from '@/stores/celebrate'
 import { CELEBRATION_SETTINGS, parseSetting, type CelebrationSetting } from '@/celebrate/rules'
@@ -299,11 +286,6 @@ onMounted(async () => {
 const nameSave = useSettingSave()
 const save = () => nameSave.saveProfile({ display_name: displayName.value.trim() || null })
 
-// SPEC §3 Appearance: applies at once on this device, and is saved to my profile for my other devices.
-const as = messages.appearance
-const appearanceChoice = ref<Appearance>(appearance.value)
-const appearanceSave = useSettingSave()
-const saveAppearance = () => appearanceSave.saveProfile({ appearance: appearanceChoice.value })
 
 // SPEC §5 Habits Pause streaks: kept as pause periods, synced like the rest of my habits.
 const ps = messages.pauseStreaks
