@@ -95,6 +95,18 @@ test.describe('Spec §5 Focus timer: the quiet room', () => {
     await expect.poll(() => server.rpcCalls).toContain('focus_leave')
   })
 
+  test('a dot glows green for a task, then blue for a habit, once', async ({ page }) => {
+    server.rpcResults.focus_room = { dots: [{ ...dot('a', 600), k: ['task', 'habit'], q: 1 }], together: true }
+    await open(page, '/')
+    await page.getByTestId('focus-open').locator('visible=true').click()
+    const shown = page.getByTestId('focus-dot')
+    await expect(shown).toHaveCSS('background-color', 'rgb(126, 211, 139)')
+    await page.clock.runFor(2100)
+    await expect(shown).toHaveCSS('background-color', 'rgb(110, 168, 240)')
+    await page.clock.runFor(4100)
+    await expect(shown).not.toHaveCSS('background-color', 'rgb(110, 168, 240)')
+  })
+
   test('a work part finished while others were in the room counts for Focused together', async ({ page }) => {
     test.skip(isSafari(test.info()), 'fast-forwarding many minutes takes over a minute on WebKit; the same logic runs on Chrome')
     server.rpcResults.focus_room = { dots: [dot('a', 600)], together: true }

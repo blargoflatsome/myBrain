@@ -4,7 +4,8 @@
 import { defineStore } from 'pinia'
 import { ref, watch } from 'vue'
 import { WORK_MS, catchUp, pause, resume, skip, startFocus, workPartsEnded, type FocusState } from '@/focus/timer'
-import { checkIn, leave } from '@/focus/room'
+import { checkIn, done, leave, type DotKind } from '@/focus/room'
+import { onAchievement } from '@/celebrate/bus'
 import { useRoomCheckIns } from '@/focus/roomCheckIns'
 import { useBrainStore } from '@/stores/brain'
 import { deviceTimeZone, todayIn } from '@/time/days'
@@ -82,9 +83,15 @@ export const useFocusStore = defineStore('focus', () => {
   }
 
   // ---------- The quiet room ----------
-  const checkIns = useRoomCheckIns(state, { canAsk: () => brain.online && !!brain.userId, checkIn, leave })
+  const checkIns = useRoomCheckIns(state, { canAsk: () => brain.online && !!brain.userId, checkIn, leave, done })
   const room = checkIns.room
   const report = checkIns.report
+
+  // A task, habit, routine or quest I finish colours my dot for the others in the room (SPEC §5 Focus timer).
+  onAchievement((a) => {
+    const kind: DotKind | null = a.kind === 'task' || a.kind === 'habit' || a.kind === 'quest' ? a.kind : a.kind === 'step' && a.finished ? 'routine' : null
+    if (kind) checkIns.noteDone(kind)
+  })
 
   // A timer still running from before a reload checks in once the app knows who I am.
   watch(

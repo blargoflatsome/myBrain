@@ -12,7 +12,6 @@ async function open(page: Page, path: string) {
   await page.clock.install({ time: NOW })
   await page.goto(path)
 }
-const bar = (page: Page) => page.getByTestId('undo-line')
 
 test.beforeEach(async ({ page }) => {
   server = new FakeSupabase()
@@ -20,7 +19,7 @@ test.beforeEach(async ({ page }) => {
 })
 
 test.describe('SPEC §2 Rows look alike: the title edits, the trash can deletes', () => {
-  test('a task row: the title opens its editor, and the trash can deletes it straight away with Undo', async ({ page }) => {
+  test('a task row: the title opens its editor, and the trash can asks first, then deletes it', async ({ page }) => {
     server.seed('tasks', [{ id: 't1', title: 'pay rent', due_date: '2026-11-10', status: 'open', source: 'manual', priority: 1 }])
     await open(page, '/tasks')
     await page.getByTestId('task-title').click()
@@ -28,10 +27,9 @@ test.describe('SPEC §2 Rows look alike: the title edits, the trash can deletes'
     await page.keyboard.press('Escape')
 
     await page.getByRole('button', { name: msg.tasks.deleteLabel('pay rent') }).click()
+    await page.getByRole('alertdialog', { name: msg.tasks.confirmDelete.heading }).getByRole('button', { name: msg.tasks.confirmDelete.confirm }).click()
     await expect(page.getByTestId('task-title')).toHaveCount(0)
-    await bar(page).getByRole('button', { name: msg.undo.undo }).click()
-    await expect(page.getByTestId('task-title')).toHaveText(['pay rent'])
-    await expect.poll(() => server.written('tasks').at(-1)).toMatchObject({ id: 't1', deleted_at: null })
+    await expect.poll(() => server.written('tasks').at(-1)).toMatchObject({ id: 't1', deleted_at: expect.any(String) })
   })
 
   // These go with their history (or reminders), so the trash can asks first (SPEC §2 Confirm before impact).

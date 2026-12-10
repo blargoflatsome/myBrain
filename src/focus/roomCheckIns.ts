@@ -4,16 +4,20 @@
 // the app's Focus timer and the TV's (SPEC §9), which differ only in how they reach the server.
 import { ref, watch, type Ref } from 'vue'
 import type { FocusState } from '@/focus/timer'
-import type { Room } from '@/focus/room'
+import type { DotKind, Room } from '@/focus/room'
 
 const CHECK_IN_MS = 60_000
 const SPREAD_MS = 20_000
+/** Things I finish close together go out as one message. */
+const DONE_WAIT_MS = 1500
 
 export interface RoomServer {
   /** Whether a check-in can be sent now (online, and signed in or paired). */
   canAsk(): boolean
   checkIn(part: { phase: FocusState['phase']; endsAt: number }): Promise<Room>
   leave(): Promise<void>
+  /** Say what I just finished (the app only; the TV never finishes these). */
+  done?(kinds: DotKind[]): Promise<void>
 }
 
 const emptyRoom = (): Room => ({ dots: [], together: false })
@@ -50,6 +54,21 @@ export function useRoomCheckIns(state: Ref<FocusState | null>, server: RoomServe
       void server.leave().catch(() => {})
     }
     room.value = emptyRoom()
+  }
+
+  // What I finish while I'm in the room colours my dot for the others (SPEC §5 Focus timer). Each kind goes once.
+  let pendingDone: DotKind[] = []
+  let doneTimer: ReturnType<typeof setTimeout> | null = null
+  function noteDone(kind: DotKind) {
+    if (!inRoom || !server.done || !server.canAsk() || pendingDone.includes(kind)) return
+    pendingDone.push(kind)
+    if (doneTimer) return
+    doneTimer = setTimeout(() => {
+      doneTimer = null
+      const kinds = pendingDone
+      pendingDone = []
+      if (inRoom) void server.done?.(kinds).catch(() => {})
+    }, DONE_WAIT_MS)
   }
 
   // A new part, a pause or a stop is sent at once; otherwise once a minute while the timer runs.
@@ -90,6 +109,7 @@ export function useRoomCheckIns(state: Ref<FocusState | null>, server: RoomServe
   return {
     room,
     report,
+    noteDone,
     /** Whether this work part counts for Focused together; read before the part moves on. */
     together: () => togetherThisPart,
     /** The part is about to end by itself: its check-in waits a random moment. */

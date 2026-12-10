@@ -149,17 +149,15 @@ test.describe('Spec §5 Dashboard: Up next', () => {
     await expect(page.getByRole('dialog').getByRole('textbox', { name: msg.tasks.editor.title })).toHaveValue('Pay rent')
   })
 
-  test('a task carried over 3 times asks "Still want this?" at the bottom; its red trash can deletes it, with Undo', async ({ page }) => {
+  test('a task carried over 3 times asks "Still want this?" at the bottom; its red trash can asks first, then deletes it', async ({ page }) => {
     server.seed('tasks', [task('t1', 'Fix the bike', '2026-11-07')])
     await open(page)
     await expect(upNext(page).getByTestId('up-next-stuck')).toHaveText(u.stuck(3))
     await expect(upNext(page).getByTestId('up-next-do')).toHaveCount(0)
     await upNext(page).getByRole('button', { name: u.deleteStuck('Fix the bike') }).click()
+    await page.getByRole('alertdialog', { name: msg.tasks.confirmDelete.heading }).getByRole('button', { name: msg.tasks.confirmDelete.confirm }).click()
     await expect.poll(() => server.written('tasks').at(-1)).toMatchObject({ id: 't1', deleted_at: expect.any(String) })
     await expect(upNext(page).getByTestId('up-next-title')).toHaveText(u.journalTitle)
-    await page.getByTestId('undo-line').getByRole('button', { name: msg.undo.undo }).click()
-    await expect.poll(() => server.written('tasks').at(-1)).toMatchObject({ id: 't1', deleted_at: null })
-    await expect(upNext(page).getByTestId('up-next-title')).toHaveText('Fix the bike')
   })
 
   test('a long title wraps at 320 px without sideways scrolling', async ({ page }) => {

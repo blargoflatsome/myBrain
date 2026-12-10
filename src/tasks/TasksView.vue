@@ -69,7 +69,8 @@
       </template>
     </ul>
 
-    <TaskEditor :task="editing" :is-new="isNew" @save="saveEdit" @delete="remove" @close="editing = null" />
+    <TaskEditor :task="editing" :is-new="isNew" @save="saveEdit" @delete="askDelete" @close="editing = null" />
+    <ConfirmTaskDelete ref="confirmDelete" @confirm="remove" />
   </main>
 </template>
 
@@ -80,6 +81,7 @@ import { useRows } from '@/sync/useRows'
 import { computed, ref, watch } from 'vue'
 import TaskItem from '@/tasks/components/TaskItem.vue'
 import TaskEditor from '@/tasks/components/TaskEditor.vue'
+import ConfirmTaskDelete from '@/tasks/components/ConfirmTaskDelete.vue'
 import PageHeading from '@/components/PageHeading.vue'
 import NewButton from '@/components/NewButton.vue'
 import { useBrainStore } from '@/stores/brain'
@@ -209,7 +211,7 @@ function rowEvents(t: TaskRow) {
   return {
     toggle: () => brain.saveTask(toggleDone(t)),
     edit: () => edit(t),
-    delete: () => remove(t),
+    delete: () => askDelete(t),
     cancel: () => brain.saveTask(cancelTask(t)),
     tomorrow: () => move(t, addDays(today.value, 1)),
     undated: () => move(t, null),
@@ -217,11 +219,12 @@ function rowEvents(t: TaskRow) {
     breakdown: () => router.push({ name: 'routines', query: { breakdown: t.id } }),
   }
 }
-async function remove(t: TaskRow) {
-  const place = placeOf(t)
-  const putBack = await brain.deleteTask(t.id)
-  if (editing.value?.id === t.id) editing.value = null
-  undoable.offer(messages.undo.deleted(t.title), putBack, place)
+// SPEC §2 Confirm before impact: a task asks first (no Undo line).
+const confirmDelete = ref<InstanceType<typeof ConfirmTaskDelete> | null>(null)
+const askDelete = (t: TaskRow) => confirmDelete.value?.open(t)
+async function remove(id: string) {
+  await brain.deleteTask(id)
+  if (editing.value?.id === id) editing.value = null
 }
 
 const tab = 'min-h-11 flex-1 rounded-xl px-3 text-sm font-medium'
