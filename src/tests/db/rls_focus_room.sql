@@ -59,17 +59,18 @@ begin
   exception when sqlstate '22023' then null;
   end;
 
-  -- Finished things colour the dot: only the kinds, each once in order, and a counter that goes up (SPEC §5 Focus timer).
+  -- Finished things colour the dot: only the kinds, each once in order, each with the counter of the set that added it,
+  -- so a screen plays only what's new since its last check-in (SPEC §5 Focus timer).
   perform set_config('request.jwt.claims', json_build_object('sub', bob, 'role', 'authenticated')::text, true);
   perform public.focus_done(array['task']);
-  perform public.focus_done(array['task', 'habit']);
+  perform public.focus_done(array['habit', 'habit']);
   perform set_config('request.jwt.claims', json_build_object('sub', alice, 'role', 'authenticated')::text, true);
   r := public.focus_room();
-  if r->'dots'->0->'k' <> '["task", "habit"]'::jsonb or (r->'dots'->0->>'q')::int <> 2 then
-    raise exception 'FAIL: Spec §5 Focus timer: Alice sees Bob''s kinds, each once, in order (got %)', r;
+  if r->'dots'->0->'k' <> '["task", "habit"]'::jsonb or r->'dots'->0->'n' <> '[1, 2]'::jsonb or (r->'dots'->0->>'q')::int <> 2 then
+    raise exception 'FAIL: Spec §5 Focus timer: Alice sees Bob''s kinds, each once, in order, with the set that added each (got %)', r;
   end if;
-  if (select array_agg(k order by k) from jsonb_object_keys(r->'dots'->0) k) <> array['id', 'k', 'q', 's'] then
-    raise exception 'FAIL: Spec §5 Focus timer: nothing but the kinds and a counter is added to a dot (got %)', r->'dots'->0;
+  if (select array_agg(k order by k) from jsonb_object_keys(r->'dots'->0) k) <> array['id', 'k', 'n', 'q', 's'] then
+    raise exception 'FAIL: Spec §5 Focus timer: nothing but the kinds and counters is added to a dot (got %)', r->'dots'->0;
   end if;
   begin
     perform public.focus_done(array['Buy milk']);

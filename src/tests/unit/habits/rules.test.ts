@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { HabitLogRow, HabitPauseRow, HabitRow } from '@/sync/types'
-import { dayStatus, deadline, isScheduled, keptLately, keptWindow, onBestStreak, pauseFrom, resumeAfter, logIdFor, missedDaysToRecord, newHabit, streaks, toggleAction, wrongMisses } from '@/habits/rules'
+import { dayStatus, deadline, isScheduled, keptLately, onBestStreak, pauseFrom, resumeAfter, logIdFor, missedDaysToRecord, newHabit, streaks, toggleAction, wrongMisses } from '@/habits/rules'
 
 import { addDays, weekdayOf, zonedTime } from '@/time/days'
 
@@ -169,11 +169,25 @@ describe('Spec §5 Habits: missed is not failure (Kept N of the last M)', () => 
     expect(keptLately(habit({ start_date: '2026-10-01' }), logs, at('2026-11-10T15:00:00Z'), NY)).toEqual({ kept: 29, total: 29 })
   })
 
-  it('looks back as far as the best streak once it passes 30 days', () => {
-    expect(keptWindow(12)).toBe(30)
-    expect(keptWindow(50)).toBe(50)
-    const logs = Array.from({ length: 40 }, (_, i) => done(addDays('2026-10-01', i))) // Oct 1 to Nov 9
-    expect(keptLately(habit({ start_date: '2026-10-01' }), logs, at('2026-11-10T15:00:00Z'), NY, [], keptWindow(40))).toEqual({ kept: 39, total: 39 })
+  it('looks back over as many scheduled days as the best streak once that reaches past 30 days', () => {
+    // Mondays only: 12 kept in a row (Aug 3 to Oct 19), a miss, then 3 more. The best streak spans 12 Mondays, not 12 days.
+    const mondays = habit({ weekdays: [1], start_date: '2026-08-03' })
+    const logs = [...Array.from({ length: 12 }, (_, i) => done(addDays('2026-08-03', i * 7))), missed('2026-10-26'), done('2026-11-02'), done('2026-11-09'), done('2026-11-16')]
+    const now = at('2026-11-20T15:00:00Z')
+    const { best } = streaks(mondays, logs, now, NY)
+    expect(best).toBe(12)
+    expect(keptLately(mondays, logs, now, NY, [], best)).toEqual({ kept: 11, total: 12 })
+  })
+
+  it('after a pause longer than the best streak, old days drop out and the line hides', () => {
+    // Mondays: 5 kept (Aug 3 to Aug 31), then paused since Sep 1, more paused Mondays than the best streak of 5.
+    const mondays = habit({ weekdays: [1], start_date: '2026-08-03' })
+    const logs = Array.from({ length: 5 }, (_, i) => done(addDays('2026-08-03', i * 7)))
+    const pauses: HabitPauseRow[] = [{ id: 'p', start_date: '2026-09-01', end_date: null, deleted_at: null } as HabitPauseRow]
+    const now = at('2026-12-10T15:00:00Z')
+    const { best } = streaks(mondays, logs, now, NY, pauses)
+    expect(best).toBe(5)
+    expect(keptLately(mondays, logs, now, NY, pauses, best)).toEqual({ kept: 0, total: 0 })
   })
 
   it('says you are on your best streak once the current streak reaches the best', () => {

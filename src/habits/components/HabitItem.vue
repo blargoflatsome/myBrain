@@ -22,8 +22,7 @@
           }}</span>
           <span data-testid="habit-streak" :class="{ 'celebrate-bounce': justDone }"><AppIcon name="flame" class="mr-1" />{{ m.streak(streak.current) }}</span>
           <span data-testid="habit-best">{{ m.best(streak.best) }}</span>
-          <span v-if="onBestStreak(streak)" data-testid="habit-kept">{{ m.onBestStreak }}</span>
-          <span v-else-if="kept.total" data-testid="habit-kept">{{ m.keptLately(kept.kept, kept.total) }}</span>
+          <span v-if="keptLine" data-testid="habit-kept">{{ keptLine }}</span>
           <span v-if="habit.is_priority" class="text-carried"><AppIcon name="alert" class="mr-1" />{{ m.priorityBadge }}</span>
         </span>
       </button>
@@ -39,8 +38,7 @@
         <span>{{ habit.weekdays.map((d) => m.weekdayNames[d]).join(' ') }}</span>
         <span><AppIcon name="flame" class="mr-1" />{{ m.streak(streak.current) }}</span>
         <span>{{ m.best(streak.best) }}</span>
-        <span v-if="onBestStreak(streak)">{{ m.onBestStreak }}</span>
-        <span v-else-if="kept.total">{{ m.keptLately(kept.kept, kept.total) }}</span>
+        <span v-if="keptLine">{{ keptLine }}</span>
       </span>
     </button>
     <RowDelete :label="m.deleteLabel(habit.title)" @click="emit('delete')" />
@@ -50,6 +48,7 @@
 <script setup lang="ts">
 // SPEC §5 Habits: one habit's row on the Habits page. Due today it has its check-in, timer and streaks; otherwise its
 // days and streaks. Shared by the Today and Not today sections and the tag sections (SPEC §2 Tags on every list).
+import { computed } from 'vue'
 import AppIcon from '@/components/AppIcon.vue'
 import CheckCircle from '@/components/CheckCircle.vue'
 import RowDelete from '@/components/RowDelete.vue'
@@ -57,7 +56,7 @@ import { messages } from '@/messages'
 import { onBestStreak, type DayStatus } from '@/habits/rules'
 import type { HabitRow } from '@/sync/types'
 
-defineProps<{
+const props = defineProps<{
   habit: HabitRow
   due: boolean
   status: DayStatus
@@ -69,4 +68,9 @@ defineProps<{
 }>()
 const emit = defineEmits<{ toggle: []; edit: []; delete: [] }>()
 const m = messages.habits
+
+// "You are on your best streak!" while on it, else "Kept N of the last M" once there is one (SPEC §5 Habits).
+const keptLine = computed(() =>
+  onBestStreak(props.streak) ? m.onBestStreak : props.kept.total ? m.keptLately(props.kept.kept, props.kept.total) : '',
+)
 </script>
