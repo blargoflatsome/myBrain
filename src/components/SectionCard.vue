@@ -3,6 +3,6 @@
 </template>
 
 <script setup lang="ts">
-// SPEC §2 Every control is one control: the one outlined settings section (Account, connections, availability, event
+// SPEC §2 Every page is one column: the one outlined settings section (Account, connections, availability, event
 // settings, paired TVs), so they all line up.
 </script>
