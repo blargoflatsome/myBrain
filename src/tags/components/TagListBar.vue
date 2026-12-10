@@ -35,7 +35,7 @@
       <!-- Group by tag at the left like every checkbox (Account settings), Done at the right of the same line. -->
       <div class="flex flex-wrap items-center justify-between gap-3">
         <label class="flex min-h-11 items-center gap-3">
-          <input type="checkbox" :class="checkbox" :checked="view.grouped" data-testid="tag-view-group" @change="setGrouped(($event.target as HTMLInputElement).checked)">
+          <CheckBox :model-value="view.grouped" data-testid="tag-view-group" @update:model-value="setGrouped($event === true)" />
           <span>{{ m.groupByTag }}</span>
         </label>
         <AppButton kind="small" class="ml-auto" @click="close">{{ m.done }}</AppButton>
@@ -48,10 +48,11 @@
 // SPEC §2 Tags on every list: one Tags button at the right of a list's heading (the slot), opening Show only and
 // Group by tag; what's on stays in view as chips. Every list that carries tags uses this, so they all look alike.
 import FilterChip from '@/components/FilterChip.vue'
+import CheckBox from '@/components/CheckBox.vue'
 import AppButton from '@/components/AppButton.vue'
 import { computed, nextTick, ref, useId, useTemplateRef } from 'vue'
 import AppIcon from '@/components/AppIcon.vue'
-import { checkbox, rowToggle } from '@/ui/styles'
+import { rowToggle } from '@/ui/styles'
 import { emptyTagView, NO_TAG, tagViewCount, type TagView } from '@/tags/listView'
 import { messages } from '@/messages'
 import type { TagRow } from '@/sync/types'

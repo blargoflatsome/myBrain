@@ -27,12 +27,12 @@
           </legend>
           <p class="-mt-2 text-xs text-muted">{{ m.quietHint }}</p>
           <div class="grid grid-cols-2 gap-3">
-            <TimeInput v-model="quietStart" :label="m.quietStart" :input-class="field" />
-            <TimeInput v-model="quietEnd" :label="m.quietEnd" :input-class="field" />
+            <TimeInput v-model="quietStart" :label="m.quietStart" surface="card" />
+            <TimeInput v-model="quietEnd" :label="m.quietEnd" surface="card" />
           </div>
           <label class="flex items-center justify-between gap-4 text-sm">
             {{ m.priorityQuiet }}
-            <input v-model="priorityRings" type="checkbox" :class="checkbox">
+            <CheckBox v-model="priorityRings" />
           </label>
         </fieldset>
 
@@ -43,9 +43,9 @@
           <p class="-mt-2 text-xs text-muted">{{ m.eveningReminderHint }}</p>
           <label class="flex items-center justify-between gap-4 text-sm">
             {{ m.eveningOff }}
-            <input v-model="eveningOff" type="checkbox" :class="checkbox">
+            <CheckBox v-model="eveningOff" />
           </label>
-          <TimeInput v-if="!eveningOff" v-model="eveningTime" :label="m.eveningTime" :input-class="field" />
+          <TimeInput v-if="!eveningOff" v-model="eveningTime" :label="m.eveningTime" surface="card" />
         </fieldset>
       </template>
     </div>
@@ -60,6 +60,7 @@
 
 <script setup lang="ts">
 // SPEC §6: Web Push, quiet hours, and whether priority reminders ring during them.
+import CheckBox from '@/components/CheckBox.vue'
 import AppButton from '@/components/AppButton.vue'
 import { useProfileStore } from '@/stores/profile'
 import { useSettingSave } from '@/composables/useSettingSave'
@@ -67,7 +68,6 @@ import TimeInput from '@/components/TimeInput.vue'
 import { onMounted, ref } from 'vue'
 import { isPushOn, sendTestPush, turnPushOff, turnPushOn, type PushRefusal } from '@/notifications/push'
 import { messages } from '@/messages'
-import { checkbox, field } from '@/ui/styles'
 
 const m = messages.notifications
 

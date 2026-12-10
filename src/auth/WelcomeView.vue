@@ -7,7 +7,7 @@
     <form class="flex flex-col gap-4" @submit.prevent="save">
       <label :class="fieldLabel">
         {{ m.phone }}
-        <input v-model="phone" v-field-error="phoneError" type="tel" autocomplete="tel" :class="fieldOnPage" @input="error = ''">
+        <TextInput v-model="phone" v-field-error="phoneError" surface="page" type="tel" autocomplete="tel" @input="error = ''" />
         <span class="text-xs">{{ m.phoneHint }}</span>
       </label>
       <FieldError :of="phoneError" />
@@ -18,6 +18,7 @@
 </template>
 
 <script setup lang="ts">
+import TextInput from '@/components/TextInput.vue'
 import AppButton from '@/components/AppButton.vue'
 import { notSaved, useProfileStore } from '@/stores/profile'
 import { safeNext } from '@/security/redirect'
@@ -28,7 +29,7 @@ import { isPhone } from '@/events/contacts'
 import { messages } from '@/messages'
 import FieldError from '@/components/FieldError.vue'
 import { useFieldError, vFieldError } from '@/composables/useFieldError'
-import { fieldLabel, fieldOnPage } from '@/ui/styles'
+import { fieldLabel } from '@/ui/styles'
 
 const route = useRoute()
 const router = useRouter()

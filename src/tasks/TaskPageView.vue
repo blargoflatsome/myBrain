@@ -45,8 +45,7 @@
         <form v-if="task.status === 'open'" class="flex flex-col gap-1" @submit.prevent="addOne">
           <label for="add-step" class="text-sm text-muted">{{ m.addLabel }}</label>
           <div class="flex gap-2">
-            <!-- eslint-disable-next-line vue/no-restricted-html-elements -- the add-a-step box -->
-            <input id="add-step" v-model="newStep" maxlength="500" :disabled="full" :aria-describedby="full || problem ? 'add-step-note' : undefined" :class="[field, 'min-w-0 flex-1']" data-testid="add-step">
+            <TextInput id="add-step" v-model="newStep" class="min-w-0 flex-1" maxlength="500" :disabled="full" :aria-describedby="full || problem ? 'add-step-note' : undefined" data-testid="add-step" />
             <AppButton kind="primary" type="submit" :disabled="full" data-testid="add-step-button">{{ m.addButton }}</AppButton>
           </div>
           <p v-if="full || problem" id="add-step-note" class="text-sm text-muted" data-testid="add-step-note">{{ problem || m.full }}</p>
@@ -73,6 +72,7 @@
 // SPEC §5 Tasks, Sub-tasks: a Parent Task's page: its steps by title, in my order (drag, or Move up / Move down),
 // completed ones crossed out at the bottom, Add a step, and the task's own Edit, Complete and Delete.
 import DragHandle from '@/components/DragHandle.vue'
+import TextInput from '@/components/TextInput.vue'
 import AppButton from '@/components/AppButton.vue'
 import { computed, nextTick, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
@@ -90,7 +90,6 @@ import type { TaskRow } from '@/sync/types'
 import { allStepsDone, hasRoomForStep, openSubtasks, stepProgress, subtasksOf } from '@/tasks/subtasks'
 import { messages } from '@/messages'
 import { dayLabel } from '@/ui/dates'
-import { field } from '@/ui/styles'
 
 const m = messages.tasks.subtasks
 const brain = useBrainStore()

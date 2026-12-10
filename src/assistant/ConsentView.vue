@@ -10,15 +10,15 @@
         <fieldset class="flex min-w-0 flex-col gap-1 rounded-xl border border-line px-4 py-3">
           <legend id="consent-choices" class="px-1 font-semibold">{{ m.legend(name) }}</legend>
           <label class="flex min-h-11 items-center gap-3">
-            <input type="checkbox" :class="checkbox" checked disabled name="see" data-testid="consent-see">
+            <CheckBox :model-value="true" disabled name="see" data-testid="consent-see" />
             <span>{{ m.see }} <span class="text-sm text-muted">{{ m.seeAlways }}</span></span>
           </label>
           <label class="flex min-h-11 items-center gap-3">
-            <input v-model="choice.canWrite" type="checkbox" :class="checkbox" name="write" data-testid="consent-write">
+            <CheckBox v-model="choice.canWrite" name="write" data-testid="consent-write" />
             <span>{{ m.write }}</span>
           </label>
           <label class="flex min-h-11 items-center gap-3">
-            <input v-model="choice.canDelete" type="checkbox" :class="checkbox" name="delete" data-testid="consent-delete">
+            <CheckBox v-model="choice.canDelete" name="delete" data-testid="consent-delete" />
             <span>{{ m.delete }}</span>
           </label>
         </fieldset>
@@ -39,6 +39,7 @@
 // SPEC §10 Assistant connector, the consent page: names the assistant, asks what it may do (See my things always,
 // Add and change on, Delete off), and which site it sends me back to (with a warning for an unknown one); then Allow or
 // Deny sends the browser back to the assistant.
+import CheckBox from '@/components/CheckBox.vue'
 import AppButton from '@/components/AppButton.vue'
 import { computed, onMounted, reactive, ref } from 'vue'
 import { useRoute } from 'vue-router'
@@ -47,7 +48,6 @@ import { allow, deny, loadConsent, DEFAULT_CHOICE, type ConsentRequest } from '@
 import { isKnownSite } from '@/assistant/knownSites'
 import { sayWhy } from '@/server/server'
 import { messages } from '@/messages'
-import { checkbox } from '@/ui/styles'
 
 const m = messages.assistantConsent
 const authorizationId = String(useRoute().query.authorization_id ?? '')

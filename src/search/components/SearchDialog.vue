@@ -8,15 +8,15 @@
   >
     <div class="flex h-full flex-col">
       <div class="flex items-center gap-2 border-b border-line p-3 pr-14">
-        <input
-          ref="box"
-          v-model="query"
+        <TextInput
+          ref="box" v-model="query"
+          surface="custom"
+          class="min-h-12 min-w-0 flex-1 rounded-xl border border-line bg-surface px-3 text-base text-ink"
           type="search"
           enterkeyhint="search"
-          class="min-h-12 min-w-0 flex-1 rounded-xl border border-line bg-surface px-3 text-base text-ink"
           :aria-label="m.placeholder"
           :placeholder="m.placeholder"
-        >
+        />
         <!-- SPEC §5 Global search and tags, Filters: optional, behind one button; its count says what's on. -->
         <AppButton
           kind="bare"
@@ -145,6 +145,7 @@
 // SPEC §5 Global search and tags: search everything on this device; narrow it with Filters (optional, behind one
 // button), suggested filters and #tags typed in the box; before I type, what I opened and made lately.
 import FilterChip from '@/components/FilterChip.vue'
+import TextInput from '@/components/TextInput.vue'
 import AppButton from '@/components/AppButton.vue'
 import { readTables } from '@/sync/db'
 import { useDeviceQuery, useRows } from '@/sync/useRows'
@@ -180,7 +181,7 @@ async function openJournal() {
 }
 
 const dialog = ref<HTMLDialogElement | null>(null)
-const box = ref<HTMLInputElement | null>(null)
+const box = ref<{ focus: () => void; select: () => void } | null>(null)
 const query = ref('')
 const filters = reactive<SearchFilters>(emptyFilters())
 const panelOpen = ref(false)

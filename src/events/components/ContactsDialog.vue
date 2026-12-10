@@ -22,7 +22,7 @@
         <h4 class="text-sm font-medium">{{ m.offsite }}</h4>
         <label :class="fieldLabel">
           {{ m.search }}
-          <input v-model="search" type="search" :class="fieldCompact" autocomplete="off">
+          <TextInput v-model="search" surface="compact" type="search" autocomplete="off" />
         </label>
         <p v-if="!listed.length" class="text-sm text-muted">{{ m.noMatch }}</p>
         <ul v-else class="flex min-h-0 flex-col gap-1 overflow-y-auto">
@@ -56,6 +56,7 @@
 <script setup lang="ts">
 // SPEC §5 Calendar, my people: the Contacts window. My people A to Z with a search box; Add keeps the window open
 // (Added, with Undo); people already invited to the event show as Invited.
+import TextInput from '@/components/TextInput.vue'
 import AppButton from '@/components/AppButton.vue'
 import { useRows } from '@/sync/useRows'
 import CloseX from '@/components/CloseX.vue'
@@ -69,7 +70,7 @@ import { myConnections, peopleWhoAreConnections, peopleWithAccounts, requestConn
 import { messages } from '@/messages'
 import { useBrainStore } from '@/stores/brain'
 import type { PersonRow } from '@/sync/types'
-import { dialogBox, fieldCompact, fieldLabel } from '@/ui/styles'
+import { dialogBox, fieldLabel } from '@/ui/styles'
 
 const props = defineProps<{ pending: PersonToInvite[]; invited: { email?: string | null; phone?: string | null; user_id?: string | null }[] }>()
 const emit = defineEmits<{ add: [PersonRow]; undo: [PersonRow]; addConnection: [Connection]; undoConnection: [Connection] }>()

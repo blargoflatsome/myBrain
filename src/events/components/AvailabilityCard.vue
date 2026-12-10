@@ -19,12 +19,12 @@
       </ul>
       <form v-if="addingRule" class="grid grid-cols-3 gap-2" @submit.prevent="addRule">
         <label class="flex flex-col gap-1 text-xs text-muted">{{ m.day }}
-          <select v-model.number="ruleDay" :class="fieldCompact">
+          <SelectField v-model.number="ruleDay" surface="compact">
             <option v-for="(d, i) in dayNames" :key="i" :value="i">{{ d }}</option>
-          </select>
+          </SelectField>
         </label>
-        <TimeInput v-model="ruleFrom" :label="m.from" label-class="text-xs text-muted" :input-class="fieldCompact" />
-        <TimeInput v-model="ruleUntil" v-field-error="ruleError" :label="m.until" label-class="text-xs text-muted" :input-class="fieldCompact" />
+        <TimeInput v-model="ruleFrom" :label="m.from" label-class="text-xs text-muted" surface="compact" />
+        <TimeInput v-model="ruleUntil" v-field-error="ruleError" :label="m.until" label-class="text-xs text-muted" surface="compact" />
         <FieldError :of="ruleError" class="col-span-3" />
         <AppButton kind="primarySmall" type="submit" class="col-span-3">{{ m.add }}</AppButton>
       </form>
@@ -38,8 +38,8 @@
         <span id="work-days" class="text-xs text-muted">{{ m.days }}</span>
         <WeekdayPicker v-model="workDays" labelledby="work-days" />
         <div class="grid grid-cols-2 gap-2">
-          <TimeInput v-model="workFrom" :label="m.from" label-class="text-xs text-muted" :input-class="fieldCompact" />
-          <TimeInput v-model="workUntil" v-field-error="workError" :label="m.until" label-class="text-xs text-muted" :input-class="fieldCompact" />
+          <TimeInput v-model="workFrom" :label="m.from" label-class="text-xs text-muted" surface="compact" />
+          <TimeInput v-model="workUntil" v-field-error="workError" :label="m.until" label-class="text-xs text-muted" surface="compact" />
         </div>
         <FieldError :of="workError" />
         <AppButton kind="primarySmall" type="submit">{{ m.addWorkHours }}</AppButton>
@@ -64,20 +64,20 @@
       </ul>
       <form v-if="addingException" class="flex flex-col gap-2" @submit.prevent="addException">
         <div class="grid grid-cols-2 gap-2">
-          <DateInput v-model="exDate" :label="m.date" label-class="text-xs text-muted" required :input-class="fieldCompact" />
+          <DateInput v-model="exDate" :label="m.date" label-class="text-xs text-muted" required surface="compact" />
           <label class="flex flex-col gap-1 text-xs text-muted">{{ m.kind }}
-            <select v-model="exKind" :class="fieldCompact">
+            <SelectField v-model="exKind" surface="compact">
               <option value="unavailable">{{ m.kinds.unavailable }}</option>
               <option value="available">{{ m.kinds.available }}</option>
-            </select>
+            </SelectField>
           </label>
         </div>
-        <label class="flex items-center gap-2 text-sm"><input v-model="exAllDay" type="checkbox" class="size-5 accent-[var(--accent)]">{{ m.allDay }}</label>
+        <label class="flex items-center gap-2 text-sm"><CheckBox v-model="exAllDay" />{{ m.allDay }}</label>
         <div v-if="!exAllDay" class="grid grid-cols-2 gap-2">
-          <TimeInput v-model="exFrom" :label="m.from" label-class="text-xs text-muted" :input-class="fieldCompact" />
-          <TimeInput v-model="exUntil" v-field-error="exError" :label="m.until" label-class="text-xs text-muted" :input-class="fieldCompact" />
+          <TimeInput v-model="exFrom" :label="m.from" label-class="text-xs text-muted" surface="compact" />
+          <TimeInput v-model="exUntil" v-field-error="exError" :label="m.until" label-class="text-xs text-muted" surface="compact" />
         </div>
-        <label class="flex flex-col gap-1 text-xs text-muted">{{ m.note }}<input v-model="exNote" :class="fieldCompact"></label>
+        <label class="flex flex-col gap-1 text-xs text-muted">{{ m.note }}<TextInput v-model="exNote" surface="compact" /></label>
         <FieldError :of="exError" />
         <AppButton kind="primarySmall" type="submit">{{ m.add }}</AppButton>
       </form>
@@ -88,6 +88,9 @@
 
 <script setup lang="ts">
 // SPEC §5 Availability schedule: weekly times I'm never free, and one-off days (unavailable, or available after all).
+import TextInput from '@/components/TextInput.vue'
+import SelectField from '@/components/SelectField.vue'
+import CheckBox from '@/components/CheckBox.vue'
 import AppButton from '@/components/AppButton.vue'
 import FieldError from '@/components/FieldError.vue'
 import { useFieldError, vFieldError } from '@/composables/useFieldError'
@@ -103,7 +106,6 @@ import type { AvailabilityExceptionRow, AvailabilityRuleRow } from '@/sync/types
 import { todayIn, deviceTimeZone } from '@/time/days'
 import { formatTime } from '@/time/parse'
 import { messages } from '@/messages'
-import { fieldCompact } from '@/ui/styles'
 import { dayLabel } from '@/ui/dates'
 
 const brain = useBrainStore()

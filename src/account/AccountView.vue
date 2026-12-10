@@ -19,7 +19,7 @@
         <form v-if="loaded" class="flex flex-col gap-4" @submit.prevent="save">
           <label :class="[fieldLabel, 'sm:max-w-sm']">
             {{ m.displayName }}
-            <input v-model="displayName" maxlength="120" :class="field">
+            <TextInput v-model="displayName" maxlength="120" />
           </label>
           <div class="flex flex-wrap items-center gap-3">
             <AppButton kind="primarySmall" type="submit" :disabled="nameSave.saving">{{ m.save }}</AppButton>
@@ -41,9 +41,9 @@
         <div v-if="loaded" class="flex flex-col gap-3">
           <label :class="fieldLabel">
             <span class="pb-2">{{ cs.label }}</span>
-            <select v-model="celebrations" :class="field" data-testid="celebrations-setting" @change="saveCelebrations">
+            <SelectField v-model="celebrations" data-testid="celebrations-setting" @change="saveCelebrations">
               <option v-for="c in CELEBRATION_SETTINGS" :key="c" :value="c">{{ cs.options[c] }}</option>
-            </select>
+            </SelectField>
             <span class="text-xs">{{ cs.hint }}</span>
           </label>
           <p class="min-h-5 text-sm text-muted" role="status">{{ celebrationsSave.notice }}</p>
@@ -65,7 +65,7 @@
       <section class="rounded-xl border border-line px-4 py-3" :aria-label="ps.label" data-testid="pause-settings">
         <div class="flex flex-col gap-3">
           <label class="flex min-h-11 items-center gap-3">
-            <input type="checkbox" :class="checkbox" :checked="streaksPaused" data-testid="pause-streaks" @change="savePause($event.target as HTMLInputElement)">
+            <CheckBox :model-value="streaksPaused" data-testid="pause-streaks" @change="savePause($event.target as HTMLInputElement)" />
             <span>{{ ps.label }}</span>
           </label>
           <span class="text-xs text-muted">{{ ps.hint }}</span>
@@ -77,7 +77,7 @@
       <section class="rounded-xl border border-line px-4 py-3" :aria-label="fr.label" data-testid="focus-room-settings">
         <div v-if="loaded" class="flex flex-col gap-3">
           <label class="flex min-h-11 items-center gap-3">
-            <input v-model="focusRoom" type="checkbox" :class="checkbox" data-testid="focus-room-setting" @change="saveFocusRoom">
+            <CheckBox v-model="focusRoom" data-testid="focus-room-setting" @change="saveFocusRoom" />
             <span>{{ fr.label }}</span>
           </label>
           <span class="text-xs text-muted">{{ fr.hint }}</span>
@@ -176,7 +176,7 @@
       <fieldset class="flex flex-col gap-1" data-testid="wipe-removes">
         <legend class="sr-only">{{ messages.deleteData.removes }}</legend>
         <label v-for="p in wipeParts" :key="p" class="flex min-h-9 items-center gap-3 text-sm">
-          <input v-model="wipeChosen" type="checkbox" :value="p" class="size-5 shrink-0 accent-[var(--warning)]">
+          <CheckBox v-model="wipeChosen" tone="warning" :value="p" />
           {{ messages.deleteData.parts[p] }}
         </label>
         <div class="flex gap-3 text-xs">
@@ -226,6 +226,9 @@
 
 <script setup lang="ts">
 // SPEC §5 Account page: display name and avatar, then settings. Streaks are on the Habits page.
+import TextInput from '@/components/TextInput.vue'
+import SelectField from '@/components/SelectField.vue'
+import CheckBox from '@/components/CheckBox.vue'
 import AppButton from '@/components/AppButton.vue'
 import { useRows } from '@/sync/useRows'
 import { useProfileStore } from '@/stores/profile'
@@ -253,7 +256,7 @@ import PairedDevices from '@/tv/components/PairedDevices.vue'
 import ConnectedAssistants from '@/assistant/components/ConnectedAssistants.vue'
 import AvailabilityCard from '@/events/components/AvailabilityCard.vue'
 import { downloadMyData } from '@/account/export'
-import { checkbox, confirmBox, field, fieldLabel } from '@/ui/styles'
+import { confirmBox, fieldLabel } from '@/ui/styles'
 import { openPause } from '@/habits/rules'
 import { useCelebrateStore } from '@/stores/celebrate'
 import { CELEBRATION_SETTINGS, parseSetting, type CelebrationSetting } from '@/celebrate/rules'

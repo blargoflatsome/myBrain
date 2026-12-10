@@ -5,11 +5,11 @@
       <form v-if="choices.length" class="flex flex-col gap-3" novalidate @submit.prevent="send">
         <label :class="fieldLabel">
           {{ m.pickEvent }}
-          <select v-model="picked" :class="field" data-testid="invite-event-choice">
+          <SelectField v-model="picked" data-testid="invite-event-choice">
             <option v-for="c in choices" :key="c.event.id" :value="c.event.id" :disabled="c.state !== 'open'">
               {{ optionText(c) }}
             </option>
-          </select>
+          </SelectField>
         </label>
         <AppButton kind="primary" type="submit" class="self-start" :disabled="!picked || sending">{{ m.send }}</AppButton>
       </form>
@@ -28,6 +28,7 @@
 <script setup lang="ts">
 // SPEC §5 Profiles, Invite to event: invite a connection to one of my upcoming events, or start a new event with
 // them already added.
+import SelectField from '@/components/SelectField.vue'
 import AppButton from '@/components/AppButton.vue'
 import { useRows } from '@/sync/useRows'
 import { computed, ref, watch } from 'vue'
@@ -39,7 +40,7 @@ import { inviteChoices, type InviteChoice } from '@/profiles/rules'
 import { messages } from '@/messages'
 import { useBrainStore } from '@/stores/brain'
 import { dayTimeLabel } from '@/ui/dates'
-import { dialogBox, field, fieldLabel } from '@/ui/styles'
+import { dialogBox, fieldLabel } from '@/ui/styles'
 
 const props = defineProps<{ friendId: string; name: string; invitedEvents: string[] }>()
 const emit = defineEmits<{ invited: [eventId: string] }>()

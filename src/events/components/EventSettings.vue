@@ -4,20 +4,20 @@
     <template v-if="loaded">
       <label :class="fieldLabel">
         {{ m.phone }}
-        <input v-model="phone" v-field-error="phoneError" type="tel" autocomplete="tel" :class="field">
+        <TextInput v-model="phone" v-field-error="phoneError" type="tel" autocomplete="tel" />
       </label>
       <FieldError :of="phoneError" />
       <label class="flex items-center justify-between gap-4">
         <span><span class="font-medium">{{ m.shareAvailability }}</span><span class="block text-xs text-muted">{{ m.shareAvailabilityHint }}</span></span>
-        <input v-model="shareAvailability" type="checkbox" :class="checkbox">
+        <CheckBox v-model="shareAvailability" />
       </label>
       <label :class="fieldLabel">
         {{ m.dropoutMessage }}
-        <textarea v-model="dropoutMessage" rows="3" :class="[field, 'py-2']" />
+        <TextArea v-model="dropoutMessage" class="py-2" rows="3" />
       </label>
       <label :class="fieldLabel">
         {{ m.cancelMessage }}
-        <textarea v-model="cancelMessage" rows="3" :class="[field, 'py-2']" />
+        <TextArea v-model="cancelMessage" class="py-2" rows="3" />
       </label>
       <p class="-mt-2 text-xs text-muted">{{ m.variables }}</p>
       <p v-if="settingSave.failed" class="text-sm text-danger" role="alert">{{ settingSave.notice }}</p>
@@ -31,6 +31,9 @@
 
 <script setup lang="ts">
 // SPEC §5 Accounts and contact info, Cancelling: phone number, whether my free/busy is shared, and my two cancellation messages.
+import TextInput from '@/components/TextInput.vue'
+import TextArea from '@/components/TextArea.vue'
+import CheckBox from '@/components/CheckBox.vue'
 import AppButton from '@/components/AppButton.vue'
 import { useProfileStore } from '@/stores/profile'
 import { useSettingSave } from '@/composables/useSettingSave'
@@ -39,7 +42,7 @@ import { useFieldError, vFieldError } from '@/composables/useFieldError'
 import { onMounted, ref } from 'vue'
 import { isPhone } from '@/events/contacts'
 import { messages } from '@/messages'
-import { checkbox, field, fieldLabel } from '@/ui/styles'
+import { fieldLabel } from '@/ui/styles'
 
 const m = messages.eventSettings
 const w = messages.welcome

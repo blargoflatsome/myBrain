@@ -11,6 +11,11 @@ export const fieldLabel = 'flex flex-col gap-1 text-sm text-muted'
 export const checkbox = 'size-5 shrink-0 accent-[var(--accent)]'
 /** A slightly smaller field for dense forms (availability, people search). */
 export const fieldCompact = 'min-h-11 w-full rounded-xl border border-line bg-bg px-3 text-base text-ink'
+/** The looks of TextInput, TextArea and SelectField, by what they sit on (`custom`: the caller's classes only). */
+export const fieldLooks = { card: field, page: fieldOnPage, compact: fieldCompact, custom: '' } as const
+export type FieldSurface = keyof typeof fieldLooks
+/** A checkbox that affects other people, in orange. */
+export const checkboxWarning = 'size-5 shrink-0 accent-[var(--warning)]'
 
 // SPEC §2 Calm by design: a chosen option is a soft tint with a check mark (the .choice-on class adds it), never a
 // solid fill that looks like the main button. The same style for every choice in the app.
