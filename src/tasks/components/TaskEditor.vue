@@ -1,4 +1,5 @@
 <template>
+  <!-- jscpd:ignore-start -->
   <EditorDialog
     :open="!!task"
     :heading="isNew ? m.editor.newHeading : m.editor.heading"
@@ -9,6 +10,7 @@
     @delete="deleteNow"
     @close="emit('close')"
   >
+    <!-- jscpd:ignore-end -->
     <TitleField v-model="title" :label="m.editor.title" :error="titleError" hashtags />
     <TaskFields v-model:due-date="dueDate" v-model:notes="notes" v-model:priority="priority" v-model:reminder-time="reminderTime" v-model:include-in-quests="includeInQuests" :reminder-error="reminderError" />
     <TagInput v-model="tags.names.value" />

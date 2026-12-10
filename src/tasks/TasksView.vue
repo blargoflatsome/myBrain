@@ -56,12 +56,14 @@
       </template>
     </TagSections>
     <!-- Grouped, crossed-off tasks stay together at the end. -->
+    <!-- jscpd:ignore-start -->
     <ul v-if="rest.length" class="flex flex-col gap-2">
       <template v-for="e in undoable.placed(rest, listKey)" :key="e.key">
         <UndoLine v-if="e.line" :line="e.line" @undo="(el) => undoable.run(e.line!, el)" />
         <TaskItem v-else :task="e.row" :today="today" :progress="progressOf(e.row)" :parent-title="parentTitleOf(e.row)" v-on="rowEvents(e.row)" />
       </template>
     </ul>
+    <!-- jscpd:ignore-end -->
 
     <TaskEditor :task="editing" :is-new="isNew" @save="saveEdit" @delete="askDelete" @close="editing = null" @breakdown="askBreakDown" />
     <ConfirmTaskDelete ref="confirmDelete" @confirm="remove" />
@@ -71,10 +73,10 @@
 </template>
 
 <script setup lang="ts">
+// SPEC §5 Tasks: daily list (with carry-over), scheduling for other days, and the Undated list.
 import AppPage from '@/components/AppPage.vue'
 import AppButton from '@/components/AppButton.vue'
 import { useOpenLinked } from '@/router/links'
-// SPEC §5 Tasks: daily list (with carry-over), scheduling for other days, and the Undated list.
 import { useRows } from '@/sync/useRows'
 import { computed, ref, watch } from 'vue'
 import TaskItem from '@/tasks/components/TaskItem.vue'

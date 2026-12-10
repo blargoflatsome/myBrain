@@ -227,6 +227,7 @@ function onKeydown(event: KeyboardEvent) {
     event.preventDefault()
     choose(active.value)
   } else if (event.key === 'Escape') {
+    // jscpd:ignore-start: DateInput and TimeInput close their pop-up and clear on a phone the same way.
     // Close the grid only, not the window it sits in.
     event.preventDefault()
     event.stopPropagation()
@@ -238,4 +239,5 @@ function clearOnPhone() {
   emit('update:modelValue', '')
   root.value?.dispatchEvent(new Event(FIELD_CHANGED, { bubbles: true }))
 }
+// jscpd:ignore-end
 </script>

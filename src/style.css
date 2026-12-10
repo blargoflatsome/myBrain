@@ -359,6 +359,19 @@ dialog::backdrop {
 .legal li {
   max-width: 70ch;
 }
+/* The legal pages' headings and lists (Privacy, Terms). */
+.legal h2 {
+  margin-top: 0.5rem;
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+.legal ul {
+  list-style: disc;
+  padding-left: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
 
 /* A chosen option shows a check mark as well as the soft tint (WCAG 1.4.1: not by colour alone). */
 .choice-on::before {

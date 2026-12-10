@@ -2,15 +2,15 @@
 // Field borders get their contrast colour from style.css (WCAG 1.4.11), whatever border class is used here.
 
 /** A text box, list or date field inside a card or window. */
-export const field = 'min-h-12 w-full rounded-xl border border-line bg-bg px-3 text-base text-ink'
+const field = 'min-h-12 w-full rounded-xl border border-line bg-bg px-3 text-base text-ink'
 /** The same, straight on the page background. */
-export const fieldOnPage = 'min-h-12 w-full rounded-xl border border-line bg-surface px-3 text-base text-ink'
+const fieldOnPage = 'min-h-12 w-full rounded-xl border border-line bg-surface px-3 text-base text-ink'
 /** A field's label wrapping its title and the field, stacked. */
 export const fieldLabel = 'flex flex-col gap-1 text-sm text-muted'
 /** A checkbox drawn in the accent colour. */
 export const checkbox = 'size-5 shrink-0 accent-[var(--accent)]'
 /** A slightly smaller field for dense forms (availability, people search). */
-export const fieldCompact = 'min-h-11 w-full rounded-xl border border-line bg-bg px-3 text-base text-ink'
+const fieldCompact = 'min-h-11 w-full rounded-xl border border-line bg-bg px-3 text-base text-ink'
 /** The looks of TextInput, TextArea and SelectField, by what they sit on (`custom`: the caller's classes only). */
 export const fieldLooks = { card: field, page: fieldOnPage, compact: fieldCompact, custom: '' } as const
 export type FieldSurface = keyof typeof fieldLooks
@@ -33,15 +33,15 @@ export const filterChip = (on: boolean) => ['min-h-11 rounded-md border px-3 tex
 export const choice = (on: boolean) => ['min-h-11 flex-1 rounded-xl border px-3 font-semibold', on ? selected : 'border-line']
 
 /** The main action of a form or window (Save task, Send). */
-export const primaryButton = 'min-h-12 rounded-xl bg-accent px-4 font-semibold text-accent-ink'
+const primaryButton = 'min-h-12 rounded-xl bg-accent px-4 font-semibold text-accent-ink'
 /** The main action on a card or page section (Up next, From the Vault, Orphans), beside `smallButton`s (SPEC §2 Buttons in a card). */
-export const primaryButtonSmall = 'min-h-9 rounded-xl bg-accent px-3 text-sm font-semibold text-accent-ink'
+const primaryButtonSmall = 'min-h-9 rounded-xl bg-accent px-3 text-sm font-semibold text-accent-ink'
 /** A secondary action (Close, Cancel, Keep it). */
-export const secondaryButton = 'min-h-12 rounded-xl border border-line px-4'
+const secondaryButton = 'min-h-12 rounded-xl border border-line px-4'
 /** A secondary action on a card or page section (Something else, Delete, Settings, Clear crossed-off). */
-export const smallButton = 'min-h-9 rounded-xl border border-line px-3 text-sm'
+const smallButton = 'min-h-9 rounded-xl border border-line px-3 text-sm'
 /** A small action at the end of a list row (Edit, Cancel), the same in every list (SPEC §2 Calm by design). */
-export const rowAction = 'flex min-h-11 shrink-0 items-center gap-1.5 rounded-xl border border-line px-3 text-sm font-medium'
+const rowAction = 'flex min-h-11 shrink-0 items-center gap-1.5 rounded-xl border border-line px-3 text-sm font-medium'
 /** An on/off button beside a heading, shaped like rowAction (the journal's Important). */
 export const rowToggle = (on: boolean) => ['flex min-h-11 shrink-0 items-center gap-1.5 rounded-xl border px-3 text-sm font-medium', on ? selected : 'border-line']
 /** The "+ New …" button beside a list page's heading: the same on every page (SPEC §2 Adding looks alike). */
@@ -51,15 +51,15 @@ export const rowDelete = 'flex size-11 shrink-0 items-center justify-center roun
 /** The red trash can (SPEC §5 Dashboard: Up next's stuck task). */
 export const rowDeleteDanger = 'flex size-11 shrink-0 items-center justify-center rounded-xl text-danger hover:bg-bg'
 /** The quiet Delete link at the bottom of an editor (it asks first or offers Undo). */
-export const deleteLink = 'self-start text-sm text-danger underline'
+const deleteLink = 'self-start text-sm text-danger underline'
 /** The confirming action of something that affects other people (Cancel event, Drop out): orange, not red (SPEC §2). */
-export const warningButton = 'min-h-12 rounded-xl bg-warning px-4 font-semibold text-warning-ink'
+const warningButton = 'min-h-12 rounded-xl bg-warning px-4 font-semibold text-warning-ink'
 /** The same as a quiet outlined button, where it starts that action. */
-export const warningOutline = 'min-h-11 self-start rounded-xl border border-warning px-4 text-sm font-semibold text-warning'
+const warningOutline = 'min-h-11 self-start rounded-xl border border-warning px-4 text-sm font-semibold text-warning'
 /** The same in red, where it starts removing data (Delete My Account on the Account page). */
-export const dangerOutline = 'min-h-11 self-start rounded-xl border border-danger px-4 text-sm font-semibold text-danger'
+const dangerOutline = 'min-h-11 self-start rounded-xl border border-danger px-4 text-sm font-semibold text-danger'
 /** The confirming action of something that removes data. */
-export const dangerButton = 'min-h-12 rounded-xl bg-danger px-4 font-semibold text-danger-ink'
+const dangerButton = 'min-h-12 rounded-xl bg-danger px-4 font-semibold text-danger-ink'
 
 /** The kinds of AppButton (src/components/AppButton.vue), the only place these looks are used. */
 export const buttonLooks = {
@@ -88,9 +88,9 @@ export const buttonLooks = {
 export type ButtonKind = keyof typeof buttonLooks
 
 /** A window (dialog) box. */
-export const dialogBox = 'm-auto w-[min(100%-2rem,32rem)] rounded-2xl border border-line bg-surface p-0 text-ink backdrop:bg-black/40'
+const dialogBox = 'm-auto w-[min(100%-2rem,32rem)] rounded-2xl border border-line bg-surface p-0 text-ink backdrop:bg-black/40'
 /** A small confirmation window box. */
-export const confirmBox = 'm-auto w-[min(100%-2rem,24rem)] rounded-2xl border border-line bg-surface p-5 text-ink backdrop:bg-black/50'
+const confirmBox = 'm-auto w-[min(100%-2rem,24rem)] rounded-2xl border border-line bg-surface p-5 text-ink backdrop:bg-black/50'
 
 /** The looks of AppDialog (`custom`: the caller's classes only, like the phone's More panel). */
 export const dialogLooks = { window: dialogBox, confirm: confirmBox, custom: '' } as const

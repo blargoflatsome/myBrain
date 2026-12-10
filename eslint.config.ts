@@ -30,13 +30,13 @@ export default defineConfigWithVueTs(
       'no-restricted-imports': ['error', { paths: [
         { name: '@/ui/styles', importNames: ['chip'], message: 'Use ChoiceChips (src/components/ChoiceChips.vue) for a short choice.' },
         // SPEC §2 Buttons: one button component, so every button looks, sizes, disables and spins the same.
-        { name: '@/ui/styles', importNames: ['primaryButton', 'primaryButtonSmall', 'secondaryButton', 'smallButton', 'rowAction', 'dangerButton', 'dangerOutline', 'warningButton', 'warningOutline', 'deleteLink', 'buttonLooks'], message: 'Use AppButton (src/components/AppButton.vue) with a kind.' },
+        { name: '@/ui/styles', importNames: ['buttonLooks'], message: 'Use AppButton (src/components/AppButton.vue) with a kind.' },
         // SPEC §2 Every field is one field: text boxes, dropdowns and checkboxes have one component each.
-        { name: '@/ui/styles', importNames: ['field', 'fieldOnPage', 'fieldCompact', 'fieldLooks'], message: 'Use TextInput, TextArea or SelectField (src/components) with a surface.' },
+        { name: '@/ui/styles', importNames: ['fieldLooks'], message: 'Use TextInput, TextArea or SelectField (src/components) with a surface.' },
         { name: '@/ui/styles', importNames: ['checkbox', 'checkboxWarning'], message: 'Use CheckBox (src/components/CheckBox.vue).' },
         // Filter chips and Yes / Maybe / No answers have one component each.
         // SPEC §2 Every window is one window: the window boxes belong to AppDialog.
-        { name: '@/ui/styles', importNames: ['dialogBox', 'confirmBox', 'dialogLooks'], message: 'Use AppDialog (src/components/AppDialog.vue) with a size.' },
+        { name: '@/ui/styles', importNames: ['dialogLooks'], message: 'Use AppDialog (src/components/AppDialog.vue) with a size.' },
         { name: '@/ui/styles', importNames: ['filterChip'], message: 'Use FilterChip (src/components/FilterChip.vue).' },
         { name: '@/ui/styles', importNames: ['choice'], message: 'Use ChoiceChips with `wide` (src/components/ChoiceChips.vue).' },
       ] }],

@@ -40,11 +40,11 @@
 </template>
 
 <script setup lang="ts">
+// New or edit habit: title, notes, reminder time, timer, weekdays (SPEC §5 Habits). Delete asks first (SPEC §2).
 import EditorDialog from '@/components/EditorDialog.vue'
 import TitleField from '@/components/TitleField.vue'
 import { useFieldError } from '@/composables/useFieldError'
 import HabitFields from '@/habits/components/HabitFields.vue'
-// New or edit habit: title, notes, reminder time, timer, weekdays (SPEC §5 Habits). Delete asks first (SPEC §2).
 import { computed, ref, watch } from 'vue'
 import type { HabitRow } from '@/sync/types'
 import { ALL_WEEKDAYS } from '@/habits/rules'

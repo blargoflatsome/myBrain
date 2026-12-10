@@ -49,10 +49,12 @@ import { fieldLabel, type FieldSurface } from '@/ui/styles'
 
 withDefaults(defineProps<{ minStart: string; surface: FieldSurface; remindersOpen?: boolean; notesTestId?: string }>(), { notesTestId: 'habit-notes' })
 const notes = defineModel<string>('notes', { required: true })
+// jscpd:ignore-start
 const weekInterval = defineModel<number>('weekInterval', { required: true })
 const monthly = defineModel<boolean>('monthly', { required: true })
 const weekdays = defineModel<number[]>('weekdays', { required: true })
 const startDate = defineModel<string>('startDate', { required: true })
+// jscpd:ignore-end
 const notifyTime = defineModel<string>('notifyTime', { required: true })
 const timer = defineModel<number | null>('timer', { required: true })
 const isPriority = defineModel<boolean>('isPriority', { required: true })

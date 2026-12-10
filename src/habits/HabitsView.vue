@@ -34,6 +34,7 @@
 
     <HabitEditor :habit="editing" :is-new="isNew" @save="save" @delete="remove" @close="editing = null" />
     <!-- SPEC §2 Confirm before impact: a habit goes with its history, so the row's trash can asks first. -->
+    <!-- jscpd:ignore-start -->
     <ConfirmDialog
       ref="confirmDialog"
       :heading="m.confirmDelete.heading"
@@ -42,13 +43,14 @@
       :keep-label="m.confirmDelete.keep"
       @confirm="deleting && remove(deleting)"
     />
+    <!-- jscpd:ignore-end -->
   </AppPage>
 </template>
 
 <script setup lang="ts">
+// SPEC §5 Habits: today's habits with their timer deadlines, streaks and best streaks.
 import AppPage from '@/components/AppPage.vue'
 import { useOpenLinked } from '@/router/links'
-// SPEC §5 Habits: today's habits with their timer deadlines, streaks and best streaks.
 import { useRows, readRows } from '@/sync/useRows'
 import { useNow } from '@/composables/useNow'
 import { computed, ref, watch } from 'vue'

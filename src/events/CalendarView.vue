@@ -70,12 +70,12 @@
 </template>
 
 <script setup lang="ts">
+// SPEC §5 Calendar and reminders: month, week and day views of my dated tasks and events.
+// Tap a day or time (or "+ New event") to add an event; tap an item to open it.
 import AppPage from '@/components/AppPage.vue'
 import AppDialog from '@/components/AppDialog.vue'
 import AppButton from '@/components/AppButton.vue'
 import { useOpenLinked } from '@/router/links'
-// SPEC §5 Calendar and reminders: month, week and day views of my dated tasks and events.
-// Tap a day or time (or "+ New event") to add an event; tap an item to open it.
 import { readTables } from '@/sync/db'
 import { useRows, useDeviceQuery, findRow } from '@/sync/useRows'
 import { computed, onMounted, ref, watch } from 'vue'

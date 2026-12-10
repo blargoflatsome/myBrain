@@ -56,6 +56,7 @@
 
     <RoutineEditor :routine="editing" :steps="editingSteps" :is-new="isNew" @save="save" @delete="remove" @close="closeEditor" />
     <!-- SPEC §2 Confirm before impact: a routine goes with its history, so the row's trash can asks first. -->
+    <!-- jscpd:ignore-start -->
     <ConfirmDialog
       ref="confirmDialog"
       :heading="m.confirmDelete.heading"
@@ -64,14 +65,15 @@
       :keep-label="m.confirmDelete.keep"
       @confirm="deleting && remove(deleting)"
     />
+    <!-- jscpd:ignore-end -->
   </AppPage>
 </template>
 
 <script setup lang="ts">
+// SPEC §5 Routines: the list of routines, today's progress, and completion stats.
 import AppPage from '@/components/AppPage.vue'
 import AppButton from '@/components/AppButton.vue'
 import { useOpenLinked } from '@/router/links'
-// SPEC §5 Routines: the list of routines, today's progress, and completion stats.
 import { useRows } from '@/sync/useRows'
 import { computed, ref } from 'vue'
 import RoutineEditor from '@/routines/components/RoutineEditor.vue'

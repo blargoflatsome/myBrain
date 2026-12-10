@@ -769,3 +769,10 @@ Fifth of the shared-components steps (each its own PR). The page column is `AppP
 - **Look changes:** none. No Help picture changed.
 - **Prevention:** none in lint: a raw `<main>` or `<section>` is still allowed (the exceptions below and plain sections need them); step 6's duplicate-code check catches copied class strings.
 - **Exceptions:** `GuestRsvpView`, `HelpView`, `LandingView`, the legal pages and the TV page (`src/tv/screen/**`) keep their own layout.
+
+## 2026-12-10: Copied code fails the build (user)
+Last of the shared-components steps (each its own PR). `npm run lint` now runs `jscpd` (`.jscpd.json`: blocks of 50 tokens or more, threshold 0, tests and `src/tv/screen/**` left out), so a copied block fails the build. The privacy and terms pages' shared heading and list styles moved from each page into `src/style.css`. Wiki rule (`projects/my-brain-ui.md`): before writing a UI element or helper, look in `src/components`, `src/composables` and `src/ui` and reuse what's there.
+- **Clones kept, marked with `jscpd:ignore`:** `DateInput` / `TimeInput` closing their pop-up and clearing on a phone; `ScheduleFields` / `HabitFields` repeat-schedule `defineModel` lines; `QuestEditor` / `TaskEditor` `EditorDialog` bindings; the `HabitsView` / `RoutinesView` delete confirmation; `TasksView`'s list of grouped, crossed-off tasks. They are thin wiring that only looks the same; sharing them would add a piece for a few lines.
+- **knip:** the button, field and window looks nothing outside `src/ui/styles.ts` uses any more (each component reads its look through `buttonLooks`, `fieldLooks` or `dialogLooks`) are no longer exported, and lint's import bans list only what is still exported. knip's other findings, unrelated to this work, are left for later.
+- **Look changes:** none. No Help picture changed.
+- **Claude's calls:** the page script comments that earlier steps had pushed under the new imports moved back to the top of each script (wiki rule: a script opens with its comment).
