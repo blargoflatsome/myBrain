@@ -12,8 +12,8 @@
         </RouterLink>
       </li>
       <li>
-        <button
-          type="button"
+        <AppButton
+          kind="bare"
           class="relative flex min-h-14 w-full flex-col items-center justify-center gap-0.5 px-1 text-xs"
           :class="moreCurrent ? 'font-semibold text-accent' : 'text-muted'"
           :aria-current="moreCurrent ? 'page' : undefined"
@@ -23,7 +23,7 @@
           <AppIcon name="more" size="size-6" :stroke-width="3" />
           <span>{{ messages.nav.more }}</span>
           <span v-if="inboxCount" class="absolute top-1 right-[calc(50%-1.5rem)] rounded-full bg-accent px-1.5 text-[0.65rem] text-accent-ink" aria-hidden="true">{{ inboxCount }}</span>
-        </button>
+        </AppButton>
       </li>
     </ul>
   </nav>

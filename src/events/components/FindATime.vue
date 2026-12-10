@@ -18,8 +18,8 @@
       <p v-if="!found.length" class="text-sm text-muted">{{ m.noTimes }}</p>
       <ul v-else class="flex flex-col gap-2">
         <li v-for="s in found" :key="s.start">
-          <button
-            type="button"
+          <AppButton
+            kind="bare"
             class="flex min-h-11 w-full flex-col items-start rounded-xl border border-line px-3 py-2 text-left text-sm [overflow-wrap:anywhere] hover:bg-bg"
             data-testid="suggested-time"
             :data-rating="s.rating"
@@ -27,7 +27,7 @@
           >
             <span class="font-medium">{{ whenLabel(s) }}</span>
             <span class="text-muted">{{ m.rating[s.rating] }} · {{ whoLabel(s) }}</span>
-          </button>
+          </AppButton>
         </li>
       </ul>
       <p v-if="scheduling.unknownNames.value.length" class="text-xs text-muted">{{ m.unknownNote(scheduling.unknownNames.value.join(', ')) }}</p>

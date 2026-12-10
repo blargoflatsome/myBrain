@@ -6,15 +6,15 @@
     </div>
 
     <!-- SPEC §5 Dashboard: close to a trophy, when one is at least 75% of the way to its next level. -->
-    <button
+    <AppButton
       v-if="closest"
-      type="button"
+      kind="bare"
       class="flex min-h-11 items-center gap-2 self-start rounded-xl text-left text-sm hover:text-accent"
       data-testid="dash-trophy-close"
       @click="openDetails(closest)"
     >
       <AppIcon name="trophy" class="shrink-0 text-done" />{{ closeLine }}
-    </button>
+    </AppButton>
 
     <template v-if="!showAll">
       <p v-if="!latest.length" class="text-sm text-muted">{{ t.none }}</p>

@@ -13,14 +13,14 @@
         <template #default="{ section }">
           <ul class="flex flex-col gap-2" :aria-label="section.tag === undefined ? m.bucketsHeading : undefined">
             <li v-for="b in section.items" :key="b.id" class="flex items-center rounded-2xl border border-line bg-surface" data-testid="vault-bucket">
-              <button type="button" class="flex min-h-14 flex-1 items-center justify-between gap-3 px-4 text-left" @click="openBucket(b)">
+              <AppButton kind="bare" class="flex min-h-14 flex-1 items-center justify-between gap-3 px-4 text-left" @click="openBucket(b)">
                 <span class="flex min-w-0 flex-col">
                   <span class="font-medium [overflow-wrap:anywhere]"><AppIcon v-if="b.starred" name="star" filled class="mr-1 text-star" />{{ b.name }}</span>
                   <span v-if="b.is_default" class="text-xs text-muted" data-testid="bucket-default">{{ m.defaultBucket }}</span>
                   <span v-if="sharingLine(b)" class="text-xs text-muted" data-testid="bucket-sharing-line">{{ sharingLine(b) }}</span>
                 </span>
                 <span class="shrink-0 text-sm text-muted">{{ m.itemCount(countIn(b)) }}</span>
-              </button>
+              </AppButton>
             </li>
           </ul>
         </template>
@@ -29,15 +29,15 @@
 
     <template v-else>
       <div class="flex flex-col gap-2">
-        <button type="button" class="self-start text-sm text-muted underline" @click="router.push({ query: {} })">← {{ m.back }}</button>
+        <AppButton kind="link" class="self-start" @click="router.push({ query: {} })">← {{ m.back }}</AppButton>
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div class="min-w-0">
             <h1 class="text-2xl font-bold break-words">{{ bucket.name }}</h1>
             <p v-if="sharingLine(bucket)" class="text-sm text-muted" data-testid="bucket-sharing-line">{{ sharingLine(bucket) }}</p>
           </div>
           <div class="flex shrink-0 gap-2">
-            <button
-              type="button"
+            <AppButton
+              kind="bare"
               class="flex size-11 items-center justify-center rounded-xl border text-xl"
               :class="bucket.starred ? 'border-accent text-star' : 'border-line text-muted'"
               :aria-pressed="!!bucket.starred"
@@ -46,7 +46,7 @@
               @click="toggleStar(bucket)"
             >
               <AppIcon name="star" :filled="bucket.starred" size="size-5" />
-            </button>
+            </AppButton>
             <AppButton kind="small" data-testid="bucket-settings" @click="openSettings(bucket)">{{ m.settings }}</AppButton>
           </div>
         </div>
@@ -85,9 +85,9 @@
               @click="brain.toggleVaultItem(i.id)"
             />
             <div class="flex min-w-0 flex-1 flex-col gap-1">
-              <button type="button" class="text-left font-medium" :class="i.checked ? 'line-through' : ''" :aria-label="m.open(i.title)" @click="editing = i">
+              <AppButton kind="bare" class="text-left font-medium" :class="i.checked ? 'line-through' : ''" :aria-label="m.open(i.title)" @click="editing = i">
                 {{ i.title }}
-              </button>
+              </AppButton>
               <span v-if="i.rating" class="text-sm text-star" :aria-label="m.stars(i.rating)" role="img"><AppIcon v-for="n in 5" :key="n" name="star" :filled="n <= i.rating" :class="n <= i.rating ? '' : 'text-muted'" /></span>
               <p v-if="i.notes" class="line-clamp-2 text-sm text-muted">{{ plainText(i.notes) }}</p>
               <p v-if="addedBySomeoneElse(i, me)" class="text-xs text-muted" data-testid="vault-added-by">{{ m.addedBy(people.nameOf(i.added_by)) }}</p>

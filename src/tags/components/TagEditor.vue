@@ -40,7 +40,7 @@
       </section>
 
       <div class="flex flex-col items-start gap-1">
-        <button type="button" class="min-h-11 text-sm text-danger underline" @click="tag && emit('delete', tag)">{{ m.delete }}</button>
+        <AppButton kind="delete" @click="tag && emit('delete', tag)">{{ m.delete }}</AppButton>
         <p class="text-xs text-muted">{{ m.deleteHint }}</p>
       </div>
     </div>

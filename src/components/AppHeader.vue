@@ -5,21 +5,21 @@
         <RouterLink to="/" :class="iconButton" :aria-label="messages.appName" data-testid="header-home">
           <AppIcon name="home" size="size-5" />
         </RouterLink>
-        <button type="button" :class="iconButton" :aria-label="messages.search.open" @click="searchWindow.open()">
+        <AppButton kind="iconOutline" :aria-label="messages.search.open" @click="searchWindow.open()">
           <AppIcon name="search" size="size-5" />
-        </button>
+        </AppButton>
       </div>
       <div class="flex items-center gap-1">
         <RouterLink to="/account" :class="iconButton" :aria-label="messages.header.account" active-class="!border-accent" data-testid="header-account">
           <img v-if="avatarUrl && !avatarFailed" :src="avatarUrl" alt="" class="size-8 rounded-full object-cover" referrerpolicy="no-referrer" data-testid="header-avatar" @error="avatarFailed = true">
           <AppIcon v-else name="user" size="size-5" />
         </RouterLink>
-        <button type="button" :class="iconButton" :aria-label="messages.header.timer" data-testid="focus-open" @click="emit('focus')">
+        <AppButton kind="iconOutline" :aria-label="messages.header.timer" data-testid="focus-open" @click="emit('focus')">
           <AppIcon name="timer" size="size-5" />
-        </button>
-        <button type="button" :class="iconButton" :aria-label="messages.header.breathe" data-testid="breathe-open" @click="breathe.open()">
+        </AppButton>
+        <AppButton kind="iconOutline" :aria-label="messages.header.breathe" data-testid="breathe-open" @click="breathe.open()">
           <AppIcon name="wind" size="size-5" />
-        </button>
+        </AppButton>
         <AlertsBell />
         <SyncIndicator :compact="!wide" />
       </div>
@@ -30,6 +30,7 @@
 <script setup lang="ts">
 // SPEC §2 Navigation, Header: Account (my picture or a person icon), Focus timer, Breathe, alerts bell and sync status, on every signed-in page. Phones also get My Brain and Search here; wide screens have those in the
 // side menu.
+import AppButton from '@/components/AppButton.vue'
 import { useProfileStore } from '@/stores/profile'
 import { computed, ref, watch } from 'vue'
 import { RouterLink } from 'vue-router'

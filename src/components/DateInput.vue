@@ -48,9 +48,9 @@
         @mousedown.prevent
       >
         <div class="mb-1 flex items-center justify-between">
-          <button type="button" tabindex="-1" class="flex size-10 items-center justify-center rounded-lg hover:bg-bg" :aria-label="m.previousMonth" @click="moveMonth(-1)">‹</button>
+          <AppButton kind="icon" tabindex="-1" :aria-label="m.previousMonth" @click="moveMonth(-1)">‹</AppButton>
           <span class="text-sm font-semibold" aria-live="polite">{{ monthTitle }}</span>
-          <button type="button" tabindex="-1" class="flex size-10 items-center justify-center rounded-lg hover:bg-bg" :aria-label="m.nextMonth" @click="moveMonth(1)">›</button>
+          <AppButton kind="icon" tabindex="-1" :aria-label="m.nextMonth" @click="moveMonth(1)">›</AppButton>
         </div>
         <table :id="gridId" role="grid" :aria-label="monthTitle" class="w-full table-fixed border-collapse text-center text-sm">
           <thead>
@@ -86,8 +86,8 @@
           </tbody>
         </table>
         <div class="mt-1 flex justify-between text-sm">
-          <button type="button" tabindex="-1" class="min-h-10 rounded-lg px-2 hover:bg-bg" @click="choose(today)">{{ m.today }}</button>
-          <button v-if="!required && modelValue" type="button" tabindex="-1" class="min-h-10 rounded-lg px-2 text-muted hover:bg-bg" @click="clear">{{ m.clear }}</button>
+          <AppButton kind="bare" tabindex="-1" class="min-h-10 rounded-lg px-2 hover:bg-bg" @click="choose(today)">{{ m.today }}</AppButton>
+          <AppButton v-if="!required && modelValue" kind="bare" tabindex="-1" class="min-h-10 rounded-lg px-2 text-muted hover:bg-bg" @click="clear">{{ m.clear }}</AppButton>
         </div>
       </div>
     </template>

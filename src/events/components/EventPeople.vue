@@ -12,8 +12,8 @@
         <span class="flex shrink-0 flex-wrap items-center justify-end gap-1">
           <OptionalToggle v-if="p.user_id" :name="p.name || ''" :model-value="!!p.optional" @update:model-value="setOptional(p, $event)" />
           <span class="text-muted">{{ m.responses[p.response] }}</span>
-          <button v-if="p.email || p.phone" type="button" class="min-h-9 rounded-lg px-2 text-sm underline" :aria-label="c.newLinkLabel(p.name || p.email || p.phone || '')" @click="newLink(p)">{{ c.newLink }}</button>
-          <button type="button" class="size-9 rounded-lg text-muted" :aria-label="m.remove(p.name || p.email || p.phone || '')" @click="remove(p)">✕</button>
+          <AppButton v-if="p.email || p.phone" kind="link" :aria-label="c.newLinkLabel(p.name || p.email || p.phone || '')" @click="newLink(p)">{{ c.newLink }}</AppButton>
+          <AppButton kind="icon" :aria-label="m.remove(p.name || p.email || p.phone || '')" @click="remove(p)">✕</AppButton>
         </span>
       </li>
     </ul>
@@ -33,7 +33,7 @@
         </span>
         <span class="flex shrink-0 items-center gap-1">
           <OptionalToggle v-if="p.user_id" :name="personLabel(p)" :model-value="!!p.optional" @update:model-value="setPendingOptional(i, $event)" />
-          <button type="button" class="size-9 shrink-0 rounded-lg text-muted" :aria-label="m.remove(personLabel(p))" @click="drop(i)">✕</button>
+          <AppButton kind="icon" :aria-label="m.remove(personLabel(p))" @click="drop(i)">✕</AppButton>
         </span>
       </li>
     </ul>

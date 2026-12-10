@@ -57,7 +57,7 @@
 
       <footer class="mt-auto flex flex-col gap-2 border-t border-line pt-4 text-sm text-muted">
         <p v-if="stopped" role="status">{{ m.stopped }}</p>
-        <button v-else type="button" class="self-start underline" @click="stop">{{ m.stop }}</button>
+        <AppButton v-else kind="link" class="self-start" @click="stop">{{ m.stop }}</AppButton>
         <p>{{ m.poweredBy }} · <RouterLink to="/privacy" class="underline">{{ m.privacy }}</RouterLink></p>
       </footer>
     </template>

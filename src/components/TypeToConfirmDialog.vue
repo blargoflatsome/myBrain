@@ -13,14 +13,14 @@
       </label>
       <p v-if="error" class="text-sm text-danger" role="alert">{{ error }}</p>
       <div class="flex flex-col gap-2 sm:flex-row">
-        <button
+        <AppButton
+          :kind="tone === 'warning' ? 'warning' : 'danger'"
           type="submit"
-          class="min-h-12 flex-1 rounded-xl px-4 font-semibold disabled:opacity-50"
-          :class="tone === 'warning' ? 'bg-warning text-warning-ink' : 'bg-danger text-danger-ink'"
+          class="flex-1"
           :disabled="busy || !ready || !matches"
         >
           {{ confirmLabel }}
-        </button>
+        </AppButton>
         <AppButton kind="secondary" class="flex-1" @click="close">{{ keepLabel }}</AppButton>
       </div>
     </form>

@@ -51,3 +51,12 @@ describe('SPEC §2 Buttons: a press that takes a moment shows a spinner', () => 
     wrapper.unmount()
   })
 })
+
+describe('SPEC §2 Buttons: the spinner covers the button pressed', () => {
+  it('every kind, bare included, anchors its spinner; a button its caller positions keeps that position', () => {
+    expect(mount(AppButton, { props: { kind: 'bare' } }).classes()).toContain('relative')
+    const closeX = mount(AppButton, { props: { kind: 'icon' }, attrs: { class: 'absolute top-2 right-2' } })
+    expect(closeX.classes()).toContain('absolute')
+    expect(closeX.classes()).not.toContain('relative')
+  })
+})

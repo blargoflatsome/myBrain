@@ -13,7 +13,7 @@
           <UndoLine v-if="line" :line="line" in-box class="!pl-0" @undo="(el) => undoable.run(line, el)" />
           <li v-else-if="r" class="flex items-center justify-between gap-2 text-sm" data-testid="availability-rule">
             <span>{{ ruleLabel(r) }}</span>
-            <button type="button" class="size-9 rounded-lg text-muted" :aria-label="m.remove(`${dayNames[r.weekday]} ${t(r.start_time)}`)" @click="removeRule(r)">✕</button>
+            <AppButton kind="icon" :aria-label="m.remove(`${dayNames[r.weekday]} ${t(r.start_time)}`)" @click="removeRule(r)">✕</AppButton>
           </li>
         </template>
       </ul>
@@ -58,7 +58,7 @@
               <span :class="x.kind === 'available' ? 'text-accent' : 'text-muted'">{{ m.kinds[x.kind] }}</span>
               <span v-if="x.note" class="text-muted"> · {{ x.note }}</span>
             </span>
-            <button type="button" class="size-9 rounded-lg text-muted" :aria-label="m.remove(dayLabel(x.date))" @click="removeDay(x)">✕</button>
+            <AppButton kind="icon" :aria-label="m.remove(dayLabel(x.date))" @click="removeDay(x)">✕</AppButton>
           </li>
         </template>
       </ul>

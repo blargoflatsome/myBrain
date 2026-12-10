@@ -9,13 +9,13 @@
       @focusin="hold = true"
       @focusout="hold = false"
     >
-      <button type="button" class="flex min-h-11 min-w-0 flex-1 flex-col justify-center rounded-lg px-1 text-left" @click="go">
+      <AppButton kind="bare" class="flex min-h-11 min-w-0 flex-1 flex-col justify-center rounded-lg px-1 text-left" @click="go">
         <span class="font-semibold [overflow-wrap:anywhere]">{{ current.title }}</span>
         <span v-if="current.body" class="text-sm text-muted [overflow-wrap:anywhere]">{{ current.body }}</span>
-      </button>
-      <button type="button" class="flex size-11 shrink-0 items-center justify-center rounded-full text-muted hover:bg-bg hover:text-ink" :aria-label="m.closeBanner" @click="next">
+      </AppButton>
+      <AppButton kind="icon" :aria-label="m.closeBanner" @click="next">
         <AppIcon name="close" size="size-5" />
-      </button>
+      </AppButton>
     </div>
   </div>
 </template>
@@ -24,6 +24,7 @@
 // SPEC §6 In-app alerts: while the app is open, a new alert slides in at the top. Tapping it goes where I deal with
 // it (and counts it as seen), ✕ closes it, and it hides after 8 seconds unless the mouse or keyboard is on it.
 // Alerts that were waiting when the app opened don't pop up; several new ones show one after another.
+import AppButton from '@/components/AppButton.vue'
 import AppIcon from '@/components/AppIcon.vue'
 import { onScopeDispose, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'

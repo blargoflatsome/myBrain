@@ -24,9 +24,9 @@
       <AppButton type="submit" :kind="canUsePasskey ? 'secondary' : 'primary'" :disabled="busy || !secret.trim() || waiting > 0" data-testid="unlock-submit">
         {{ busy ? m.working : submitLabel ?? m.unlock }}
       </AppButton>
-      <button type="button" class="min-h-11 text-sm underline underline-offset-4" @click="toggleRecovery">
+      <AppButton kind="link" @click="toggleRecovery">
         {{ useRecovery ? m.usePassphrase : m.useRecovery }}
-      </button>
+      </AppButton>
     </div>
   </form>
 </template>

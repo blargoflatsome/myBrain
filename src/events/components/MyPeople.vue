@@ -11,10 +11,10 @@
       <template v-for="{ key, row: p, line } in peopleShown" :key="key">
         <UndoLine v-if="line" :line="line" in-box class="!pl-0" @undo="(el) => undoable.run(line, el)" />
         <li v-else-if="p" class="flex min-w-0 items-center justify-between gap-2" data-testid="saved-person">
-          <button type="button" class="min-h-11 min-w-0 flex-1 text-left text-sm [overflow-wrap:anywhere]" :aria-label="m.editLabel(shownAs(p))" @click="startEdit(p)">
+          <AppButton kind="bare" class="min-h-11 min-w-0 flex-1 text-left text-sm [overflow-wrap:anywhere]" :aria-label="m.editLabel(shownAs(p))" @click="startEdit(p)">
             <span class="font-medium">{{ personLabel(p) }}</span>
             <span v-if="p.name" class="text-muted"> · {{ p.email || p.phone }}</span>
-          </button>
+          </AppButton>
           <span class="flex shrink-0 flex-wrap justify-end gap-1">
             <AppButton v-if="withAccounts.has(p.id)" kind="small" class="border-accent!" :aria-label="c.connectPersonLabel(personLabel(p))" @click="connect(p)">{{ c.connectPerson }}</AppButton>
             <RowDelete :label="m.removeLabel(personLabel(p))" @click="askRemove(p)" />

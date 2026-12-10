@@ -1,6 +1,12 @@
 import { defineConfigWithVueTs, vueTsConfigs } from '@vue/eslint-config-typescript'
 import pluginVue from 'eslint-plugin-vue'
 
+// SPEC §2 Every button is one button: only AppButton draws a <button>, so every button gets the disabled look, the
+// double-press guard and the spinner. Look in src/components first.
+const sharedControls = [
+  { element: 'button', message: 'Use AppButton (src/components/AppButton.vue) with a kind; `bare` for a one-off click area.' },
+]
+
 export default defineConfigWithVueTs(
   { ignores: ['dist/**', 'coverage/**', 'playwright-report/**', 'test-results/**', '.netlify/**', 'tv-launcher/**'] },
   pluginVue.configs['flat/recommended'],
@@ -18,8 +24,17 @@ export default defineConfigWithVueTs(
       'no-restricted-imports': ['error', { paths: [
         { name: '@/ui/styles', importNames: ['chip'], message: 'Use ChoiceChips (src/components/ChoiceChips.vue) for a short choice.' },
         // SPEC §2 Buttons: one button component, so every button looks, sizes, disables and spins the same.
-        { name: '@/ui/styles', importNames: ['primaryButton', 'primaryButtonSmall', 'secondaryButton', 'smallButton', 'rowAction', 'dangerButton', 'dangerOutline', 'warningButton', 'warningOutline', 'buttonLooks'], message: 'Use AppButton (src/components/AppButton.vue) with a kind.' },
+        { name: '@/ui/styles', importNames: ['primaryButton', 'primaryButtonSmall', 'secondaryButton', 'smallButton', 'rowAction', 'dangerButton', 'dangerOutline', 'warningButton', 'warningOutline', 'deleteLink', 'buttonLooks'], message: 'Use AppButton (src/components/AppButton.vue) with a kind.' },
+        // Filter chips and Yes / Maybe / No answers have one component each.
+        { name: '@/ui/styles', importNames: ['filterChip'], message: 'Use FilterChip (src/components/FilterChip.vue).' },
+        { name: '@/ui/styles', importNames: ['choice'], message: 'Use ChoiceChips with `wide` (src/components/ChoiceChips.vue).' },
       ] }],
+    },
+  },
+  {
+    files: ['src/**/*.vue'],
+    rules: {
+      'vue/no-restricted-html-elements': ['error', ...sharedControls],
     },
   },
   {
@@ -74,9 +89,21 @@ export default defineConfigWithVueTs(
     rules: { 'no-restricted-imports': 'off' },
   },
   {
-    // The button looks themselves.
-    files: ['src/components/AppButton.vue'],
-    rules: { 'no-restricted-imports': 'off' },
+    // The shared controls themselves: each draws its own element with its own look.
+    files: [
+      'src/components/AppButton.vue',
+      'src/components/FilterChip.vue',
+      // The date and time controls (native pickers on phones) and the slider control.
+      'src/components/DateInput.vue',
+      'src/components/TimeInput.vue',
+      'src/reminders/components/SlideToComplete.vue',
+    ],
+    rules: { 'no-restricted-imports': 'off', 'vue/no-restricted-html-elements': 'off' },
+  },
+  {
+    // The TV page is its own Chrome 63 build with plain CSS and no Tailwind (wiki my-brain-code): it can't use them.
+    files: ['src/tv/screen/**'],
+    rules: { 'vue/no-restricted-html-elements': 'off' },
   },
   {
     // wiki my-brain-ui: an item type made in more than one place has one *Fields component. These files only hold
@@ -93,6 +120,7 @@ export default defineConfigWithVueTs(
     rules: {
       'vue/no-restricted-html-elements': [
         'error',
+        ...sharedControls,
         { element: ['input', 'select', 'textarea', 'fieldset'], message: 'Use the item type’s *Fields component, TitleField, ChoiceChips or another shared field instead.' },
       ],
     },

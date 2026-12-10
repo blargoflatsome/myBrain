@@ -1,6 +1,6 @@
 <template>
-  <RouterLink v-if="to" :to="to" :class="[look, 'inline-flex items-center justify-center gap-1.5']"><slot /></RouterLink>
-  <a v-else-if="href" :href="href" :class="[look, 'inline-flex items-center justify-center gap-1.5']"><slot /></a>
+  <RouterLink v-if="to" :to="to" :class="[look, layout]"><slot /></RouterLink>
+  <a v-else-if="href" :href="href" :class="[look, layout]"><slot /></a>
   <button
     v-else
     ref="el"
@@ -8,7 +8,7 @@
     :disabled="disabled"
     :aria-disabled="pending || busy || undefined"
     :aria-busy="spinning || undefined"
-    :class="[look, 'relative inline-flex items-center justify-center gap-1.5']"
+    :class="[look, anchor, layout]"
     @click="press"
   >
     <span :class="spinning ? 'invisible' : 'contents'"><slot /></span>
@@ -22,7 +22,7 @@
 <script setup lang="ts">
 // SPEC §2 Buttons: the one button for every action, so each kind looks and sizes the same everywhere, looks plainly
 // unavailable when disabled, and shows a spinner when what it started takes a moment (WCAG 4.1.3 via aria-busy).
-import { computed, onBeforeUnmount, ref, watch } from 'vue'
+import { computed, normalizeClass, onBeforeUnmount, ref, useAttrs, watch } from 'vue'
 import { RouterLink, type RouteLocationRaw } from 'vue-router'
 import { messages } from '@/messages'
 import { buttonLooks, type ButtonKind } from '@/ui/styles'
@@ -48,6 +48,12 @@ const props = withDefaults(
 const SPINNER_AFTER_MS = 300
 
 const look = computed(() => buttonLooks[props.kind])
+// A bare button keeps only its caller's classes; every other kind centres its words and icon.
+const layout = computed(() => (props.kind === 'bare' ? '' : 'inline-flex items-center justify-center gap-1.5'))
+// The spinner sits over the words, so every button anchors it (bare ones too), unless the caller already positions it
+// (the close ✕, the capture button).
+const attrs = useAttrs()
+const anchor = computed(() => (/\b(absolute|fixed|sticky)\b/.test(normalizeClass(attrs.class)) ? '' : 'relative'))
 const el = ref<HTMLButtonElement | null>(null)
 const pending = ref(false)
 const late = ref(false)
@@ -71,6 +77,8 @@ function stopClock() {
 }
 watch(() => props.busy, (on) => (on ? startClock() : pending.value || stopClock()))
 onBeforeUnmount(() => clearInterval(timer))
+
+defineExpose({ focus: (options?: FocusOptions) => el.value?.focus(options), el })
 
 async function press(event: MouseEvent) {
   // A second press while the first is still going would do it twice.

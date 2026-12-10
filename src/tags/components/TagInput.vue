@@ -4,9 +4,9 @@
     <div class="flex min-h-12 flex-wrap items-center gap-1.5 rounded-xl border border-control bg-bg px-2 py-1.5 focus-within:border-accent">
       <span v-for="name in modelValue" :key="name" class="flex items-center gap-1 rounded-full bg-surface px-2.5 py-1 text-sm" data-testid="tag-chip">
         #{{ name }}
-        <button type="button" class="flex size-6 items-center justify-center rounded-full text-muted hover:text-ink" :aria-label="m.remove(name)" @click="remove(name)">
+        <AppButton kind="bare" class="flex size-6 items-center justify-center rounded-full text-muted hover:text-ink" :aria-label="m.remove(name)" @click="remove(name)">
           ×
-        </button>
+        </AppButton>
       </span>
       <input
         v-model="typed"
@@ -29,6 +29,7 @@
 
 <script setup lang="ts">
 // SPEC §5 Global search and tags: add tags by typing a name; my existing tags are suggested.
+import AppButton from '@/components/AppButton.vue'
 import { useRows } from '@/sync/useRows'
 import { computed, ref } from 'vue'
 import { cleanTagName } from '@/tags/rules'

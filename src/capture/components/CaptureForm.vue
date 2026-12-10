@@ -35,15 +35,15 @@
           <!-- eslint-disable-next-line vue/no-restricted-html-elements -->
           <input id="capture-title" ref="titleBox" v-model="title" maxlength="500" :class="[fieldOnPage, 'pr-28 text-lg']">
         </div>
-        <button
+        <AppButton
           v-if="speech.supported"
-          type="button"
+          kind="bare"
           class="absolute top-2 right-2 min-h-9 rounded-full border border-line bg-bg px-3 text-sm text-ink"
           :aria-pressed="speech.listening.value"
           @click="speech.listening.value ? speech.stop() : speech.start()"
         >
           <AppIcon name="mic" /> {{ speech.listening.value ? m.micListening : m.micStart }}
-        </button>
+        </AppButton>
       </div>
       <FieldError :of="titleError" />
       <HashTagHints v-if="type === 'task' || type === 'habit'" class="mt-2" :text="title" @pick="title = $event" />

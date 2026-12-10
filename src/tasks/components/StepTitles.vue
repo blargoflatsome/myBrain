@@ -15,9 +15,9 @@
           data-testid="editor-step"
           @keydown.enter.prevent="addRow(i + 1)"
         >
-        <button type="button" :class="rowDelete" :aria-label="m.removeStepRow(existing + i + 1)" @click="removeRow(i)">
+        <AppButton kind="bare" :class="rowDelete" :aria-label="m.removeStepRow(existing + i + 1)" @click="removeRow(i)">
           <AppIcon name="close" size="size-5" />
-        </button>
+        </AppButton>
       </li>
     </ol>
     <AppButton kind="small" class="self-start border-dashed" :disabled="full" data-testid="editor-add-step" @click="addRow(titles.length)">
