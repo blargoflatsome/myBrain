@@ -12,7 +12,7 @@
         :class="[inputClass, 'min-w-0 flex-1']"
         @input="emit('update:modelValue', ($event.target as HTMLInputElement).value)"
       >
-      <AppButton v-if="!required && value" kind="small" class="min-h-11! shrink-0" :aria-label="messages.timeInput.clearLabel(ariaLabel ?? label)" data-testid="time-clear" @click="emit('update:modelValue', '')">{{ messages.timeInput.clear }}</AppButton>
+      <AppButton v-if="!required && value" kind="small" class="min-h-11! shrink-0" :aria-label="messages.timeInput.clearLabel(ariaLabel ?? label)" data-testid="time-clear" @click="clearOnPhone">{{ messages.timeInput.clear }}</AppButton>
     </div>
     <template v-else>
       <input
@@ -163,5 +163,10 @@ function onKeydown(event: KeyboardEvent) {
     event.stopPropagation()
     open.value = false
   }
+}
+/** The phone's Clear: empties the field and, like a pick, tells a refused field it changed (useFieldError). */
+function clearOnPhone() {
+  emit('update:modelValue', '')
+  root.value?.dispatchEvent(new Event(FIELD_CHANGED, { bubbles: true }))
 }
 </script>
