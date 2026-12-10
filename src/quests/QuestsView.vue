@@ -52,8 +52,10 @@
     </section>
     <!-- SPEC §5 Random Quest: a task can come up too; it has its own buttons and leaves quest numbers alone. -->
     <section v-if="currentTask" class="flex flex-col gap-3 rounded-2xl border border-line border-l-4 border-l-accent bg-surface p-4" data-testid="quest-task-result" aria-live="polite">
-      <p class="text-sm text-muted">{{ m.taskResultHeading }}</p>
+      <p class="text-sm text-muted">{{ currentTask.parent_id ? m.stepResultHeading : m.taskResultHeading }}</p>
+      <p v-if="currentTask.parent_id && parentName" class="text-sm text-muted break-words">{{ m.stepOf(parentName) }}</p>
       <h2 class="text-xl font-semibold break-words">{{ currentTask.title }}</h2>
+      <p v-if="currentTask.parent_id" class="text-sm text-muted" data-testid="quest-step-line">{{ m.stepOnly }}</p>
       <RichNotes :value="currentTask.notes" />
       <div class="flex flex-wrap gap-2">
         <button type="button" :class="primaryButtonSmall" @click="taskDone(currentTask)">{{ m.taskDone }}</button>
@@ -104,6 +106,7 @@
       <PageControls v-model:page="page" :page-count="pageCount" :label="m.allHeading" />
     </section>
 
+    <ConfirmCompleteParent ref="confirmComplete" @confirm="(t) => finishTask(t.id)" />
     <QuestEditor :quest="editing" :is-new="isNew" @save="saveEdit" @delete="remove" @close="editing = null" />
   </main>
 </template>
@@ -122,7 +125,10 @@ import { blankQuest } from '@/quests/actions'
 import RichNotes from '@/components/RichNotes.vue'
 import { useBrainStore } from '@/stores/brain'
 import { byEffort, ENERGY_LEVELS, pickFromDraw, RECENT_PICKS, tasksInDraw, TIME_BUCKETS } from '@/quests/picker'
-import { moveTask, toggleDone } from '@/tasks/rules'
+import { moveTask } from '@/tasks/rules'
+import ConfirmCompleteParent from '@/tasks/components/ConfirmCompleteParent.vue'
+import { parentTitle } from '@/tasks/subtasks'
+import { useRoute, useRouter } from 'vue-router'
 import { useToday } from '@/composables/useToday'
 import UndoLine from '@/components/UndoLine.vue'
 import { useUndoInPlace } from '@/composables/useUndoInPlace'
@@ -149,9 +155,9 @@ const currentId = ref<string | null>(null)
 const current = computed(() => live.value.find((q) => q.id === currentId.value) ?? null)
 
 // Tasks in the draw (SPEC §5 Random Quest): today's open tasks and Undated ones.
-const { today, timeZone } = useToday()
+const { today } = useToday()
 const allTasks = useRows('tasks')
-const drawTasks = computed(() => tasksInDraw(allTasks.value, today.value, timeZone.value))
+const drawTasks = computed(() => tasksInDraw(allTasks.value, today.value))
 const currentTaskId = ref<string | null>(null)
 const currentTask = computed(() => drawTasks.value.find((t) => t.id === currentTaskId.value) ?? null)
 // Tasks have no "last picked" to store, so the last few picked here are skipped, like recent quests.
@@ -176,11 +182,16 @@ async function pick() {
   currentId.value = choice.id
 }
 
-async function taskDone(t: TaskRow) {
-  await brain.saveTask(toggleDone(t))
+// The step's Parent Task, named above it (SPEC §5 Random Quest): a step is offered alone, never the whole task.
+const parentName = computed(() => (currentTask.value ? parentTitle(currentTask.value, allTasks.value) : null))
+const confirmComplete = ref<InstanceType<typeof ConfirmCompleteParent> | null>(null)
+async function finishTask(id: string) {
+  await brain.completeTask(id)
   currentTaskId.value = null
   notice.value = m.taskFinished
 }
+/** Done crosses it off the way Complete does; a Parent Task with open steps asks first (SPEC §5 Tasks, Sub-tasks). */
+const taskDone = (t: TaskRow) => confirmComplete.value?.ask(t, () => finishTask(t.id))
 async function doToday(t: TaskRow) {
   await brain.saveTask(moveTask(t, today.value))
   notice.value = m.taskToday
@@ -228,6 +239,13 @@ function edit(q: QuestRow) {
 function startNew() {
   isNew.value = true
   editing.value = blankQuest()
+}
+// The Dashboard's Daily Quest "Create a quest" opens + New quest (SPEC §5 Dashboard).
+const route = useRoute()
+const router = useRouter()
+if (route.query.new) {
+  startNew()
+  void router.replace({ query: {} })
 }
 // Opened from a link (search): open its editor.
 useOpenLinked('quest', all, edit)

@@ -79,6 +79,17 @@ describe('SPEC §5 Trophies: totals', () => {
   })
 })
 
+describe('SPEC §5 Tasks, Sub-tasks, Trophies: every sub-task that gets completed counts as a finished task', () => {
+  it('a Parent Task completed with its steps counts once, and each step counts as its own finished task', () => {
+    const parent = task('p', { status: 'done', completed_at: '2026-11-09T15:00:00Z' })
+    const withParent = (id: string) => task(id, { parent_id: 'p', status: 'done', completed_with_parent: true, completed_at: '2026-11-09T15:00:00Z' })
+    const myself = task('s3', { parent_id: 'p', status: 'done', completed_at: '2026-11-08T15:00:00Z' })
+    const stillOpen = task('s4', { parent_id: 'p' })
+    const v = values({ tasks: [parent, withParent('s1'), withParent('s2'), myself, stillOpen] })
+    expect(v).toMatchObject({ tasks_created: 5, tasks_completed: 4 })
+  })
+})
+
 describe('SPEC §7: deleted tasks stay on the device because trophies count them', () => {
   it('a task I deleted still counts toward Tasks created when trophies are worked out from this device', async () => {
     setActivePinia(createPinia())

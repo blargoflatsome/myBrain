@@ -364,6 +364,14 @@ body {
   border-left: 4px solid var(--accent);
 }
 
+.tv-day-parent {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 0.7em;
+}
+
 .tv-day-title {
   display: block;
   overflow: hidden;

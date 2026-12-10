@@ -97,7 +97,7 @@ describe('Spec §5 Random Quest: accept, mark done, and pick history', () => {
 
 describe('Spec §5 Random Quest: tasks in the draw', () => {
   const task = (id: string, due_date: string | null, extra: Partial<TaskRow> = {}): TaskRow => ({
-    id, title: id, due_date, status: 'open', source: 'manual', priority: 1, deleted_at: null, ...extra,
+    id, title: id, due_date, status: 'open', source: 'manual', priority: 1, deleted_at: null, include_in_quests: true, ...extra,
   })
   const tasks = [
     task('today', '2026-11-10'),
@@ -105,15 +105,19 @@ describe('Spec §5 Random Quest: tasks in the draw', () => {
     task('undated', null),
     task('future', '2026-11-11'),
     task('done', '2026-11-10', { status: 'done' }),
+    task('unticked', '2026-11-10', { include_in_quests: false }),
+    task('never-set', null, { include_in_quests: undefined }),
+    task('step-undated', null, { parent_id: 'today' }),
+    task('step-future', '2026-11-12', { parent_id: 'today' }),
   ]
 
-  it('today’s open tasks, carried-over ones and Undated ones are in the draw; future and done ones are not', () => {
-    expect(tasksInDraw(tasks, '2026-11-10', 'America/New_York').map((t) => t.id).sort()).toEqual(['carried', 'today', 'undated'])
+  it('only ticked, open tasks and sub-tasks due today, carried over or undated are in the draw (a sub-task stands alone)', () => {
+    expect(tasksInDraw(tasks, '2026-11-10').map((t) => t.id).sort()).toEqual(['carried', 'step-undated', 'today', 'undated'])
   })
 
   it('tasks match any filter, alongside quests that fit', () => {
     const quests: QuestRow[] = [{ id: 'q', title: 'q', status: 'open', energy_level: 'medicated', deleted_at: null }]
-    const draw = tasksInDraw(tasks, '2026-11-10', 'America/New_York')
+    const draw = tasksInDraw(tasks, '2026-11-10')
     const seen = new Set([0, 0.3, 0.6, 0.99].map((r) => pickFromDraw(quests, draw, { energy: 'ugh', time: '30m' }, [], () => r)?.kind))
     expect(seen).toEqual(new Set(['task']))
     expect(pickFromDraw(quests, draw, {}, [], () => 0)).toEqual({ kind: 'quest', id: 'q' })

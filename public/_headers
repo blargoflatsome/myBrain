@@ -42,6 +42,10 @@
   X-Robots-Tag: noindex, nofollow
 /people/*
   X-Robots-Tag: noindex, nofollow
+/tasks/*
+  X-Robots-Tag: noindex, nofollow
+/steps/*
+  X-Robots-Tag: noindex, nofollow
 /connect/*
   X-Robots-Tag: noindex, nofollow
 /pair

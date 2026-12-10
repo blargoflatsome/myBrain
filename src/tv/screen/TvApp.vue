@@ -123,7 +123,7 @@ function closeRoutine() {
 }
 
 // Go on a Quest (SPEC §9): kept here, so the popup is still open when the TV wakes from the night screen.
-const quest = useTvQuest(savedKey, () => today.value, () => timeZone.value, () => toPairing())
+const quest = useTvQuest(savedKey, () => today.value, () => toPairing())
 function closeQuest() {
   quest.close()
   void nextTick(() => (document.querySelector('[data-testid="tv-quest-open"]') as HTMLElement | null)?.focus())

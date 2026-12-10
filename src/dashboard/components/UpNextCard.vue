@@ -26,6 +26,7 @@
             {{ title }}
           </RouterLink>
           <p v-else class="font-semibold [overflow-wrap:anywhere]" data-testid="up-next-title">{{ title }}</p>
+          <p v-if="parent" class="text-xs text-muted [overflow-wrap:anywhere]" data-testid="up-next-parent">{{ parent }}</p>
         </div>
       </ArrowCarousel>
     </div>
@@ -38,6 +39,7 @@
       <button v-else type="button" :class="primaryButtonSmall" data-testid="up-next-do" @click="doIt">{{ action }}</button>
     </div>
     <ConfirmTaskDelete ref="confirmDelete" @confirm="(id) => brain.deleteTask(id)" />
+    <ConfirmCompleteParent ref="confirmComplete" @confirm="(t) => brain.completeTask(t.id)" />
   </section>
 </template>
 
@@ -62,6 +64,7 @@ import { messages } from '@/messages'
 import ArrowCarousel from '@/components/ArrowCarousel.vue'
 import RowDelete from '@/components/RowDelete.vue'
 import ConfirmTaskDelete from '@/tasks/components/ConfirmTaskDelete.vue'
+import ConfirmCompleteParent from '@/tasks/components/ConfirmCompleteParent.vue'
 import { card, cardActions, primaryButtonSmall } from '@/ui/styles'
 
 const m = messages.dashboard
@@ -109,6 +112,10 @@ function show(i: number) {
 }
 const title = computed(() => suggestionTitle(current.value))
 const link = computed(() => suggestionLink(current.value))
+const parent = computed(() => {
+  const s = current.value
+  return s && (s.kind === 'task' || s.kind === 'stuck_task' || s.kind === 'priority_task') ? (s.parent ?? null) : null
+})
 // A stuck task's question goes at the bottom, with its trash can.
 const reason = computed(() => (current.value?.kind === 'stuck_task' ? '' : suggestionReason(current.value, timeZone.value)))
 const action = computed(() => {
@@ -133,8 +140,12 @@ async function doIt() {
     }
     case 'priority_task':
       return brain.completePriority({ kind: 'task', id: s.id, title: s.title, description: null, date: s.date })
-    case 'task':
-      return brain.completeTask(s.id)
+    case 'task': {
+      // A Parent Task with open steps asks first (SPEC §5 Tasks, Sub-tasks).
+      const task = await findRow('tasks', s.id)
+      if (task) await confirmComplete.value?.ask(task, () => brain.completeTask(s.id))
+      return
+    }
     case 'routine':
       return router.push({ name: 'routine-run', params: { id: s.id } })
     case 'event':
@@ -148,6 +159,7 @@ async function doIt() {
 
 // A task carried over 3+ times: the trash can asks first, like every task delete (SPEC §5 Dashboard, §2).
 const confirmDelete = ref<InstanceType<typeof ConfirmTaskDelete> | null>(null)
+const confirmComplete = ref<InstanceType<typeof ConfirmCompleteParent> | null>(null)
 function deleteStuck() {
   const s = current.value
   if (s?.kind === 'stuck_task') confirmDelete.value?.open(s)

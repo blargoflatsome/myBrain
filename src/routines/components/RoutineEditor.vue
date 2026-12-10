@@ -11,11 +11,6 @@
     @close="emit('close')"
   >
     <TitleField v-model="title" :label="m.editor.title" :error="titleError" hashtags />
-    <!-- SPEC §5 Tasks, Break it down: the task this routine was made from. -->
-    <p v-if="fromTask" class="-mt-2 flex flex-wrap items-center gap-x-2 text-sm text-muted" data-testid="routine-editor-task">
-      {{ m.fromTask(fromTask.title) }}
-      <RouterLink :to="linkTo({ kind: 'task', id: fromTask.id })" class="min-h-11 content-center text-accent underline underline-offset-4" @click="emit('close')">{{ m.openTask }}</RouterLink>
-    </p>
     <fieldset class="flex flex-col gap-2">
       <legend class="mb-1 text-sm font-medium pb-2">{{ m.editor.steps }}</legend>
       <p v-if="stepRows.length > 1" class="-mt-1 text-xs text-muted">{{ m.editor.dragHint }}</p>
@@ -77,11 +72,7 @@
         <input v-model="anytime" type="checkbox" :class="checkbox">
       </label>
       <template v-if="!anytime">
-        <HowOften v-model="weekInterval" />
-        <div class="flex flex-col gap-1">
-          <span :id="`${uid}-days`" class="pb-2 text-sm text-muted">{{ m.editor.weekdays }}</span>
-          <WeekdayPicker v-model="weekdays" :labelledby="`${uid}-days`" />
-        </div>
+        <ScheduleFields v-model:week-interval="weekInterval" v-model:monthly="monthly" v-model:weekdays="weekdays" v-model:start-date="startDate" :min-start="earliestStart" :field-class="field" />
       </template>
     </fieldset>
     <TimeInput v-if="!anytime" v-model="notifyTime" :label="m.editor.notifyTime" :input-class="field" />
@@ -107,19 +98,17 @@ import EditorDialog from '@/components/EditorDialog.vue'
 import TitleField from '@/components/TitleField.vue'
 import { useFieldError } from '@/composables/useFieldError'
 import TimeInput from '@/components/TimeInput.vue'
-import { computed, nextTick, ref, useId, watch } from 'vue'
-import HowOften from '@/components/HowOften.vue'
+import { computed, nextTick, ref, watch } from 'vue'
+import ScheduleFields from '@/components/ScheduleFields.vue'
 import TagInput from '@/tags/components/TagInput.vue'
 import { useItemTags } from '@/tags/useItemTags'
 import { arrowStep, useDragSort } from '@/composables/useDragSort'
 import type { RoutineRow, RoutineStepRow } from '@/sync/types'
 import { ALL_WEEKDAYS } from '@/habits/rules'
 import { messages } from '@/messages'
+import { deviceTimeZone, todayIn } from '@/time/days'
 import ConfirmDialog from '@/components/ConfirmDialog.vue'
 import { checkbox, field, smallButton } from '@/ui/styles'
-import WeekdayPicker from '@/components/WeekdayPicker.vue'
-import { RouterLink } from 'vue-router'
-import { linkTo } from '@/router/links'
 
 const props = defineProps<{ routine: RoutineRow | null; steps: RoutineStepRow[]; isNew?: boolean }>()
 const emit = defineEmits<{ save: [RoutineRow, { id?: string; title: string; habitId?: string | null }[], string[]]; delete: [RoutineRow]; close: [] }>()
@@ -133,13 +122,16 @@ const notifyTime = ref('')
 const weekdays = ref<number[]>([...ALL_WEEKDAYS])
 const anytime = ref(false)
 const weekInterval = ref(1)
-const uid = useId()
+const monthly = ref(false)
+const startDate = ref('')
+// A new routine starts today or later; an old one may keep an earlier start (like the habit editor).
+const earliestStart = computed(() => {
+  const today = todayIn(deviceTimeZone())
+  return props.routine && !props.isNew && props.routine.start_date < today ? props.routine.start_date : today
+})
 const tags = useItemTags('routine', computed(() => props.routine?.id))
 // More details opens by itself when the routine has tags.
 const stepRows = ref<{ key: string; id?: string; title: string; habitId?: string | null }[]>([])
-
-const allTasks = useRows('tasks')
-const fromTask = computed(() => (props.routine?.task_id ? (allTasks.value.find((t) => t.id === props.routine!.task_id) ?? null) : null))
 
 // My habits, for habit steps.
 const myHabits = useRows('habits')
@@ -168,6 +160,8 @@ watch(
     notifyTime.value = r.notify_time?.slice(0, 5) ?? ''
     anytime.value = !r.weekdays
     weekInterval.value = r.week_interval ?? 1
+    monthly.value = !!r.monthly
+    startDate.value = r.start_date
     weekdays.value = r.weekdays ? [...r.weekdays] : [...ALL_WEEKDAYS]
     stepRows.value = props.steps.map((s) => ({ key: s.id, id: s.id, title: s.title, habitId: s.habit_id ?? null }))
     choosingHabit.value = false
@@ -236,6 +230,8 @@ function save() {
       notify_time: anytime.value ? null : notifyTime.value || null,
       weekdays: anytime.value ? null : weekdays.value,
       week_interval: weekInterval.value,
+      monthly: !anytime.value && monthly.value,
+      start_date: startDate.value || props.routine.start_date,
     },
     stepRows.value.map((s) => ({ id: s.id, title: s.habitId ? (habitById(s.habitId)?.title ?? s.title) : s.title, habitId: s.habitId ?? null })),
     tags.names.value,

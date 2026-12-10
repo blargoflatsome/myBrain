@@ -5,7 +5,6 @@
       <button type="button" role="radio" :aria-checked="choice === 'weekly'" :class="[chip(choice === 'weekly'), 'flex-1']" @click="pick('weekly')">{{ m.weekly }}</button>
       <button type="button" role="radio" :aria-checked="choice === 'biweekly'" :class="[chip(choice === 'biweekly'), 'flex-1']" @click="pick('biweekly')">{{ m.biweekly }}</button>
       <button
-        v-if="monthly !== undefined"
         type="button"
         role="radio"
         :aria-checked="choice === 'monthly'"
@@ -19,19 +18,19 @@
 </template>
 
 <script setup lang="ts">
-// SPEC §5: things that repeat on chosen weekdays can repeat every week or every 2 weeks; habits can also repeat
-// every month on their start date's day (pass v-model:monthly to offer it).
+// SPEC §5: things that repeat on chosen weekdays (habits and routines) can repeat every week, every 2 weeks or every
+// month on their start date's day. Used through ScheduleFields.
 import { computed } from 'vue'
 import { messages } from '@/messages'
 import { chip } from '@/ui/styles'
 
-const props = defineProps<{ modelValue: number; monthly?: boolean; startDate?: string }>()
+const props = defineProps<{ modelValue: number; monthly: boolean; startDate?: string }>()
 const emit = defineEmits<{ 'update:modelValue': [value: number]; 'update:monthly': [value: boolean] }>()
 const m = messages.howOften
 
 const choice = computed(() => (props.monthly ? 'monthly' : props.modelValue === 2 ? 'biweekly' : 'weekly'))
 function pick(to: 'weekly' | 'biweekly' | 'monthly') {
-  if (props.monthly !== undefined) emit('update:monthly', to === 'monthly')
+  emit('update:monthly', to === 'monthly')
   if (to !== 'monthly') emit('update:modelValue', to === 'biweekly' ? 2 : 1)
 }
 </script>

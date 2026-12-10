@@ -75,6 +75,7 @@
       v-model:notes="notes"
       v-model:priority="priority"
       v-model:reminder-time="reminderTime"
+      v-model:include-in-quests="includeInQuests"
       :reminder-error="reminderError"
       :field-class="fieldOnPage"
       notes-test-id="capture-notes"
@@ -152,7 +153,7 @@ const pm = messages.postIts
 
 const draft = useCaptureDraft(deviceTimeZone())
 const {
-  type, title, notes, dueDate, priority, reminderTime, energy, time, bucketId, newBucketName, rating, important, link, postBody, postColor,
+  type, title, notes, dueDate, priority, reminderTime, includeInQuests, energy, time, bucketId, newBucketName, rating, important, link, postBody, postColor,
   habitDays, habitInterval, habitMonthly, habitStart, habitTime, habitTimer, habitPriority, beforeHeard,
 } = draft
 const habitToday = draft.today
@@ -288,6 +289,7 @@ async function save() {
       dueDate: dueDate.value || null,
       priority: priority.value,
       reminderTime: reminder,
+      includeInQuests: includeInQuests.value,
       bucketId: bucketId.value ?? undefined,
       rating: rating.value,
       important: important.value,

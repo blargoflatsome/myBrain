@@ -1,0 +1,169 @@
+<template>
+  <main class="mx-auto flex w-full max-w-xl flex-col gap-6 px-5 pt-8 md:px-8 pb-28">
+    <RouterLink :to="{ name: 'tasks' }" :class="backLink" data-testid="task-back">‹ {{ m.back }}</RouterLink>
+    <p v-if="task === null" class="text-muted" role="status">{{ m.notFound }}</p>
+    <template v-else-if="task">
+      <PageHeading :heading="task.title">
+        <button type="button" :class="smallButton" data-testid="task-edit" @click="editing = task">{{ m.edit }}</button>
+      </PageHeading>
+      <p class="flex flex-wrap items-center gap-x-3 text-sm text-muted">
+        <span v-if="task.due_date" data-testid="task-page-date">{{ dayLabel(task.due_date) }}</span>
+        <span v-if="progress" data-testid="task-page-count">{{ messages.tasks.steps.count(progress.done, progress.total) }}</span>
+        <span v-if="task.status !== 'open'" data-testid="task-page-status">{{ task.status === 'done' ? messages.calendar.view.done : messages.calendar.view.cancelled }}</span>
+      </p>
+      <RichNotes :value="task.notes" class="text-sm" />
+
+      <section class="flex flex-col gap-3" aria-labelledby="steps-heading">
+        <h2 id="steps-heading" class="text-xl font-bold">{{ m.stepsHeading }}</h2>
+        <p v-if="!steps.length" class="text-muted">{{ m.stepsNone }}</p>
+        <p v-if="open.length > 1" class="text-xs text-muted">{{ m.dragHint }}</p>
+        <ol ref="openList" class="flex flex-col gap-2" data-testid="open-steps">
+          <li v-for="(s, i) in open" :key="s.id" class="flex flex-wrap items-center gap-1.5 rounded-2xl border border-line bg-surface p-1.5" data-testid="step-row">
+            <button
+              type="button"
+              class="drag-handle flex size-11 shrink-0 cursor-grab touch-none items-center justify-center rounded-xl text-xl text-muted active:cursor-grabbing"
+              :aria-label="m.drag(s.title)"
+              :data-handle="s.id"
+              :aria-expanded="moving === s.id"
+              @keydown="moveByKey($event, i)"
+              @click="moving = moving === s.id ? null : s.id"
+            >
+              <span aria-hidden="true">⠿</span>
+            </button>
+            <RouterLink :to="{ name: 'subtask', params: { id: s.id } }" class="flex min-h-11 min-w-0 flex-1 items-center text-base [overflow-wrap:anywhere]" :aria-label="m.openLabel(s.title)" data-testid="step-title">{{ s.title }}</RouterLink>
+            <RowDelete :label="m.deleteLabel(s.title)" @click="askDeleteStep(s)" />
+            <div v-if="moving === s.id" class="flex w-full gap-2 pl-12" role="group" :aria-label="m.moveGroup(s.title)">
+              <button type="button" :class="[smallButton, 'flex-1']" :disabled="i === 0" :data-move="s.id" :data-step="-1" @click="moveByButton(i, -1)">↑ {{ messages.moveUp }}</button>
+              <button type="button" :class="[smallButton, 'flex-1']" :disabled="i === open.length - 1" :data-move="s.id" :data-step="1" @click="moveByButton(i, 1)">↓ {{ messages.moveDown }}</button>
+            </div>
+          </li>
+        </ol>
+        <!-- Completed steps are crossed out at the bottom, in the order they were completed. -->
+        <ul v-if="done.length" class="flex flex-col gap-2" data-testid="done-steps">
+          <li v-for="s in done" :key="s.id" class="flex items-center gap-1.5 rounded-2xl border border-line bg-surface p-1.5" data-testid="step-row">
+            <RouterLink :to="{ name: 'subtask', params: { id: s.id } }" class="flex min-h-11 min-w-0 flex-1 items-center pl-3 text-base text-muted line-through [overflow-wrap:anywhere]" :aria-label="m.openLabel(s.title)" data-testid="step-title">{{ s.title }}</RouterLink>
+            <RowDelete :label="m.deleteLabel(s.title)" @click="askDeleteStep(s)" />
+          </li>
+        </ul>
+
+        <form v-if="task.status === 'open'" class="flex flex-col gap-1" @submit.prevent="addOne">
+          <label for="add-step" class="text-sm text-muted">{{ m.addLabel }}</label>
+          <div class="flex gap-2">
+            <!-- eslint-disable-next-line vue/no-restricted-html-elements -- the add-a-step box -->
+            <input id="add-step" v-model="newStep" maxlength="500" :disabled="full" :aria-describedby="full || problem ? 'add-step-note' : undefined" :class="[field, 'min-w-0 flex-1']" data-testid="add-step">
+            <button type="submit" :class="primaryButton" :disabled="full" data-testid="add-step-button">{{ m.addButton }}</button>
+          </div>
+          <p v-if="full || problem" id="add-step-note" class="text-sm text-muted" data-testid="add-step-note">{{ problem || m.full }}</p>
+        </form>
+      </section>
+
+      <!-- SPEC §5 Tasks, Sub-tasks: finishing the last step never completes the task; it asks. -->
+      <p v-if="task.status === 'open' && allDone" class="rounded-xl bg-surface p-3" role="status" data-testid="all-steps-done">{{ m.allDone }}</p>
+      <div class="flex flex-wrap gap-2">
+        <button v-if="task.status === 'open'" type="button" :class="primaryButton" data-testid="task-complete" @click="complete">{{ m.completeTask }}</button>
+        <button v-else-if="task.status === 'done'" type="button" :class="secondaryButton" data-testid="task-reopen" @click="brain.toggleTask(task)">{{ m.reopenTask }}</button>
+      </div>
+    </template>
+
+    <TaskEditor :task="editing" @save="save" @delete="(t) => confirmDelete?.open(t)" @close="editing = null" @breakdown="(id) => confirmBreak?.ask(id)" />
+    <ConfirmTaskDelete ref="confirmDelete" @confirm="removeTask" />
+    <ConfirmTaskDelete ref="confirmStep" @confirm="(id) => brain.deleteStep(id)" />
+    <ConfirmCompleteParent ref="confirmComplete" @confirm="(t) => brain.toggleTask(t)" />
+    <ConfirmBreakDown ref="confirmBreak" />
+  </main>
+</template>
+
+<script setup lang="ts">
+// SPEC §5 Tasks, Sub-tasks: a Parent Task's page: its steps by title, in my order (drag, or Move up / Move down),
+// completed ones crossed out at the bottom, Add a step, and the task's own Edit, Complete and Delete.
+import { computed, nextTick, ref, watch } from 'vue'
+import { RouterLink, useRoute, useRouter } from 'vue-router'
+import PageHeading from '@/components/PageHeading.vue'
+import RichNotes from '@/components/RichNotes.vue'
+import RowDelete from '@/components/RowDelete.vue'
+import TaskEditor from '@/tasks/components/TaskEditor.vue'
+import ConfirmTaskDelete from '@/tasks/components/ConfirmTaskDelete.vue'
+import ConfirmCompleteParent from '@/tasks/components/ConfirmCompleteParent.vue'
+import ConfirmBreakDown from '@/tasks/components/ConfirmBreakDown.vue'
+import { arrowStep, useDragSort } from '@/composables/useDragSort'
+import { useBrainStore } from '@/stores/brain'
+import { useRow, useRows } from '@/sync/useRows'
+import type { TaskRow } from '@/sync/types'
+import { allStepsDone, hasRoomForStep, openSubtasks, stepProgress, subtasksOf } from '@/tasks/subtasks'
+import { messages } from '@/messages'
+import { dayLabel } from '@/ui/dates'
+import { field, primaryButton, secondaryButton, smallButton } from '@/ui/styles'
+
+const m = messages.tasks.subtasks
+const brain = useBrainStore()
+const route = useRoute()
+const router = useRouter()
+const backLink = 'flex min-h-11 items-center self-start text-sm text-accent underline underline-offset-4'
+
+const task = useRow('tasks', () => String(route.params.id))
+const all = useRows('tasks')
+// A step has a page of its own, not this one.
+watch(task, (t) => {
+  if (t?.parent_id) void router.replace({ name: 'subtask', params: { id: t.id } })
+}, { immediate: true })
+
+const steps = computed(() => (task.value ? subtasksOf(task.value.id, all.value) : []))
+const open = computed(() => (task.value ? openSubtasks(task.value.id, all.value) : []))
+const done = computed(() => steps.value.filter((s) => s.status === 'done'))
+const progress = computed(() => (task.value ? stepProgress(task.value.id, all.value) : null))
+const allDone = computed(() => !!task.value && allStepsDone(task.value.id, all.value))
+const full = computed(() => !!task.value && !hasRoomForStep(task.value.id, all.value))
+
+// ---------- Add a step ----------
+const newStep = ref('')
+const problem = ref('')
+async function addOne() {
+  if (!task.value) return
+  problem.value = ''
+  const text = newStep.value
+  const answer = await brain.addStep(task.value.id, text)
+  if (answer === 'full') problem.value = m.full
+  else if (answer === 'gone') problem.value = m.gone
+  else if (answer !== 'empty') newStep.value = ''
+}
+
+// ---------- Sorting: drag the handle, or Move up / Move down ----------
+const openList = ref<HTMLOListElement | null>(null)
+const reorder = (from: number, to: number) => (task.value ? brain.moveStep(task.value.id, from, to) : undefined)
+useDragSort(openList, reorder)
+const moving = ref<string | null>(null)
+async function moveByButton(i: number, step: -1 | 1) {
+  const id = open.value[i]?.id
+  await reorder(i, i + step)
+  await nextTick()
+  const next = openList.value?.querySelector<HTMLButtonElement>(`[data-move="${id}"][data-step="${step}"]`)
+  if (next && !next.disabled) next.focus()
+  else openList.value?.querySelector<HTMLButtonElement>(`[data-move="${id}"][data-step="${-step}"]`)?.focus()
+}
+async function moveByKey(event: KeyboardEvent, i: number) {
+  const step = arrowStep(event)
+  if (!step) return
+  event.preventDefault()
+  const id = open.value[i]?.id
+  await reorder(i, i + step)
+  await nextTick()
+  openList.value?.querySelector<HTMLButtonElement>(`[data-handle="${id}"]`)?.focus()
+}
+
+// ---------- The task itself ----------
+const editing = ref<TaskRow | null>(null)
+async function save(t: TaskRow, tags: string[]) {
+  await brain.saveTask(t, tags)
+  editing.value = null
+}
+const confirmDelete = ref<InstanceType<typeof ConfirmTaskDelete> | null>(null)
+const confirmStep = ref<InstanceType<typeof ConfirmTaskDelete> | null>(null)
+const confirmComplete = ref<InstanceType<typeof ConfirmCompleteParent> | null>(null)
+const confirmBreak = ref<InstanceType<typeof ConfirmBreakDown> | null>(null)
+const askDeleteStep = (s: TaskRow) => confirmStep.value?.open(s)
+const complete = () => task.value && confirmComplete.value?.ask(task.value, () => brain.toggleTask(task.value!))
+async function removeTask(id: string) {
+  await brain.deleteTask(id)
+  await router.replace({ name: 'tasks' })
+}
+</script>

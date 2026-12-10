@@ -12,6 +12,7 @@
     <ul v-else class="tv-day-list">
       <li v-for="row in page.rows" :key="row.kind + row.id" class="tv-day-row" data-testid="tv-day-row">
         <span class="tv-day-title">{{ row.title }}</span>
+        <span v-if="row.parent" class="tv-day-parent tv-muted" data-testid="tv-day-parent">{{ row.parent }}</span>
       </li>
     </ul>
   </section>

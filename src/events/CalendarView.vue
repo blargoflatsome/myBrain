@@ -77,7 +77,7 @@ import { readTables } from '@/sync/db'
 import { useRows, useDeviceQuery, findRow } from '@/sync/useRows'
 import { computed, onMounted, ref, watch } from 'vue'
 import { isDark } from '@/ui/appearance'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import FullCalendar from '@fullcalendar/vue3'
 import classicTheme from '@fullcalendar/vue3/themes/classic'
 import dayGridPlugin from '@fullcalendar/vue3/daygrid'
@@ -114,6 +114,7 @@ import { myUnavailable } from '@/events/availability'
 
 const brain = useBrainStore()
 const route = useRoute()
+const router = useRouter()
 const m = messages.calendar
 const { today } = useToday()
 
@@ -160,14 +161,27 @@ const options = computed<CalendarOptions>(() => ({
   scrollTime: '07:00:00',
   colorScheme: scheme.value,
   events: [...items.value, ...shading.value],
+  // SPEC §5 Tasks, Sub-tasks: a scheduled sub-task shows its Parent Task's name beneath its title, in small text.
+  eventContent: (arg: { event: { title: string; extendedProps: Record<string, unknown> } }) => {
+    const parent = arg.event.extendedProps.parent
+    if (typeof parent !== 'string' || !parent) return true
+    const box = document.createElement('div')
+    const title = document.createElement('div')
+    title.textContent = arg.event.title
+    const under = document.createElement('div')
+    under.textContent = parent
+    under.className = 'text-xs opacity-80'
+    box.append(title, under)
+    return { domNodes: [box] }
+  },
   dateClick: (info: DateClickInfo) => startNew(info.dateStr.slice(0, 10), info.allDay ? null : info.dateStr.slice(11, 16)),
   // The tapped row is read when tapped: the calendar can show an item before a list of my rows has arrived.
   eventClick: async (info: EventClickInfo) => {
     info.jsEvent.preventDefault()
-    const { kind, itemId, date } = info.event.extendedProps as CalendarItem['extendedProps']
+    const { kind, itemId, date, parent } = info.event.extendedProps as CalendarItem['extendedProps']
     if (kind === 'task') {
       const row = await findRow('tasks', itemId)
-      if (row) viewItem.value = { kind, title: row.title, date, row }
+      if (row) viewItem.value = { kind, title: row.title, date, row, parent }
     } else {
       const row = await findRow('events', itemId)
       if (row) openEvent(row, date)
@@ -215,7 +229,9 @@ const viewItem = ref<CalendarView | null>(null)
 const editingTask = ref<TaskRow | null>(null)
 function editItem(item: CalendarView) {
   viewItem.value = null
-  if (item.kind === 'task') editingTask.value = item.row
+  // SPEC §5 Tasks, Sub-tasks: a step has its own page.
+  if (item.kind === 'task' && item.row.parent_id) void router.push({ name: 'subtask', params: { id: item.row.id } })
+  else if (item.kind === 'task') editingTask.value = item.row
   else {
     isNew.value = false
     editing.value = item.row

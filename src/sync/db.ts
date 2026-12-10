@@ -58,6 +58,7 @@ export class LocalDb extends Dexie {
   journal_keys!: Table<RowTypes['journal_keys'], string>
   journal_passkeys!: Table<RowTypes['journal_passkeys'], string>
   lifetime_tally!: Table<RowTypes['lifetime_tally'], string>
+  daily_quests!: Table<RowTypes['daily_quests'], string>
   secrets!: Table<SecretEntry, string>
   outbox!: Table<OutboxEntry, number>
   meta!: Table<MetaEntry, string>
@@ -173,6 +174,8 @@ export class LocalDb extends Dexie {
       })
     // What removed rows still count toward trophies (SPEC §4 Keeping the database small). Read only.
     this.version(20).stores({ lifetime_tally: 'id, updated_at' })
+    // Sub-tasks (SPEC §5 Tasks) and the Daily Quest pick (SPEC §5 Dashboard).
+    this.version(21).stores({ tasks: 'id, updated_at, due_date, status, parent_id', daily_quests: 'id, updated_at, date' })
   }
 
   rows<T extends SyncTable>(table: T): Table<RowTypes[T], string> {

@@ -10,16 +10,15 @@
     @close="emit('close')"
   >
     <TitleField v-model="title" :label="m.editor.title" :error="titleError" hashtags />
-    <TaskFields v-model:due-date="dueDate" v-model:notes="notes" v-model:priority="priority" v-model:reminder-time="reminderTime" :reminder-error="reminderError" />
+    <TaskFields v-model:due-date="dueDate" v-model:notes="notes" v-model:priority="priority" v-model:reminder-time="reminderTime" v-model:include-in-quests="includeInQuests" :reminder-error="reminderError" />
     <TagInput v-model="tags.names.value" />
-    <!-- SPEC §5 Tasks, Break it down: always offered; once the routine exists, a link to it instead. -->
-    <div v-if="!isNew" class="flex flex-wrap items-center gap-x-3 gap-y-1" data-testid="task-editor-routine">
-      <template v-if="routine">
-        <span class="text-sm text-muted">{{ m.routineLine(routine.title) }}</span>
-        <RouterLink :to="linkTo({ kind: 'routine', id: routine.id })" :class="rowAction" @click="emit('close')">{{ m.openRoutine }}</RouterLink>
-      </template>
-      <button v-else type="button" :class="rowAction" data-testid="task-break-down" @click="breakDown">
-        <AppIcon name="checklist" />{{ m.breakDown }}
+    <!-- SPEC §5 Tasks, Sub-tasks: a task's steps have a page of their own; Break it down turns a checklist in the notes into them. -->
+    <div v-if="!isNew" class="flex flex-wrap items-center gap-x-3 gap-y-1" data-testid="task-editor-steps">
+      <button type="button" :class="rowAction" data-testid="task-open-steps" @click="openSteps">
+        <AppIcon name="checklist" />{{ hasSteps ? m.subtasks.pageHeading : m.subtasks.start }}
+      </button>
+      <button v-if="breakable" type="button" :class="rowAction" data-testid="task-break-down" @click="breakDown">
+        {{ m.breakDown }}
       </button>
     </div>
   </EditorDialog>
@@ -39,14 +38,15 @@ import { DEFAULT_PRIORITY } from '@/tasks/rules'
 import { messages } from '@/messages'
 import { storedNotes } from '@/journal/body'
 import { checkedReminder } from '@/tasks/actions'
-import { RouterLink, useRouter } from 'vue-router'
-import { linkTo } from '@/router/links'
+import { useRouter } from 'vue-router'
+import { stepCount } from '@/tasks/steps'
+import { subtaskCount } from '@/tasks/subtasks'
 import { useRows } from '@/sync/useRows'
 import { rowAction } from '@/ui/styles'
 import AppIcon from '@/components/AppIcon.vue'
 
 const props = withDefaults(defineProps<{ task: TaskRow | null; isNew?: boolean }>(), { isNew: false })
-const emit = defineEmits<{ save: [TaskRow, string[]]; delete: [TaskRow]; close: [] }>()
+const emit = defineEmits<{ save: [TaskRow, string[]]; delete: [TaskRow]; close: []; breakdown: [id: string] }>()
 const m = messages.tasks
 
 const tags = useItemTags('task', computed(() => props.task?.id))
@@ -55,6 +55,7 @@ const notes = ref('')
 const dueDate = ref('')
 const priority = ref<number>(DEFAULT_PRIORITY)
 const reminderTime = ref('')
+const includeInQuests = ref(false)
 // SPEC §5 Forms: why Save was refused, beside the field it's about.
 const titleError = useFieldError()
 const reminderError = useFieldError()
@@ -68,21 +69,28 @@ watch(
     dueDate.value = t.due_date ?? ''
     priority.value = t.priority ?? DEFAULT_PRIORITY
     reminderTime.value = t.reminder_time?.slice(0, 5) ?? ''
+    includeInQuests.value = t.include_in_quests === true
     titleError.clear()
     reminderError.clear()
   },
 )
 
-// The routine Break it down made from this task, if there is one.
-// Read only while a task is open (CODING_STANDARDS §10).
-const routines = useRows((db) => (props.task ? db.routines.toArray() : Promise.resolve([])), [() => props.task?.id])
-const routine = computed(() => (props.task ? (routines.value.find((r) => r.task_id === props.task!.id) ?? null) : null))
 const router = useRouter()
-/** Save what's here, then make a routine from the task's open steps (SPEC §5 Tasks, Break it down). */
+// SPEC §5 Tasks, Sub-tasks: Break it down is only for a task with no sub-tasks and a checklist in its notes.
+const all = useRows((db) => (props.task ? db.tasks.toArray() : Promise.resolve([])), [() => props.task?.id])
+const hasSteps = computed(() => !!props.task && subtaskCount(props.task.id, all.value) > 0)
+const breakable = computed(() => !!props.task && !hasSteps.value && !!stepCount(notes.value))
+/** Save what's here, then open the task's page of steps. */
+async function openSteps() {
+  const id = props.task?.id
+  if (!id || !(await save())) return
+  await router.push({ name: 'task', params: { id } })
+}
+/** Save what's here, then the page asks "Turn N checklist items into steps?" (SPEC §5 Tasks, Sub-tasks). */
 async function breakDown() {
   const id = props.task?.id
   if (!id || !(await save())) return
-  await router.push({ name: 'routines', query: { breakdown: id } })
+  emit('breakdown', id)
 }
 
 /** Checks the form and hands the task to the page to save; false when Save was refused. */
@@ -109,6 +117,7 @@ async function save(): Promise<boolean> {
     due_date,
     priority: priority.value,
     reminder_time,
+    include_in_quests: includeInQuests.value,
   }, tags.names.value)
   return true
 }

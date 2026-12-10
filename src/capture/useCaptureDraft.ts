@@ -25,6 +25,7 @@ function blanks(timeZone: string) {
     dueDate: task.due_date ?? '',
     priority: task.priority ?? DEFAULT_PRIORITY,
     reminderTime: task.reminder_time ?? '',
+    includeInQuests: false,
     energy: quest.energy_level as EnergyLevel,
     time: quest.time_bucket as TimeBucket,
     newBucketName: null as string | null,

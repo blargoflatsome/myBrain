@@ -36,6 +36,7 @@
           <UpNextCard v-else-if="id === 'upNext'" />
           <ImportantWidget v-else-if="id === 'important'" />
           <FromVaultWidget v-else-if="id === 'fromVault'" />
+          <DailyQuestWidget v-else-if="id === 'dailyQuest'" />
           <!-- Yesterday (SPEC §5 Dashboard). -->
           <section v-else-if="id === 'yesterday' && stats" :class="card" data-testid="dash-yesterday" aria-labelledby="dash-yesterday-heading">
             <h2 id="dash-yesterday-heading" class="text-lg font-semibold">{{ m.yesterdayHeading }}</h2>
@@ -83,7 +84,7 @@
                     <span class="min-w-0 break-words">{{ task.title }}</span>
                     <span class="flex shrink-0 gap-2">
                       <button type="button" :class="smallButton" :aria-label="m.leftoverUndated(task.title)" @click="leftoverUndated(task)">{{ m.undated }}</button>
-                      <button type="button" :class="smallButton" :aria-label="m.leftoverLetGo(task.title)" @click="leftoverLetGo(task)">{{ m.letGo }}</button>
+                      <button v-if="!task.parent_id" type="button" :class="smallButton" :aria-label="m.leftoverLetGo(task.title)" @click="leftoverLetGo(task)">{{ m.letGo }}</button>
                     </span>
                   </li>
                 </template>
@@ -131,7 +132,7 @@ import { linkTo } from '@/router/links'
 // SPEC §5 Dashboard: its parts (widgets) in my order: days since your worst day, Post Its, Up next, yesterday,
 // Important, favorite buckets and Trophies. Updates live.
 import { readDayData } from '@/journal/dayData'
-import { useDeviceQuery } from '@/sync/useRows'
+import { readRows, useDeviceQuery } from '@/sync/useRows'
 import { readTables } from '@/sync/db'
 import { loadVisibleBuckets } from '@/vault/sharing'
 import { dayStats } from '@/journal/stats'
@@ -145,7 +146,7 @@ import { useToday } from '@/composables/useToday'
 import { daysSinceWorstDay, favoriteBuckets, yesterdayLeftovers, yesterdaySummary } from '@/dashboard/stats'
 import UpNextCard from '@/dashboard/components/UpNextCard.vue'
 import WorstDayBoard from '@/dashboard/components/WorstDayBoard.vue'
-import { cancelTask, moveTask } from '@/tasks/rules'
+import { moveTask } from '@/tasks/rules'
 import UndoLine from '@/components/UndoLine.vue'
 import { useUndoInPlace } from '@/composables/useUndoInPlace'
 import type { TaskRow } from '@/sync/types'
@@ -155,6 +156,7 @@ import { card, smallButton, smallNumber } from '@/ui/styles'
 import TrophiesSection from '@/trophies/components/TrophiesSection.vue'
 import ImportantWidget from '@/dashboard/components/ImportantWidget.vue'
 import FromVaultWidget from '@/dashboard/components/FromVaultWidget.vue'
+import DailyQuestWidget from '@/dashboard/components/DailyQuestWidget.vue'
 import ArrangeBoard from '@/dashboard/components/ArrangeBoard.vue'
 import { useDashboardStore } from '@/stores/dashboard'
 import { dashboardRows } from '@/dashboard/widgets'
@@ -218,7 +220,10 @@ async function leftoverUndated(task: TaskRow) {
 }
 async function leftoverLetGo(task: TaskRow) {
   const place = placeOf(task)
-  await brain.saveTask(cancelTask(task))
-  undoable.offer(messages.undo.cancelled(task.title), () => brain.saveTask(task), place)
+  const steps = (await readRows('tasks')).filter((t) => t.parent_id === task.id && t.status === 'open')
+  await brain.cancelTaskWithSteps(task)
+  undoable.offer(messages.undo.cancelled(task.title), async () => {
+    for (const row of [task, ...steps]) await brain.saveTask(row)
+  }, place)
 }
 </script>

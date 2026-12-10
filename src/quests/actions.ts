@@ -7,6 +7,7 @@ import { clipTitle } from '@/lib/titles'
 import { DEFAULT_QUEST_ENERGY, DEFAULT_QUEST_TIME, newQuest, type QuestDraft } from '@/quests/newQuest'
 import { deviceTimeZone, todayIn } from '@/time/days'
 import { achieved } from '@/celebrate/bus'
+import { dailyQuestId, pickDaily } from '@/quests/daily'
 
 export { DEFAULT_QUEST_ENERGY, DEFAULT_QUEST_TIME, type QuestDraft } from '@/quests/newQuest'
 
@@ -59,5 +60,20 @@ export function questActions({ ready }: ActionContext) {
     await e.save('quests', before)
   }
 
-  return { addQuest, saveQuest, pickQuest, acceptQuest, deleteQuest, finishQuest, unfinishQuest }
+  /**
+   * Make the day's Daily Quest pick the first time a device needs it (SPEC §5 Dashboard; no server job). Waits until this
+   * device has downloaded the day's rows, so it never writes over a pick another device already made; does nothing when
+   * the day has one or the pool is empty.
+   */
+  async function ensureDailyQuest(date: string, random: () => number = Math.random) {
+    const { engine: e, uid, local } = ready()
+    for (const table of ['daily_quests', 'quests', 'tasks']) if (!(await local.meta.get(`downloaded:${table}`))) return null
+    const id = dailyQuestId(uid, date)
+    const existing = await getRow(local, 'daily_quests', id)
+    if (existing && !existing.deleted_at) return existing
+    const pick = pickDaily((await local.quests.toArray()).filter((q) => !q.deleted_at), (await local.tasks.toArray()).filter((t) => !t.deleted_at), date, uid, random)
+    return pick ? e.save('daily_quests', { ...pick, user_id: uid, deleted_at: null }) : null
+  }
+
+  return { addQuest, saveQuest, ensureDailyQuest, pickQuest, acceptQuest, deleteQuest, finishQuest, unfinishQuest }
 }

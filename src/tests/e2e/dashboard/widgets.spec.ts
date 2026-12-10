@@ -32,7 +32,7 @@ test('Arrange turns the Dashboard into tiles: hide a part, move one with the key
   for (let i = 0; i < 2; i++) await page.keyboard.press('ArrowUp')
   await expect(arrange.getByTestId('arrange-row').first().getByTestId('arrange-upNext')).toBeVisible()
   await expect(handle('upNext')).toBeFocused()
-  await expect(arrange.getByTestId('arrange-status')).toHaveText(m.moved(m.widgets.upNext.name, 1, 6))
+  await expect(arrange.getByTestId('arrange-status')).toHaveText(m.moved(m.widgets.upNext.name, 1, 7))
 
   // Trophies dragged: the drop grid shows where it can go; over Right on How past you did yesterday, it says so.
   // Tall enough that the tiles sit clear of the edges, where holding a tile scrolls the page.
@@ -77,7 +77,7 @@ test('tapping a tile’s handle shows its move buttons, which move it without dr
   await arrange.getByTestId('arrange-trophies').getByRole('button', { name: msg.routines.editor.drag(m.widgets.trophies.name) }).click()
   await arrange.getByRole('group', { name: msg.routines.editor.moveGroup(m.widgets.trophies.name) }).getByRole('button', { name: msg.moveUp }).click()
   await expect(arrange.getByTestId('arrange-row').nth(3).getByTestId('arrange-trophies')).toBeVisible()
-  await expect(arrange.getByTestId('arrange-status')).toHaveText(m.moved(m.widgets.trophies.name, 4, 5))
+  await expect(arrange.getByTestId('arrange-status')).toHaveText(m.moved(m.widgets.trophies.name, 4, 6))
 })
 
 test('Up next and From the Vault sit side by side, and stack on a phone (SPEC §5 Widgets, Side by side)', { tag: '@phone' }, async ({ page }) => {

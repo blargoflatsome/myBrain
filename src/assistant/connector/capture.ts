@@ -3,12 +3,13 @@
 // limits and #tags; it is saved with the assistant's sign-in. Answers name what was made (ids included, for later
 // changes) and give the one-line summary for the action log; a refusal is a past-you line from messages.ts, for the
 // assistant to pass on.
-import type { ConnectorDb } from '@/assistant/connector/db'
+import { DbError, type ConnectorDb } from '@/assistant/connector/db'
 import type { Asker } from '@/assistant/connector/reading'
-import type { HabitRow, ItemTagRow, PostItColor, PostItRow, RoutineRow, RoutineStepRow, TaggedType, TagRow, VaultBucketRow, EnergyLevel, TimeBucket } from '@/sync/types'
+import type { HabitRow, ItemTagRow, PostItColor, PostItRow, RoutineRow, RoutineStepRow, TaggedType, TagRow, TaskRow, VaultBucketRow, EnergyLevel, TimeBucket } from '@/sync/types'
 import { messages } from '@/messages'
 import { fitTitle, newOrphan, buildBucket } from '@/capture/capture'
 import { newTask } from '@/tasks/newTask'
+import { MAX_SUBTASKS, newStepRow, subtaskCount, subtaskRefusal } from '@/tasks/subtasks'
 import { habitFrom } from '@/habits/newHabit'
 import { newRoutine, newRoutineStep, withRoutineRules } from '@/routines/newRoutine'
 import { activeSteps } from '@/routines/rules'
@@ -64,6 +65,9 @@ export function fit(text: string, notes?: string | null) {
   return fitted
 }
 
+/** A list in its new order, as rows with their new places: only those whose place changed. */
+export const reordered = <T extends { position: number }>(order: T[]): T[] => order.map((s, i) => ({ ...s, position: i })).filter((_, i) => order[i]!.position !== i)
+
 /** A thing named by its id or its name (any case), among my live rows. */
 export const byIdOrName = <T extends { id: string; title: string }>(rows: T[], wanted: string) => {
   const lower = wanted.trim().toLowerCase()
@@ -81,24 +85,93 @@ export async function quickCapture(db: ConnectorDb, a: Asker, text: string): Pro
 
 // ---------- create_task ----------
 
+/** A sub-task to make: its title, and optionally its notes and the day it's for. */
+export interface StepDraft {
+  title: string
+  notes?: string
+  date?: string
+}
+
 export interface TaskInput {
   title: string
   notes?: string
   date?: string
   priority?: PriorityName
   reminderTime?: string
+  steps?: StepDraft[]
+}
+
+/**
+ * Save task rows, saying in a past-you line why the database refused a sub-task rule (SPEC §5 Tasks, Sub-tasks): a
+ * step's parent that isn't mine or is a step itself, a parent that is gone, a task with steps becoming one, or more
+ * than 20. The 20 limit's code (P0429) is the call limit's too, so it is told apart here, not by the code.
+ */
+export async function saveTasks(db: ConnectorDb, rows: TaskRow[]) {
+  try {
+    await db.save('tasks', rows)
+  } catch (err) {
+    if (!(err instanceof DbError)) throw err
+    if (/at most 20 sub-tasks/i.test(err.message)) throw new Refusal(m.stepsFull)
+    if (/can not have sub-tasks/i.test(err.message)) throw new Refusal(m.parentIsStep)
+    if (/deleted or cancelled task can not take/i.test(err.message)) throw new Refusal(m.parentGone)
+    if (/with sub-tasks can not become/i.test(err.message)) throw new Refusal(m.hasSteps)
+    if (/needs a parent task/i.test(err.message)) throw new Refusal(m.stepNeedsParent)
+    throw err
+  }
+}
+
+/**
+ * The sub-task rows for a Parent Task, at the end of its steps in the order given: title fitted like Capture, then
+ * notes and day. Refused, before anything is saved, when the parent can't take them or they'd pass 20.
+ */
+export function stepRows(parent: TaskRow, drafts: StepDraft[], all: TaskRow[], a: Asker): TaskRow[] {
+  const refusal = subtaskRefusal({ ...parent, id: 'new-step', parent_id: null }, parent, all)
+  if (refusal === 'parent_is_subtask') throw new Refusal(m.parentIsStep)
+  if (refusal === 'parent_gone') throw new Refusal(m.parentGone)
+  if (refusal === 'no_parent') throw new Refusal(m.stepNeedsParent)
+  if (subtaskCount(parent.id, all) + drafts.length > MAX_SUBTASKS) throw new Refusal(m.stepsFull)
+  const made: TaskRow[] = []
+  for (const draft of drafts) {
+    const { title, notes } = fit(draft.title, draft.notes)
+    const row = newStepRow(parent, title, [...all, ...made], a.now)
+    if (!row) throw new Refusal(m.empty)
+    made.push({ ...row, notes: notes?.trim() || null, due_date: draft.date ?? null })
+  }
+  return made
 }
 
 export async function createTask(db: ConnectorDb, a: Asker, input: TaskInput): Promise<Change> {
   const { title, notes } = fit(input.title, input.notes)
+  if ((input.steps?.length ?? 0) > MAX_SUBTASKS) throw new Refusal(m.stepsFull)
   const row = newTask({ title, notes, due_date: input.date, priority: PRIORITY[input.priority ?? 'low'], reminder_time: input.reminderTime, source: 'capture' }, a.userId, a.now, a.timeZone)
   if (row === 'empty') throw new Refusal(m.empty)
   if (row === 'past') throw new Refusal(m.reminderPast)
+  // The steps are worked out before anything is saved, so a refused step leaves no half-made task.
+  const steps = input.steps?.length ? stepRows(row, input.steps, [row], a) : []
   await db.save('tasks', [row])
+  if (steps.length) await saveTasks(db, steps)
   await tagWritten(db, a, 'task', row.id, writtenTags(title, notes))
   return {
-    answer: { added: 'task', id: row.id, title: row.title, date: row.due_date, priority: input.priority ?? 'low', reminderTime: row.reminder_time ?? undefined },
-    summary: log.added(log.kinds.task, shortTitle(row.title)),
+    answer: {
+      added: 'task', id: row.id, title: row.title, date: row.due_date, priority: input.priority ?? 'low', reminderTime: row.reminder_time ?? undefined,
+      steps: steps.length ? steps.map((s) => ({ id: s.id, title: s.title, date: s.due_date ?? undefined })) : undefined,
+    },
+    summary: steps.length ? log.addedWithSteps(shortTitle(row.title), steps.length) : log.added(log.kinds.task, shortTitle(row.title)),
+  }
+}
+
+// ---------- add_steps ----------
+
+/** Add sub-tasks to one of my open tasks, found by id or title (SPEC §10 Sub-tasks and routine editing). */
+export async function addSteps(db: ConnectorDb, a: Asker, wanted: string, drafts: StepDraft[]): Promise<Change> {
+  const all = await db.rows<TaskRow>('tasks')
+  const parent = byIdOrName(all.filter((t) => t.status === 'open'), wanted) ?? byIdOrName(all, wanted)
+  if (!parent) throw new Refusal(m.noTask(wanted))
+  const steps = stepRows(parent, drafts, all, a)
+  await saveTasks(db, steps)
+  return {
+    answer: { added: 'steps', task: parent.title, taskId: parent.id, steps: steps.map((s) => ({ id: s.id, title: s.title, date: s.due_date ?? undefined })) },
+    summary: log.addedSteps(steps.length, shortTitle(parent.title)),
   }
 }
 
@@ -168,6 +241,8 @@ export interface RoutineInput {
   title: string
   weekdays?: number[]
   everyTwoWeeks?: boolean
+  monthly?: boolean
+  startDate?: string
   reminderTime?: string
   steps?: StepInput[]
 }
@@ -180,7 +255,9 @@ export async function createRoutine(db: ConnectorDb, a: Asker, input: RoutineInp
     ...newRoutine(a.userId, today),
     title: input.title,
     weekdays: input.weekdays ?? null,
-    week_interval: input.everyTwoWeeks ? 2 : 1,
+    week_interval: input.everyTwoWeeks && !input.monthly ? 2 : 1,
+    monthly: !!input.monthly && !!input.weekdays,
+    start_date: input.startDate ?? today,
     notify_time: input.reminderTime ?? null,
     created_at: a.now.toISOString(),
   })
@@ -190,12 +267,12 @@ export async function createRoutine(db: ConnectorDb, a: Asker, input: RoutineInp
   await db.save('routine_steps', stepRows)
   await tagWritten(db, a, 'routine', row.id, hashTagsIn(input.title))
   return {
-    answer: { added: 'routine', id: row.id, title: row.title, weekdays: row.weekdays ?? 'any time', everyTwoWeeks: row.week_interval === 2 || undefined, reminderTime: row.notify_time ?? undefined, steps: stepRows.map((s) => ({ id: s.id, title: s.title, habitId: s.habit_id ?? undefined })) },
+    answer: { added: 'routine', id: row.id, title: row.title, weekdays: row.weekdays ?? 'any time', everyTwoWeeks: row.week_interval === 2 || undefined, monthly: row.monthly || undefined, reminderTime: row.notify_time ?? undefined, steps: stepRows.map((s) => ({ id: s.id, title: s.title, habitId: s.habit_id ?? undefined })) },
     summary: log.added(log.kinds.routine, shortTitle(row.title)),
   }
 }
 
-export async function addRoutineStep(db: ConnectorDb, a: Asker, routineName: string, step: StepInput): Promise<Change> {
+export async function addRoutineStep(db: ConnectorDb, a: Asker, routineName: string, step: StepInput, place?: number): Promise<Change> {
   const [routines, steps, habits] = await Promise.all([
     db.rows<RoutineRow>('routines'),
     db.rows<RoutineStepRow>('routine_steps'),
@@ -205,14 +282,26 @@ export async function addRoutineStep(db: ConnectorDb, a: Asker, routineName: str
   if (!routine) throw new Refusal(m.noRoutine(routineName))
   const fields = stepFrom(step, habits)
   const current = activeSteps(steps, routine.id)
-  const position = current.length ? current[current.length - 1]!.position + 1 : 0
-  const row = newRoutineStep(routine.id, position, fields, a.userId, todayIn(a.timeZone, a.now))
-  await db.save('routine_steps', [row])
-  return {
-    answer: { added: 'routine_step', id: row.id, routine: routine.title, title: row.title, habitId: row.habit_id ?? undefined, position: current.length + 1 },
-    summary: log.addedStep(shortTitle(row.title), shortTitle(routine.title)),
+  // At the end unless a place (1 = first) is given; a step already there and the ones after it move down one.
+  const at = place === undefined ? current.length : Math.min(Math.max(place - 1, 0), current.length)
+  const today = todayIn(a.timeZone, a.now)
+  if (place === undefined || at === current.length) {
+    const row = newRoutineStep(routine.id, current.length ? current[current.length - 1]!.position + 1 : 0, fields, a.userId, today)
+    await db.save('routine_steps', [row])
+    return added(row, routine, at)
   }
+  // Made with place -1 so it is always written; the rest are written only if their place changed.
+  const row = newRoutineStep(routine.id, -1, fields, a.userId, today)
+  const order = [...current]
+  order.splice(at, 0, row)
+  await db.save('routine_steps', reordered(order))
+  return added(row, routine, at)
 }
+
+const added = (row: RoutineStepRow, routine: RoutineRow, at: number): Change => ({
+  answer: { added: 'routine_step', id: row.id, routine: routine.title, title: row.title, habitId: row.habit_id ?? undefined, position: at + 1 },
+  summary: log.addedStep(shortTitle(row.title), shortTitle(routine.title)),
+})
 
 // ---------- add_vault_item ----------
 

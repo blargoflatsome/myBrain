@@ -8,18 +8,21 @@ import type {
   TaskRow, VaultItemRow, EnergyLevel, TimeBucket,
 } from '@/sync/types'
 import { messages } from '@/messages'
-import { byIdOrName, fit, PRIORITY, Refusal, shortTitle, tagWritten, type Change, type PriorityName } from '@/assistant/connector/capture'
-import { toggleDone } from '@/tasks/rules'
+import { byIdOrName, fit, PRIORITY, Refusal, reordered, saveTasks, shortTitle, tagWritten, type Change, type PriorityName } from '@/assistant/connector/capture'
+import { completeChange, deleteIds, priorityChange } from '@/tasks/changes'
+import { movedSteps, openSubtasks } from '@/tasks/subtasks'
 import { checkedReminder } from '@/tasks/newTask'
 import { dayStatus } from '@/habits/rules'
 import { edited, habitGone, toggled, type HabitLogChange, type Moment } from '@/habits/changes'
 import { routineGone } from '@/routines/changes'
 import { orphanGone } from '@/capture/capture'
 import { withRoutineRules } from '@/routines/newRoutine'
+import { activeSteps } from '@/routines/rules'
 import { clampRating } from '@/vault/rules'
 import { clipTitle, NOTES_MAX } from '@/lib/titles'
 import { normalizeBody, plainText, toEditorHtml } from '@/journal/body'
 import { hashTagsIn, withoutHashTags, writtenTags } from '@/tags/rules'
+import { scheduleLine } from '@/assistant/connector/reading'
 import { todayIn } from '@/time/days'
 
 const m = messages.assistantTools
@@ -61,9 +64,13 @@ export async function completeTask(db: ConnectorDb, a: Asker, wanted: string): P
   const task = byIdOrName(tasks.filter((t) => t.status === 'open'), wanted) ?? byIdOrName(tasks, wanted)
   if (!task) throw new Refusal(m.noTask(wanted))
   if (task.status !== 'open') return { answer: { id: task.id, title: task.title, status: task.status, alreadyDone: true } }
-  const done = toggleDone(task, a.now)
-  await db.save('tasks', [done])
-  return { answer: { completed: 'task', id: task.id, title: task.title }, summary: log.completed(shortTitle(task.title)) }
+  // A Parent Task takes its open steps with it, and a step goes alone, as in the app (src/tasks/changes.ts).
+  const [done, ...steps] = completeChange(task, tasks, a.now)
+  await saveTasks(db, [done!, ...steps])
+  return {
+    answer: { completed: task.parent_id ? 'sub_task' : 'task', id: task.id, title: task.title, alsoCompletedSteps: steps.length || undefined },
+    summary: steps.length ? log.completedWithSteps(shortTitle(task.title), steps.length) : log.completed(shortTitle(task.title)),
+  }
 }
 
 // ---------- check_in_habit ----------
@@ -107,6 +114,17 @@ export interface ItemChanges {
   date?: string | null
   priority?: PriorityName
   reminderTime?: string | null
+  includeInQuests?: boolean
+  /** A step's place among its task's open steps, or a routine step's place in its routine (1 = first). */
+  position?: number
+  weekdays?: number[] | null
+  everyTwoWeeks?: boolean
+  /** A routine repeating every month on its start date's day (like a habit). */
+  monthly?: boolean
+  /** A routine's start date: the day a monthly routine repeats on, and the week every-2-weeks counts from. */
+  startDate?: string
+  /** A routine step's habit, by id or name; null makes it a plain step again. */
+  habit?: string | null
   highPriority?: boolean
   rating?: number | null
   link?: string | null
@@ -118,10 +136,10 @@ export interface ItemChanges {
 }
 
 const FIELDS: Record<ItemKind, (keyof ItemChanges)[]> = {
-  task: ['title', 'notes', 'date', 'priority', 'reminderTime'],
+  task: ['title', 'notes', 'date', 'priority', 'reminderTime', 'includeInQuests', 'position'],
   habit: ['title', 'notes', 'reminderTime', 'highPriority'],
-  routine: ['title'],
-  routine_step: ['title'],
+  routine: ['title', 'weekdays', 'everyTwoWeeks', 'monthly', 'startDate', 'reminderTime'],
+  routine_step: ['title', 'position', 'habit'],
   vault_item: ['title', 'notes', 'rating', 'link', 'important', 'checked'],
   quest: ['title', 'notes', 'energy', 'time'],
   post_it: ['title', 'color'],
@@ -148,22 +166,40 @@ export async function updateItem(db: ConnectorDb, a: Asker, kind: ItemKind, id: 
 
   if (kind === 'task') {
     const before = await rowOf<TaskRow>(db, kind, id)
+    // A sub-task: the title is kept as written (it takes no tags) and the priority is its Parent Task's.
+    const step = !!before.parent_id
+    if (step && changes.priority !== undefined) throw new Refusal(m.priorityOfStep)
+    if (!step && changes.position !== undefined) throw new Refusal(m.positionOfStep)
     const { title, notes } = retitled(changes, before.notes)
     checkNotes(notes)
     const next: TaskRow = {
       ...before,
-      title: title !== undefined ? withoutHashTags(title) : before.title,
+      title: title !== undefined ? (step ? clipTitle(title) : withoutHashTags(title)) : before.title,
       notes: notes?.trim() || null,
       due_date: changes.date !== undefined ? changes.date : before.due_date,
       priority: changes.priority ? PRIORITY[changes.priority] : before.priority,
       reminder_time: changes.reminderTime !== undefined ? changes.reminderTime : before.reminder_time,
+      include_in_quests: changes.includeInQuests ?? before.include_in_quests,
     }
     const reminder = checkedReminder(next, before, a.now, a.timeZone)
     if (reminder === 'past') throw new Refusal(m.reminderPast)
     if (!next.title) throw new Refusal(m.empty)
-    await db.save('tasks', [{ ...next, reminder_time: reminder }])
-    if (title !== undefined || changes.notes !== undefined) await tagWritten(db, a, 'task', before.id, writtenTags(title ?? before.title, next.notes))
-    return { answer: { changed: kind, id: before.id, title: next.title }, summary: log.changed(label, shortTitle(next.title)) }
+    const rows: TaskRow[] = [{ ...next, reminder_time: reminder }]
+    if (changes.position !== undefined) {
+      // Moves among the open steps, like Move up and Move down; the others whose place changes are written too.
+      if (before.status !== 'open') throw new Refusal(m.stepNotOpen)
+      const open = openSubtasks(before.parent_id!, await db.rows<TaskRow>('tasks'))
+      const from = open.findIndex((t) => t.id === before.id)
+      const to = Math.min(Math.max(changes.position, 1), open.length) - 1
+      for (const moved of movedSteps(open, from, to)) {
+        if (moved.id === before.id) rows[0] = { ...rows[0]!, sort_order: moved.sort_order }
+        else rows.push(moved)
+      }
+    }
+    if (!step) rows.push(...priorityChange(before, rows[0]!, await db.rows<TaskRow>('tasks')))
+    await saveTasks(db, rows)
+    if (!step && (title !== undefined || changes.notes !== undefined)) await tagWritten(db, a, 'task', before.id, writtenTags(title ?? before.title, next.notes))
+    return { answer: { changed: step ? 'sub_task' : kind, id: before.id, title: next.title }, summary: log.changed(step ? log.kinds.sub_task : label, shortTitle(next.title)) }
   }
 
   if (kind === 'habit') {
@@ -187,20 +223,54 @@ export async function updateItem(db: ConnectorDb, a: Asker, kind: ItemKind, id: 
 
   if (kind === 'routine') {
     const before = await rowOf<RoutineRow>(db, kind, id)
-    const next = withRoutineRules({ ...before, title: changes.title! })
+    // What the routine editor keeps to: running any time (no weekdays) means no reminder and no every-2-weeks.
+    const weekdays = changes.weekdays !== undefined ? changes.weekdays : before.weekdays
+    if (!weekdays && changes.reminderTime) throw new Refusal(m.noReminderAnytime)
+    const next = withRoutineRules({
+      ...before,
+      title: changes.title ?? before.title,
+      weekdays,
+      week_interval: weekdays ? (changes.everyTwoWeeks === undefined ? before.week_interval : changes.everyTwoWeeks ? 2 : 1) : 1,
+      // Every month and every 2 weeks are alternatives, as in the form: choosing one switches the other off.
+      monthly: weekdays ? (changes.monthly ?? (changes.everyTwoWeeks ? false : before.monthly)) : false,
+      start_date: changes.startDate ?? before.start_date,
+      notify_time: changes.reminderTime !== undefined ? changes.reminderTime : before.notify_time,
+    })
     if (!next.title) throw new Refusal(m.empty)
     await db.save('routines', [next])
-    await tagWritten(db, a, 'routine', before.id, hashTagsIn(changes.title!))
-    return { answer: { changed: kind, id: before.id, title: next.title }, summary: log.changed(label, shortTitle(next.title)) }
+    if (changes.title !== undefined) await tagWritten(db, a, 'routine', before.id, hashTagsIn(changes.title))
+    return { answer: { changed: kind, id: before.id, title: next.title, schedule: scheduleLine(next), reminderTime: next.notify_time?.slice(0, 5) ?? undefined }, summary: log.changed(label, shortTitle(next.title)) }
   }
 
   if (kind === 'routine_step') {
     const before = await rowOf<RoutineStepRow>(db, kind, id)
-    if (before.habit_id) throw new Refusal(m.stepIsHabit)
-    const title = clipTitle(changes.title!)
+    let habitId = before.habit_id ?? null
+    let title = before.title
+    // A habit step is that habit (its name as it is now); null makes it a plain step again, keeping its words.
+    if (changes.habit === null) habitId = null
+    else if (changes.habit !== undefined) {
+      const habit = byIdOrName(await db.rows<HabitRow>('habits'), changes.habit)
+      if (!habit) throw new Refusal(m.noHabit(changes.habit))
+      habitId = habit.id
+      title = habit.title
+    }
+    if (changes.title !== undefined) {
+      if (habitId) throw new Refusal(m.stepIsHabit)
+      title = clipTitle(changes.title)
+    }
     if (!title) throw new Refusal(m.empty)
-    await db.save('routine_steps', [{ ...before, title }])
-    return { answer: { changed: kind, id: before.id, title }, summary: log.changed(label, shortTitle(title)) }
+    const edited: RoutineStepRow = { ...before, title, habit_id: habitId }
+    let rows = [edited]
+    if (changes.position !== undefined) {
+      // Moved among the routine's steps; the others whose place changes are written too.
+      const current = activeSteps(await db.rows<RoutineStepRow>('routine_steps', { eq: { column: 'routine_id', value: before.routine_id } }), before.routine_id)
+      const order = current.filter((s) => s.id !== before.id)
+      order.splice(Math.min(Math.max(changes.position, 1), current.length) - 1, 0, edited)
+      rows = reordered(order)
+      if (!rows.some((r) => r.id === before.id)) rows.push(edited)
+    }
+    await db.save('routine_steps', rows)
+    return { answer: { changed: kind, id: before.id, title, habitId: habitId ?? undefined, position: changes.position }, summary: log.changed(label, shortTitle(title)) }
   }
 
   if (kind === 'vault_item') {
@@ -265,6 +335,11 @@ export async function deleteItem(db: ConnectorDb, a: Asker, kind: ItemKind, id: 
     const logs = await db.rows<HabitLogRow>('habit_logs', { eq: { column: 'habit_id', value: row.id } })
     const steps = await db.rows<RoutineStepRow>('routine_steps', { eq: { column: 'habit_id', value: row.id } })
     gone = habitGone(row as unknown as HabitRow, logs, steps, a)
+  } else if (kind === 'task') {
+    // A Parent Task's sub-tasks go with it, as in the app (src/tasks/changes.ts).
+    const tasks = await db.rows<TaskRow>('tasks')
+    const ids = new Set(deleteIds(row as unknown as TaskRow, tasks))
+    gone = { tasks: tasks.filter((t) => ids.has(t.id)).map((t) => soft(t, a)) }
   } else if (kind === 'routine') {
     const runs = await db.rows<RoutineRunRow>('routine_runs', { eq: { column: 'routine_id', value: row.id } })
     gone = routineGone(row as unknown as RoutineRow, runs, a)

@@ -34,6 +34,7 @@ export const SYNC_TABLES = [
   'journal_keys',
   'journal_passkeys',
   'lifetime_tally',
+  'daily_quests',
 ] as const
 
 /** Tables the app only reads: changes go through server functions (SPEC §5 Shared events). */
@@ -61,6 +62,28 @@ export interface TaskRow extends BaseRow {
   source: 'manual' | 'capture' | 'journal'
   /** 'HH:MM' local time: the full-screen reminder, for High tasks with a date only (SPEC §5 High-priority tasks). */
   reminder_time?: string | null
+  /**
+   * The Parent Task this is a sub-task of (SPEC §5 Tasks, Sub-tasks); null for a standalone task or a Parent Task.
+   * One level only: a sub-task never has sub-tasks (`src/tasks/subtasks.ts` and a database rule).
+   */
+  parent_id?: string | null
+  /** My order among a Parent Task's open sub-tasks (completed ones follow completion order instead). */
+  sort_order?: number
+  /** Whether this task or sub-task joins the Random Quest draw (SPEC §5 Random Quest); off unless ticked. */
+  include_in_quests?: boolean
+  /** A sub-task completed by completing its Parent Task, so reopening the parent reopens only these. */
+  completed_with_parent?: boolean
+  /** Only on the TV's copy of a scheduled sub-task (`tv_snapshot`), where its Parent Task isn't sent. */
+  parent_title?: string | null
+}
+
+/** The day's pick for the Dashboard's Daily Quest, one per day so every device shows the same (SPEC §5 Dashboard). */
+export interface DailyQuestRow extends BaseRow {
+  /** The day, in my time zone. */
+  date: string
+  kind: 'quest' | 'task' | 'sub_task'
+  /** The quest, task or sub-task picked; it may be gone by now. */
+  item_id: string
 }
 
 /** A notification sent today, for the Dashboard's list (SPEC §5 Dashboard). Written by the server; I can clear it. */
@@ -292,12 +315,14 @@ export interface HabitPauseRow extends BaseRow {
 export interface RoutineRow extends BaseRow {
   /** 1 = every week, 2 = every 2 weeks (counted from the week it started). */
   week_interval?: number
+  /** Every month on the start date's day, like a habit (weekdays then don't matter). Never with run-anytime. */
+  monthly?: boolean
   title: string
   notify_time?: string | null
   /** 0 = Sunday ... 6 = Saturday; null = run anytime (no schedule, no reminder). */
   weekdays: number[] | null
   start_date: string
-  /** The task Break it down made this routine from (SPEC §5 Tasks); the two link to each other. */
+  /** Not read or written since 2026-12-09 (SPEC §4 routines); a later cleanup drops the column. */
   task_id?: string | null
   /** Written when it's deleted, so it keeps counting toward Routine streak (SPEC §4 Keeping the database small). */
   best_streak?: number | null
@@ -392,6 +417,7 @@ export interface RowTypes {
   post_its: PostItRow
   people: PersonRow
   quest_logs: QuestLogRow
+  daily_quests: DailyQuestRow
   badges: BadgeRow
   activity_log: ActivityLogRow
   tasks: TaskRow

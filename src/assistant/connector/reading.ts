@@ -8,6 +8,7 @@ import type {
 } from '@/sync/types'
 import { plainText } from '@/journal/body'
 import { carryOverCount, priorityKey, tasksForDay, undatedTasks } from '@/tasks/rules'
+import { stepProgress, subtasksOf } from '@/tasks/subtasks'
 import { dayStatus } from '@/habits/rules'
 import { activeSteps, finishedOn, isAnytime, isScheduled as routineScheduled } from '@/routines/rules'
 import { search, searchDocs } from '@/search/search'
@@ -57,7 +58,8 @@ export async function getToday(db: ConnectorDb, a: Asker) {
     allDone,
     left: rows.map((r) => {
       const t = r.kind === 'task' ? taskById.get(r.id) : undefined
-      return t ? { kind: r.kind, id: r.id, title: r.title, priority: priorityKey(t.priority), carriedOverDays: carryOverCount(t, day) || undefined } : r
+      const parent = t?.parent_id ? taskById.get(t.parent_id) : undefined
+      return t ? { kind: r.kind, id: r.id, title: r.title, priority: priorityKey(t.priority), carriedOverDays: carryOverCount(t, day) || undefined, stepOf: parent?.title } : r
     }),
   }
 }
@@ -74,18 +76,35 @@ export async function listTasks(db: ConnectorDb, a: Asker, list: TaskList) {
     : list === 'undated' ? undatedTasks(all)
     : list === 'upcoming' ? all.filter((t) => t.status === 'open' && t.due_date && t.due_date > day).sort((x, y) => x.due_date!.localeCompare(y.due_date!))
     : all.filter((t) => t.status === 'done').sort((x, y) => (y.completed_at ?? '').localeCompare(x.completed_at ?? '')).slice(0, 50)
+  const byId = new Map(all.map((t) => [t.id, t]))
+  const inList = new Set(picked.map((t) => t.id))
+  const entry = (t: TaskRow) => ({
+    id: t.id,
+    title: t.title,
+    status: t.status,
+    date: t.due_date,
+    priority: priorityKey(t.priority),
+    reminderTime: t.reminder_time ?? undefined,
+    includeInQuests: t.include_in_quests || undefined,
+    carriedOverDays: (t.status === 'open' && carryOverCount(t, day)) || undefined,
+    notes: words(t.notes) || undefined,
+  })
+  // A Parent Task shows its sub-tasks under it, in its own order (SPEC §10 Sub-tasks and routine editing). A scheduled
+  // sub-task in a list whose Parent Task isn't there shows alone, naming its parent.
   return {
     today: day,
-    tasks: picked.map((t) => ({
-      id: t.id,
-      title: t.title,
-      status: t.status,
-      date: t.due_date,
-      priority: priorityKey(t.priority),
-      reminderTime: t.reminder_time ?? undefined,
-      carriedOverDays: (t.status === 'open' && carryOverCount(t, day)) || undefined,
-      notes: words(t.notes) || undefined,
-    })),
+    tasks: picked
+      .filter((t) => !t.parent_id || !inList.has(t.parent_id))
+      .map((t) => {
+        const progress = stepProgress(t.id, all)
+        const parent = t.parent_id ? byId.get(t.parent_id) : undefined
+        return {
+          ...entry(t),
+          parent: parent ? { id: parent.id, title: parent.title } : undefined,
+          stepsDone: progress ? `${progress.done} of ${progress.total}` : undefined,
+          steps: progress ? subtasksOf(t.id, all).map((s) => ({ ...entry(s), priority: undefined })) : undefined,
+        }
+      }),
   }
 }
 

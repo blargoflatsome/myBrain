@@ -19,6 +19,9 @@ declare module 'vue-router' {
 export const routes: RouteRecordRaw[] = [
   { path: '/', name: 'dashboard', component: HomeView, meta: { landing: true } },
   { path: '/tasks', name: 'tasks', component: () => import('@/tasks/TasksView.vue') },
+  // SPEC §5 Tasks, Sub-tasks: a Parent Task's page and one of its steps' page.
+  { path: '/tasks/:id', name: 'task', component: () => import('@/tasks/TaskPageView.vue') },
+  { path: '/steps/:id', name: 'subtask', component: () => import('@/tasks/SubtaskPageView.vue') },
   { path: '/capture', name: 'capture', component: () => import('@/capture/CaptureView.vue') },
   { path: '/routines', name: 'routines', component: () => import('@/routines/RoutinesView.vue') },
   { path: '/routines/:id/run', name: 'routine-run', component: () => import('@/routines/RoutineRunView.vue') },

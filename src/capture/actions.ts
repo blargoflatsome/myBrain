@@ -40,7 +40,7 @@ export function captureActions({ ready }: ActionContext, adds: CaptureAdds) {
     const { title, notes } = fitTitle(input.text, input.notes)
     switch (input.destination) {
       case 'task': {
-        const row = await adds.addTask({ title, notes, due_date: input.dueDate, priority: input.priority, reminder_time: input.reminderTime, source: 'capture' }, now)
+        const row = await adds.addTask({ title, notes, due_date: input.dueDate, priority: input.priority, reminder_time: input.reminderTime, include_in_quests: input.includeInQuests, source: 'capture' }, now)
         if (!row) throw new CaptureError('reminder')
         return { table: 'tasks', id: row.id }
       }

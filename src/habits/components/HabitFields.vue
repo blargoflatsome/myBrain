@@ -4,12 +4,7 @@
     <NotesEditor v-model="notes" :label="messages.capture.notesLabel" :test-id="notesTestId" />
     <fieldset class="flex flex-col gap-8" data-testid="habit-how-often">
       <legend class="sr-only">{{ f.howOften }}</legend>
-      <HowOften :model-value="weekInterval" :monthly="monthly" :start-date="startDate" @update:model-value="weekInterval = $event" @update:monthly="monthly = $event" />
-      <div v-if="!monthly" class="flex flex-col gap-1">
-        <span :id="`${uid}-days`" class="text-sm text-muted pb-2">{{ m.editor.weekdays }}</span>
-        <WeekdayPicker v-model="weekdays" :labelledby="`${uid}-days`" group-class="flex flex-wrap justify-between" />
-      </div>
-      <DateInput v-model="startDate" :label="m.editor.startDate" :min="minStart" required :input-class="fieldClass" />
+      <ScheduleFields v-model:week-interval="weekInterval" v-model:monthly="monthly" v-model:weekdays="weekdays" v-model:start-date="startDate" :min-start="minStart" :field-class="fieldClass" />
     </fieldset>
 
     <MoreOptions :title="f.reminders" :summary="m.editor.remindersHint" :start-open="remindersOpen" test-id="habit-reminders">
@@ -41,16 +36,14 @@
 // SPEC §5 Habits and Quick capture: the habit form shared by the habit editor and Capture. Notes come first,
 // right under the title; how often sits with the days it repeats on and when it starts; reminders (time, timer,
 // Priority) fold away in their own Reminders section, open by itself when one is set. Extra room between sections.
-import { useId, watch } from 'vue'
-import HowOften from '@/components/HowOften.vue'
+import { watch } from 'vue'
+import ScheduleFields from '@/components/ScheduleFields.vue'
 import TimeInput from '@/components/TimeInput.vue'
-import DateInput from '@/components/DateInput.vue'
 import MoreOptions from '@/components/MoreOptions.vue'
 import NotesEditor from '@/components/NotesEditor.vue'
 import { messages } from '@/messages'
 import { TIMER_OPTIONS } from '@/habits/rules'
 import { checkbox, fieldLabel } from '@/ui/styles'
-import WeekdayPicker from '@/components/WeekdayPicker.vue'
 
 withDefaults(defineProps<{ minStart: string; fieldClass: string; remindersOpen?: boolean; notesTestId?: string }>(), { notesTestId: 'habit-notes' })
 const notes = defineModel<string>('notes', { required: true })
@@ -64,7 +57,6 @@ const isPriority = defineModel<boolean>('isPriority', { required: true })
 
 const m = messages.habits
 const f = messages.forms
-const uid = useId()
 
 // A timer starts at the reminder time, so it needs one.
 watch(notifyTime, (t) => {

@@ -10,7 +10,7 @@
     <ul>
       <li><strong>From Google sign-in:</strong> your email address, name and profile picture.</li>
       <li><strong>What you give us:</strong> your phone number (used only for events) and your settings.</li>
-      <li><strong>What you put in the app:</strong> tasks, habits, routines, journal entries, The Vault, quests, events, tags, reminders and your people.</li>
+      <li><strong>What you put in the app:</strong> tasks, habits, routines, journal entries, The Vault, quests (and the one picked for each day's Daily Quest, kept 7 days), events, tags, reminders and your people.</li>
       <li><strong>For notifications:</strong> a notification address for each device you turn them on for.</li>
       <li><strong>Messages about events:</strong> a log of invitations, answers, messages and cancellations sent to people (who, how, when, and whether it worked).</li>
       <li><strong>About guests you invite:</strong> the name, email address or phone number you typed, and their answer.</li>

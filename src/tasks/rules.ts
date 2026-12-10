@@ -64,9 +64,9 @@ export function clearDone(list: TaskRow[], now: Date = new Date()): TaskRow[] {
   return list.filter((t) => t.status === 'done' && !t.cleared_at).map((t) => ({ ...t, cleared_at: now.toISOString() }))
 }
 
-/** The Undated list: tasks with no due date. They never carry over. */
+/** The Undated list: tasks with no due date. They never carry over. An undated sub-task shows only inside its Parent Task. */
 export function undatedTasks(tasks: TaskRow[]): TaskRow[] {
-  const visible = tasks.filter((t) => !t.deleted_at && t.status !== 'cancelled' && !t.due_date && !(t.status === 'done' && t.cleared_at))
+  const visible = tasks.filter((t) => !t.deleted_at && !t.parent_id && t.status !== 'cancelled' && !t.due_date && !(t.status === 'done' && t.cleared_at))
   return [...visible.filter((t) => t.status === 'open').sort(byPriorityThenAge), ...visible.filter((t) => t.status === 'done')]
 }
 

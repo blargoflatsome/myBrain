@@ -3,6 +3,7 @@
 import type { EventInviteRow, EventRow, HabitLogRow, HabitPauseRow, HabitRow, RoutineRow, RoutineRunRow, TaskRow } from '@/sync/types'
 import { calendarItems, myPlace, occursOn } from '@/events/rules'
 import { tasksForDay } from '@/tasks/rules'
+import { parentTitle } from '@/tasks/subtasks'
 import { dayStatus } from '@/habits/rules'
 import { finishedOn, isScheduled as routineScheduled } from '@/routines/rules'
 import { addDays, clockIn, daysBetween, weekdayOf } from '@/time/days'
@@ -100,6 +101,8 @@ export interface DayRow {
   kind: 'event' | 'task' | 'routine' | 'habit'
   id: string
   title: string
+  /** A scheduled sub-task's Parent Task, beneath its title (SPEC §5 Tasks, Sub-tasks). */
+  parent?: string
 }
 
 export interface DayData extends CalendarData {
@@ -135,6 +138,10 @@ export function yourDay(data: DayData, today: string, now: Date, timeZone: strin
       return { row: { kind: 'event', id: e.id, title: e.title } as DayRow, start, ended: !!end && end <= clock }
     })
   const tasks = tasksForDay(data.tasks, today, today, timeZone)
+  const parentName = (t: TaskRow) => {
+    const parent = parentTitle(t, data.tasks)
+    return parent ? { parent } : {}
+  }
   const routines = data.routines.filter((r) => !r.deleted_at && routineScheduled(r, today))
   const habits = data.habits
     .filter((h) => !h.deleted_at)
@@ -146,7 +153,7 @@ export function yourDay(data: DayData, today: string, now: Date, timeZone: strin
     .filter((x) => !x.ended)
     .sort((a, b) => minutes(a.start) - minutes(b.start))
     .map((x) => x.row)
-    .concat(tasks.filter((t) => t.status === 'open').map((t): DayRow => ({ kind: 'task', id: t.id, title: t.title })))
+    .concat(tasks.filter((t) => t.status === 'open').map((t): DayRow => ({ kind: 'task', id: t.id, title: t.title, ...parentName(t) })))
     .concat(routines.filter((r) => !finishedOn(data.routineRuns, r.id, today)).map((r): DayRow => ({ kind: 'routine', id: r.id, title: r.title })))
     .concat(habits.filter((x) => x.status === 'open').map(({ h }): DayRow => ({ kind: 'habit', id: h.id, title: h.title })))
   const planned = events.length + tasks.length + routines.length + habits.length

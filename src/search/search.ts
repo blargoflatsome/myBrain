@@ -5,6 +5,7 @@ import { isEncrypted } from '@/journal/crypto'
 import { myPlace, shownToMe } from '@/events/rules'
 import { HIGH } from '@/tasks/rules'
 import { stepCount } from '@/tasks/steps'
+import { stepProgress } from '@/tasks/subtasks'
 
 const readable = (text: string | undefined) => (text && !isEncrypted(text) ? text : '')
 
@@ -90,7 +91,7 @@ export function searchDocs(data: SearchData): SearchDoc[] {
   return [
     ...data.tasks
       .filter((t) => !t.deleted_at)
-      .map((t) => doc('task', t, t.title, plainText(t.notes ?? ''), { date: t.due_date, status: t.status, important: t.status === 'open' && (t.priority ?? 1) >= HIGH, steps: stepCount(t.notes) })),
+      .map((t) => doc('task', t, t.title, plainText(t.notes ?? ''), { date: t.due_date, status: t.status, important: t.status === 'open' && !t.parent_id && (t.priority ?? 1) >= HIGH, steps: stepProgress(t.id, data.tasks) ?? stepCount(t.notes) })),
     ...data.vaultItems.filter((v) => !v.deleted_at).map((v) =>
       doc('vault_item', v, v.title, [plainText(v.notes ?? ''), v.link].filter(Boolean).join('\n'), {
         bucketId: v.bucket_id,

@@ -1,7 +1,7 @@
 // Routine rules (SPEC §5 Routines): weekdays or run anytime, runs, habit steps, next step, and completion stats.
 import type { HabitLogRow, HabitRow, RoutineRow, RoutineRunRow, RoutineStepLogRow, RoutineStepRow } from '@/sync/types'
 import { addDays, onWeek, weekdayOf } from '@/time/days'
-import { isScheduled as habitScheduled } from '@/habits/rules'
+import { isScheduled as habitScheduled, onMonthDay } from '@/habits/rules'
 
 
 /** A run-anytime routine has no weekdays: no reminder, never missed, progress kept until finished. */
@@ -10,7 +10,9 @@ export function isAnytime(routine: RoutineRow): boolean {
 }
 
 export function isScheduled(routine: RoutineRow, date: string): boolean {
-  return !!routine.weekdays && date >= routine.start_date && routine.weekdays.includes(weekdayOf(date)) && onWeek(routine.start_date, routine.week_interval, date)
+  if (!routine.weekdays || date < routine.start_date) return false
+  if (routine.monthly) return onMonthDay(routine.start_date, date)
+  return routine.weekdays.includes(weekdayOf(date)) && onWeek(routine.start_date, routine.week_interval, date)
 }
 
 /** The routine's current steps, in order. Removed steps are kept for history but not shown. */
