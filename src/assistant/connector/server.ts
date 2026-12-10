@@ -6,7 +6,7 @@ import { DbError, type ConnectorDb } from '@/assistant/connector/db'
 import type { PostItColor } from '@/sync/types'
 import { SERVER_INSTRUCTIONS } from '@/assistant/connector/instructions'
 import {
-  addPostIt, addQuest, addRoutineStep, addVaultItem, createHabit, createRoutine, createTask, quickCapture, Refusal, type Change,
+  addPostIt, addQuest, addRoutineStep, addSteps, addVaultItem, createHabit, createRoutine, createTask, quickCapture, Refusal, type Change,
 } from '@/assistant/connector/capture'
 import { checkInHabit, completeTask, deleteItem, ITEM_KINDS, updateItem } from '@/assistant/connector/changes'
 import { messages } from '@/messages'
@@ -41,6 +41,12 @@ const step = z.object({
   title: z.string().max(NOTES_MAX).optional().describe('The step in your own words'),
   habit: z.string().max(500).optional().describe("One of the user's habits, by id or name: the step completes that habit"),
 }).refine((s) => !!s.title?.trim() !== !!s.habit?.trim(), 'Give title or habit, not both')
+
+const subStep = z.object({
+  title: z.string().min(1).max(NOTES_MAX).describe('The step in your own words'),
+  notes,
+  date: date.optional().describe("The day it's for, in the user's time zone (leave out to keep it unscheduled)"),
+})
 
 export function createConnector(db: ConnectorDb, asker: () => Asker, permissions: Permissions): McpServer {
   const server = new McpServer({ name: 'my-brain', title: 'My Brain', version: '1.0.0' }, { instructions: SERVER_INSTRUCTIONS })
@@ -129,16 +135,24 @@ export function createConnector(db: ConnectorDb, asker: () => Asker, permissions
 
   server.registerTool('create_task', {
     title: 'Add a task',
-    description: 'Adds a task. No date puts it on the undated (Misc.) list. A reminder time is kept only for a high priority task with a date. #words in the title become tags.',
+    description: 'Adds a task. No date puts it on the undated (Misc.) list. A reminder time is kept only for a high priority task with a date. #words in the title become tags. Give steps to make it a project: each step is a sub-task of it (title, optional notes and date), at most 20, in the order given. Use this to turn a brainstorm into a task with its steps.',
     inputSchema: {
       title,
       notes,
       date: date.optional().describe("The day it's for, in the user's time zone"),
       priority: z.enum(['low', 'medium', 'high']).default('low'),
       reminderTime: time.optional().describe('A full-screen reminder that day; high priority tasks with a date only'),
+      steps: z.array(subStep).max(20).optional(),
     },
     annotations: ADD,
   }, adding('create_task', (args: Parameters<typeof createTask>[2]) => createTask(db, asker(), args)))
+
+  server.registerTool('add_steps', {
+    title: 'Add steps to a task',
+    description: "Adds steps (sub-tasks) to the end of one of the user's open tasks, by id or exact title: each a title with optional notes and date. A task holds 20 steps at most, and a step can't have steps of its own.",
+    inputSchema: { task: z.string().min(1).max(500).describe('The task, by id or title'), steps: z.array(subStep).min(1).max(20) },
+    annotations: ADD,
+  }, adding('add_steps', ({ task, steps }: { task: string; steps: Parameters<typeof addSteps>[3] }) => addSteps(db, asker(), task, steps)))
 
   server.registerTool('create_habit', {
     title: 'Add a habit',
@@ -164,6 +178,8 @@ export function createConnector(db: ConnectorDb, asker: () => Asker, permissions
       title,
       weekdays: weekdays.optional().describe('0 = Sunday … 6 = Saturday; any time when left out'),
       everyTwoWeeks: z.boolean().optional(),
+      monthly: z.boolean().optional().describe("Every month on the start date's day (weekdays still needed, as for habits)"),
+      startDate: date.optional().describe('When it starts; today when left out'),
       reminderTime: time.optional().describe('Scheduled routines only'),
       steps: z.array(step).max(50).optional(),
     },
@@ -172,10 +188,14 @@ export function createConnector(db: ConnectorDb, asker: () => Asker, permissions
 
   server.registerTool('add_routine_step', {
     title: 'Add a step to a routine',
-    description: "Adds a step to the end of one of the user's routines: the step in words, or one of their habits.",
-    inputSchema: { routine: z.string().min(1).max(500).describe('The routine, by id or name'), step },
+    description: "Adds a step to one of the user's routines, at the end unless a position is given: the step in words, or one of their habits.",
+    inputSchema: {
+      routine: z.string().min(1).max(500).describe('The routine, by id or name'),
+      step,
+      position: z.number().int().min(1).max(50).optional().describe('Its place in the routine, 1 = first; later steps move down'),
+    },
     annotations: ADD,
-  }, adding('add_routine_step', ({ routine, step: s }: { routine: string; step: { title?: string; habit?: string } }) => addRoutineStep(db, asker(), routine, s)))
+  }, adding('add_routine_step', ({ routine, step: s, position }: { routine: string; step: { title?: string; habit?: string }; position?: number }) => addRoutineStep(db, asker(), routine, s, position)))
 
   server.registerTool('add_vault_item', {
     title: 'Save to The Vault',
@@ -216,7 +236,7 @@ export function createConnector(db: ConnectorDb, asker: () => Asker, permissions
 
   server.registerTool('complete_task', {
     title: 'Cross off a task',
-    description: 'Crosses off one of the user\'s open tasks, by id (from list_tasks, get_today or search) or exact title. A task already done is left as it is.',
+    description: 'Crosses off one of the user\'s open tasks or steps (sub-tasks), by id (from list_tasks, get_today or search) or exact title. Crossing off a task also crosses off its open steps. A task already done is left as it is.',
     inputSchema: { task: thing.describe('The task, by id or title') },
     annotations: CHANGE,
   }, changing('complete_task', 'write', ({ task }: { task: string }) => completeTask(db, asker(), task)))
@@ -232,8 +252,10 @@ export function createConnector(db: ConnectorDb, asker: () => Asker, permissions
     title: 'Change something',
     description: [
       'Changes one of the user\'s things by kind and id (ids come from the list tools and search). Only the fields given change.',
-      'task: title, notes, date (null: undated), priority, reminderTime (high priority with a date only; null: none).',
-      'habit: title, notes, reminderTime (null: none), highPriority. routine: title. routine_step: title (a step in words, not a habit).',
+      'task (or a step of one, a sub-task): title, notes, date (null: undated), priority (not for a step: it uses its task\'s), reminderTime (high priority with a date only; null: none), includeInQuests (can be drawn as a quest), position (a step only: its place among its task\'s open steps, 1 = first).',
+      'habit: title, notes, reminderTime (null: none), highPriority.',
+      'routine: title, weekdays (0 = Sunday … 6 = Saturday; null: runs any time, which has no reminder), everyTwoWeeks, monthly (every month on the start date\'s day), startDate, reminderTime (null: none).',
+      'routine_step: title (a step in words, not a habit), position (1 = first), habit (a habit by id or name to make it that habit; null: a plain step again).',
       'vault_item: title, notes, rating (null: none), link (null: none), important, checked (checklist buckets).',
       'quest: title, notes (its details), energy, time. post_it: title (its text), color. orphan: title (its text).',
       '#words in a new title or notes become tags on a task, habit or routine.',
@@ -246,6 +268,13 @@ export function createConnector(db: ConnectorDb, asker: () => Asker, permissions
       date: date.nullable().optional(),
       priority: z.enum(['low', 'medium', 'high']).optional(),
       reminderTime: time.nullable().optional(),
+      includeInQuests: z.boolean().optional(),
+      position: z.number().int().min(1).max(50).optional(),
+      weekdays: weekdays.nullable().optional(),
+      everyTwoWeeks: z.boolean().optional(),
+      monthly: z.boolean().optional(),
+      startDate: date.optional(),
+      habit: z.string().min(1).max(500).nullable().optional(),
       highPriority: z.boolean().optional(),
       rating: z.number().int().min(1).max(5).nullable().optional(),
       link: z.string().max(2000).nullable().optional(),

@@ -460,3 +460,159 @@ describe('SPEC §10 Assistant connector: updating tools', () => {
     expect(tables.activity_log).toEqual([expect.objectContaining({ kind: 'orphans_cleared', user_id: ME })])
   })
 })
+
+describe('SPEC §10 Assistant connector: sub-tasks and routine editing', () => {
+  const MAY_WRITE = [{ can_write: true, can_delete: false, ended: false }]
+  const ID = {
+    project: '00000000-0000-4000-8000-0000000001a1',
+    s1: '00000000-0000-4000-8000-0000000001b1',
+    s2: '00000000-0000-4000-8000-0000000001b2',
+    s3: '00000000-0000-4000-8000-0000000001b3',
+    plain: '00000000-0000-4000-8000-0000000001a2',
+    routine: '00000000-0000-4000-8000-0000000001c1',
+    r1: '00000000-0000-4000-8000-0000000001d1',
+    r2: '00000000-0000-4000-8000-0000000001d2',
+    r3: '00000000-0000-4000-8000-0000000001d3',
+    teeth: '00000000-0000-4000-8000-0000000001e1',
+  }
+  let tables: Tables
+  const saved = (table: string, id: string) => tables[table]!.find((r) => r.id === id)
+  const step = (id: string, title: string, order: number, extra: Record<string, unknown> = {}) =>
+    row({ id, title, parent_id: ID.project, sort_order: order, status: 'open', priority: 3, source: 'manual', ...extra })
+
+  beforeEach(() => {
+    tables = {
+      profiles: [row({ id: 'p', timezone: 'America/New_York' })],
+      tasks: [
+        row({ id: ID.project, title: 'Paint the room', due_date: '2026-12-05', status: 'open', priority: 3, source: 'manual' }),
+        step(ID.s1, 'Buy paint', 0),
+        step(ID.s2, 'Tape edges', 1),
+        step(ID.s3, 'Roll walls', 2),
+        row({ id: ID.plain, title: 'Call the dentist', status: 'open', priority: 1, source: 'manual' }),
+      ],
+      tags: [],
+      item_tags: [],
+      habits: [row({ id: ID.teeth, title: 'Brush teeth', weekdays: [0, 1, 2, 3, 4, 5, 6], start_date: '2026-11-01', week_interval: 1 })],
+      routines: [row({ id: ID.routine, title: 'Evening', weekdays: [1, 3], week_interval: 1, notify_time: '20:00:00', start_date: '2026-11-01' })],
+      routine_steps: [
+        row({ id: ID.r1, routine_id: ID.routine, position: 0, title: 'Wash face', habit_id: null, start_date: '2026-11-01' }),
+        row({ id: ID.r2, routine_id: ID.routine, position: 1, title: 'Floss', habit_id: null, start_date: '2026-11-01' }),
+        row({ id: ID.r3, routine_id: ID.routine, position: 2, title: 'Read', habit_id: null, start_date: '2026-11-01' }),
+      ],
+      activity_log: [],
+    }
+  })
+  const db = () => fakeDb(tables, MAY_WRITE)
+  const order = (table: string, parent: string, col: string) => tables[table]!.filter((r) => r[col] === parent).sort((x, y) => Number(x.position ?? x.sort_order) - Number(y.position ?? y.sort_order)).map((r) => r.title)
+
+  it('create_task takes steps and makes them sub-tasks of it, in order, with their own notes and day', async () => {
+    const reply = await callTool(db(), 'create_task', { title: 'Plan the trip', priority: 'high', steps: [{ title: 'Book flights', date: '2026-12-10' }, { title: 'Pack', notes: 'Passport!' }] })
+    const kids = tables.tasks!.filter((t) => t.parent_id === reply.id)
+    expect(kids.map((t) => [t.title, t.sort_order, t.due_date, t.notes, t.priority, t.status])).toEqual([['Book flights', 0, '2026-12-10', null, 3, 'open'], ['Pack', 1, null, 'Passport!', 3, 'open']])
+    expect(reply.steps).toHaveLength(2)
+  })
+
+  it('create_task with more than 20 steps is refused, saving nothing', async () => {
+    const before = JSON.stringify(tables)
+    const steps = Array.from({ length: 21 }, (_, i) => ({ title: `Step ${i}` }))
+    const reply = await callToolRaw(db(), 'create_task', { title: 'Big', steps })
+    expect(reply.isError).toBe(true)
+    expect(JSON.stringify(tables)).toBe(before)
+  })
+
+  it('add_steps adds to the end of an existing task named by title', async () => {
+    await callTool(db(), 'add_steps', { task: 'paint the room', steps: [{ title: 'Clean brushes' }] })
+    expect(order('tasks', ID.project, 'parent_id')).toEqual(['Buy paint', 'Tape edges', 'Roll walls', 'Clean brushes'])
+  })
+
+  it('add_steps refuses a 21st step (done ones count) and a step as the parent, saving nothing', async () => {
+    for (let i = 3; i < 20; i++) tables.tasks!.push(step(`00000000-0000-4000-8000-00000000f0${String(i).padStart(2, '0')}`, `More ${i}`, i, { status: 'done' }))
+    const before = JSON.stringify(tables)
+    expect(await callToolRaw(db(), 'add_steps', { task: 'Paint the room', steps: [{ title: 'One too many' }] })).toEqual({ isError: true, text: messages.assistantTools.stepsFull })
+    expect(await callToolRaw(db(), 'add_steps', { task: ID.s1, steps: [{ title: 'Nested' }] })).toEqual({ isError: true, text: messages.assistantTools.parentIsStep })
+    expect(JSON.stringify(tables)).toBe(before)
+  })
+
+  it("a sub-task rule the database refuses (the 20 limit's code is the call limit's too) is told as the rule", async () => {
+    const real = db()
+    const refusing: ConnectorDb = { ...real, save: async (table, rows) => { if (rows.some((r) => 'parent_id' in r && r.parent_id)) throw new DbError('tasks: A task can have at most 20 sub-tasks', 'P0429'); return real.save(table, rows) } }
+    const reply = await callToolRaw(refusing, 'add_steps', { task: 'Paint the room', steps: [{ title: 'Race' }] })
+    expect(reply).toEqual({ isError: true, text: messages.assistantTools.stepsFull })
+  })
+
+  it('complete_task works on a step alone, and on a Parent Task it takes its open steps too', async () => {
+    await callTool(db(), 'complete_task', { task: ID.s1 })
+    expect(saved('tasks', ID.s1)).toMatchObject({ status: 'done', completed_with_parent: false })
+    expect(saved('tasks', ID.project)).toMatchObject({ status: 'open' })
+    await callTool(db(), 'complete_task', { task: 'Paint the room' })
+    expect(saved('tasks', ID.project)).toMatchObject({ status: 'done' })
+    expect(saved('tasks', ID.s2)).toMatchObject({ status: 'done', completed_with_parent: true })
+    expect(saved('tasks', ID.s1)).toMatchObject({ completed_with_parent: false })
+  })
+
+  it('update_item on a step sets title, notes, day, reminder time and Include in Quests, keeping the one-level shape', async () => {
+    await callTool(db(), 'update_item', { kind: 'task', id: ID.s2, title: 'Tape #edges', notes: 'Blue tape', date: '2026-12-04', reminderTime: '21:00', includeInQuests: true })
+    expect(saved('tasks', ID.s2)).toMatchObject({ title: 'Tape #edges', notes: 'Blue tape', due_date: '2026-12-04', reminder_time: '21:00', include_in_quests: true, parent_id: ID.project })
+    expect(tables.tags).toEqual([])
+  })
+
+  it('update_item moves a step by position among the open ones; a step has no priority and a plain task no position', async () => {
+    await callTool(db(), 'update_item', { kind: 'task', id: ID.s3, position: 1 })
+    expect(order('tasks', ID.project, 'parent_id')).toEqual(['Roll walls', 'Buy paint', 'Tape edges'])
+    expect(await callToolRaw(db(), 'update_item', { kind: 'task', id: ID.s1, priority: 'low' })).toEqual({ isError: true, text: messages.assistantTools.priorityOfStep })
+    expect(await callToolRaw(db(), 'update_item', { kind: 'task', id: ID.plain, position: 1 })).toEqual({ isError: true, text: messages.assistantTools.positionOfStep })
+  })
+
+  it('update_item on a task sets Include in Quests', async () => {
+    await callTool(db(), 'update_item', { kind: 'task', id: ID.plain, includeInQuests: true })
+    expect(saved('tasks', ID.plain)).toMatchObject({ include_in_quests: true })
+  })
+
+  it('update_item on a routine changes its schedule and reminder; running any time drops the reminder', async () => {
+    await callTool(db(), 'update_item', { kind: 'routine', id: ID.routine, weekdays: [5, 2], everyTwoWeeks: true, reminderTime: '19:30' })
+    expect(saved('routines', ID.routine)).toMatchObject({ weekdays: [2, 5], week_interval: 2, notify_time: '19:30' })
+    await callTool(db(), 'update_item', { kind: 'routine', id: ID.routine, weekdays: null })
+    expect(saved('routines', ID.routine)).toMatchObject({ weekdays: null, week_interval: 1, notify_time: null })
+    expect(await callToolRaw(db(), 'update_item', { kind: 'routine', id: ID.routine, reminderTime: '19:30' })).toEqual({ isError: true, text: messages.assistantTools.noReminderAnytime })
+  })
+
+  it('update_item makes a routine repeat every month on its start date’s day, and every 2 weeks switches it off again', async () => {
+    await callTool(db(), 'update_item', { kind: 'routine', id: ID.routine, monthly: true, startDate: '2026-12-15' })
+    expect(saved('routines', ID.routine)).toMatchObject({ monthly: true, start_date: '2026-12-15', week_interval: 1 })
+    await callTool(db(), 'update_item', { kind: 'routine', id: ID.routine, everyTwoWeeks: true })
+    expect(saved('routines', ID.routine)).toMatchObject({ monthly: false, week_interval: 2 })
+    await callTool(db(), 'update_item', { kind: 'routine', id: ID.routine, monthly: true })
+    await callTool(db(), 'update_item', { kind: 'routine', id: ID.routine, weekdays: null })
+    expect(saved('routines', ID.routine)).toMatchObject({ weekdays: null, monthly: false })
+  })
+
+  it('update_item on a routine step reorders it and links or unlinks a habit', async () => {
+    await callTool(db(), 'update_item', { kind: 'routine_step', id: ID.r3, position: 1 })
+    expect(order('routine_steps', ID.routine, 'routine_id')).toEqual(['Read', 'Wash face', 'Floss'])
+    await callTool(db(), 'update_item', { kind: 'routine_step', id: ID.r2, habit: 'brush TEETH' })
+    expect(saved('routine_steps', ID.r2)).toMatchObject({ habit_id: ID.teeth, title: 'Brush teeth' })
+    await callTool(db(), 'update_item', { kind: 'routine_step', id: ID.r2, habit: null })
+    expect(saved('routine_steps', ID.r2)).toMatchObject({ habit_id: null, title: 'Brush teeth' })
+  })
+
+  it('add_routine_step takes a position, moving the later steps down', async () => {
+    await callTool(db(), 'add_routine_step', { routine: 'Evening', step: { habit: 'Brush teeth' }, position: 2 })
+    expect(order('routine_steps', ID.routine, 'routine_id')).toEqual(['Wash face', 'Brush teeth', 'Floss', 'Read'])
+  })
+
+  it('list_tasks shows a Parent Task with its sub-tasks under it, not twice', async () => {
+    tables.tasks![1]!.due_date = '2026-12-02'
+    const { tasks } = await callTool(db(), 'list_tasks', { list: 'upcoming' })
+    const project = tasks.find((t: { id: string }) => t.id === ID.project)
+    expect(project).toMatchObject({ stepsDone: '0 of 3' })
+    expect(project.steps.map((s: { title: string }) => s.title)).toEqual(['Buy paint', 'Tape edges', 'Roll walls'])
+    expect(tasks.filter((t: { title: string }) => t.title === 'Tape edges')).toHaveLength(0)
+  })
+
+  it('every tool here is refused, saving nothing, when Add and change is off', async () => {
+    const before = JSON.stringify(tables)
+    const off = fakeDb(tables, [{ can_write: false, can_delete: false, ended: false }])
+    expect(await callToolRaw(off, 'add_steps', { task: 'Paint the room', steps: [{ title: 'x' }] })).toEqual({ isError: true, text: messages.assistantTools.writeOff })
+    expect(JSON.stringify(tables)).toBe(before)
+  })
+})
