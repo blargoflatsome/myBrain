@@ -17,7 +17,7 @@
         class="focus-dot absolute size-4 -translate-1/2 rounded-full bg-[#f6d98f] transition-[opacity,box-shadow,background-color] duration-1000 motion-reduce:transition-none"
         :class="[
           glowing(dot, now) || glows.playing.value[dot.id] ? 'opacity-100' : 'opacity-60',
-          glowing(dot, now) || (glows.playing.value[dot.id] && celebrate.level === 'full') ? 'focus-dot-glow' : '',
+          (glowing(dot, now) || glows.playing.value[dot.id]) && celebrate.level === 'full' ? 'focus-dot-glow' : '',
           glows.playing.value[dot.id] ? '' : glowing(dot, now) ? 'shadow-[0_0_28px_12px_rgb(246_217_143/0.6)]' : 'shadow-[0_0_14px_4px_rgb(246_217_143/0.3)]',
         ]"
         :style="{ left: `${dotPlace(dot.id).x}%`, top: `${dotPlace(dot.id).y}%`, animationDelay: `${dotPlace(dot.id).x % 3}s`, ...kindStyle(glows.playing.value[dot.id]) }"

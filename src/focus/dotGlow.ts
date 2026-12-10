@@ -5,6 +5,8 @@ import { onScopeDispose, ref } from 'vue'
 import { GLOW_MS, type DotKind, type RoomDot } from '@/focus/room'
 
 export const CYCLE_MS = 2000
+/** How long a dot's played counter is kept after it leaves the room (a missed check-in empties it for a moment). */
+const FORGET_MS = 5 * 60_000
 
 /** The glow of each kind, as an RGB triplet (warm, soft colours that read on black). Decoration only. */
 export const KIND_RGB: Record<DotKind, string> = {
@@ -17,7 +19,8 @@ export const KIND_RGB: Record<DotKind, string> = {
 export function useDotGlows(enabled: () => boolean) {
   /** The colour each dot shows right now, by dot id. */
   const playing = ref<Record<string, DotKind>>({})
-  const seen = new Map<string, number>()
+  /** The last set counter played for each dot, and when it was last in the room (kept a while so a missed check-in never replays it). */
+  const seen = new Map<string, { seq: number; at: number }>()
   const waiting = new Map<string, DotKind[]>()
   const timers = new Map<string, ReturnType<typeof setTimeout>>()
 
@@ -43,17 +46,21 @@ export function useDotGlows(enabled: () => boolean) {
   /** Call with each answer from the room: plays every new set once, and forgets dots that left. */
   function update(dots: RoomDot[]) {
     const here = new Set(dots.map((d) => d.id))
-    for (const id of [...seen.keys()]) {
-      if (here.has(id)) continue
-      seen.delete(id)
+    const at = Date.now()
+    for (const [id, entry] of [...seen]) {
+      if (here.has(id)) {
+        entry.at = at
+        continue
+      }
+      if (at - entry.at > FORGET_MS) seen.delete(id)
       waiting.delete(id)
       clearTimeout(timers.get(id))
       timers.delete(id)
       stopPlaying(id)
     }
     for (const d of dots) {
-      if (!d.kinds?.length || d.seq === undefined || d.seq <= (seen.get(d.id) ?? 0)) continue
-      seen.set(d.id, d.seq)
+      if (!d.kinds?.length || d.seq === undefined || d.seq <= (seen.get(d.id)?.seq ?? 0)) continue
+      seen.set(d.id, { seq: d.seq, at })
       if (!enabled()) continue
       const queue = waiting.get(d.id) ?? []
       for (const k of d.kinds) if (playing.value[d.id] !== k && !queue.includes(k)) queue.push(k)

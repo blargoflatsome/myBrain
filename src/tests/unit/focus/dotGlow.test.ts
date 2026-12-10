@@ -41,6 +41,16 @@ describe('SPEC §5 Focus timer: a dot glows in a colour for what that person fin
     stop()
   })
 
+  it('a missed check-in (an empty room for a moment) never replays a set', () => {
+    const { glows, stop } = setup()
+    glows.update([dot(['task'], 1)])
+    vi.advanceTimersByTime(GLOW_MS)
+    glows.update([])
+    glows.update([dot(['task'], 1)])
+    expect(glows.playing.value.a).toBeUndefined()
+    stop()
+  })
+
   it('a kind already waiting or playing is not added again; a new kind joins the end', () => {
     const { glows, stop } = setup()
     glows.update([dot(['task', 'habit'], 1)])
