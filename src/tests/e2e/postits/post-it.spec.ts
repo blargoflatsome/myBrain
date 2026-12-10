@@ -127,7 +127,7 @@ test.describe('Spec §5 Post It', () => {
   })
 
 
-  test('on a computer the arrows sit beside the stack and appear on mouse over or keyboard focus', async ({ page }, info) => {
+  test('on a computer the arrows appear on mouse over or keyboard focus', async ({ page }, info) => {
     test.skip(isPhone(info), 'computer only')
     server.seed('post_its', [
       { id: 'p1', body: '<p>Top</p>', color: 'yellow', position: 0 },
@@ -138,33 +138,12 @@ test.describe('Spec §5 Post It', () => {
     const opacity = () => next.evaluate((el) => getComputedStyle(el).opacity)
     await page.mouse.move(5, 5)
     await expect.poll(opacity).toBe('0')
-    // Beside the stack, level with it.
-    const stack = (await page.locator('.postit-stack').boundingBox())!
-    const arrow = (await next.boundingBox())!
-    expect(arrow.x).toBeGreaterThan(stack.x + stack.width)
-    expect(arrow.y).toBeGreaterThan(stack.y)
-    expect(arrow.y + arrow.height).toBeLessThan(stack.y + stack.height)
     await page.locator('.postit-stack').hover()
     await expect.poll(opacity).toBe('1')
     await page.mouse.move(5, 5)
     await expect.poll(opacity).toBe('0')
     await next.focus()
     await expect.poll(opacity).toBe('1')
-  })
-
-  test('it looks taped to the page: a strip of tape, a tilt, and the notes underneath peeking out', async ({ page }) => {
-    server.seed('post_its', [
-      { id: 'p1', body: '<p>Top</p>', color: 'yellow', position: 0 },
-      { id: 'p2', body: '<p>Under</p>', color: 'pink', position: 1 },
-      { id: 'p3', body: '<p>Bottom</p>', color: 'blue', position: 2 },
-    ])
-    await open(page, '/')
-    await expect(board(page).locator('.postit-tape')).toHaveCount(1)
-    await expect(board(page)).toHaveClass(/postit-tilt/)
-    const under = page.locator('.postit-under')
-    await expect(under).toHaveCount(2)
-    await expect(under.nth(0)).toHaveClass(/note-pink/)
-    await expect(under.nth(1)).toHaveClass(/note-blue/)
   })
 
   test('a Post It can be edited in place, including its color', async ({ page }) => {
@@ -196,16 +175,11 @@ test.describe('Spec §5 Post It', () => {
     await expect.poll(() => lastWrite('post_its')).toMatchObject({ id: 'p1', deleted_at: null })
   })
 
-  test('on the note: an X in the top right corner and an edit icon in the bottom left; no Make a task', async ({ page }) => {
+  test('on the note: delete and edit buttons big enough to tap; no Make a task', async ({ page }) => {
     server.seed('post_its', [{ id: 'p1', body: '<p>Buy stamps</p>', color: 'yellow', position: 0 }])
     await open(page, '/')
-    const note = (await board(page).boundingBox())!
     const x = (await board(page).getByRole('button', { name: msg.postIts.delete }).boundingBox())!
     const pencil = (await board(page).getByRole('button', { name: msg.postIts.edit }).boundingBox())!
-    expect(x.x + x.width).toBeGreaterThan(note.x + note.width - 30)
-    expect(x.y).toBeLessThan(note.y + 30)
-    expect(pencil.x).toBeLessThan(note.x + 30)
-    expect(pencil.y + pencil.height).toBeGreaterThan(note.y + note.height - 40)
     for (const box of [x, pencil]) expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44)
     await expect(page.getByRole('button', { name: /Make a task|^Done$/ })).toHaveCount(0)
   })

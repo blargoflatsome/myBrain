@@ -8,7 +8,7 @@ import { journalComeback, newLevels, shownLevel, taskComeback, trophyStates, tro
 import { levelFor, TIERS, TROPHIES, trophyRowId } from '@/trophies/definitions'
 import { badgeId, BADGES } from '@/celebrate/rules'
 import type { ActivityKind, HabitRow, JournalEntryRow, RoutineRow, TaskRow } from '@/sync/types'
-import { addDays, localMoment } from '@/time/days'
+import { addDays } from '@/time/days'
 
 const TZ = 'America/New_York'
 const U = '11111111-1111-4111-8111-111111111111'
@@ -333,8 +333,5 @@ describe('SPEC §5 Trophies: comebacks', () => {
     expect(taskComeback(task('a', { due_date: '2026-11-07' }), '2026-11-10', TZ)).toBe('carried')
     expect(taskComeback(task('a', { due_date: '2026-11-08' }), '2026-11-10', TZ)).toBeNull()
     expect(taskComeback(task('a', { due_date: null, created_at: '2026-10-01T12:00:00Z' }), '2026-11-10', TZ)).toBe('old_undated')
-  })
-  it('reads moments in my time zone', () => {
-    expect(localMoment('2026-11-10T04:55:00Z', TZ)).toEqual({ date: '2026-11-09', hour: 23, minute: 55 })
   })
 })

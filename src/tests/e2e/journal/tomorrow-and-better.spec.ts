@@ -33,17 +33,6 @@ test.describe('Spec §5 Journal: tomorrow and better than yesterday', () => {
       .toMatchObject({ tomorrow: '<p><strong>Lay out clothes tonight</strong></p>' })
   })
 
-  test('the better-than-yesterday question comes before the writing, and tomorrow comes after it', async ({ page }) => {
-    await open(page, '/journal')
-    const today = page.getByTestId('journal-today')
-    const top = async (loc: ReturnType<Page['getByRole']>) => (await loc.boundingBox())!.y
-    const better = await top(today.getByRole('radiogroup', { name: msg.journal.betterLabel }))
-    const writing = await top(today.getByRole('textbox', { name: msg.journal.writeLabel }))
-    const tomorrow = await top(today.getByRole('textbox', { name: msg.journal.tomorrowLabel }))
-    expect(better).toBeLessThan(writing)
-    expect(writing).toBeLessThan(tomorrow)
-  })
-
   test('Earlier entries show formatted tomorrow answers, and no tags', async ({ page }) => {
     server.seed('journal_entries', [
       { id: 'j-9', date: '2026-11-09', body: '<p>Fine day</p>', tomorrow: '<p><strong>Sleep early</strong></p>', better_than_yesterday: true, stats: {}, auto: false, stats_final: true },

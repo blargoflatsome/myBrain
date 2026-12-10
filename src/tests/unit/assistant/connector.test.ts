@@ -192,6 +192,7 @@ describe('SPEC §10 Assistant connector: capture tools', () => {
     ['add_vault_item', { bucket: 'Movies', title: 'Arrival' }],
     ['add_quest', { title: 'Build a birdhouse' }],
     ['add_post_it', { text: 'Buy stamps' }],
+    ['add_steps', { task: 'Paint the room', steps: [{ title: 'x' }] }],
   ])('%s is refused, saving nothing, when Add and change is off', async (name, args) => {
     const before = JSON.stringify(tables)
     const reply = await callToolRaw(db([{ can_write: false, can_delete: false, ended: false }]), name, args)
@@ -621,12 +622,5 @@ describe('SPEC §10 Assistant connector: sub-tasks and routine editing', () => {
     expect(project).toMatchObject({ stepsDone: '0 of 3' })
     expect(project.steps.map((s: { title: string }) => s.title)).toEqual(['Buy paint', 'Tape edges', 'Roll walls'])
     expect(tasks.filter((t: { title: string }) => t.title === 'Tape edges')).toHaveLength(0)
-  })
-
-  it('every tool here is refused, saving nothing, when Add and change is off', async () => {
-    const before = JSON.stringify(tables)
-    const off = fakeDb(tables, [{ can_write: false, can_delete: false, ended: false }])
-    expect(await callToolRaw(off, 'add_steps', { task: 'Paint the room', steps: [{ title: 'x' }] })).toEqual({ isError: true, text: messages.assistantTools.writeOff })
-    expect(JSON.stringify(tables)).toBe(before)
   })
 })

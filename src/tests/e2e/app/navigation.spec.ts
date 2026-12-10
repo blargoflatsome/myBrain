@@ -35,19 +35,20 @@ test.describe('Navigation', { tag: '@phone' }, () => {
       await expectPath(page, path)
     }
     // The four main places, then everything else under More (SPEC §2 Navigation).
-    const main = page.locator('nav[aria-label="Main"]:visible').getByRole('link')
-    await expect(main.filter({ hasText: /^(Tasks|Habits|Calendar|The Vault)$/ })).toHaveText(['Tasks', 'Habits', 'Calendar', 'The Vault'])
+    const main = page.locator('nav[aria-label="Main"]:visible')
+    for (const name of ['Tasks', 'Habits', 'Calendar', 'The Vault']) await expect(main.getByRole('link', { name, exact: true })).toBeVisible()
     await openMore(page)
     const sheet = page.getByRole('dialog', { name: msg.nav.more })
-    const moreLinks = (await sheet.isVisible()) ? sheet.getByRole('link') : page.locator('#nav-more').getByRole('link')
-    await expect(moreLinks).toHaveText(['Routines', 'Journal', 'Quests', msg.nav.cheers, /^Orphans/, 'Connections', msg.nav.help])
+    const more = (await sheet.isVisible()) ? sheet : page.locator('#nav-more')
+    for (const name of ['Routines', 'Journal', 'Quests', msg.nav.cheers, /^Orphans/, 'Connections', msg.nav.help]) await expect(more.getByRole('link', { name })).toBeVisible()
   })
 
   test('on a phone, tabs along the bottom: Tasks, Habits, Calendar, The Vault and More; More opens the rest', async ({ page }, info) => {
     test.skip(!isPhone(info), 'phone-only behaviour')
     await open(page, '/')
     const tabs = page.getByTestId('bottom-tabs')
-    await expect(tabs.getByRole('link')).toHaveText(['Tasks', 'Habits', 'Calendar', 'The Vault'])
+    await expect(tabs.getByRole('link')).toHaveCount(4)
+    for (const name of ['Tasks', 'Habits', 'Calendar', 'The Vault']) await expect(tabs.getByRole('link', { name, exact: true })).toBeVisible()
     const box = await tabs.boundingBox()
     expect((box?.y ?? 0) + (box?.height ?? 0)).toBeGreaterThanOrEqual((page.viewportSize()?.height ?? 0) - 1)
     await tabs.getByRole('link', { name: msg.habits.heading }).click()

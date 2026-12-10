@@ -38,7 +38,7 @@ async function signIn(tasks: TaskRow[]) {
 }
 const titles = (rows: { title: string }[]) => rows.map((r) => r.title).sort()
 
-describe('wiki my-brain-database: deleted rows are hidden unless asked for', () => {
+describe('SPEC §4 Data model: deleted rows are hidden unless asked for', () => {
   it('a page sees my live rows only; a reader that asks for deleted rows gets them too', async () => {
     await signIn([task('Stamps'), task('Old', true)])
     const [rows, all] = scope.run(() => [useRows('tasks'), useRows('tasks', [], { includeDeleted: true })])!

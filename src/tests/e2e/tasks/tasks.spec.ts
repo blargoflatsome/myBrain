@@ -48,7 +48,7 @@ test.describe('Spec §5 Tasks: the daily list', () => {
   test('completing a task crosses it off and moves it below open tasks', async ({ page }) => {
     server.seed('tasks', [task('a', 'first', '2026-11-10', { priority: 3 }), task('bb', 'second', '2026-11-10')])
     await open(page)
-    await page.getByRole('button', { name: 'Cross off first' }).click()
+    await page.getByRole('button', { name: msg.tasks.crossOff('first') }).click()
     await expect(page.getByTestId('task-title')).toHaveText(['second', 'first'])
     await expect(item(page, 'first').getByTestId('task-title')).toHaveClass(/line-through/)
     await expect.poll(() => server.written('tasks').at(-1)).toMatchObject({ id: 'a', status: 'done' })

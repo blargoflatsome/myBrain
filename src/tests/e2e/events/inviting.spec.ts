@@ -39,7 +39,7 @@ test.describe('Spec §5 Calendar: inviting shows what happened at every step', (
     await dialog.getByRole('button', { name: msg.invites.addContact, exact: true }).click()
     await expect(dialog.getByTestId('people-status')).toHaveText(msg.invites.added('Dan'))
     await dialog.getByRole('button', { name: msg.capture.save }).click()
-    await expect(page.getByTestId('invite-notice')).toHaveText('Invitations ready for 1 person. Send each one from the next window. 1 person uses My Brain and will see the invitation there.')
+    await expect(page.getByTestId('invite-notice')).toHaveText(`${msg.invites.ready(1)} ${msg.invites.inApp(1)}`)
     const share = page.getByRole('dialog', { name: msg.share.heading })
     await share.getByRole('button', { name: msg.share.next }).click()
     await share.getByRole('button', { name: msg.share.done }).click()

@@ -72,7 +72,7 @@ test.describe('Spec §5 Account page', () => {
     const dialog = page.getByRole('dialog', { name: msg.profile.deleteConfirm.heading })
     await dialog.getByLabel(msg.deleteData.typeLabel).fill('DELETE')
     await dialog.getByRole('button', { name: msg.profile.deleteConfirm.confirm }).click()
-    await expect(dialog.getByRole('alert')).toHaveText("Couldn't delete your account. Check your connection and try again.")
+    await expect(dialog.getByRole('alert')).toHaveText(msg.profile.deleteConfirm.failed)
     await expectPath(page, '/account')
   })
 })
