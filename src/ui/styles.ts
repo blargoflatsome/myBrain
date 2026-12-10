@@ -11,6 +11,11 @@ export const fieldLabel = 'flex flex-col gap-1 text-sm text-muted'
 export const checkbox = 'size-5 shrink-0 accent-[var(--accent)]'
 /** A slightly smaller field for dense forms (availability, people search). */
 export const fieldCompact = 'min-h-11 w-full rounded-xl border border-line bg-bg px-3 text-base text-ink'
+/** The looks of TextInput, TextArea and SelectField, by what they sit on (`custom`: the caller's classes only). */
+export const fieldLooks = { card: field, page: fieldOnPage, compact: fieldCompact, custom: '' } as const
+export type FieldSurface = keyof typeof fieldLooks
+/** A checkbox that affects other people, in orange. */
+export const checkboxWarning = 'size-5 shrink-0 accent-[var(--warning)]'
 
 // SPEC §2 Calm by design: a chosen option is a soft tint with a check mark (the .choice-on class adds it), never a
 // solid fill that looks like the main button. The same style for every choice in the app.
@@ -67,6 +72,18 @@ export const buttonLooks = {
   warning: warningButton,
   warningOutline,
   dangerOutline,
+  /** A text link that acts (Select all, Show more): the same size and muted colour everywhere. */
+  link: 'min-h-11 text-sm text-muted underline underline-offset-4',
+  /** A text link that leads somewhere new (Open the Vault, Search everything). */
+  accentLink: 'min-h-11 self-start text-sm font-medium text-accent',
+  /** The quiet Delete link at the bottom of an editor (it asks first or offers Undo). */
+  delete: deleteLink,
+  /** A round icon button (✕, the bell, ‹ ›): a 44 px target. */
+  icon: 'flex size-11 shrink-0 items-center justify-center rounded-full text-muted hover:bg-bg hover:text-ink',
+  /** An outlined square icon button (the header's buttons, a day's ‹ ›). */
+  iconOutline: 'flex size-10 min-[360px]:size-11 shrink-0 items-center justify-center rounded-xl border border-line',
+  /** No look or layout of its own: a one-off click area (a row that opens, a nav link) styled by its caller. */
+  bare: '',
 } as const
 export type ButtonKind = keyof typeof buttonLooks
 
@@ -74,6 +91,9 @@ export type ButtonKind = keyof typeof buttonLooks
 export const dialogBox = 'm-auto w-[min(100%-2rem,32rem)] rounded-2xl border border-line bg-surface p-0 text-ink backdrop:bg-black/40'
 /** A small confirmation window box. */
 export const confirmBox = 'm-auto w-[min(100%-2rem,24rem)] rounded-2xl border border-line bg-surface p-5 text-ink backdrop:bg-black/50'
+
+/** The looks of AppDialog (`custom`: the caller's classes only, like the phone's More panel). */
+export const dialogLooks = { window: dialogBox, confirm: confirmBox, custom: '' } as const
 
 /** The priority dot colours (SPEC §2 Calm by design: muted, always shown with the label). */
 export const priorityDot = { high: 'bg-prio-high', medium: 'bg-prio-medium', low: 'bg-prio-low' } as const

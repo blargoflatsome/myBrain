@@ -19,31 +19,31 @@
       <div v-field-error="titleError" class="relative">
         <!-- Capture's own text box: the one field no other form has (wiki my-brain-ui). -->
         <!-- eslint-disable-next-line vue/no-restricted-html-elements -->
-        <textarea
-          v-if="type === 'later'"
-          id="capture-title"
+        <TextArea
+          v-if="type === 'later'" id="capture-title"
           ref="titleBox"
           v-model="title"
+          surface="page"
+          class="resize-none py-3 pr-28 text-lg"
           maxlength="20000"
           rows="4"
           :placeholder="m.placeholder"
-          :class="[fieldOnPage, 'resize-none py-3 pr-28 text-lg']"
         />
         <div v-else class="flex items-center gap-2">
           <!-- The Vault: the Important star at the title's left, as in the item editor (SPEC §5 The Vault). -->
           <ImportantStar v-if="type === 'vault'" v-model:on="important" :of="title || m.destinations.vault" />
           <!-- eslint-disable-next-line vue/no-restricted-html-elements -->
-          <input id="capture-title" ref="titleBox" v-model="title" maxlength="500" :class="[fieldOnPage, 'pr-28 text-lg']">
+          <TextInput id="capture-title" ref="titleBox" v-model="title" surface="page" class="pr-28 text-lg" maxlength="500" />
         </div>
-        <button
+        <AppButton
           v-if="speech.supported"
-          type="button"
+          kind="bare"
           class="absolute top-2 right-2 min-h-9 rounded-full border border-line bg-bg px-3 text-sm text-ink"
           :aria-pressed="speech.listening.value"
           @click="speech.listening.value ? speech.stop() : speech.start()"
         >
           <AppIcon name="mic" /> {{ speech.listening.value ? m.micListening : m.micStart }}
-        </button>
+        </AppButton>
       </div>
       <FieldError :of="titleError" />
       <HashTagHints v-if="type === 'task' || type === 'habit'" class="mt-2" :text="title" @pick="title = $event" />
@@ -64,7 +64,7 @@
       v-model:rating="rating"
       v-model:link="link"
       :buckets="buckets"
-      :field-class="fieldOnPage"
+      surface="page"
       notes-test-id="capture-notes"
     />
 
@@ -77,7 +77,7 @@
       v-model:reminder-time="reminderTime"
       v-model:include-in-quests="includeInQuests"
       :reminder-error="reminderError"
-      :field-class="fieldOnPage"
+      surface="page"
       notes-test-id="capture-notes"
     />
 
@@ -93,7 +93,7 @@
       v-model:timer="habitTimer"
       v-model:is-priority="habitPriority"
       :min-start="habitToday"
-      :field-class="fieldOnPage"
+      surface="page"
       notes-test-id="capture-notes"
     />
 
@@ -113,6 +113,8 @@
 // SPEC §5 Quick capture: the text box first, then the type chips under it (Decide later chosen); choosing a type
 // shows its fields and keeps what I typed. Only the title is required. Works offline.
 // Shown in the Capture window over any page (CaptureDialog), and on the /capture page used for sharing from other apps.
+import TextInput from '@/components/TextInput.vue'
+import TextArea from '@/components/TextArea.vue'
 import AppButton from '@/components/AppButton.vue'
 import { useVisibleBuckets } from '@/vault/useVisibleBuckets'
 import AppIcon from '@/components/AppIcon.vue'
@@ -136,7 +138,6 @@ import { useFieldError, vFieldError } from '@/composables/useFieldError'
 import { useSpeech } from '@/composables/useSpeech'
 import { CaptureError, type CaptureInput, type Destination } from '@/capture/capture'
 import { messages } from '@/messages'
-import { fieldOnPage } from '@/ui/styles'
 import { ownsBucket } from '@/vault/sharing'
 import { dayLabel } from '@/ui/dates'
 
@@ -167,7 +168,7 @@ const postError = useFieldError()
 const reminderError = useFieldError()
 const notice = ref('')
 const saving = ref(false)
-const titleBox = ref<HTMLInputElement | HTMLTextAreaElement | null>(null)
+const titleBox = ref<{ focus: () => void } | null>(null)
 
 const buckets = useVisibleBuckets()
 // The first bucket is preselected, so only the title is required.

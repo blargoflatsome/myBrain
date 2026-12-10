@@ -1,8 +1,8 @@
 <template>
-  <dialog
-    ref="dialog"
-    :aria-labelledby="`${uid}-heading`"
+  <AppDialog
+    ref="dialog" size="custom"
     class="m-auto max-h-[92dvh] w-[min(28rem,calc(100%-2rem))] overflow-y-auto rounded-2xl border border-line bg-bg p-5 text-ink backdrop:bg-black/60"
+    :aria-labelledby="`${uid}-heading`"
     data-testid="journal-lock-dialog"
     @close="reset"
   >
@@ -38,7 +38,7 @@
         <p class="text-sm">{{ m.passkeyIntro }}</p>
         <label :class="fieldLabel">
           {{ m.passkeyName }}
-          <input v-model="passkeyName" maxlength="120" :class="field" data-testid="passkey-name">
+          <TextInput v-model="passkeyName" maxlength="120" data-testid="passkey-name" />
         </label>
         <p v-if="error" class="text-sm text-danger" role="alert">{{ error }}</p>
         <div class="flex flex-wrap gap-2">
@@ -62,11 +62,13 @@
       </template>
     </div>
     <CloseX :label="m.close" @click="close" />
-  </dialog>
+  </AppDialog>
 </template>
 
 <script setup lang="ts">
 // SPEC §5 Locking my journal: every lock flow in one window, its screens in the order `lockSteps` gives.
+import TextInput from '@/components/TextInput.vue'
+import AppDialog from '@/components/AppDialog.vue'
 import AppButton from '@/components/AppButton.vue'
 import { computed, ref, useId } from 'vue'
 import CloseX from '@/components/CloseX.vue'
@@ -79,13 +81,13 @@ import type { JournalKeyBytes, LockAction } from '@/journal/lockActions'
 import { nextStep, lockSteps, passphraseProblem, type LockStep } from '@/journal/lockRules'
 import { NoPrfError, passkeysSupported } from '@/journal/passkeys'
 import { messages } from '@/messages'
-import { field, fieldLabel } from '@/ui/styles'
+import { fieldLabel } from '@/ui/styles'
 
 const m = messages.journalLock
 const uid = useId()
 const brain = useBrainStore()
 const profile = useProfileStore()
-const dialog = ref<HTMLDialogElement | null>(null)
+const dialog = ref<InstanceType<typeof AppDialog> | null>(null)
 const action = ref<LockAction | null>(null)
 const step = ref<LockStep>('passphrase')
 // Whether this device can make a passkey, checked when the window opens.

@@ -1,5 +1,5 @@
 <template>
-  <section class="flex flex-col gap-4 rounded-xl border border-line p-4" aria-labelledby="my-people-settings" data-testid="my-people-settings">
+  <SectionCard aria-labelledby="my-people-settings" data-testid="my-people-settings">
     <h3 id="my-people-settings" class="font-semibold">{{ m.heading }}</h3>
     <p class="text-sm text-muted">{{ m.hint }}</p>
     <div>
@@ -11,10 +11,10 @@
       <template v-for="{ key, row: p, line } in peopleShown" :key="key">
         <UndoLine v-if="line" :line="line" in-box class="!pl-0" @undo="(el) => undoable.run(line, el)" />
         <li v-else-if="p" class="flex min-w-0 items-center justify-between gap-2" data-testid="saved-person">
-          <button type="button" class="min-h-11 min-w-0 flex-1 text-left text-sm [overflow-wrap:anywhere]" :aria-label="m.editLabel(shownAs(p))" @click="startEdit(p)">
+          <AppButton kind="bare" class="min-h-11 min-w-0 flex-1 text-left text-sm [overflow-wrap:anywhere]" :aria-label="m.editLabel(shownAs(p))" @click="startEdit(p)">
             <span class="font-medium">{{ personLabel(p) }}</span>
             <span v-if="p.name" class="text-muted"> · {{ p.email || p.phone }}</span>
-          </button>
+          </AppButton>
           <span class="flex shrink-0 flex-wrap justify-end gap-1">
             <AppButton v-if="withAccounts.has(p.id)" kind="small" class="border-accent!" :aria-label="c.connectPersonLabel(personLabel(p))" @click="connect(p)">{{ c.connectPerson }}</AppButton>
             <RowDelete :label="m.removeLabel(personLabel(p))" @click="askRemove(p)" />
@@ -24,13 +24,13 @@
     </ul>
     <PageControls v-model:page="page" :page-count="pageCount" :label="m.heading" />
 
-    <dialog ref="editor" :class="dialogBox" :aria-label="adding ? m.addHeading : m.editHeading" @close="editing = null">
+    <AppDialog ref="editor" :aria-label="adding ? m.addHeading : m.editHeading" @close="editing = null">
       <form v-if="editing" class="flex flex-col gap-3 p-5" novalidate @submit.prevent="saveEdit">
         <h3 class="text-lg font-semibold">{{ adding ? m.addHeading : m.editHeading }}</h3>
-        <label :class="fieldLabel">{{ m.name }}<input v-model="name" maxlength="120" :class="field" autocomplete="off"></label>
-        <label :class="fieldLabel">{{ m.email }}<input v-model="email" v-field-error="emailError" type="email" maxlength="320" :class="field" autocomplete="off"></label>
+        <label :class="fieldLabel">{{ m.name }}<TextInput v-model="name" maxlength="120" autocomplete="off" /></label>
+        <label :class="fieldLabel">{{ m.email }}<TextInput v-model="email" v-field-error="emailError" type="email" maxlength="320" autocomplete="off" /></label>
         <FieldError :of="emailError" data-testid="person-error" />
-        <label :class="fieldLabel">{{ m.phone }}<input v-model="phone" v-field-error="phoneError" type="tel" maxlength="40" :class="field" autocomplete="off"></label>
+        <label :class="fieldLabel">{{ m.phone }}<TextInput v-model="phone" v-field-error="phoneError" type="tel" maxlength="40" autocomplete="off" /></label>
         <FieldError :of="phoneError" data-testid="person-error" />
         <div class="flex gap-2">
           <AppButton kind="primary" type="submit" class="flex-1">{{ m.save }}</AppButton>
@@ -38,12 +38,15 @@
         </div>
       </form>
       <CloseX @click="editor?.close()" />
-    </dialog>
-  </section>
+    </AppDialog>
+  </SectionCard>
 </template>
 
 <script setup lang="ts">
 // SPEC §5 Calendar, my people: on the Account page I can fix a saved person's name, email or phone, or remove them.
+import SectionCard from '@/components/SectionCard.vue'
+import TextInput from '@/components/TextInput.vue'
+import AppDialog from '@/components/AppDialog.vue'
 import AppButton from '@/components/AppButton.vue'
 import { useRows } from '@/sync/useRows'
 import RowDelete from '@/components/RowDelete.vue'
@@ -62,7 +65,7 @@ import { peopleWithAccounts, requestConnection } from '@/connections/connections
 import { messages } from '@/messages'
 import { useBrainStore } from '@/stores/brain'
 import type { PersonRow } from '@/sync/types'
-import { dialogBox, field, fieldLabel } from '@/ui/styles'
+import { fieldLabel } from '@/ui/styles'
 
 const m = messages.myPeople
 const c = messages.connections
@@ -71,7 +74,7 @@ const rows = useRows('people')
 const people = computed(() => sortPeople(rows.value))
 const { page, pageCount, pageItems } = usePagination(people, 10)
 
-const editor = ref<HTMLDialogElement | null>(null)
+const editor = ref<InstanceType<typeof AppDialog> | null>(null)
 const editing = ref<PersonRow | null>(null)
 const name = ref('')
 const email = ref('')

@@ -1,6 +1,6 @@
 <template>
-  <RouterLink v-if="to" :to="to" :class="[look, 'inline-flex items-center justify-center gap-1.5']"><slot /></RouterLink>
-  <a v-else-if="href" :href="href" :class="[look, 'inline-flex items-center justify-center gap-1.5']"><slot /></a>
+  <RouterLink v-if="to" :to="to" :class="[look, layout]"><slot /></RouterLink>
+  <a v-else-if="href" :href="href" :class="[look, layout]"><slot /></a>
   <button
     v-else
     ref="el"
@@ -8,7 +8,7 @@
     :disabled="disabled"
     :aria-disabled="pending || busy || undefined"
     :aria-busy="spinning || undefined"
-    :class="[look, 'relative inline-flex items-center justify-center gap-1.5']"
+    :class="[look, kind === 'bare' ? '' : 'relative', layout]"
     @click="press"
   >
     <span :class="spinning ? 'invisible' : 'contents'"><slot /></span>
@@ -48,6 +48,8 @@ const props = withDefaults(
 const SPINNER_AFTER_MS = 300
 
 const look = computed(() => buttonLooks[props.kind])
+// A bare button keeps only its caller's classes; every other kind centres its words and icon.
+const layout = computed(() => (props.kind === 'bare' ? '' : 'inline-flex items-center justify-center gap-1.5'))
 const el = ref<HTMLButtonElement | null>(null)
 const pending = ref(false)
 const late = ref(false)
@@ -71,6 +73,8 @@ function stopClock() {
 }
 watch(() => props.busy, (on) => (on ? startClock() : pending.value || stopClock()))
 onBeforeUnmount(() => clearInterval(timer))
+
+defineExpose({ focus: (options?: FocusOptions) => el.value?.focus(options), el })
 
 async function press(event: MouseEvent) {
   // A second press while the first is still going would do it twice.

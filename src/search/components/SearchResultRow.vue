@@ -1,5 +1,5 @@
 <template>
-  <button type="button" class="flex flex-col items-start gap-0.5 rounded-xl px-3 py-2 text-left hover:bg-surface" data-testid="search-result" @click="emit('open')">
+  <AppButton kind="bare" class="flex flex-col items-start gap-0.5 rounded-xl px-3 py-2 text-left hover:bg-surface" data-testid="search-result" @click="emit('open')">
     <span class="flex w-full items-baseline justify-between gap-2">
       <span class="min-w-0 font-medium [overflow-wrap:anywhere]">
         <template v-if="doc.important && star"><AppIcon name="star" class="mr-1 text-star" /><span class="sr-only">{{ messages.important.hint }}: </span></template>{{ title }}
@@ -8,12 +8,13 @@
     </span>
     <span v-if="doc.steps" class="text-xs text-muted" data-testid="search-result-steps"><AppIcon name="checklist" class="mr-1" />{{ messages.tasks.steps.count(doc.steps.done, doc.steps.total) }}</span>
     <span v-if="piece" class="line-clamp-2 text-sm text-muted [overflow-wrap:anywhere]">{{ piece }}</span>
-  </button>
+  </AppButton>
 </template>
 
 <script setup lang="ts">
 // SPEC §5 Global search and tags: one result: its title (a star when it's Important), where it lives or its day, and
 // the words around what I typed.
+import AppButton from '@/components/AppButton.vue'
 import { computed } from 'vue'
 import AppIcon from '@/components/AppIcon.vue'
 import { messages } from '@/messages'

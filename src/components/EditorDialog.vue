@@ -1,5 +1,5 @@
 <template>
-  <dialog ref="dialog" :class="boxClass ?? dialogBox" :aria-label="heading" @close="emit('close')">
+  <AppDialog ref="dialog" :size="boxClass ? 'custom' : 'window'" :class="boxClass" :aria-label="heading" @close="emit('close')">
     <!-- Built only while open: a closed editor would otherwise load and run the formatting editor on every page
          that has one (wiki my-brain-ui). -->
     <form v-if="open" class="flex flex-col gap-8 p-5" novalidate :data-testid="testId" @submit.prevent="submit">
@@ -10,20 +10,20 @@
         <AppButton kind="secondary" @click="close">{{ closeLabel }}</AppButton>
       </div>
       <slot name="actions" />
-      <button v-if="deleteLabel" type="button" :class="deleteLink" @click="emit('delete')">{{ deleteLabel }}</button>
+      <AppButton v-if="deleteLabel" kind="delete" @click="emit('delete')">{{ deleteLabel }}</AppButton>
     </form>
     <CloseX @click="close" />
-  </dialog>
+  </AppDialog>
 </template>
 
 <script setup lang="ts">
 // SPEC §2 Windows: the editor window every item uses: heading, its fields, Save and Close, extra actions, then the
 // quiet Delete link, and the close ✕. It opens while `open` is true; closing it any way emits close.
 // Each editor checks its own fields on Save (novalidate: never the browser's pop-up, SPEC §5 Forms).
+import AppDialog from '@/components/AppDialog.vue'
 import AppButton from '@/components/AppButton.vue'
 import { nextTick, ref, watch } from 'vue'
 import CloseX from '@/components/CloseX.vue'
-import { deleteLink, dialogBox } from '@/ui/styles'
 
 const props = withDefaults(
   defineProps<{
@@ -55,7 +55,7 @@ async function submit() {
   }
 }
 
-const dialog = ref<HTMLDialogElement | null>(null)
+const dialog = ref<InstanceType<typeof AppDialog> | null>(null)
 function close() {
   dialog.value?.close()
 }

@@ -1,8 +1,8 @@
 <template>
-  <dialog
-    ref="dialog"
-    :aria-label="messages.capture.windowLabel"
+  <AppDialog
+    ref="dialog" size="custom"
     class="m-0 h-dvh max-h-none w-full max-w-none bg-bg p-0 text-ink backdrop:bg-black/50 md:m-auto md:h-auto md:max-h-[90dvh] md:max-w-xl md:rounded-2xl md:border md:border-line"
+    :aria-label="messages.capture.windowLabel"
     data-testid="capture-dialog"
     @close="capture.close()"
   >
@@ -13,11 +13,12 @@
       <CaptureForm v-if="capture.isOpen" :key="capture.opened" />
     </div>
     <CloseX :label="messages.capture.close" @click="capture.close()" />
-  </dialog>
+  </AppDialog>
 </template>
 
 <script setup lang="ts">
 // SPEC §5 Quick capture: the Capture window, over the current page. Full screen on a phone, centred on wider screens.
+import AppDialog from '@/components/AppDialog.vue'
 import CloseX from '@/components/CloseX.vue'
 import { defineAsyncComponent, nextTick, onScopeDispose, ref, watch } from 'vue'
 import { START_LOCATION, useRouter } from 'vue-router'
@@ -28,7 +29,7 @@ import { messages } from '@/messages'
 const CaptureForm = defineAsyncComponent(() => import('@/capture/components/CaptureForm.vue'))
 const capture = useCaptureStore()
 const router = useRouter()
-const dialog = ref<HTMLDialogElement | null>(null)
+const dialog = ref<InstanceType<typeof AppDialog> | null>(null)
 
 watch(
   () => capture.isOpen,

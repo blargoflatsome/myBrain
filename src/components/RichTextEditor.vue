@@ -18,68 +18,68 @@
         >
           <!-- Formatting buttons scroll sideways on narrow screens; Full screen stays pinned on the right. -->
           <div class="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto [&>button]:shrink-0">
-            <button
+            <AppButton
               v-for="mk in marks"
               :key="mk.key"
-              type="button"
+              kind="bare"
               :class="[btn(editor.isActive(mk.key)), mk.cls]"
               :aria-label="mk.label"
               :aria-pressed="editor.isActive(mk.key)"
               @click="toggleMark(mk.key)"
             >
               <span aria-hidden="true">{{ mk.text }}</span>
-            </button>
-            <button
-              type="button"
+            </AppButton>
+            <AppButton
+              kind="bare"
               :class="btn(editor.isActive('heading', { level: 2 }))"
               :aria-label="m.heading"
               :aria-pressed="editor.isActive('heading', { level: 2 })"
               @click="editor.chain().focus().toggleHeading({ level: 2 }).run()"
             >
               <span aria-hidden="true">H</span>
-            </button>
-            <button
-              type="button"
+            </AppButton>
+            <AppButton
+              kind="bare"
               :class="btn(editor.isActive('bulletList'))"
               :aria-label="m.bullets"
               :aria-pressed="editor.isActive('bulletList')"
               @click="editor.chain().focus().toggleBulletList().run()"
             >
               <span aria-hidden="true">•</span>
-            </button>
-            <button
-              type="button"
+            </AppButton>
+            <AppButton
+              kind="bare"
               :class="btn(editor.isActive('orderedList'))"
               :aria-label="m.numbers"
               :aria-pressed="editor.isActive('orderedList')"
               @click="editor.chain().focus().toggleOrderedList().run()"
             >
               <span aria-hidden="true" class="before:content-['1.']" />
-            </button>
-            <button
-              type="button"
+            </AppButton>
+            <AppButton
+              kind="bare"
               :class="btn(editor.isActive('taskList'))"
               :aria-label="m.checklist"
               :aria-pressed="editor.isActive('taskList')"
               @click="editor.chain().focus().toggleTaskList().run()"
             >
               <AppIcon name="checklist" />
-            </button>
-            <button
-              type="button"
+            </AppButton>
+            <AppButton
+              kind="bare"
               :class="btn(editor.isActive('blockquote'))"
               :aria-label="m.quote"
               :aria-pressed="editor.isActive('blockquote')"
               @click="editor.chain().focus().toggleBlockquote().run()"
             >
               <AppIcon name="quote" />
-            </button>
-            <button type="button" :class="btn(editor.isActive('link'))" :aria-label="m.link" :aria-pressed="editor.isActive('link')" @click="openLink">
+            </AppButton>
+            <AppButton kind="bare" :class="btn(editor.isActive('link'))" :aria-label="m.link" :aria-pressed="editor.isActive('link')" @click="openLink">
               <AppIcon name="link" />
-            </button>
+            </AppButton>
           </div>
-          <button
-            type="button"
+          <AppButton
+            kind="bare"
             :class="[btn(false), 'shrink-0 border-l border-line', fullScreen ? 'px-3 font-semibold' : 'text-lg']"
             :aria-label="fullScreen ? m.exitFullScreen : m.fullScreen"
             :title="fullScreen ? m.exitFullScreen : m.fullScreen"
@@ -87,22 +87,22 @@
             @click="toggleFullScreen"
           >
             <span v-if="fullScreen">{{ m.exitFullScreen }}</span><span v-else aria-hidden="true">⤢</span>
-          </button>
+          </AppButton>
         </div>
 
         <form v-if="linkOpen" class="flex gap-2 border-b border-line p-2" @submit.prevent="applyLink">
-          <input
-            ref="linkBox"
-            v-model="linkUrl"
+          <TextInput
+            ref="linkBox" v-model="linkUrl"
+            surface="custom"
+            class="min-h-10 flex-1 rounded-lg border border-line bg-bg px-2 text-base text-ink"
             type="text"
             autocomplete="url"
             inputmode="url"
-            class="min-h-10 flex-1 rounded-lg border border-line bg-bg px-2 text-base text-ink"
             :aria-label="m.linkAddress"
             :placeholder="m.linkPlaceholder"
-          >
+          />
           <AppButton type="submit" kind="primarySmall">{{ m.linkApply }}</AppButton>
-          <button type="button" class="min-h-10 rounded-lg border border-line px-3 text-sm" @click="linkOpen = false">{{ m.linkCancel }}</button>
+          <AppButton kind="bare" class="min-h-10 rounded-lg border border-line px-3 text-sm" @click="linkOpen = false">{{ m.linkCancel }}</AppButton>
         </form>
 
         <EditorContent
@@ -114,9 +114,9 @@
         />
       </div>
     </Teleport>
-    <dialog
-      :id="fullScreenId"
-      ref="fullScreenWindow"
+    <AppDialog
+      :id="fullScreenId" ref="fullScreenWindow"
+      size="custom"
       class="m-0 h-dvh max-h-none w-full max-w-none border-0 bg-surface p-0 text-ink"
       :aria-label="label"
       @cancel="onCancel"
@@ -128,6 +128,8 @@
 <script setup lang="ts">
 // SPEC §5 Journal: a formatted-text editor (bold, italic, underline, strikethrough, headings, lists, checklists,
 // quotes, links) that can be opened full screen for easier typing.
+import TextInput from '@/components/TextInput.vue'
+import AppDialog from '@/components/AppDialog.vue'
 import AppButton from '@/components/AppButton.vue'
 import AppIcon from '@/components/AppIcon.vue'
 import { onBeforeUnmount, nextTick, ref, useId, watch } from 'vue'
@@ -202,7 +204,7 @@ function toggleMark(key: Mark) {
 // ---------- Links: a small inline box instead of a browser prompt ----------
 const linkOpen = ref(false)
 const linkUrl = ref('')
-const linkBox = ref<HTMLInputElement | null>(null)
+const linkBox = ref<{ focus: () => void } | null>(null)
 async function openLink() {
   linkUrl.value = (editor.value?.getAttributes('link').href as string | undefined) ?? ''
   linkOpen.value = true
@@ -229,7 +231,7 @@ function applyLink() {
 // ---------- Full screen ----------
 const fullScreen = ref(false)
 const fullScreenId = `rte-full-${useId()}`
-const fullScreenWindow = ref<HTMLDialogElement | null>(null)
+const fullScreenWindow = ref<InstanceType<typeof AppDialog> | null>(null)
 async function toggleFullScreen() {
   if (fullScreen.value) {
     // Closing puts the box back (@close); focus goes back to what had it before, like any window (SPEC §2).

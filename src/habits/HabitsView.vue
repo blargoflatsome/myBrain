@@ -1,5 +1,5 @@
 <template>
-  <main class="mx-auto flex w-full max-w-xl flex-col gap-6 px-5 pt-8 md:px-8 pb-28">
+  <AppPage>
     <PageHeading :heading="m.heading" :intro="m.intro" intro-test-id="habits-tagline">
       <NewButton :label="m.add" data-testid="new-habit" @click="startNew" />
     </PageHeading>
@@ -42,10 +42,11 @@
       :keep-label="m.confirmDelete.keep"
       @confirm="deleting && remove(deleting)"
     />
-  </main>
+  </AppPage>
 </template>
 
 <script setup lang="ts">
+import AppPage from '@/components/AppPage.vue'
 import { useOpenLinked } from '@/router/links'
 // SPEC §5 Habits: today's habits with their timer deadlines, streaks and best streaks.
 import { useRows, readRows } from '@/sync/useRows'

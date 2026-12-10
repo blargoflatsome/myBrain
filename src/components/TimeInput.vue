@@ -9,7 +9,7 @@
         :value="value"
         :required="required"
         :aria-label="ariaLabel"
-        :class="[inputClass, 'min-w-0 flex-1']"
+        :class="[fieldLooks[surface], 'min-w-0 flex-1']"
         @input="emit('update:modelValue', ($event.target as HTMLInputElement).value)"
       >
       <AppButton v-if="!required && value" kind="small" class="min-h-11! shrink-0" :aria-label="messages.timeInput.clearLabel(ariaLabel ?? label)" data-testid="time-clear" @click="clearOnPhone">{{ messages.timeInput.clear }}</AppButton>
@@ -29,7 +29,7 @@
         :aria-controls="listId"
         :aria-activedescendant="open && active ? optionId(active) : undefined"
         :placeholder="messages.timeInput.placeholder"
-        :class="inputClass"
+        :class="fieldLooks[surface]"
         @input="onInput"
         @click="open ? (open = false) : showList()"
         @keydown="onKeydown"
@@ -65,6 +65,7 @@
 <script setup lang="ts">
 // SPEC §5 Time fields. On a computer: type a time ("8", "830", "6pm") or pick from a list every 15 minutes, like
 // Google Calendar (an accessible combobox). On a phone or tablet: the device's own time picker.
+import { fieldLooks, type FieldSurface } from '@/ui/styles'
 import AppButton from '@/components/AppButton.vue'
 import { FIELD_CHANGED } from '@/composables/useFieldError'
 import { computed, nextTick, ref, useId } from 'vue'
@@ -80,9 +81,10 @@ const props = withDefaults(
     ariaLabel?: string
     required?: boolean
     labelClass?: string
-    inputClass?: string
+    /** What the box sits on (src/ui/styles.ts fieldLooks); none by default. */
+    surface?: FieldSurface
   }>(),
-  { ariaLabel: undefined, required: false, labelClass: 'pb-2 text-sm text-muted', inputClass: '' },
+  { ariaLabel: undefined, required: false, labelClass: 'pb-2 text-sm text-muted', surface: 'custom' },
 )
 const emit = defineEmits<{ 'update:modelValue': [value: string] }>()
 

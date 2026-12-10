@@ -2,7 +2,7 @@
   <li class="flex flex-col gap-2 rounded-2xl border border-line bg-surface p-3" :data-testid="`task-${task.id}`">
     <div class="flex items-start gap-3">
       <CheckCircle :on="done" :draw-in="justDone" :label="done ? m.uncross(task.title) : m.crossOff(task.title)" data-testid="task-toggle" @click="emit('toggle')" />
-      <button type="button" class="flex min-w-0 flex-1 flex-col items-start gap-1 text-left" @click="emit('edit')">
+      <AppButton kind="bare" class="flex min-w-0 flex-1 flex-col items-start gap-1 text-left" @click="emit('edit')">
         <span
           class="text-base break-words transition-colors"
           :class="[done ? 'text-muted line-through' : '', carried && !done ? 'font-medium text-carried' : '']"
@@ -21,7 +21,7 @@
           <span class="size-2 rounded-full" :class="dot[priority]" aria-hidden="true" />
           {{ m.priority[priority] }}
         </span>
-      </button>
+      </AppButton>
       <!-- A sub-task is deleted only from its Parent Task's list (SPEC §5 Tasks, Sub-tasks). -->
       <RowDelete v-if="!task.parent_id" :label="m.deleteLabel(task.title)" @click="emit('delete')" />
     </div>

@@ -6,15 +6,15 @@
     </div>
 
     <!-- SPEC §5 Dashboard: close to a trophy, when one is at least 75% of the way to its next level. -->
-    <button
+    <AppButton
       v-if="closest"
-      type="button"
+      kind="bare"
       class="flex min-h-11 items-center gap-2 self-start rounded-xl text-left text-sm hover:text-accent"
       data-testid="dash-trophy-close"
       @click="openDetails(closest)"
     >
       <AppIcon name="trophy" class="shrink-0 text-done" />{{ closeLine }}
-    </button>
+    </AppButton>
 
     <template v-if="!showAll">
       <p v-if="!latest.length" class="text-sm text-muted">{{ t.none }}</p>
@@ -36,7 +36,7 @@
       </AppButton>
     </div>
 
-    <dialog ref="lockedDialog" :class="dialogBox" :aria-label="t.lockedHeading" data-testid="locked-trophies">
+    <AppDialog ref="lockedDialog" :aria-label="t.lockedHeading" data-testid="locked-trophies">
       <div class="flex flex-col gap-6 p-5">
         <div class="flex flex-col gap-1 pr-10">
           <h2 class="text-lg font-semibold">{{ t.lockedHeading }}</h2>
@@ -47,7 +47,7 @@
         <AppButton kind="secondary" class="self-start" @click="lockedDialog?.close()">{{ t.close }}</AppButton>
       </div>
       <CloseX @click="lockedDialog?.close()" />
-    </dialog>
+    </AppDialog>
 
     <TrophyDetailsDialog ref="detailsDialog" />
   </section>
@@ -57,6 +57,7 @@
 // SPEC §5 Trophies: the Dashboard's Trophies section: my 3 newest levels earned; See all trophies lists what I've
 // earned by category, with progress; See locked trophies opens a window with the rest, started or not (surprises as ???).
 // Tapping an earned trophy opens what I did to earn it.
+import AppDialog from '@/components/AppDialog.vue'
 import AppButton from '@/components/AppButton.vue'
 import { computed, ref } from 'vue'
 import AppIcon from '@/components/AppIcon.vue'
@@ -67,7 +68,7 @@ import TrophyDetailsDialog from '@/trophies/components/TrophyDetailsDialog.vue'
 import { closestTrophy, newest, trophyName, type BoardItem } from '@/trophies/board'
 import { TIERS } from '@/trophies/definitions'
 import { messages } from '@/messages'
-import { card, cardActions, dialogBox } from '@/ui/styles'
+import { card, cardActions } from '@/ui/styles'
 
 const props = defineProps<{ items: BoardItem[] }>()
 const cm = messages.celebrations
@@ -77,7 +78,7 @@ const detailsDialog = ref<InstanceType<typeof TrophyDetailsDialog> | null>(null)
 const openDetails = (item: BoardItem) => detailsDialog.value?.open(item)
 
 const showAll = ref(false)
-const lockedDialog = ref<HTMLDialogElement | null>(null)
+const lockedDialog = ref<InstanceType<typeof AppDialog> | null>(null)
 const earnedCount = computed(() => props.items.filter((i) => i.level).length)
 const latest = computed(() => newest(props.items, 3))
 const earned = computed(() => props.items.filter((i) => !i.locked))

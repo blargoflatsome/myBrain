@@ -20,20 +20,16 @@
               :data-testid="`arrange-${p.id}`"
             >
               <div class="flex items-center justify-between gap-1">
-                <button
-                  type="button"
-                  class="drag-handle flex size-11 shrink-0 cursor-grab touch-none items-center justify-center rounded-xl text-xl text-muted select-none [-webkit-user-select:none] hover:bg-line/40 focus-visible:bg-line/40 active:cursor-grabbing"
+                <DragHandle
                   :aria-label="messages.routines.editor.drag(name(p.id))"
                   :aria-expanded="moving === p.id"
                   :data-handle="p.id"
                   @pointerdown="grab($event, p.id)"
                   @keydown="onKey($event, p.id)"
                   @click="tap(p.id)"
-                >
-                  <span aria-hidden="true">⠿</span>
-                </button>
+                />
                 <!-- A native switch where the browser has one (Safari), a checkbox announced as a switch elsewhere. -->
-                <input type="checkbox" switch role="switch" :class="[checkbox, 'm-3']" :checked="!p.hidden" :aria-label="m.show(name(p.id))" @change="toggle(p.id, ($event.target as HTMLInputElement).checked)">
+                <CheckBox class="m-3" switch role="switch" :model-value="!p.hidden" :aria-label="m.show(name(p.id))" @update:model-value="toggle(p.id, $event === true)" />
               </div>
               <span class="font-medium break-words" :class="p.hidden ? 'text-muted' : ''">{{ name(p.id) }}</span>
               <span v-if="p.hidden" class="text-xs text-muted">{{ m.hiddenTile }}</span>
@@ -79,6 +75,8 @@
 // SPEC §5 Dashboard, Widgets, Arrange: the Dashboard as tiles in its rows and pairs. While a tile is dragged by its
 // handle, a drop grid shows every place it can go (New row bars, Left / Right halves); each drop is saved at once.
 // Arrow keys and the handle's buttons do the same without dragging (SPEC §2 Sort by dragging).
+import DragHandle from '@/components/DragHandle.vue'
+import CheckBox from '@/components/CheckBox.vue'
 import AppButton from '@/components/AppButton.vue'
 import { computed, nextTick, onBeforeUnmount, ref } from 'vue'
 import UndoLine from '@/components/UndoLine.vue'
@@ -99,7 +97,6 @@ import {
   type WidgetId,
 } from '@/dashboard/widgets'
 import { messages } from '@/messages'
-import { checkbox } from '@/ui/styles'
 
 const m = messages.dashboard
 const store = useDashboardStore()

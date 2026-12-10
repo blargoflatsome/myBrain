@@ -1,36 +1,36 @@
 <template>
-  <main class="mx-auto flex w-full max-w-xl flex-col gap-6 px-5 pt-8 md:px-8 pb-28">
+  <AppPage>
     <PageHeading :heading="m.heading" intro-test-id="tasks-intro">
       <NewButton :label="m.newTask" data-testid="new-task" @click="startNew" />
     </PageHeading>
     <div class="flex gap-2 rounded-2xl bg-surface p-1" role="tablist">
-      <button
-        type="button"
+      <AppButton
+        kind="bare"
         role="tab"
         :aria-selected="view === 'day'"
         :class="[tab, view === 'day' ? tabOn : 'text-muted']"
         @click="view = 'day'"
       >
         {{ m.todayHeading }}
-      </button>
-      <button
-        type="button"
+      </AppButton>
+      <AppButton
+        kind="bare"
         role="tab"
         :aria-selected="view === 'undated'"
         :class="[tab, view === 'undated' ? tabOn : 'text-muted']"
         @click="view = 'undated'"
       >
         {{ m.undatedHeading }}
-      </button>
+      </AppButton>
     </div>
 
     <!-- SPEC §2 Tags on every list: the Tags button sits at the right of the day's (or Undated's) heading. -->
     <TagListBar :choices="tagChoices" :view="tagView" @update:view="setTagView">
       <!-- SPEC §5 Tasks: moving between days works like the Calendar (bordered arrows, Today when elsewhere). -->
       <div v-if="view === 'day'" class="flex items-center gap-1">
-        <button type="button" :class="dayArrow" :aria-label="m.day.previous" @click="day = addDays(day, -1)">‹</button>
+        <AppButton kind="iconOutline" class="text-xl" :aria-label="m.day.previous" @click="day = addDays(day, -1)">‹</AppButton>
         <AppButton v-if="offset !== 0" kind="small" data-testid="tasks-today" @click="day = today">{{ m.day.today }}</AppButton>
-        <button type="button" :class="dayArrow" :aria-label="m.day.next" @click="day = addDays(day, 1)">›</button>
+        <AppButton kind="iconOutline" class="text-xl" :aria-label="m.day.next" @click="day = addDays(day, 1)">›</AppButton>
         <h2 class="ml-2 text-xl font-bold">{{ dayLabel }}</h2>
       </div>
       <h2 v-else class="text-xl font-bold">{{ m.undatedHeading }}</h2>
@@ -67,10 +67,11 @@
     <ConfirmTaskDelete ref="confirmDelete" @confirm="remove" />
     <ConfirmCompleteParent ref="confirmComplete" @confirm="(t) => brain.toggleTask(t)" />
     <ConfirmBreakDown ref="confirmBreak" />
-  </main>
+  </AppPage>
 </template>
 
 <script setup lang="ts">
+import AppPage from '@/components/AppPage.vue'
 import AppButton from '@/components/AppButton.vue'
 import { useOpenLinked } from '@/router/links'
 // SPEC §5 Tasks: daily list (with carry-over), scheduling for other days, and the Undated list.
@@ -244,5 +245,4 @@ async function remove(id: string) {
 const tab = 'min-h-11 flex-1 rounded-xl px-3 text-sm font-medium'
 // SPEC §2 Choices look alike: the chosen tab is the soft tint with a check mark.
 const tabOn = [selected, 'border'].join(' ')
-const dayArrow = 'flex size-11 items-center justify-center rounded-xl border border-line text-xl'
 </script>

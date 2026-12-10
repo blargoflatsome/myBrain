@@ -1,7 +1,6 @@
 <template>
-  <button
-    type="button"
-    class="relative flex size-10 min-[360px]:size-11 shrink-0 items-center justify-center rounded-xl border border-line"
+  <AppButton
+    kind="iconOutline" class="relative"
     :aria-label="unread ? m.bellLabel(unread) : m.bellLabelNone"
     data-testid="alerts-bell"
     @click="openList"
@@ -10,9 +9,9 @@
     <span v-if="unread" class="absolute -top-1.5 -right-1.5 flex min-w-5 items-center justify-center rounded-full bg-danger px-1 text-xs font-bold text-danger-ink" data-testid="alerts-count" aria-hidden="true">
       {{ unread > 9 ? '9+' : unread }}
     </span>
-  </button>
+  </AppButton>
 
-  <dialog ref="dialog" :class="dialogBox" :aria-label="m.heading" data-testid="alerts-list" @close="listOpen = false">
+  <AppDialog ref="dialog" :aria-label="m.heading" data-testid="alerts-list" @close="listOpen = false">
     <div v-if="listOpen" class="flex max-h-[85dvh] flex-col gap-3 p-5">
       <div class="flex items-center justify-between gap-3 pr-12">
         <h2 class="text-lg font-semibold">{{ m.heading }}</h2>
@@ -21,17 +20,17 @@
       <p v-if="!alerts.length" class="text-muted">{{ m.empty }}</p>
       <ul v-else class="flex min-h-0 flex-col divide-y divide-line overflow-y-auto">
         <li v-for="n in pageItems" :key="n.id" class="flex items-start gap-2 py-2" data-testid="alert" :data-unread="!n.read_at">
-          <button type="button" class="flex min-h-11 min-w-0 flex-1 flex-col justify-center rounded-lg px-1 text-left hover:bg-bg" @click="go(n)">
+          <AppButton kind="bare" class="flex min-h-11 min-w-0 flex-1 flex-col justify-center rounded-lg px-1 text-left hover:bg-bg" @click="go(n)">
             <span class="flex flex-wrap items-baseline gap-x-2">
               <span v-if="!n.read_at" class="rounded-full bg-accent px-2 text-xs font-semibold text-accent-ink">{{ m.new }}</span>
               <span class="font-medium [overflow-wrap:anywhere]">{{ n.title }}</span>
               <span class="text-xs text-muted tabular-nums">{{ when(n.sent_at) }}</span>
             </span>
             <span v-if="n.body" class="text-sm text-muted [overflow-wrap:anywhere]">{{ n.body }}</span>
-          </button>
-          <button type="button" class="flex size-11 shrink-0 items-center justify-center rounded-full text-muted hover:bg-bg hover:text-ink" :aria-label="m.clear(n.title)" @click="clear(n.id)">
+          </AppButton>
+          <AppButton kind="icon" :aria-label="m.clear(n.title)" @click="clear(n.id)">
             <AppIcon name="close" size="size-5" />
-          </button>
+          </AppButton>
         </li>
       </ul>
       <PageControls v-model:page="page" :page-count="pageCount" :label="m.heading" />
@@ -39,12 +38,13 @@
       <p class="sr-only" aria-live="polite">{{ announcement }}</p>
     </div>
     <CloseX @click="dialog?.close()" />
-  </dialog>
+  </AppDialog>
 </template>
 
 <script setup lang="ts">
 // SPEC §6 In-app alerts: the bell in the header with how many alerts I haven't dealt with; it opens them all, newest
 // first, 5 per page (with none, a short "All caught up" message instead). Tapping one takes me where I deal with it and counts it as seen; ✕ or Clear all clears them.
+import AppDialog from '@/components/AppDialog.vue'
 import AppButton from '@/components/AppButton.vue'
 import AppIcon from '@/components/AppIcon.vue'
 import CloseX from '@/components/CloseX.vue'
@@ -58,7 +58,6 @@ import { messages } from '@/messages'
 import { useBrainStore } from '@/stores/brain'
 import { useCelebrateStore } from '@/stores/celebrate'
 import type { NotificationRow } from '@/sync/types'
-import { dialogBox } from '@/ui/styles'
 
 const m = messages.alerts
 const brain = useBrainStore()
@@ -69,7 +68,7 @@ const { page, pageCount, pageItems } = usePagination(alerts, 5)
 
 const when = (iso: string) => momentLabel(iso)
 
-const dialog = ref<HTMLDialogElement | null>(null)
+const dialog = ref<InstanceType<typeof AppDialog> | null>(null)
 const announcement = ref('')
 // The list is only built while it's open.
 const listOpen = ref(false)

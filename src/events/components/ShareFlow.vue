@@ -1,6 +1,6 @@
 <template>
-  <dialog
-    ref="dialog"
+  <AppDialog
+    ref="dialog" size="custom"
     class="m-auto w-[min(100%-2rem,28rem)] rounded-2xl border border-line bg-surface p-5 text-ink backdrop:bg-black/50"
     :aria-label="m.heading"
     data-testid="share-flow"
@@ -33,12 +33,13 @@
       </template>
     </div>
     <CloseX @click="close()" />
-  </dialog>
+  </AppDialog>
 </template>
 
 <script setup lang="ts">
 // SPEC §5 Cancelling (Phase 1 texting): one person at a time, open my messaging app (or email app) with their
 // message ready; after I send it and come back, the next one, with "2 of 5", until everyone has been messaged.
+import AppDialog from '@/components/AppDialog.vue'
 import AppButton from '@/components/AppButton.vue'
 import CloseX from '@/components/CloseX.vue'
 import { computed, onMounted, ref, watch } from 'vue'
@@ -50,7 +51,7 @@ const props = defineProps<{ targets: ShareTarget[]; kind: 'invite' | 'message' |
 const emit = defineEmits<{ done: [sent: number] }>()
 const m = messages.share
 
-const dialog = ref<HTMLDialogElement | null>(null)
+const dialog = ref<InstanceType<typeof AppDialog> | null>(null)
 const index = ref(0)
 const sent = ref<string[]>([])
 const current = computed(() => props.targets[index.value])

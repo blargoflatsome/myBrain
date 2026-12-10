@@ -4,14 +4,14 @@
     <div class="flex min-h-12 flex-wrap items-center gap-1.5 rounded-xl border border-control bg-bg px-2 py-1.5 focus-within:border-accent">
       <span v-for="name in modelValue" :key="name" class="flex items-center gap-1 rounded-full bg-surface px-2.5 py-1 text-sm" data-testid="tag-chip">
         #{{ name }}
-        <button type="button" class="flex size-6 items-center justify-center rounded-full text-muted hover:text-ink" :aria-label="m.remove(name)" @click="remove(name)">
+        <AppButton kind="bare" class="flex size-6 items-center justify-center rounded-full text-muted hover:text-ink" :aria-label="m.remove(name)" @click="remove(name)">
           ×
-        </button>
+        </AppButton>
       </span>
-      <input
-        v-model="typed"
-        :list="listId"
+      <TextInput
+        v-model="typed" surface="custom"
         class="bare min-h-9 min-w-24 flex-1 bg-transparent px-1 text-base text-ink focus-visible:outline-none"
+        :list="listId"
         :aria-label="m.add"
         :placeholder="modelValue.length ? '' : m.placeholder"
         autocomplete="off"
@@ -19,7 +19,7 @@
         @keydown="onKey"
         @change="add"
         @blur="add"
-      >
+      />
       <datalist :id="listId">
         <option v-for="s in suggestions" :key="s" :value="s" />
       </datalist>
@@ -29,6 +29,8 @@
 
 <script setup lang="ts">
 // SPEC §5 Global search and tags: add tags by typing a name; my existing tags are suggested.
+import TextInput from '@/components/TextInput.vue'
+import AppButton from '@/components/AppButton.vue'
 import { useRows } from '@/sync/useRows'
 import { computed, ref } from 'vue'
 import { cleanTagName } from '@/tags/rules'

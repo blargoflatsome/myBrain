@@ -20,7 +20,7 @@
       v-model:timer="timer"
       v-model:is-priority="isPriority"
       :min-start="earliestStart"
-      :field-class="field"
+      surface="card"
       :reminders-open="remindersOpen"
     >
       <template #more>
@@ -50,7 +50,6 @@ import type { HabitRow } from '@/sync/types'
 import { ALL_WEEKDAYS } from '@/habits/rules'
 import { messages } from '@/messages'
 import ConfirmDialog from '@/components/ConfirmDialog.vue'
-import { field } from '@/ui/styles'
 import { storedNotes } from '@/journal/body'
 import TagInput from '@/tags/components/TagInput.vue'
 import { useItemTags } from '@/tags/useItemTags'

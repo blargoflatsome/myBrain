@@ -4,23 +4,23 @@
     <NotesEditor v-model="notes" :label="messages.capture.notesLabel" :test-id="notesTestId" />
     <fieldset class="flex flex-col gap-8" data-testid="habit-how-often">
       <legend class="sr-only">{{ f.howOften }}</legend>
-      <ScheduleFields v-model:week-interval="weekInterval" v-model:monthly="monthly" v-model:weekdays="weekdays" v-model:start-date="startDate" :min-start="minStart" :field-class="fieldClass" />
+      <ScheduleFields v-model:week-interval="weekInterval" v-model:monthly="monthly" v-model:weekdays="weekdays" v-model:start-date="startDate" :min-start="minStart" :surface="surface" />
     </fieldset>
 
     <MoreOptions :title="f.reminders" :summary="m.editor.remindersHint" :start-open="remindersOpen" test-id="habit-reminders">
       <div class="grid gap-4 sm:grid-cols-2">
-        <TimeInput v-model="notifyTime" :label="m.editor.notifyTime" :input-class="fieldClass" />
+        <TimeInput v-model="notifyTime" :label="m.editor.notifyTime" :surface="surface" />
         <label :class="fieldLabel">
           <span class="pb-2">{{ m.editor.timer }}</span>
-          <select v-model="timer" :disabled="!notifyTime" :class="[fieldClass, 'disabled:opacity-50']">
+          <SelectField v-model="timer" :surface="surface" class="disabled:opacity-50" :disabled="!notifyTime">
             <option :value="null">{{ m.editor.timerNone }}</option>
             <option v-for="t in TIMER_OPTIONS" :key="t" :value="t">{{ m.editor.timerOptions[t] }}</option>
-          </select>
+          </SelectField>
         </label>
       </div>
       <p class="-mt-2 text-xs text-muted">{{ m.editor.timerHint }}</p>
       <label class="flex items-start gap-3">
-        <input v-model="isPriority" type="checkbox" class="mt-1" :class="checkbox">
+        <CheckBox v-model="isPriority" class="mt-1" />
         <span>
           <span class="font-medium">{{ m.editor.priority }}</span>
           <span class="block text-sm text-muted">{{ m.editor.priorityHint }}</span>
@@ -36,6 +36,8 @@
 // SPEC §5 Habits and Quick capture: the habit form shared by the habit editor and Capture. Notes come first,
 // right under the title; how often sits with the days it repeats on and when it starts; reminders (time, timer,
 // Priority) fold away in their own Reminders section, open by itself when one is set. Extra room between sections.
+import SelectField from '@/components/SelectField.vue'
+import CheckBox from '@/components/CheckBox.vue'
 import { watch } from 'vue'
 import ScheduleFields from '@/components/ScheduleFields.vue'
 import TimeInput from '@/components/TimeInput.vue'
@@ -43,9 +45,9 @@ import MoreOptions from '@/components/MoreOptions.vue'
 import NotesEditor from '@/components/NotesEditor.vue'
 import { messages } from '@/messages'
 import { TIMER_OPTIONS } from '@/habits/rules'
-import { checkbox, fieldLabel } from '@/ui/styles'
+import { fieldLabel, type FieldSurface } from '@/ui/styles'
 
-withDefaults(defineProps<{ minStart: string; fieldClass: string; remindersOpen?: boolean; notesTestId?: string }>(), { notesTestId: 'habit-notes' })
+withDefaults(defineProps<{ minStart: string; surface: FieldSurface; remindersOpen?: boolean; notesTestId?: string }>(), { notesTestId: 'habit-notes' })
 const notes = defineModel<string>('notes', { required: true })
 const weekInterval = defineModel<number>('weekInterval', { required: true })
 const monthly = defineModel<boolean>('monthly', { required: true })

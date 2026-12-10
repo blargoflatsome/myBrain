@@ -4,7 +4,7 @@
     :buckets="buckets"
     :bucket-id="bucketId"
     :new-name="newBucketName"
-    :field-class="fieldClass"
+    :surface="surface"
     @update:bucket-id="emit('update:bucketId', $event)"
     @update:new-name="emit('update:newBucketName', $event)"
   />
@@ -13,10 +13,10 @@
     <fieldset class="flex flex-col gap-1">
       <legend class="mb-1 pb-2 text-sm text-muted">{{ m.rating }}</legend>
       <div class="flex items-center gap-1" role="radiogroup" :aria-label="m.rating">
-        <button
+        <AppButton
           v-for="n in 5"
           :key="n"
-          type="button"
+          kind="bare"
           role="radio"
           class="flex size-11 items-center justify-center rounded-lg text-2xl"
           :class="rating && n <= rating ? 'text-star' : 'text-muted'"
@@ -25,15 +25,15 @@
           @click="emit('update:rating', rating === n ? null : n)"
         >
           <AppIcon name="star" :filled="!!rating && n <= rating" size="size-6" />
-        </button>
-        <button v-if="rating" type="button" class="ml-2 min-h-11 px-2 text-sm text-muted underline" @click="emit('update:rating', null)">
+        </AppButton>
+        <AppButton v-if="rating" kind="link" class="ml-2" @click="emit('update:rating', null)">
           {{ m.clearRating }}
-        </button>
+        </AppButton>
       </div>
     </fieldset>
     <label :class="fieldLabel">
       <span class="pb-2">{{ m.link }}</span>
-      <input :value="link" :class="fieldClass" autocomplete="off" inputmode="url" @input="emit('update:link', ($event.target as HTMLInputElement).value)">
+      <TextInput :surface="surface" :value="link" autocomplete="off" inputmode="url" @input="emit('update:link', ($event.target as HTMLInputElement).value)" />
       <span class="text-xs">{{ m.linkHint }}</span>
     </label>
   </MoreOptions>
@@ -42,13 +42,15 @@
 <script setup lang="ts">
 // SPEC §5 Forms: the one Vault item form (Capture and the item editor): bucket, notes, then rating and link in More
 // details.
+import TextInput from '@/components/TextInput.vue'
+import AppButton from '@/components/AppButton.vue'
 import AppIcon from '@/components/AppIcon.vue'
 import BucketChoice from '@/vault/components/BucketChoice.vue'
 import MoreOptions from '@/components/MoreOptions.vue'
 import NotesEditor from '@/components/NotesEditor.vue'
 import type { VaultBucketRow } from '@/sync/types'
 import { messages } from '@/messages'
-import { field, fieldLabel } from '@/ui/styles'
+import { fieldLabel, type FieldSurface } from '@/ui/styles'
 
 withDefaults(
   defineProps<{
@@ -58,10 +60,10 @@ withDefaults(
     notes: string
     rating: number | null
     link: string
-    fieldClass?: string
+    surface?: FieldSurface
     notesTestId?: string
   }>(),
-  { fieldClass: field, notesTestId: 'vault-notes' },
+  { surface: 'card', notesTestId: 'vault-notes' },
 )
 const emit = defineEmits<{
   'update:bucketId': [id: string]

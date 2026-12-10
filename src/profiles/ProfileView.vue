@@ -1,5 +1,5 @@
 <template>
-  <main class="mx-auto flex w-full max-w-xl flex-col gap-6 px-5 pt-8 md:px-8 pb-28">
+  <AppPage>
     <p v-if="state === 'loading'" class="text-muted" role="status">{{ m.loading }}</p>
     <template v-else-if="state === 'unavailable' || !person">
       <h1 class="text-2xl font-bold">{{ messages.pageTitles.person }}</h1>
@@ -23,12 +23,13 @@
         @invited="(id) => fetched?.invited_events.push(id)"
       />
     </template>
-  </main>
+  </AppPage>
 </template>
 
 <script setup lang="ts">
 // SPEC §5 Profiles: a connection's profile: their picture, name, earned trophies and Invite to event. Read fresh from
 // the server each visit, which only answers for connections. My own profile is drawn from this device instead.
+import AppPage from '@/components/AppPage.vue'
 import AppButton from '@/components/AppButton.vue'
 import { readTables } from '@/sync/db'
 import { useRows, useDeviceQuery } from '@/sync/useRows'

@@ -1,5 +1,5 @@
 <template>
-  <main class="mx-auto flex w-full max-w-3xl flex-col gap-6 px-5 pt-8 md:px-8 pb-28">
+  <AppPage width="wide">
     <div class="flex items-center gap-4">
       <UserAvatar :url="avatarUrl" size="lg" />
       <h1 class="text-2xl font-bold">{{ displayName || m.heading }}</h1>
@@ -19,7 +19,7 @@
         <form v-if="loaded" class="flex flex-col gap-4" @submit.prevent="save">
           <label :class="[fieldLabel, 'sm:max-w-sm']">
             {{ m.displayName }}
-            <input v-model="displayName" maxlength="120" :class="field">
+            <TextInput v-model="displayName" maxlength="120" />
           </label>
           <div class="flex flex-wrap items-center gap-3">
             <AppButton kind="primarySmall" type="submit" :disabled="nameSave.saving">{{ m.save }}</AppButton>
@@ -41,9 +41,9 @@
         <div v-if="loaded" class="flex flex-col gap-3">
           <label :class="fieldLabel">
             <span class="pb-2">{{ cs.label }}</span>
-            <select v-model="celebrations" :class="field" data-testid="celebrations-setting" @change="saveCelebrations">
+            <SelectField v-model="celebrations" data-testid="celebrations-setting" @change="saveCelebrations">
               <option v-for="c in CELEBRATION_SETTINGS" :key="c" :value="c">{{ cs.options[c] }}</option>
-            </select>
+            </SelectField>
             <span class="text-xs">{{ cs.hint }}</span>
           </label>
           <p class="min-h-5 text-sm text-muted" role="status">{{ celebrationsSave.notice }}</p>
@@ -65,7 +65,7 @@
       <section class="rounded-xl border border-line px-4 py-3" :aria-label="ps.label" data-testid="pause-settings">
         <div class="flex flex-col gap-3">
           <label class="flex min-h-11 items-center gap-3">
-            <input type="checkbox" :class="checkbox" :checked="streaksPaused" data-testid="pause-streaks" @change="savePause($event.target as HTMLInputElement)">
+            <CheckBox :model-value="streaksPaused" data-testid="pause-streaks" @change="savePause($event.target as HTMLInputElement)" />
             <span>{{ ps.label }}</span>
           </label>
           <span class="text-xs text-muted">{{ ps.hint }}</span>
@@ -77,7 +77,7 @@
       <section class="rounded-xl border border-line px-4 py-3" :aria-label="fr.label" data-testid="focus-room-settings">
         <div v-if="loaded" class="flex flex-col gap-3">
           <label class="flex min-h-11 items-center gap-3">
-            <input v-model="focusRoom" type="checkbox" :class="checkbox" data-testid="focus-room-setting" @change="saveFocusRoom">
+            <CheckBox v-model="focusRoom" data-testid="focus-room-setting" @change="saveFocusRoom" />
             <span>{{ fr.label }}</span>
           </label>
           <span class="text-xs text-muted">{{ fr.hint }}</span>
@@ -103,13 +103,13 @@
 
     <AccountGroup id="people" :title="g.peopleTitle" :summary="g.people">
       <!-- SPEC §5 Account page, People group: Connections in full, then Offsite connections. -->
-      <section class="flex flex-col gap-4 rounded-xl border border-line p-4" aria-labelledby="account-connections" data-testid="account-connections">
+      <SectionCard aria-labelledby="account-connections" data-testid="account-connections">
         <div>
           <h3 id="account-connections" class="font-semibold">{{ messages.connections.heading }}</h3>
           <p class="text-sm text-muted">{{ g.connectionsHint }}</p>
         </div>
         <ConnectionsPanel nested />
-      </section>
+      </SectionCard>
       <MyPeople />
     </AccountGroup>
 
@@ -176,12 +176,12 @@
       <fieldset class="flex flex-col gap-1" data-testid="wipe-removes">
         <legend class="sr-only">{{ messages.deleteData.removes }}</legend>
         <label v-for="p in wipeParts" :key="p" class="flex min-h-9 items-center gap-3 text-sm">
-          <input v-model="wipeChosen" type="checkbox" :value="p" class="size-5 shrink-0 accent-[var(--warning)]">
+          <CheckBox v-model="wipeChosen" tone="warning" :value="p" />
           {{ messages.deleteData.parts[p] }}
         </label>
         <div class="flex gap-3 text-xs">
-          <button type="button" class="text-muted underline" @click="wipeChosen = [...wipeParts]">{{ messages.deleteData.selectAll }}</button>
-          <button type="button" class="text-muted underline" @click="wipeChosen = []">{{ messages.deleteData.selectNone }}</button>
+          <AppButton kind="link" @click="wipeChosen = [...wipeParts]">{{ messages.deleteData.selectAll }}</AppButton>
+          <AppButton kind="link" @click="wipeChosen = []">{{ messages.deleteData.selectNone }}</AppButton>
         </div>
       </fieldset>
       <p class="text-sm text-muted">{{ messages.deleteData.keeps }}</p>
@@ -214,18 +214,24 @@
       :keep-label="messages.signOut.unsent.keep"
       @confirm="signOut(true)"
     />
-    <dialog ref="exportUnlock" :aria-labelledby="'export-unlock-heading'" :class="[confirmBox, 'flex-col gap-3 open:flex']" data-testid="export-unlock">
+    <AppDialog ref="exportUnlock" size="confirm" class="flex-col gap-3 open:flex" :aria-labelledby="'export-unlock-heading'" data-testid="export-unlock">
       <h2 id="export-unlock-heading" class="pr-10 text-lg font-semibold">{{ messages.journalLock.exportHeading }}</h2>
       <p class="text-sm text-muted">{{ messages.journalLock.exportIntro }}</p>
       <UnlockForm purpose="unlock" @unlocked="exportAfterUnlock" />
       <AppButton kind="small" class="self-start" data-testid="export-skip" @click="exportAfterUnlock">{{ messages.journalLock.exportSkip }}</AppButton>
       <CloseX :label="messages.journalLock.close" @click="exportUnlock?.close()" />
-    </dialog>
-  </main>
+    </AppDialog>
+  </AppPage>
 </template>
 
 <script setup lang="ts">
 // SPEC §5 Account page: display name and avatar, then settings. Streaks are on the Habits page.
+import SectionCard from '@/components/SectionCard.vue'
+import AppPage from '@/components/AppPage.vue'
+import TextInput from '@/components/TextInput.vue'
+import SelectField from '@/components/SelectField.vue'
+import CheckBox from '@/components/CheckBox.vue'
+import AppDialog from '@/components/AppDialog.vue'
 import AppButton from '@/components/AppButton.vue'
 import { useRows } from '@/sync/useRows'
 import { useProfileStore } from '@/stores/profile'
@@ -253,7 +259,7 @@ import PairedDevices from '@/tv/components/PairedDevices.vue'
 import ConnectedAssistants from '@/assistant/components/ConnectedAssistants.vue'
 import AvailabilityCard from '@/events/components/AvailabilityCard.vue'
 import { downloadMyData } from '@/account/export'
-import { checkbox, confirmBox, field, fieldLabel } from '@/ui/styles'
+import { fieldLabel } from '@/ui/styles'
 import { openPause } from '@/habits/rules'
 import { useCelebrateStore } from '@/stores/celebrate'
 import { CELEBRATION_SETTINGS, parseSetting, type CelebrationSetting } from '@/celebrate/rules'
@@ -337,7 +343,7 @@ const exportError = ref('')
 // SPEC §5 Locking my journal: a locked journal asks to be unlocked first, so the file has the writing readable;
 // Skip saves it encrypted.
 const { locked: journalLocked } = useJournalLock()
-const exportUnlock = ref<HTMLDialogElement | null>(null)
+const exportUnlock = ref<InstanceType<typeof AppDialog> | null>(null)
 async function exportData() {
   if (journalLocked.value) return exportUnlock.value?.showModal()
   await runExport()

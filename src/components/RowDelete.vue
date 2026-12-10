@@ -1,11 +1,12 @@
 <template>
-  <button type="button" :class="danger ? rowDeleteDanger : rowDelete" :aria-label="label" data-testid="row-delete" @click="emit('click')">
+  <AppButton kind="bare" :class="danger ? rowDeleteDanger : rowDelete" :aria-label="label" data-testid="row-delete" @click="emit('click')">
     <AppIcon name="trash" size="size-5" />
-  </button>
+  </AppButton>
 </template>
 
 <script setup lang="ts">
 // SPEC §2 Rows look alike everywhere: the trash can that ends every list row I can edit (the title opens the editor).
+import AppButton from '@/components/AppButton.vue'
 import AppIcon from '@/components/AppIcon.vue'
 import { rowDelete, rowDeleteDanger } from '@/ui/styles'
 

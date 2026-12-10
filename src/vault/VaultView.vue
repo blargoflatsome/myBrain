@@ -1,9 +1,9 @@
 <template>
-  <main class="mx-auto flex w-full max-w-xl flex-col gap-6 px-5 pt-8 md:px-8 pb-28">
+  <AppPage>
     <template v-if="!bucket">
       <PageHeading :heading="m.heading" :intro="m.intro" />
       <form class="flex gap-2" @submit.prevent="createBucket">
-        <input v-model="newBucketName" maxlength="200" :class="fieldOnPage" :aria-label="m.newBucketName" :placeholder="m.newBucketName">
+        <TextInput v-model="newBucketName" surface="page" maxlength="200" :aria-label="m.newBucketName" :placeholder="m.newBucketName" />
         <AppButton kind="primary" type="submit" class="shrink-0">{{ m.createBucket }}</AppButton>
       </form>
       <p v-if="!buckets.length" class="text-muted">{{ m.noBuckets }}</p>
@@ -13,14 +13,14 @@
         <template #default="{ section }">
           <ul class="flex flex-col gap-2" :aria-label="section.tag === undefined ? m.bucketsHeading : undefined">
             <li v-for="b in section.items" :key="b.id" class="flex items-center rounded-2xl border border-line bg-surface" data-testid="vault-bucket">
-              <button type="button" class="flex min-h-14 flex-1 items-center justify-between gap-3 px-4 text-left" @click="openBucket(b)">
+              <AppButton kind="bare" class="flex min-h-14 flex-1 items-center justify-between gap-3 px-4 text-left" @click="openBucket(b)">
                 <span class="flex min-w-0 flex-col">
                   <span class="font-medium [overflow-wrap:anywhere]"><AppIcon v-if="b.starred" name="star" filled class="mr-1 text-star" />{{ b.name }}</span>
                   <span v-if="b.is_default" class="text-xs text-muted" data-testid="bucket-default">{{ m.defaultBucket }}</span>
                   <span v-if="sharingLine(b)" class="text-xs text-muted" data-testid="bucket-sharing-line">{{ sharingLine(b) }}</span>
                 </span>
                 <span class="shrink-0 text-sm text-muted">{{ m.itemCount(countIn(b)) }}</span>
-              </button>
+              </AppButton>
             </li>
           </ul>
         </template>
@@ -29,15 +29,15 @@
 
     <template v-else>
       <div class="flex flex-col gap-2">
-        <button type="button" class="self-start text-sm text-muted underline" @click="router.push({ query: {} })">← {{ m.back }}</button>
+        <AppButton kind="link" class="self-start" @click="router.push({ query: {} })">← {{ m.back }}</AppButton>
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div class="min-w-0">
             <h1 class="text-2xl font-bold break-words">{{ bucket.name }}</h1>
             <p v-if="sharingLine(bucket)" class="text-sm text-muted" data-testid="bucket-sharing-line">{{ sharingLine(bucket) }}</p>
           </div>
           <div class="flex shrink-0 gap-2">
-            <button
-              type="button"
+            <AppButton
+              kind="bare"
               class="flex size-11 items-center justify-center rounded-xl border text-xl"
               :class="bucket.starred ? 'border-accent text-star' : 'border-line text-muted'"
               :aria-pressed="!!bucket.starred"
@@ -46,14 +46,14 @@
               @click="toggleStar(bucket)"
             >
               <AppIcon name="star" :filled="bucket.starred" size="size-5" />
-            </button>
+            </AppButton>
             <AppButton kind="small" data-testid="bucket-settings" @click="openSettings(bucket)">{{ m.settings }}</AppButton>
           </div>
         </div>
       </div>
 
       <form class="flex gap-2" @submit.prevent="addItem">
-        <input v-model="newItem" maxlength="500" :class="fieldOnPage" :aria-label="m.addLabel(bucket.name)" :placeholder="m.addPlaceholder">
+        <TextInput v-model="newItem" surface="page" maxlength="500" :aria-label="m.addLabel(bucket.name)" :placeholder="m.addPlaceholder" />
         <AppButton kind="primary" type="submit" class="shrink-0">{{ m.add }}</AppButton>
       </form>
 
@@ -64,7 +64,7 @@
       <ChoiceChips v-if="bucketItems.length > 1" :label="m.sort" :options="sortOptions" :model-value="shownSort" test-id="vault-sort" @update:model-value="setSort" />
       <label v-if="bucketItems.length >= FIND_IN_BUCKET_FROM" :class="fieldLabel">
         <span class="pb-2">{{ m.find }}</span>
-        <input v-model="find" type="search" maxlength="200" :class="fieldOnPage" data-testid="vault-find">
+        <TextInput v-model="find" surface="page" type="search" maxlength="200" data-testid="vault-find" />
       </label>
       <p v-if="bucketItems.length && !shownItems.length" class="text-muted" role="status">{{ m.noneFound }}</p>
       <ul class="flex flex-col gap-2">
@@ -85,9 +85,9 @@
               @click="brain.toggleVaultItem(i.id)"
             />
             <div class="flex min-w-0 flex-1 flex-col gap-1">
-              <button type="button" class="text-left font-medium" :class="i.checked ? 'line-through' : ''" :aria-label="m.open(i.title)" @click="editing = i">
+              <AppButton kind="bare" class="text-left font-medium" :class="i.checked ? 'line-through' : ''" :aria-label="m.open(i.title)" @click="editing = i">
                 {{ i.title }}
-              </button>
+              </AppButton>
               <span v-if="i.rating" class="text-sm text-star" :aria-label="m.stars(i.rating)" role="img"><AppIcon v-for="n in 5" :key="n" name="star" :filled="n <= i.rating" :class="n <= i.rating ? '' : 'text-muted'" /></span>
               <p v-if="i.notes" class="line-clamp-2 text-sm text-muted">{{ plainText(i.notes) }}</p>
               <p v-if="addedBySomeoneElse(i, me)" class="text-xs text-muted" data-testid="vault-added-by">{{ m.addedBy(people.nameOf(i.added_by)) }}</p>
@@ -133,10 +133,12 @@
       <!-- SPEC §5 Bucket tags: my tags on someone else's bucket are mine alone, saved as I change them. -->
       <TagInput v-if="bucket" class="mt-4" :model-value="memberTags.names.value" @update:model-value="(names) => saveMemberTags(names)" />
     </ConfirmDialog>
-  </main>
+  </AppPage>
 </template>
 
 <script setup lang="ts">
+import AppPage from '@/components/AppPage.vue'
+import TextInput from '@/components/TextInput.vue'
 import AppButton from '@/components/AppButton.vue'
 import { useOpenLinked } from '@/router/links'
 // SPEC §5 The Vault: my buckets; inside one, its items with a quick add box, check-off, ratings and links.
@@ -151,7 +153,7 @@ import { useBrainStore } from '@/stores/brain'
 import { bucketSorts, checkedItems, findInBucket, FIND_IN_BUCKET_FROM, itemsInBucket, linkLabel, linkTarget, type BucketSort } from '@/vault/rules'
 import { messages } from '@/messages'
 import type { VaultBucketRow, VaultItemRow } from '@/sync/types'
-import { fieldLabel, fieldOnPage } from '@/ui/styles'
+import { fieldLabel } from '@/ui/styles'
 import ChoiceChips from '@/components/ChoiceChips.vue'
 import ImportantStar from '@/components/ImportantStar.vue'
 import { readKey, writeKey } from '@/ui/storage'

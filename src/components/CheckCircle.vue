@@ -1,6 +1,7 @@
+import AppButton from '@/components/AppButton.vue'
 <template>
-  <button
-    type="button"
+  <AppButton
+    kind="bare"
     :role="role"
     class="group -m-1.5 flex size-11 shrink-0 items-center justify-center rounded-full"
     :aria-label="label"
@@ -18,7 +19,7 @@
       </svg>
       <slot />
     </span>
-  </button>
+  </AppButton>
 </template>
 
 <script setup lang="ts">

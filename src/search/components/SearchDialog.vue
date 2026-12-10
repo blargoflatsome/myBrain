@@ -1,25 +1,25 @@
 <template>
-  <dialog
-    ref="dialog"
-    :aria-label="m.windowLabel"
+  <AppDialog
+    ref="dialog" size="custom"
     class="m-0 h-dvh max-h-none w-full max-w-none bg-bg p-0 text-ink backdrop:bg-black/50 md:mx-auto md:mt-[8dvh] md:h-auto md:max-h-[80dvh] md:max-w-xl md:rounded-2xl md:border md:border-line"
+    :aria-label="m.windowLabel"
     data-testid="search-dialog"
     @close="onClosed"
   >
     <div class="flex h-full flex-col">
       <div class="flex items-center gap-2 border-b border-line p-3 pr-14">
-        <input
-          ref="box"
-          v-model="query"
+        <TextInput
+          ref="box" v-model="query"
+          surface="custom"
+          class="min-h-12 min-w-0 flex-1 rounded-xl border border-line bg-surface px-3 text-base text-ink"
           type="search"
           enterkeyhint="search"
-          class="min-h-12 min-w-0 flex-1 rounded-xl border border-line bg-surface px-3 text-base text-ink"
           :aria-label="m.placeholder"
           :placeholder="m.placeholder"
-        >
+        />
         <!-- SPEC §5 Global search and tags, Filters: optional, behind one button; its count says what's on. -->
-        <button
-          type="button"
+        <AppButton
+          kind="bare"
           class="relative flex size-12 shrink-0 items-center justify-center rounded-xl border"
           :class="panelOpen || count ? selected : 'border-line text-ink'"
           :aria-expanded="panelOpen"
@@ -31,72 +31,72 @@
         >
           <AppIcon name="filter" size="size-5" />
           <span v-if="count" class="absolute -top-1.5 -right-1.5 flex size-5 items-center justify-center rounded-full bg-accent text-xs font-semibold text-bg" aria-hidden="true">{{ count }}</span>
-        </button>
+        </AppButton>
       </div>
 
       <div class="flex-1 overflow-y-auto px-3 pt-3 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
         <!-- What's on stays in view, each with its own ✕ (SPEC §2 Folded away, never out of sight). -->
         <div v-if="count" class="mb-3 flex flex-wrap items-center gap-1.5" role="group" :aria-label="m.chosen" data-testid="search-chosen">
-          <button v-for="c in chosenChips" :key="c.key" type="button" class="flex items-center gap-1" :class="filterChip(true)" :aria-label="m.removeFilter(c.label)" @click="c.remove()">
-            {{ c.label }}<AppIcon name="close" />
-          </button>
-          <button type="button" class="min-h-9 px-2 text-sm text-muted underline underline-offset-4" @click="clearFilters">{{ m.clearFilters }}</button>
+          <FilterChip v-for="c in chosenChips" :key="c.key" removable :aria-label="m.removeFilter(c.label)" @click="c.remove()">
+            {{ c.label }}
+          </FilterChip>
+          <AppButton kind="link" @click="clearFilters">{{ m.clearFilters }}</AppButton>
         </div>
 
         <!-- SPEC §5 Suggested filters as I type: always my choice; ignoring one keeps searching the words. -->
         <div v-if="suggestions.length" class="mb-3 flex flex-wrap gap-1.5" role="group" :aria-label="m.suggestions" data-testid="search-suggestions">
-          <button v-for="sg in suggestions" :key="`${sg.kind}:${sg.id}`" type="button" class="flex items-center gap-1" :class="filterChip(false)" @click="applySuggestion(sg)">
+          <FilterChip v-for="sg in suggestions" :key="`${sg.kind}:${sg.id}`" @click="applySuggestion(sg)">
             <AppIcon name="filter" />{{ suggestionLabel(sg) }}
-          </button>
+          </FilterChip>
         </div>
         <div v-if="hashMatches.length" class="mb-3 flex flex-wrap gap-1.5" role="group" :aria-label="m.tagSuggestions" data-testid="search-tag-suggestions">
-          <button v-for="t in hashMatches" :key="t.id" type="button" :class="filterChip(false)" @click="pickHashTag(t.id)">#{{ t.name }}</button>
+          <FilterChip v-for="t in hashMatches" :key="t.id" @click="pickHashTag(t.id)">#{{ t.name }}</FilterChip>
         </div>
 
         <div v-if="panelOpen" id="search-filters" class="mb-4 flex flex-col gap-4 rounded-2xl border border-line p-3" data-testid="search-filter-panel">
           <ChoiceChips :label="m.show" :options="typeOptions" :model-value="filters.type" test-id="search-type" @update:model-value="setType" />
           <div class="flex flex-wrap gap-1.5">
-            <button type="button" class="flex items-center gap-1.5" :class="filterChip(filters.important)" :aria-pressed="filters.important" data-testid="search-important" @click="filters.important = !filters.important">
+            <FilterChip :on="filters.important" data-testid="search-important" @click="filters.important = !filters.important">
               <AppIcon name="star" />{{ m.important }}
-            </button>
+            </FilterChip>
           </div>
           <fieldset v-if="tags.length" class="flex flex-col gap-2">
             <legend class="pb-2 text-sm text-muted">{{ m.tags }}</legend>
             <div class="flex flex-wrap gap-1.5">
-              <button v-for="t in shownTags" :key="t.id" type="button" :class="filterChip(filters.tagIds.includes(t.id))" :aria-pressed="filters.tagIds.includes(t.id)" @click="toggleIn('tagIds', t.id)">
+              <FilterChip v-for="t in shownTags" :key="t.id" :on="filters.tagIds.includes(t.id)" @click="toggleIn('tagIds', t.id)">
                 #{{ t.name }}
-              </button>
+              </FilterChip>
             </div>
           </fieldset>
-          <button type="button" class="flex min-h-11 items-center gap-1 self-start text-sm font-medium text-accent" :aria-expanded="more" data-testid="search-more-filters" @click="more = !more">
+          <AppButton kind="accentLink" class="gap-1" :aria-expanded="more" data-testid="search-more-filters" @click="more = !more">
             <AppIcon :name="more ? 'chevronUp' : 'chevronDown'" />{{ more ? m.fewerFilters : m.moreFilters }}
-          </button>
+          </AppButton>
           <template v-if="more">
             <fieldset v-if="filters.type === 'vault_item' && buckets.length" class="flex flex-col gap-2">
               <legend class="pb-2 text-sm text-muted">{{ m.buckets }}</legend>
               <div class="flex flex-wrap gap-1.5">
-                <button v-for="b in buckets" :key="b.id" type="button" :class="filterChip(filters.bucketIds.includes(b.id))" :aria-pressed="filters.bucketIds.includes(b.id)" @click="toggleIn('bucketIds', b.id)">
+                <FilterChip v-for="b in buckets" :key="b.id" :on="filters.bucketIds.includes(b.id)" @click="toggleIn('bucketIds', b.id)">
                   {{ b.name }}
-                </button>
+                </FilterChip>
               </div>
             </fieldset>
             <div class="flex flex-wrap gap-1.5">
               <template v-if="filters.type === 'all' || filters.type === 'task'">
-                <button v-for="st in (['open', 'done'] as const)" :key="st" type="button" :class="filterChip(filters.taskState === st)" :aria-pressed="filters.taskState === st" @click="filters.taskState = filters.taskState === st ? null : st">
+                <FilterChip v-for="st in (['open', 'done'] as const)" :key="st" :on="filters.taskState === st" @click="filters.taskState = filters.taskState === st ? null : st">
                   {{ st === 'open' ? m.taskOpen : m.taskDone }}
-                </button>
+                </FilterChip>
               </template>
               <template v-if="filters.type === 'all' || filters.type === 'vault_item'">
-                <button v-if="hasCheckable" type="button" :class="filterChip(filters.notChecked)" :aria-pressed="filters.notChecked" @click="filters.notChecked = !filters.notChecked">{{ m.notChecked }}</button>
-                <button v-if="hasRated" type="button" :class="filterChip(filters.rated)" :aria-pressed="filters.rated" @click="filters.rated = !filters.rated">{{ m.rated }}</button>
+                <FilterChip v-if="hasCheckable" :on="filters.notChecked" @click="filters.notChecked = !filters.notChecked">{{ m.notChecked }}</FilterChip>
+                <FilterChip v-if="hasRated" :on="filters.rated" @click="filters.rated = !filters.rated">{{ m.rated }}</FilterChip>
               </template>
             </div>
             <fieldset v-if="tags.length > TOP_TAGS" class="flex flex-col gap-2">
               <legend class="pb-2 text-sm text-muted">{{ m.allTags(tags.length) }}</legend>
               <div class="flex flex-wrap gap-1.5">
-                <button v-for="t in tags" :key="t.id" type="button" :class="filterChip(filters.tagIds.includes(t.id))" :aria-pressed="filters.tagIds.includes(t.id)" @click="toggleIn('tagIds', t.id)">
+                <FilterChip v-for="t in tags" :key="t.id" :on="filters.tagIds.includes(t.id)" @click="toggleIn('tagIds', t.id)">
                   #{{ t.name }}
-                </button>
+                </FilterChip>
               </div>
             </fieldset>
           </template>
@@ -108,7 +108,7 @@
           <section v-if="recentOpened.length" class="mb-4 flex flex-col gap-1" data-testid="search-recent-opened">
             <div class="flex items-center justify-between px-1">
               <h2 class="text-xs font-semibold text-muted">{{ m.recentlyOpened }}</h2>
-              <button type="button" class="min-h-9 px-2 text-xs text-muted underline" :aria-label="m.clearRecentLabel" @click="clearRecent">{{ m.clearRecent }}</button>
+              <AppButton kind="link" :aria-label="m.clearRecentLabel" @click="clearRecent">{{ m.clearRecent }}</AppButton>
             </div>
             <SearchResultRow v-for="r in recentOpened" :key="r.id" :doc="r" query="" @open="openResult(r)" />
           </section>
@@ -122,28 +122,31 @@
         <!-- SPEC §5 Locking my journal: journal writing isn't searched until this device unlocks it. -->
         <p v-if="searching && journalLocked" class="mb-3 flex flex-wrap items-center gap-x-2 text-sm text-muted" data-testid="search-journal-locked">
           {{ messages.journalLock.searchLocked }}
-          <button type="button" class="min-h-11 underline underline-offset-4" @click="openJournal">{{ messages.journalLock.openJournal }}</button>
+          <AppButton kind="link" @click="openJournal">{{ messages.journalLock.openJournal }}</AppButton>
         </p>
         <template v-if="searching">
           <section v-for="g in groups" :key="g.type" class="mb-4 flex flex-col gap-1" :data-testid="`results-${g.type}`">
             <h2 class="px-1 text-xs font-semibold text-muted">{{ m.types[g.type] }}</h2>
             <SearchResultRow v-for="r in g.items" :key="r.id" :doc="r" :query="query" @open="openResult(r)" />
             <!-- SPEC §5 Short groups: under All each type shows its best few; this shows the rest. -->
-            <button v-if="filters.type === 'all' && g.total > g.items.length" type="button" class="min-h-11 self-start px-3 text-sm font-medium text-accent" data-testid="search-show-all" @click="setType(g.type)">
+            <AppButton v-if="filters.type === 'all' && g.total > g.items.length" kind="accentLink" type="button" data-testid="search-show-all" @click="setType(g.type)">
               {{ m.showAll(g.total, m.types[g.type]) }}
-            </button>
+            </AppButton>
           </section>
           <PageControls v-if="filters.type !== 'all'" v-model:page="page" :page-count="pageCount" :label="m.types[filters.type]" />
         </template>
       </div>
     </div>
     <CloseX :label="m.close" @click="store.close()" />
-  </dialog>
+  </AppDialog>
 </template>
 
 <script setup lang="ts">
 // SPEC §5 Global search and tags: search everything on this device; narrow it with Filters (optional, behind one
 // button), suggested filters and #tags typed in the box; before I type, what I opened and made lately.
+import FilterChip from '@/components/FilterChip.vue'
+import TextInput from '@/components/TextInput.vue'
+import AppDialog from '@/components/AppDialog.vue'
 import AppButton from '@/components/AppButton.vue'
 import { readTables } from '@/sync/db'
 import { useDeviceQuery, useRows } from '@/sync/useRows'
@@ -178,13 +181,12 @@ async function openJournal() {
   await router.push('/journal')
 }
 
-const dialog = ref<HTMLDialogElement | null>(null)
-const box = ref<HTMLInputElement | null>(null)
+const dialog = ref<InstanceType<typeof AppDialog> | null>(null)
+const box = ref<{ focus: () => void; select: () => void } | null>(null)
 const query = ref('')
 const filters = reactive<SearchFilters>(emptyFilters())
 const panelOpen = ref(false)
 const more = ref(false)
-const filterChip = (on: boolean) => ['min-h-9 shrink-0 rounded-md border px-3 text-xs', on ? selected : 'border-line text-ink']
 
 // Built only while the window is open: building it reads every searchable row, so keeping it up to date in the
 // background would redo that work after every save anywhere in the app.

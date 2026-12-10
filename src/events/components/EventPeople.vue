@@ -12,8 +12,8 @@
         <span class="flex shrink-0 flex-wrap items-center justify-end gap-1">
           <OptionalToggle v-if="p.user_id" :name="p.name || ''" :model-value="!!p.optional" @update:model-value="setOptional(p, $event)" />
           <span class="text-muted">{{ m.responses[p.response] }}</span>
-          <button v-if="p.email || p.phone" type="button" class="min-h-9 rounded-lg px-2 text-sm underline" :aria-label="c.newLinkLabel(p.name || p.email || p.phone || '')" @click="newLink(p)">{{ c.newLink }}</button>
-          <button type="button" class="size-9 rounded-lg text-muted" :aria-label="m.remove(p.name || p.email || p.phone || '')" @click="remove(p)">✕</button>
+          <AppButton v-if="p.email || p.phone" kind="link" :aria-label="c.newLinkLabel(p.name || p.email || p.phone || '')" @click="newLink(p)">{{ c.newLink }}</AppButton>
+          <AppButton kind="icon" :aria-label="m.remove(p.name || p.email || p.phone || '')" @click="remove(p)">✕</AppButton>
         </span>
       </li>
     </ul>
@@ -33,7 +33,7 @@
         </span>
         <span class="flex shrink-0 items-center gap-1">
           <OptionalToggle v-if="p.user_id" :name="personLabel(p)" :model-value="!!p.optional" @update:model-value="setPendingOptional(i, $event)" />
-          <button type="button" class="size-9 shrink-0 rounded-lg text-muted" :aria-label="m.remove(personLabel(p))" @click="drop(i)">✕</button>
+          <AppButton kind="icon" :aria-label="m.remove(personLabel(p))" @click="drop(i)">✕</AppButton>
         </span>
       </li>
     </ul>
@@ -45,8 +45,8 @@
     <div class="flex flex-col gap-2" role="group" aria-labelledby="type-someone">
       <span id="type-someone" class="pb-2 text-sm font-medium">{{ m.typeSomeone }}</span>
       <div class="grid grid-cols-2 gap-2">
-        <label :class="fieldLabel"><span class="pb-2">{{ m.contact }}</span><input v-model="contact" v-field-error="contactFieldError" :class="fieldCompact" autocomplete="off" @keydown.enter.prevent="addContact"></label>
-        <label :class="fieldLabel"><span class="pb-2">{{ m.contactName }}</span><input v-model="contactName" :class="fieldCompact" autocomplete="off" @keydown.enter.prevent="addContact"></label>
+        <label :class="fieldLabel"><span class="pb-2">{{ m.contact }}</span><TextInput v-model="contact" v-field-error="contactFieldError" surface="compact" autocomplete="off" @keydown.enter.prevent="addContact" /></label>
+        <label :class="fieldLabel"><span class="pb-2">{{ m.contactName }}</span><TextInput v-model="contactName" surface="compact" autocomplete="off" @keydown.enter.prevent="addContact" /></label>
       </div>
       <FieldError :of="contactFieldError" data-testid="people-error" />
       <AppButton kind="small" class="self-start" @click="addContact">{{ m.addContact }}</AppButton>
@@ -63,6 +63,7 @@
 <script setup lang="ts">
 // SPEC §5 Shared events and invitations: invite people by typing an email or phone number, or from my people (the
 // Contacts window); see who's invited and their answers.
+import TextInput from '@/components/TextInput.vue'
 import AppButton from '@/components/AppButton.vue'
 import { computed, ref, watch } from 'vue'
 import { useServerList } from '@/server/useServerList'
@@ -83,7 +84,7 @@ import { useBrainStore } from '@/stores/brain'
 import { sayWhy } from '@/server/server'
 import { messages } from '@/messages'
 import type { PersonRow } from '@/sync/types'
-import { fieldCompact, fieldLabel } from '@/ui/styles'
+import { fieldLabel } from '@/ui/styles'
 
 const props = defineProps<{
   eventId: string

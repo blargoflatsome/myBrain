@@ -1,15 +1,15 @@
 <template>
-  <dialog ref="dialog" :class="dialogBox" :aria-label="m.inviteHeading(name)" data-testid="invite-to-event">
+  <AppDialog ref="dialog" :aria-label="m.inviteHeading(name)" data-testid="invite-to-event">
     <div class="flex flex-col gap-4 p-5">
       <h2 class="pr-10 text-lg font-semibold [overflow-wrap:anywhere]">{{ m.inviteHeading(name) }}</h2>
       <form v-if="choices.length" class="flex flex-col gap-3" novalidate @submit.prevent="send">
         <label :class="fieldLabel">
           {{ m.pickEvent }}
-          <select v-model="picked" :class="field" data-testid="invite-event-choice">
+          <SelectField v-model="picked" data-testid="invite-event-choice">
             <option v-for="c in choices" :key="c.event.id" :value="c.event.id" :disabled="c.state !== 'open'">
               {{ optionText(c) }}
             </option>
-          </select>
+          </SelectField>
         </label>
         <AppButton kind="primary" type="submit" class="self-start" :disabled="!picked || sending">{{ m.send }}</AppButton>
       </form>
@@ -22,12 +22,14 @@
       </div>
     </div>
     <CloseX @click="dialog?.close()" />
-  </dialog>
+  </AppDialog>
 </template>
 
 <script setup lang="ts">
 // SPEC §5 Profiles, Invite to event: invite a connection to one of my upcoming events, or start a new event with
 // them already added.
+import SelectField from '@/components/SelectField.vue'
+import AppDialog from '@/components/AppDialog.vue'
 import AppButton from '@/components/AppButton.vue'
 import { useRows } from '@/sync/useRows'
 import { computed, ref, watch } from 'vue'
@@ -39,7 +41,7 @@ import { inviteChoices, type InviteChoice } from '@/profiles/rules'
 import { messages } from '@/messages'
 import { useBrainStore } from '@/stores/brain'
 import { dayTimeLabel } from '@/ui/dates'
-import { dialogBox, field, fieldLabel } from '@/ui/styles'
+import { fieldLabel } from '@/ui/styles'
 
 const props = defineProps<{ friendId: string; name: string; invitedEvents: string[] }>()
 const emit = defineEmits<{ invited: [eventId: string] }>()
@@ -62,7 +64,7 @@ function optionText(c: InviteChoice) {
   return c.state === 'invited' ? `${base} · ${m.invited}` : c.state === 'full' ? `${base} · ${m.full}` : base
 }
 
-const dialog = ref<HTMLDialogElement | null>(null)
+const dialog = ref<InstanceType<typeof AppDialog> | null>(null)
 const sending = ref(false)
 const status = ref('')
 const error = ref('')

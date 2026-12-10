@@ -12,7 +12,7 @@
   >
     <label :class="fieldLabel">
       <span class="pb-2">{{ m.bucketEditor.name }}</span>
-      <input v-model="name" v-field-error="nameError" maxlength="200" required :class="field">
+      <TextInput v-model="name" v-field-error="nameError" maxlength="200" required />
     </label>
     <FieldError :of="nameError" />
     <label class="flex items-center justify-between gap-4">
@@ -20,7 +20,7 @@
         <span class="font-medium">{{ m.bucketEditor.checkable }}</span>
         <span class="block text-xs text-muted">{{ m.bucketEditor.checkableHint }}</span>
       </span>
-      <input v-model="checkable" type="checkbox" :class="checkbox">
+      <CheckBox v-model="checkable" />
     </label>
     <DefaultBucketCheck v-model="isDefault" />
     <TagInput v-model="tags.names.value" />
@@ -31,7 +31,7 @@
           <span class="font-medium">{{ m.bucketEditor.onProfile }}</span>
           <span class="block text-xs text-muted">{{ m.bucketEditor.onProfileHint }}</span>
         </span>
-        <input v-model="onProfile" type="checkbox" :class="checkbox" data-testid="bucket-on-profile">
+        <CheckBox v-model="onProfile" data-testid="bucket-on-profile" />
       </label>
       <BucketSharing :bucket="bucket!" :members="members" />
     </fieldset>
@@ -50,6 +50,8 @@
 <script setup lang="ts">
 // SPEC §5 The Vault: rename a bucket, choose whether its items can be checked off, make it my default bucket, show it
 // on my profile (Shared Vaults), tag it (Bucket tags), or delete it (with its items).
+import TextInput from '@/components/TextInput.vue'
+import CheckBox from '@/components/CheckBox.vue'
 import EditorDialog from '@/components/EditorDialog.vue'
 import FieldError from '@/components/FieldError.vue'
 import { useFieldError, vFieldError } from '@/composables/useFieldError'
@@ -59,7 +61,7 @@ import type { VaultBucketRow, VaultShareRow } from '@/sync/types'
 import ConfirmDialog from '@/components/ConfirmDialog.vue'
 import BucketSharing from '@/vault/components/BucketSharing.vue'
 import DefaultBucketCheck from '@/vault/components/DefaultBucketCheck.vue'
-import { checkbox, field, fieldLabel } from '@/ui/styles'
+import { fieldLabel } from '@/ui/styles'
 import TagInput from '@/tags/components/TagInput.vue'
 import { useItemTags } from '@/tags/useItemTags'
 

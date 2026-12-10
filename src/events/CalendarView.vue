@@ -1,5 +1,5 @@
 <template>
-  <main class="mx-auto flex w-full max-w-5xl flex-col gap-6 px-5 pt-8 md:px-8 pb-28">
+  <AppPage width="full">
     <div class="flex flex-wrap items-center justify-between gap-3">
       <h1 class="text-2xl font-bold">{{ m.heading }}</h1>
       <div class="flex flex-wrap items-center gap-2">
@@ -12,23 +12,23 @@
 
     <div class="flex flex-wrap items-center justify-between gap-2">
       <div class="flex items-center gap-1">
-        <button type="button" class="flex size-11 items-center justify-center rounded-xl border border-line" :aria-label="m.previous" @click="api()?.prev()">‹</button>
+        <AppButton kind="iconOutline" :aria-label="m.previous" @click="api()?.prev()">‹</AppButton>
         <AppButton kind="small" @click="api()?.today()">{{ m.today }}</AppButton>
-        <button type="button" class="flex size-11 items-center justify-center rounded-xl border border-line" :aria-label="m.next" @click="api()?.next()">›</button>
+        <AppButton kind="iconOutline" :aria-label="m.next" @click="api()?.next()">›</AppButton>
         <h2 class="ml-2 text-lg font-semibold" data-testid="calendar-title">{{ title }}</h2>
       </div>
       <div class="flex rounded-xl border border-line p-1" role="group" :aria-label="m.heading">
-        <button
+        <AppButton
           v-for="v in views"
           :key="v.name"
-          type="button"
+          kind="bare"
           class="min-h-9 rounded-lg px-3 text-sm"
           :class="view === v.name ? [selected, 'border'] : 'border border-transparent text-muted'"
           :aria-pressed="view === v.name"
           @click="changeView(v.name)"
         >
           {{ v.label }}
-        </button>
+        </AppButton>
       </div>
     </div>
 
@@ -40,13 +40,13 @@
     <p v-if="view !== 'dayGridMonth' && unavailable.length" class="flex items-center gap-2 text-sm text-muted" data-testid="unavailable-key">
       <span class="unavailable-swatch size-4 shrink-0 rounded" aria-hidden="true" />{{ messages.availability.shadingKey }}
     </p>
-    <dialog ref="availabilityDialog" :class="dialogBox" :aria-label="messages.availability.open" data-testid="availability-dialog">
+    <AppDialog ref="availabilityDialog" :aria-label="messages.availability.open" data-testid="availability-dialog">
       <div class="flex max-h-[85dvh] flex-col gap-3 overflow-y-auto p-5">
         <h2 class="pr-10 text-xl font-bold">{{ messages.availability.open }}</h2>
         <AvailabilityCard />
       </div>
       <CloseX @click="availabilityDialog?.close()" />
-    </dialog>
+    </AppDialog>
 
     <p v-if="inviteError" class="text-sm text-danger" role="alert">{{ inviteError }}</p>
     <p v-if="inviteNotice" class="rounded-xl border border-line bg-surface p-3 text-sm" role="status" data-testid="invite-notice">{{ inviteNotice }}</p>
@@ -66,10 +66,12 @@
       @close="changedEvent = null"
     />
     <ShareFlow v-if="shareTargets.length" :targets="shareTargets" :kind="shareKind" @done="shared" />
-  </main>
+  </AppPage>
 </template>
 
 <script setup lang="ts">
+import AppPage from '@/components/AppPage.vue'
+import AppDialog from '@/components/AppDialog.vue'
 import AppButton from '@/components/AppButton.vue'
 import { useOpenLinked } from '@/router/links'
 // SPEC §5 Calendar and reminders: month, week and day views of my dated tasks and events.
@@ -106,7 +108,7 @@ import { messages } from '@/messages'
 import type { EventRow, TaskRow } from '@/sync/types'
 import UndoLine from '@/components/UndoLine.vue'
 import { useUndoInPlace } from '@/composables/useUndoInPlace'
-import { dialogBox, selected } from '@/ui/styles'
+import { selected } from '@/ui/styles'
 import NewButton from '@/components/NewButton.vue'
 import CloseX from '@/components/CloseX.vue'
 import AvailabilityCard from '@/events/components/AvailabilityCard.vue'
@@ -140,7 +142,7 @@ const items = useDeviceQuery<CalendarItem[]>(
 const emptyDay = computed(() => view.value === 'timeGridDay' && !items.value.some((i) => i.start.slice(0, 10) <= range.value.from && (i.end ?? i.start).slice(0, 10) >= range.value.from))
 
 // SPEC §10 Scheduler: my not-available times, shaded in Week and Day (never shown to anyone else).
-const availabilityDialog = ref<HTMLDialogElement | null>(null)
+const availabilityDialog = ref<InstanceType<typeof AppDialog> | null>(null)
 const myRules = useRows('availability_rules')
 const myExceptions = useRows('availability_exceptions')
 const unavailable = computed(() => (view.value === 'dayGridMonth' ? [] : myUnavailable(myRules.value, myExceptions.value, range.value.from, range.value.to)))

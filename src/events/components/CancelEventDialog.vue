@@ -1,6 +1,6 @@
 <template>
-  <dialog
-    ref="dialog"
+  <AppDialog
+    ref="dialog" size="custom"
     class="m-auto w-[min(100%-2rem,28rem)] rounded-2xl border border-line bg-surface p-5 text-ink backdrop:bg-black/50"
     role="alertdialog"
     :aria-label="mode === 'cancel' ? m.headingCancel : m.headingDrop"
@@ -26,12 +26,13 @@
       </div>
     </div>
     <CloseX @click="dialog?.close()" />
-  </dialog>
+  </AppDialog>
 </template>
 
 <script setup lang="ts">
 // SPEC §5 Cancelling: "Cancel and notify". The confirmation lists exactly who will be told and shows my message;
 // nothing is sent unless I confirm. The creator cancels for everyone; an attendee only drops out.
+import AppDialog from '@/components/AppDialog.vue'
 import AppButton from '@/components/AppButton.vue'
 import { useProfileStore } from '@/stores/profile'
 import CloseX from '@/components/CloseX.vue'
@@ -49,7 +50,7 @@ const emit = defineEmits<{ done: [ShareTarget[]]; close: [] }>()
 const m = messages.cancelEvent
 const brain = useBrainStore()
 
-const dialog = ref<HTMLDialogElement | null>(null)
+const dialog = ref<InstanceType<typeof AppDialog> | null>(null)
 const people = ref<EventPerson[]>([])
 const template = ref('')
 const error = ref('')

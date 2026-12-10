@@ -12,7 +12,7 @@
   >
     <label :class="fieldLabel">
       <span class="pb-2">{{ m.editor.title }}</span>
-      <input v-model="title" v-field-error="titleError" maxlength="500" :class="field">
+      <TextInput v-model="title" v-field-error="titleError" maxlength="500" />
     </label>
     <FieldError :of="titleError" />
     <NotesEditor v-model="notes" :label="m.editor.notes" test-id="event-notes" />
@@ -20,31 +20,31 @@
     <MoreOptions :title="m.editor.schedule" :summary="scheduleSummary" :start-open="scheduleOpen" test-id="event-schedule">
       <label class="flex items-center justify-between gap-4">
         <span class="font-medium">{{ m.editor.allDay }}</span>
-        <input v-model="allDay" type="checkbox" class="size-5 accent-[var(--accent)]">
+        <CheckBox v-model="allDay" class="size-5 accent-[var(--accent)]" />
       </label>
       <fieldset class="grid grid-cols-2 gap-3">
         <legend class="mb-1 text-sm font-medium pb-3">{{ m.editor.start }}</legend>
-        <DateInput v-model="startDate" :class="allDay ? 'col-span-2' : ''" :label="m.editor.date" :aria-label="`${m.editor.start} ${m.editor.date}`" required :input-class="field" />
-        <TimeInput v-if="!allDay" v-model="startTime" :label="m.editor.time" :aria-label="`${m.editor.start} ${m.editor.time}`" :input-class="field" />
+        <DateInput v-model="startDate" :class="allDay ? 'col-span-2' : ''" :label="m.editor.date" :aria-label="`${m.editor.start} ${m.editor.date}`" required surface="card" />
+        <TimeInput v-if="!allDay" v-model="startTime" :label="m.editor.time" :aria-label="`${m.editor.start} ${m.editor.time}`" surface="card" />
       </fieldset>
       <fieldset class="grid grid-cols-2 gap-3">
         <legend class="mb-1 text-sm font-medium pb-3">{{ m.editor.end }}</legend>
-        <DateInput v-model="endDate" v-field-error="endDateError" :class="allDay ? 'col-span-2' : ''" :label="m.editor.date" :aria-label="`${m.editor.end} ${m.editor.date}`" required :input-class="field" />
-        <TimeInput v-if="!allDay" v-model="endTime" v-field-error="endTimeError" :label="m.editor.time" :aria-label="`${m.editor.end} ${m.editor.time}`" :input-class="field" />
+        <DateInput v-model="endDate" v-field-error="endDateError" :class="allDay ? 'col-span-2' : ''" :label="m.editor.date" :aria-label="`${m.editor.end} ${m.editor.date}`" required surface="card" />
+        <TimeInput v-if="!allDay" v-model="endTime" v-field-error="endTimeError" :label="m.editor.time" :aria-label="`${m.editor.end} ${m.editor.time}`" surface="card" />
         <FieldError :of="endDateError" class="col-span-2" />
         <FieldError :of="endTimeError" class="col-span-2" />
       </fieldset>
       <label :class="fieldLabel">
         <span class="pb-2">{{ m.editor.repeat }}</span>
-        <select v-model="repeat" :class="field">
+        <SelectField v-model="repeat">
           <option v-for="r in REPEATS" :key="r" :value="r">{{ m.repeat[r] }}</option>
-        </select>
+        </SelectField>
       </label>
       <label :class="fieldLabel">
         <span class="pb-2">{{ m.editor.reminder }}</span>
-        <select v-model="reminder" :class="field">
+        <SelectField v-model="reminder">
           <option v-for="r in REMINDERS" :key="String(r)" :value="r">{{ m.reminder(r) }}</option>
-        </select>
+        </SelectField>
         <span v-if="allDay && reminder !== null" class="text-xs">{{ m.editor.reminderAllDay }}</span>
       </label>
       <ChoiceChips :label="m.editor.showAs" :options="showAsOptions" :model-value="showAsShown" test-id="event-show-as" @update:model-value="showAs = $event" />
@@ -67,7 +67,7 @@
     >
       <label class="flex items-center justify-between gap-4 text-sm">
         <span><span class="font-medium">{{ c.showGuests }}</span><span class="block text-xs text-muted">{{ c.showGuestsHint }}</span></span>
-        <input v-model="showGuests" type="checkbox" :class="checkbox">
+        <CheckBox v-model="showGuests" />
       </label>
     </EventPeople>
     <p v-if="event?.cancelled_at" class="rounded-xl bg-bg p-3 text-sm" role="status">{{ messages.invites.cancelledNote }}</p>
@@ -91,6 +91,9 @@
 <script setup lang="ts">
 // SPEC §5 Calendar and reminders: add or edit a personal event: title, start and end (or all day), repeat,
 // reminder, notes. Delete asks first; deleting a repeating event deletes the whole series.
+import TextInput from '@/components/TextInput.vue'
+import SelectField from '@/components/SelectField.vue'
+import CheckBox from '@/components/CheckBox.vue'
 import AppButton from '@/components/AppButton.vue'
 import { readRows } from '@/sync/useRows'
 import EditorDialog from '@/components/EditorDialog.vue'
@@ -111,7 +114,7 @@ import { eventProblem, nextWholeHour, REMINDERS, REPEATS } from '@/events/rules'
 import { messages } from '@/messages'
 import type { EventRepeat, EventRow } from '@/sync/types'
 import ConfirmDialog from '@/components/ConfirmDialog.vue'
-import { checkbox, field, fieldLabel } from '@/ui/styles'
+import { fieldLabel } from '@/ui/styles'
 import { dayLabel, timeLabel } from '@/ui/dates'
 
 const props = defineProps<{ event: EventRow | null; isNew: boolean; withPeople?: PersonToInvite[] }>()

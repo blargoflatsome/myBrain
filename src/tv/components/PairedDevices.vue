@@ -1,5 +1,5 @@
 <template>
-  <section class="flex flex-col gap-4 rounded-xl border border-line p-4" aria-labelledby="paired-devices" data-testid="paired-devices">
+  <SectionCard aria-labelledby="paired-devices" data-testid="paired-devices">
     <div>
       <h3 id="paired-devices" class="font-semibold">{{ m.heading }}</h3>
       <p class="text-sm text-muted">{{ m.hint }}</p>
@@ -20,12 +20,13 @@
       </template>
     </ul>
     <p v-if="failure" class="text-sm text-danger" role="alert">{{ failure }}</p>
-  </section>
+  </SectionCard>
 </template>
 
 <script setup lang="ts">
 // SPEC §9 Signing in by pairing: the Account page lists my paired TVs, when each was last seen, and Unpair, which
 // works straight away with Undo in place (SPEC §2). The list comes from the server (SPEC §7 Lists from the server).
+import SectionCard from '@/components/SectionCard.vue'
 import AppButton from '@/components/AppButton.vue'
 import { computed, ref } from 'vue'
 import ListFailed from '@/components/ListFailed.vue'

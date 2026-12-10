@@ -16,15 +16,15 @@
 
       <!-- Narrow screens: a Topics button pinned under the header opens the list in a window. -->
       <div class="sticky top-[calc(3.5rem+env(safe-area-inset-top))] z-[5] -mx-5 border-b border-line bg-bg/90 px-5 py-2 backdrop-blur md:-mx-8 md:px-8 lg:hidden">
-        <button
-          type="button"
+        <AppButton
+          kind="bare"
           class="flex min-h-11 items-center gap-2 rounded-xl border border-line px-4 font-medium hover:bg-surface"
           aria-haspopup="dialog"
           data-testid="help-topics-button"
           @click="openTopics"
         >
           <AppIcon name="list" size="size-5" />{{ m.topicsLabel }}
-        </button>
+        </AppButton>
       </div>
 
       <!-- The section's scroll margin keeps its top clear of the pinned Topics bar on narrow screens (WCAG 2.4.11). -->
@@ -52,13 +52,13 @@
       </section>
     </div>
 
-    <dialog ref="topicsWindow" :class="dialogBox" aria-labelledby="help-topics-window-heading" data-testid="help-topics-window">
+    <AppDialog ref="topicsWindow" aria-labelledby="help-topics-window-heading" data-testid="help-topics-window">
       <div class="flex max-h-[calc(100dvh-4rem)] flex-col gap-3 overflow-y-auto p-5">
         <h2 id="help-topics-window-heading" class="pr-10 text-lg font-bold">{{ m.topicsLabel }}</h2>
         <HelpTopicLinks :topics="m.topics" :current="current" @choose="chooseFromWindow" />
       </div>
       <CloseX @click="topicsWindow?.close()" />
-    </dialog>
+    </AppDialog>
   </main>
 </template>
 
@@ -66,6 +66,8 @@
 // SPEC §5 Help: one short section per topic (a line on what it's for, a picture with what to tap, at most three
 // steps), written for short attention spans. The topic links stay in view: a side menu on wide screens (1024 px and
 // up), a pinned Topics button that opens them in a window on narrower ones.
+import AppDialog from '@/components/AppDialog.vue'
+import AppButton from '@/components/AppButton.vue'
 import { nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef } from 'vue'
 import { useRoute } from 'vue-router'
 import { messages } from '@/messages'
@@ -74,10 +76,9 @@ import AppScreenshot from '@/components/AppScreenshot.vue'
 import CloseX from '@/components/CloseX.vue'
 import PageHeading from '@/components/PageHeading.vue'
 import HelpTopicLinks from './components/HelpTopicLinks.vue'
-import { dialogBox } from '@/ui/styles'
 
 const m = messages.help
-const topicsWindow = useTemplateRef<HTMLDialogElement>('topicsWindow')
+const topicsWindow = useTemplateRef<InstanceType<typeof AppDialog>>('topicsWindow')
 const sections = useTemplateRef<HTMLElement[]>('sections')
 /** The topic being read, marked in the menu. */
 const current = ref<string | null>(null)

@@ -1,5 +1,5 @@
 <template>
-  <main class="mx-auto flex w-full max-w-xl flex-col gap-6 px-5 pt-8 md:px-8 pb-28">
+  <AppPage>
     <h1 class="text-2xl font-bold">{{ m.heading }}</h1>
     <!-- SPEC §2 Undo in place: a deleted orphan's card is replaced by the next one, so its Undo shows above it. -->
     <UndoLine v-for="l in undoable.ownLines()" :key="l.key" :line="l" tag="p" @undo="(el) => undoable.run(l, el)" />
@@ -46,11 +46,12 @@
         <AppIcon name="vault" />{{ t.start(stale.length) }}
       </AppButton>
     </template>
-  </main>
+  </AppPage>
 </template>
 
 <script setup lang="ts">
 // SPEC §5 Orphans: things saved with "Decide later" wait here, shown one at a time until I file, delete or skip them.
+import AppPage from '@/components/AppPage.vue'
 import AppButton from '@/components/AppButton.vue'
 import { useRows } from '@/sync/useRows'
 import { computed, nextTick, ref } from 'vue'

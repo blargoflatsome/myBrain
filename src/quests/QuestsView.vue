@@ -1,5 +1,5 @@
 <template>
-  <main class="mx-auto flex w-full max-w-xl flex-col gap-6 px-5 pt-8 md:px-8 pb-28">
+  <AppPage>
     <PageHeading :heading="m.heading" :intro="m.intro">
       <NewButton :label="m.newQuest" data-testid="new-quest" @click="startNew" />
     </PageHeading>
@@ -9,24 +9,24 @@
       <fieldset class="flex flex-col gap-2">
         <legend class="mb-1 text-sm font-medium">{{ m.energyLabel }}</legend>
         <div class="flex flex-wrap gap-2" role="group" :aria-label="m.energyLabel">
-          <button type="button" :class="filterChip(!energy)" :aria-pressed="!energy" @click="energy = null">
+          <FilterChip :on="!energy" @click="energy = null">
             {{ m.any }}
-          </button>
-          <button v-for="e in ENERGY_LEVELS" :key="e" type="button" :class="filterChip(energy === e)" :aria-pressed="energy === e" @click="energy = e">
+          </FilterChip>
+          <FilterChip v-for="e in ENERGY_LEVELS" :key="e" :on="energy === e" @click="energy = e">
             {{ m.energy[e] }}
-          </button>
+          </FilterChip>
         </div>
       </fieldset>
 
       <fieldset class="flex flex-col gap-2">
         <legend class="mb-1 text-sm font-medium">{{ m.timeLabel }}</legend>
         <div class="flex flex-wrap gap-2" role="group" :aria-label="m.timeLabel">
-          <button type="button" :class="filterChip(!time)" :aria-pressed="!time" @click="time = null">
+          <FilterChip :on="!time" @click="time = null">
             {{ m.any }}
-          </button>
-          <button v-for="t in TIME_BUCKETS" :key="t" type="button" :class="filterChip(time === t)" :aria-pressed="time === t" @click="time = t">
+          </FilterChip>
+          <FilterChip v-for="t in TIME_BUCKETS" :key="t" :on="time === t" @click="time = t">
             {{ m.time[t] }}
-          </button>
+          </FilterChip>
         </div>
       </fieldset>
 
@@ -46,8 +46,8 @@
       </p>
       <div class="flex flex-wrap gap-2">
         <AppButton kind="primarySmall" @click="accept(current)">{{ m.accept }}</AppButton>
-        <button type="button" :class="quiet" @click="pick">{{ m.reroll }}</button>
-        <button type="button" :class="quiet" @click="finish(current, 'result')">{{ m.done }}</button>
+        <AppButton kind="secondary" @click="pick">{{ m.reroll }}</AppButton>
+        <AppButton kind="secondary" @click="finish(current, 'result')">{{ m.done }}</AppButton>
       </div>
     </section>
     <!-- SPEC §5 Random Quest: a task can come up too; it has its own buttons and leaves quest numbers alone. -->
@@ -59,8 +59,8 @@
       <RichNotes :value="currentTask.notes" />
       <div class="flex flex-wrap gap-2">
         <AppButton kind="primarySmall" @click="taskDone(currentTask)">{{ m.taskDone }}</AppButton>
-        <button v-if="!currentTask.due_date" type="button" :class="quiet" @click="doToday(currentTask)">{{ m.doToday }}</button>
-        <button type="button" :class="quiet" @click="pick">{{ m.reroll }}</button>
+        <AppButton v-if="!currentTask.due_date" kind="secondary" @click="doToday(currentTask)">{{ m.doToday }}</AppButton>
+        <AppButton kind="secondary" @click="pick">{{ m.reroll }}</AppButton>
       </div>
     </section>
     <p v-if="notice" class="rounded-xl border border-line bg-surface p-3" role="status" data-testid="quest-notice">{{ notice }}</p>
@@ -74,7 +74,7 @@
           <UndoLine v-if="line" :line="line" in-box @undo="(el) => undoable.run(line, el)" />
           <li v-else-if="q" class="flex items-center gap-3 px-3 py-2">
             <span class="min-w-0 flex-1">{{ q.title }}</span>
-            <button type="button" :class="quiet" :aria-label="`${m.done}: ${q.title}`" @click="finish(q, 'progress')">{{ m.done }}</button>
+            <AppButton kind="secondary" :aria-label="`${m.done}: ${q.title}`" @click="finish(q, 'progress')">{{ m.done }}</AppButton>
           </li>
         </template>
       </ul>
@@ -88,14 +88,14 @@
           <UndoLine v-if="line" :line="line" in-box @undo="(el) => undoable.run(line, el)" />
           <li v-else-if="q" class="flex items-center gap-1 pr-1" data-testid="quest-row">
             <!-- The title gets the full width, with its chips on a line under it, so a long title never squeezes. -->
-            <button type="button" class="flex min-h-14 min-w-0 flex-1 flex-col items-start gap-1 px-3 py-2 text-left hover:bg-bg" @click="edit(q)">
+            <AppButton kind="bare" class="flex min-h-14 min-w-0 flex-1 flex-col items-start gap-1 px-3 py-2 text-left hover:bg-bg" @click="edit(q)">
               <span class="max-w-full break-words" data-testid="quest-title">{{ q.title }}</span>
               <span class="flex flex-wrap gap-1.5 text-xs">
                 <span v-if="q.energy_level" :class="tag">{{ m.energy[q.energy_level] }}</span>
                 <span v-if="q.time_bucket" :class="tag">{{ m.time[q.time_bucket] }}</span>
                 <span v-if="doneCounts.get(q.id)" :class="tag" data-testid="quest-done-count">{{ m.doneCount(doneCounts.get(q.id)!) }}</span>
               </span>
-            </button>
+            </AppButton>
             <AppButton kind="small" class="shrink-0" :aria-label="m.pickThisLabel(q.title)" @click="pickThis(q)">
               {{ m.pickThis }}
             </AppButton>
@@ -108,10 +108,12 @@
 
     <ConfirmCompleteParent ref="confirmComplete" @confirm="(t) => finishTask(t.id)" />
     <QuestEditor :quest="editing" :is-new="isNew" @save="saveEdit" @delete="remove" @close="editing = null" />
-  </main>
+  </AppPage>
 </template>
 
 <script setup lang="ts">
+import AppPage from '@/components/AppPage.vue'
+import FilterChip from '@/components/FilterChip.vue'
 import AppButton from '@/components/AppButton.vue'
 import { useOpenLinked } from '@/router/links'
 // SPEC §5 Random Quest: pick a project from the bucket list when bored, filtered by time and energy.
@@ -137,7 +139,6 @@ import { messages } from '@/messages'
 import type { EnergyLevel,  QuestRow, TaskRow, TimeBucket } from '@/sync/types'
 import PageControls from '@/components/PageControls.vue'
 import { usePagination } from '@/composables/usePagination'
-import { filterChip } from '@/ui/styles'
 
 const QUESTS_PER_PAGE = 10
 const brain = useBrainStore()
@@ -271,7 +272,6 @@ const doneCounts = computed(() => {
   return counts
 })
 
-const quiet = 'min-h-11 rounded-xl border border-line px-4'
 /** A small grey label for energy and time. */
 const tag = 'rounded-full bg-bg px-2 py-0.5 text-muted'
 </script>

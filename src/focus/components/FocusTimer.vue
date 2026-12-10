@@ -1,8 +1,9 @@
 <template>
   <!-- Full screen: black, with only the time and what to do now (SPEC §5 Focus timer). A real window (showModal), so it
        sits above any other window and the page behind is inert; Escape minimizes it. -->
-  <dialog
-    ref="dialog"
+  <AppDialog
+    size="custom"
+    :open="showing"
     class="m-0 h-dvh max-h-none w-full max-w-none flex-col items-center justify-center gap-6 border-0 bg-black px-6 text-white open:flex"
     :aria-label="m.heading"
     data-testid="focus-timer"
@@ -17,9 +18,9 @@
     <template v-if="showing && focus.state">
       <!-- On iPhones the full-screen window runs under the status bar and notch (viewport-fit=cover), so the ✕ sits
            inside the safe area and above the text. Its own ring keeps it visible on any black. -->
-      <button type="button" :class="[round, 'absolute top-[max(1rem,env(safe-area-inset-top))] right-[max(1rem,env(safe-area-inset-right))] z-10 border border-white/40']" :aria-label="m.close" data-testid="focus-close" @click="focus.stop()">
+      <AppButton kind="bare" :class="[round, 'absolute top-[max(1rem,env(safe-area-inset-top))] right-[max(1rem,env(safe-area-inset-right))] z-10 border border-white/40']" :aria-label="m.close" data-testid="focus-close" @click="focus.stop()">
         <AppIcon name="close" size="size-7" />
-      </button>
+      </AppButton>
       <p class="relative text-2xl font-semibold" data-testid="focus-phase">{{ m.phase[focus.state.phase] }}</p>
       <p class="relative text-[min(28vw,10rem)] leading-none font-bold tabular-nums" data-testid="focus-time" role="timer" :aria-label="m.timeLeft(time)">{{ time }}</p>
       <p class="relative text-base text-white/70" data-testid="focus-round">{{ m.round(focus.state.round) }}</p>
@@ -27,17 +28,17 @@
       <span v-if="rippling" :key="rippleKey" class="celebrate-ripple pointer-events-none absolute top-1/2 left-1/2 -mt-32 -ml-32 size-64 rounded-full border-4 border-done" aria-hidden="true" />
       <p v-if="focusedToday" class="relative text-base font-semibold text-done" data-testid="focus-today">{{ messages.celebrations.focusToday(focusedToday) }}</p>
       <div class="relative mt-4 flex flex-wrap justify-center gap-3">
-        <button type="button" :class="pill" data-testid="focus-pause" autofocus @click="focus.togglePause()">{{ paused ? m.resume : m.pause }}</button>
-        <button type="button" :class="pill" @click="focus.skipPart()">{{ m.skip }}</button>
-        <button type="button" :class="pill" data-testid="focus-minimize" @click="focus.minimized = true">{{ m.minimize }}</button>
+        <AppButton kind="bare" :class="pill" data-testid="focus-pause" autofocus @click="focus.togglePause()">{{ paused ? m.resume : m.pause }}</AppButton>
+        <AppButton kind="bare" :class="pill" @click="focus.skipPart()">{{ m.skip }}</AppButton>
+        <AppButton kind="bare" :class="pill" data-testid="focus-minimize" @click="focus.minimized = true">{{ m.minimize }}</AppButton>
       </div>
     </template>
-  </dialog>
+  </AppDialog>
 
   <!-- Minimized: a small pill in the bottom-left corner of every page; tap it to open the full screen again. -->
-  <button
+  <AppButton
     v-if="focus.state && focus.minimized"
-    type="button"
+    kind="bare"
     class="fixed bottom-[calc(4.5rem+env(safe-area-inset-bottom))] left-4 z-40 md:bottom-[max(1rem,env(safe-area-inset-bottom))] flex min-h-12 items-center gap-2 rounded-full bg-black px-4 font-semibold text-white shadow-lg tabular-nums md:left-60"
     :aria-label="m.openPill(m.phaseShort[focus.state.phase], time)"
     data-testid="focus-pill"
@@ -45,13 +46,15 @@
   >
     <span class="size-2.5 rounded-full" :class="focus.state.phase === 'work' ? 'bg-prio-high' : 'bg-done'" aria-hidden="true" />
     <span aria-hidden="true">{{ m.phaseShort[focus.state.phase] }} · {{ time }}</span>
-  </button>
+  </AppButton>
 
   <p class="sr-only" aria-live="assertive">{{ announcement }}</p>
 </template>
 
 <script setup lang="ts">
 // SPEC §5 Focus timer: a full-screen Pomodoro timer that can be minimized to a pill and keeps going.
+import AppDialog from '@/components/AppDialog.vue'
+import AppButton from '@/components/AppButton.vue'
 import AppIcon from '@/components/AppIcon.vue'
 import { computed, onScopeDispose, ref, watch } from 'vue'
 import { useFocusStore } from '@/stores/focus'
@@ -76,18 +79,8 @@ const time = computed(() => (focus.state ? clock(remainingMs(focus.state, now.va
 const paused = computed(() => focus.state?.pausedMs !== null && focus.state?.pausedMs !== undefined)
 const announcement = ref('')
 
-const dialog = ref<HTMLDialogElement | null>(null)
+// Open while the timer shows; Escape (or the browser closing it) minimizes the timer, never stops it.
 const showing = computed(() => !!focus.state && !focus.minimized)
-// Open and close the window with the timer; Escape (or the browser closing it) minimizes the timer, never stops it.
-watch(
-  [showing, dialog],
-  ([show, el]) => {
-    if (!el) return
-    if (show && !el.open) el.showModal()
-    else if (!show && el.open) el.close()
-  },
-  { immediate: true, flush: 'post' },
-)
 function onClose() {
   if (showing.value) focus.minimized = true
 }

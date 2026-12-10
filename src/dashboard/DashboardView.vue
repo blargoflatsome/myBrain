@@ -1,5 +1,5 @@
 <template>
-  <main class="mx-auto flex w-full max-w-3xl flex-col gap-6 px-5 pt-8 md:px-8 pb-28">
+  <AppPage width="wide">
     <div class="flex items-start justify-between gap-3">
       <div class="min-w-0">
         <h1 class="text-2xl font-bold">{{ m.heading }}</h1>
@@ -8,9 +8,9 @@
       <!-- SPEC §5 Dashboard, Widgets: always shown, so hidden parts are never out of reach. -->
       <!-- Arrange turns the Dashboard itself into tiles; Done, in its place, turns it back. -->
       <!-- Just the icon until Arrange is on; its name stays for screen readers. -->
-      <button
+      <AppButton
         ref="arrangeToggle"
-        type="button"
+        kind="bare"
         :class="[arrangeButton, arranging ? 'px-3' : 'min-w-11 justify-center']"
         :aria-label="arranging ? undefined : m.arrange"
         :title="arranging ? undefined : m.arrange"
@@ -18,7 +18,7 @@
         @click="arranging = !arranging"
       >
         <AppIcon :name="arranging ? 'check' : 'sliders'" />{{ arranging ? m.done : '' }}
-      </button>
+      </AppButton>
     </div>
 
     <ArrangeBoard v-if="arranging" />
@@ -122,12 +122,13 @@
     <!-- Hidden, not forgotten (SPEC §2 Folded away, never out of sight). -->
     <p v-if="dashboard.hiddenCount && !arranging" class="flex flex-wrap items-center gap-x-2 text-sm text-muted" data-testid="dash-hidden">
       {{ m.hiddenCount(dashboard.hiddenCount) }} ·
-      <button type="button" class="min-h-11 underline underline-offset-4" @click="startArranging">{{ m.arrange }}</button>
+      <AppButton kind="link" @click="startArranging">{{ m.arrange }}</AppButton>
     </p>
-  </main>
+  </AppPage>
 </template>
 
 <script setup lang="ts">
+import AppPage from '@/components/AppPage.vue'
 import AppButton from '@/components/AppButton.vue'
 import { linkTo } from '@/router/links'
 // SPEC §5 Dashboard: its parts (widgets) in my order: days since your worst day, Post Its, Up next, yesterday,
@@ -173,7 +174,7 @@ onMounted(() => void dashboard.load())
 const rows = computed(() => dashboardRows(dashboard.layout))
 // Arrange mode (SPEC §5 Widgets, Arrange). From the "parts hidden" line, focus goes up to Done.
 const arranging = ref(false)
-const arrangeToggle = ref<HTMLButtonElement | null>(null)
+const arrangeToggle = ref<InstanceType<typeof AppButton> | null>(null)
 function startArranging() {
   arranging.value = true
   arrangeToggle.value?.focus()

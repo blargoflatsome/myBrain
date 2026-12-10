@@ -1,5 +1,5 @@
 <template>
-  <main class="mx-auto flex w-full max-w-xl flex-col gap-6 px-5 pt-8 md:px-8 pb-28">
+  <AppPage>
     <RouterLink :to="{ name: 'tasks' }" :class="backLink" data-testid="task-back">‹ {{ m.back }}</RouterLink>
     <p v-if="task === null" class="text-muted" role="status">{{ m.notFound }}</p>
     <template v-else-if="task">
@@ -19,17 +19,13 @@
         <p v-if="open.length > 1" class="text-xs text-muted">{{ m.dragHint }}</p>
         <ol ref="openList" class="flex flex-col gap-2" data-testid="open-steps">
           <li v-for="(s, i) in open" :key="s.id" class="flex flex-wrap items-center gap-1.5 rounded-2xl border border-line bg-surface p-1.5" data-testid="step-row">
-            <button
-              type="button"
-              class="drag-handle flex size-11 shrink-0 cursor-grab touch-none items-center justify-center rounded-xl text-xl text-muted active:cursor-grabbing"
+            <DragHandle
               :aria-label="m.drag(s.title)"
               :data-handle="s.id"
               :aria-expanded="moving === s.id"
               @keydown="moveByKey($event, i)"
               @click="moving = moving === s.id ? null : s.id"
-            >
-              <span aria-hidden="true">⠿</span>
-            </button>
+            />
             <RouterLink :to="{ name: 'subtask', params: { id: s.id } }" class="flex min-h-11 min-w-0 flex-1 items-center text-base [overflow-wrap:anywhere]" :aria-label="m.openLabel(s.title)" data-testid="step-title">{{ s.title }}</RouterLink>
             <RowDelete :label="m.deleteLabel(s.title)" @click="askDeleteStep(s)" />
             <div v-if="moving === s.id" class="flex w-full gap-2 pl-12" role="group" :aria-label="m.moveGroup(s.title)">
@@ -49,8 +45,7 @@
         <form v-if="task.status === 'open'" class="flex flex-col gap-1" @submit.prevent="addOne">
           <label for="add-step" class="text-sm text-muted">{{ m.addLabel }}</label>
           <div class="flex gap-2">
-            <!-- eslint-disable-next-line vue/no-restricted-html-elements -- the add-a-step box -->
-            <input id="add-step" v-model="newStep" maxlength="500" :disabled="full" :aria-describedby="full || problem ? 'add-step-note' : undefined" :class="[field, 'min-w-0 flex-1']" data-testid="add-step">
+            <TextInput id="add-step" v-model="newStep" class="min-w-0 flex-1" maxlength="500" :disabled="full" :aria-describedby="full || problem ? 'add-step-note' : undefined" data-testid="add-step" />
             <AppButton kind="primary" type="submit" :disabled="full" data-testid="add-step-button">{{ m.addButton }}</AppButton>
           </div>
           <p v-if="full || problem" id="add-step-note" class="text-sm text-muted" data-testid="add-step-note">{{ problem || m.full }}</p>
@@ -70,12 +65,15 @@
     <ConfirmTaskDelete ref="confirmStep" @confirm="(id) => brain.deleteStep(id)" />
     <ConfirmCompleteParent ref="confirmComplete" @confirm="(t) => brain.toggleTask(t)" />
     <ConfirmBreakDown ref="confirmBreak" />
-  </main>
+  </AppPage>
 </template>
 
 <script setup lang="ts">
 // SPEC §5 Tasks, Sub-tasks: a Parent Task's page: its steps by title, in my order (drag, or Move up / Move down),
 // completed ones crossed out at the bottom, Add a step, and the task's own Edit, Complete and Delete.
+import AppPage from '@/components/AppPage.vue'
+import DragHandle from '@/components/DragHandle.vue'
+import TextInput from '@/components/TextInput.vue'
 import AppButton from '@/components/AppButton.vue'
 import { computed, nextTick, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
@@ -93,7 +91,6 @@ import type { TaskRow } from '@/sync/types'
 import { allStepsDone, hasRoomForStep, openSubtasks, stepProgress, subtasksOf } from '@/tasks/subtasks'
 import { messages } from '@/messages'
 import { dayLabel } from '@/ui/dates'
-import { field } from '@/ui/styles'
 
 const m = messages.tasks.subtasks
 const brain = useBrainStore()

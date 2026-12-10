@@ -5,20 +5,21 @@
       <span :id="`${uid}-days`" class="text-sm text-muted pb-2">{{ m.weekdays }}</span>
       <WeekdayPicker v-model="weekdays" :labelledby="`${uid}-days`" group-class="flex flex-wrap justify-between" />
     </div>
-    <DateInput v-model="startDate" :label="m.startDate" :min="minStart" required :input-class="fieldClass" />
+    <DateInput v-model="startDate" :label="m.startDate" :min="minStart" required :surface="surface" />
   </div>
 </template>
 
 <script setup lang="ts">
 // SPEC §5 Habits and Routines: how often something repeats, the weekdays it repeats on (not for monthly, which
 // repeats on the start date's day) and when it starts. One form for habits and routines, so they schedule the same way.
+import type { FieldSurface } from '@/ui/styles'
 import { useId } from 'vue'
 import HowOften from '@/components/HowOften.vue'
 import WeekdayPicker from '@/components/WeekdayPicker.vue'
 import DateInput from '@/components/DateInput.vue'
 import { messages } from '@/messages'
 
-defineProps<{ minStart: string; fieldClass: string }>()
+defineProps<{ minStart: string; surface: FieldSurface }>()
 const weekInterval = defineModel<number>('weekInterval', { required: true })
 const monthly = defineModel<boolean>('monthly', { required: true })
 const weekdays = defineModel<number[]>('weekdays', { required: true })
