@@ -16,7 +16,7 @@
     </label>
     <FieldError :of="codeError" data-testid="pair-error" />
     <div>
-      <button type="submit" :class="primaryButtonSmall" :disabled="busy">{{ busy ? m.pairing : m.pair }}</button>
+      <AppButton kind="primarySmall" type="submit" :disabled="busy">{{ busy ? m.pairing : m.pair }}</AppButton>
     </div>
     <p v-if="failure" class="text-sm text-danger" role="alert">{{ failure }}</p>
     <p class="text-sm" role="status" data-testid="pair-done">{{ done }}</p>
@@ -26,13 +26,14 @@
 <script setup lang="ts">
 // SPEC §9 Signing in by pairing: I type (or the QR code fills in) the code shown on my TV and approve it with Pair this
 // TV. A wrong or old code is refused on the box; offline and the daily limit say so for the whole form.
+import AppButton from '@/components/AppButton.vue'
 import { ref } from 'vue'
 import FieldError from '@/components/FieldError.vue'
 import { useFieldError, vFieldError } from '@/composables/useFieldError'
 import { pairTv, cleanCode } from '@/tv/devices'
 import { sayWhy } from '@/server/server'
 import { messages } from '@/messages'
-import { field, fieldLabel, primaryButtonSmall } from '@/ui/styles'
+import { field, fieldLabel } from '@/ui/styles'
 
 const props = defineProps<{ initialCode?: string }>()
 const emit = defineEmits<{ paired: [] }>()

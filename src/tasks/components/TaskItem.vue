@@ -37,15 +37,15 @@
       <AppIcon name="checklist" />{{ m.steps.count(progress.done, progress.total) }}
     </RouterLink>
     <!-- SPEC §5 Tasks, Sub-tasks, Break it down: only with no sub-tasks and a checklist in the notes. -->
-    <button v-if="breakable" type="button" :class="[rowAction, 'ml-11 self-start']" data-testid="task-break-down" @click="emit('breakdown')">{{ m.breakDown }}</button>
+    <AppButton v-if="breakable" kind="row" class="ml-11 self-start" data-testid="task-break-down" @click="emit('breakdown')">{{ m.breakDown }}</AppButton>
     <p v-if="carried === 1" class="text-sm text-muted">{{ m.carriedOnce }}</p>
     <template v-else-if="needsDecision(task, today)">
       <p class="text-sm text-muted">{{ m.carriedMany(carried) }}</p>
       <!-- SPEC §5 Tasks: easy ways out, one tap each, with Undo. -->
       <div class="flex flex-wrap gap-2">
-        <button type="button" :class="rowAction" data-testid="task-tomorrow" @click="emit('tomorrow')">{{ m.moveTomorrow }}</button>
-        <button type="button" :class="rowAction" data-testid="task-undated" @click="emit('undated')">{{ m.moveUndated }}</button>
-        <button v-if="!task.parent_id" type="button" :class="rowAction" @click="emit('cancel')">{{ m.cancel }}</button>
+        <AppButton kind="row" data-testid="task-tomorrow" @click="emit('tomorrow')">{{ m.moveTomorrow }}</AppButton>
+        <AppButton kind="row" data-testid="task-undated" @click="emit('undated')">{{ m.moveUndated }}</AppButton>
+        <AppButton v-if="!task.parent_id" kind="row" @click="emit('cancel')">{{ m.cancel }}</AppButton>
       </div>
     </template>
   </li>
@@ -55,13 +55,14 @@
 // One task (SPEC §5 Tasks): cross off, priority dot, carry-over colour, the title opens the editor, the trash can
 // deletes (SPEC §2 Rows look alike); after two carry-overs, Tomorrow, Undated and Cancel task. A Parent Task shows its step
 // count; Break it down turns a checklist in the notes into steps (SPEC §5 Tasks, Sub-tasks).
+import AppButton from '@/components/AppButton.vue'
 import { computed, ref, watch } from 'vue'
 import type { TaskRow } from '@/sync/types'
 import { RouterLink } from 'vue-router'
 import { stepCount } from '@/tasks/steps'
 import { carryOverCount, needsDecision, priorityKey } from '@/tasks/rules'
 import { messages } from '@/messages'
-import { priorityDot, rowAction } from '@/ui/styles'
+import { priorityDot } from '@/ui/styles'
 import CheckCircle from '@/components/CheckCircle.vue'
 import AppIcon from '@/components/AppIcon.vue'
 import { timeLabel } from '@/ui/dates'

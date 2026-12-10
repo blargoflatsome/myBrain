@@ -3,7 +3,7 @@
     <div class="flex flex-wrap items-center justify-between gap-3">
       <h1 class="text-2xl font-bold">{{ m.heading }}</h1>
       <div class="flex flex-wrap items-center gap-2">
-        <button type="button" :class="smallButton" data-testid="open-availability" @click="availabilityDialog?.showModal()">{{ messages.availability.open }}</button>
+        <AppButton kind="small" data-testid="open-availability" @click="availabilityDialog?.showModal()">{{ messages.availability.open }}</AppButton>
         <NewButton :label="m.newEvent" data-testid="new-event" @click="startNew(range.from <= today && today <= range.to ? today : range.from, null)" />
       </div>
     </div>
@@ -13,7 +13,7 @@
     <div class="flex flex-wrap items-center justify-between gap-2">
       <div class="flex items-center gap-1">
         <button type="button" class="flex size-11 items-center justify-center rounded-xl border border-line" :aria-label="m.previous" @click="api()?.prev()">‹</button>
-        <button type="button" :class="smallButton" @click="api()?.today()">{{ m.today }}</button>
+        <AppButton kind="small" @click="api()?.today()">{{ m.today }}</AppButton>
         <button type="button" class="flex size-11 items-center justify-center rounded-xl border border-line" :aria-label="m.next" @click="api()?.next()">›</button>
         <h2 class="ml-2 text-lg font-semibold" data-testid="calendar-title">{{ title }}</h2>
       </div>
@@ -70,6 +70,7 @@
 </template>
 
 <script setup lang="ts">
+import AppButton from '@/components/AppButton.vue'
 import { useOpenLinked } from '@/router/links'
 // SPEC §5 Calendar and reminders: month, week and day views of my dated tasks and events.
 // Tap a day or time (or "+ New event") to add an event; tap an item to open it.
@@ -105,7 +106,7 @@ import { messages } from '@/messages'
 import type { EventRow, TaskRow } from '@/sync/types'
 import UndoLine from '@/components/UndoLine.vue'
 import { useUndoInPlace } from '@/composables/useUndoInPlace'
-import { dialogBox, selected, smallButton } from '@/ui/styles'
+import { dialogBox, selected } from '@/ui/styles'
 import NewButton from '@/components/NewButton.vue'
 import CloseX from '@/components/CloseX.vue'
 import AvailabilityCard from '@/events/components/AvailabilityCard.vue'
@@ -235,8 +236,9 @@ function editItem(item: CalendarView) {
     editing.value = item.row
   }
 }
-async function saveTask(t: TaskRow, tags: string[]) {
+async function saveTask(t: TaskRow, tags: string[], steps: string[]) {
   await brain.saveTask(t, tags)
+  await brain.addSteps(t.id, steps)
   editingTask.value = null
 }
 // SPEC §2 Confirm before impact: a task asks first (no Undo line).

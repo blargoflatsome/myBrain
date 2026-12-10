@@ -9,9 +9,9 @@
       </template>
     </p>
 
-    <button type="button" :class="[smallButton, 'self-start font-medium']" :disabled="!canFind" :aria-expanded="open" data-testid="find-a-time-button" @click="find">
+    <AppButton kind="small" class="self-start font-medium" :disabled="!canFind" :aria-expanded="open" data-testid="find-a-time-button" @click="find">
       {{ m.findTime }}
-    </button>
+    </AppButton>
 
     <div v-if="open" class="flex flex-col gap-2">
       <h3 class="text-sm font-medium">{{ m.findTimeHeading }}</h3>
@@ -37,13 +37,13 @@
 
 <script setup lang="ts">
 // SPEC §10 Scheduler: who's free for the chosen time, and Find a time (up to 5 times, rated Good, Fair or Poor).
+import AppButton from '@/components/AppButton.vue'
 import { computed, ref } from 'vue'
 import type { Suggestion } from '@/events/availability'
 import type { SchedulingPerson, useScheduling } from '@/events/useScheduling'
 import { clockIn, todayIn } from '@/time/days'
 import { useBrainStore } from '@/stores/brain'
 import { messages } from '@/messages'
-import { smallButton } from '@/ui/styles'
 
 const props = defineProps<{ scheduling: ReturnType<typeof useScheduling>; people: SchedulingPerson[] }>()
 const emit = defineEmits<{ pick: [{ date: string; start: string; end: string }] }>()

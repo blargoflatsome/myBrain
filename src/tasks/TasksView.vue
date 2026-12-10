@@ -29,7 +29,7 @@
       <!-- SPEC §5 Tasks: moving between days works like the Calendar (bordered arrows, Today when elsewhere). -->
       <div v-if="view === 'day'" class="flex items-center gap-1">
         <button type="button" :class="dayArrow" :aria-label="m.day.previous" @click="day = addDays(day, -1)">‹</button>
-        <button v-if="offset !== 0" type="button" :class="smallButton" data-testid="tasks-today" @click="day = today">{{ m.day.today }}</button>
+        <AppButton v-if="offset !== 0" kind="small" data-testid="tasks-today" @click="day = today">{{ m.day.today }}</AppButton>
         <button type="button" :class="dayArrow" :aria-label="m.day.next" @click="day = addDays(day, 1)">›</button>
         <h2 class="ml-2 text-xl font-bold">{{ dayLabel }}</h2>
       </div>
@@ -39,15 +39,9 @@
     <!-- SPEC §5 Tasks: one muted line above the list, never a stack of them. -->
     <p class="text-muted" :role="allDoneToday ? 'status' : undefined" data-testid="tasks-line">{{ topLine }}</p>
 
-    <button
-      v-if="doneInList"
-      type="button"
-      :class="[smallButton, 'self-end']"
-      data-testid="clear-done"
-      @click="clearCrossedOff"
-    >
+    <AppButton v-if="doneInList" kind="small" class="self-end" data-testid="clear-done" @click="clearCrossedOff">
       {{ m.clearDone(doneInList) }}
-    </button>
+    </AppButton>
     <!-- SPEC §2 Undo in place: Clear crossed-off leaves its Undo where the button was. -->
     <UndoLine v-for="l in undoable.ownLines(listKey)" :key="l.key" :line="l" tag="p" @undo="(el) => undoable.run(l, el)" />
 
@@ -77,6 +71,7 @@
 </template>
 
 <script setup lang="ts">
+import AppButton from '@/components/AppButton.vue'
 import { useOpenLinked } from '@/router/links'
 // SPEC §5 Tasks: daily list (with carry-over), scheduling for other days, and the Undated list.
 import { useRows } from '@/sync/useRows'
@@ -102,7 +97,7 @@ import type { TaskRow } from '@/sync/types'
 import { shortDay } from '@/ui/dates'
 import UndoLine from '@/components/UndoLine.vue'
 import { useUndoInPlace } from '@/composables/useUndoInPlace'
-import { selected, smallButton } from '@/ui/styles'
+import { selected } from '@/ui/styles'
 import { blankTask } from '@/tasks/actions'
 
 const brain = useBrainStore()
@@ -200,10 +195,10 @@ useOpenLinked('task', all, (task) => {
   edit(task)
 })
 let saving: Promise<void> = Promise.resolve()
-function saveEdit(t: TaskRow, tags: string[]) {
+function saveEdit(t: TaskRow, tags: string[], steps: string[]) {
   saving = (async () => {
-    if (isNew.value) await brain.addTask({ ...t, source: 'manual', tags })
-    else await brain.saveTask(t, tags)
+    const saved = isNew.value ? await brain.addTask({ ...t, source: 'manual', tags }) : await brain.saveTask(t, tags)
+    if (saved && steps.length) await brain.addSteps(saved.id, steps)
     editing.value = null
   })()
   return saving

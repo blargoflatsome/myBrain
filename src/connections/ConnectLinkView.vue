@@ -5,7 +5,7 @@
     <template v-else-if="state === 'ready' && who">
       <img v-if="who.avatar_url" :src="who.avatar_url" alt="" class="mx-auto size-20 rounded-full" referrerpolicy="no-referrer">
       <p class="text-lg [overflow-wrap:anywhere]" data-testid="link-owner">{{ who.already_connected ? m.alreadyConnected(who.display_name) : m.connectWith(who.display_name) }}</p>
-      <button v-if="!who.already_connected" type="button" :class="primaryButton" @click="connect">{{ m.connect }}</button>
+      <AppButton v-if="!who.already_connected" kind="primary" @click="connect">{{ m.connect }}</AppButton>
     </template>
     <p v-else-if="state === 'done'" role="status" data-testid="link-done">{{ m.accepted(name) }}</p>
     <p v-else role="alert" data-testid="link-problem">{{ problem || m.linkGone }}</p>
@@ -16,12 +16,12 @@
 <script setup lang="ts">
 // SPEC §10 Connections, part 2: someone opened my connect link; they see whose it is and tap Connect, which connects
 // us straight away (I shared it). An expired, used or cancelled link says it no longer works.
+import AppButton from '@/components/AppButton.vue'
 import { onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { previewLink, useLink, type LinkOwner } from '@/connections/connections'
 import { sayWhy } from '@/server/server'
 import { messages } from '@/messages'
-import { primaryButton } from '@/ui/styles'
 
 const m = messages.connections
 const route = useRoute()

@@ -31,6 +31,26 @@ test.beforeEach(async ({ page }) => {
   await server.install(page)
 })
 
+test.describe('Spec §5 Sub-tasks: steps typed in the task editor', () => {
+  test('a new task’s steps are typed one per line (Enter starts the next) and saved with it, in order', async ({ page }) => {
+    await open(page, '/tasks')
+    await page.getByRole('button', { name: msg.tasks.newTask }).click()
+    const dialog = page.getByRole('dialog', { name: msg.tasks.editor.newHeading })
+    await dialog.getByLabel(msg.tasks.editor.title).fill('Paint the room')
+    await dialog.getByRole('button', { name: msg.tasks.subtasks.addStepRow }).click()
+    await dialog.getByLabel(msg.tasks.subtasks.stepLabel(1), { exact: true }).fill('Buy paint')
+    await dialog.getByLabel(msg.tasks.subtasks.stepLabel(1), { exact: true }).press('Enter')
+    await expect(dialog.getByLabel(msg.tasks.subtasks.stepLabel(2), { exact: true })).toBeFocused()
+    await page.keyboard.type('Tape the edges')
+    await dialog.getByRole('button', { name: msg.tasks.editor.save }).click()
+    await expect(dialog).toBeHidden()
+    await expect.poll(() => {
+      const task = server.written('tasks').find((t) => t.title === 'Paint the room')
+      return server.written('tasks').filter((t) => task && t.parent_id === task.id).map((t) => t.title)
+    }).toEqual(['Buy paint', 'Tape the edges'])
+  })
+})
+
 test.describe('Spec §5 Sub-tasks: the Parent Task’s page', () => {
   test('lists steps in my order with the completed ones crossed out at the bottom; Move down and Add a step (Enter) save', async ({ page }) => {
     server.seed('tasks', [parent(), step(1, 'Buy paint'), step(2, 'Tape the edges'), doneStep(3, 'Move the couch', '2026-11-09T12:00:00Z')])
@@ -125,8 +145,22 @@ test.describe('Spec §5 Sub-tasks: the sub-task’s page', () => {
     await expect(page.getByRole('group', { name: msg.tasks.priorityLabel })).toHaveCount(0)
     await page.getByLabel(msg.capture.taskDateLabel).fill('11/12/2026')
     await expect(page.getByTestId('task-reminder')).toBeVisible()
-    await page.getByTestId('step-save').click()
     await expect.poll(() => written(S(1))).toMatchObject({ due_date: '2026-11-12', parent_id: P })
+  })
+
+  test('saves itself a moment after I stop typing; an emptied title isn’t saved and says why without taking focus', async ({ page }) => {
+    server.seed('tasks', [parent(), step(1, 'Buy paint')])
+    await open(page, `/steps/${S(1)}`)
+    const title = page.getByLabel(msg.tasks.editor.title)
+    await title.fill('Buy blue paint')
+    await expect(page.getByTestId('step-saved')).toHaveText(msg.tasks.subtasks.saved)
+    await expect.poll(() => written(S(1))?.title).toBe('Buy blue paint')
+
+    await title.fill('')
+    await page.getByLabel(msg.capture.taskDateLabel).click()
+    await expect(page.getByText(msg.forms.titleNeeded)).toBeVisible()
+    await expect(page.getByLabel(msg.capture.taskDateLabel)).toBeFocused()
+    expect(written(S(1))?.title).toBe('Buy blue paint')
   })
 
   test('Mark Incomplete reopens the step, and its parent when the parent was done', async ({ page }) => {
@@ -139,7 +173,7 @@ test.describe('Spec §5 Sub-tasks: the sub-task’s page', () => {
   test('a step cancelled with its parent has no Mark Incomplete (nothing could reopen it)', async ({ page }) => {
     server.seed('tasks', [parent({ status: 'cancelled' }), step(1, 'Buy paint', { status: 'cancelled' })])
     await open(page, `/steps/${S(1)}`)
-    await expect(page.getByTestId('step-save')).toBeVisible()
+    await expect(page.getByLabel(msg.tasks.editor.title)).toHaveValue('Buy paint')
     await expect(page.getByTestId('step-reopen')).toHaveCount(0)
   })
 })

@@ -18,13 +18,13 @@
               </button>
               <RowDelete :label="m.deleteLabel(row.routine.title)" @click="askDelete(row.routine)" />
             </div>
-            <RouterLink
+            <AppButton
               v-if="routineButton(row)"
               :to="`/routines/${row.routine.id}/run`"
-              class="flex items-center justify-center" :class="primaryButton"
+              kind="primary"
             >
               {{ routineButton(row) }}
-            </RouterLink>
+            </AppButton>
 
             <button
               type="button"
@@ -69,11 +69,11 @@
 </template>
 
 <script setup lang="ts">
+import AppButton from '@/components/AppButton.vue'
 import { useOpenLinked } from '@/router/links'
 // SPEC §5 Routines: the list of routines, today's progress, and completion stats.
 import { useRows } from '@/sync/useRows'
 import { computed, ref } from 'vue'
-import { RouterLink } from 'vue-router'
 import RoutineEditor from '@/routines/components/RoutineEditor.vue'
 import { useBrainStore } from '@/stores/brain'
 import { useToday } from '@/composables/useToday'
@@ -81,7 +81,6 @@ import { activeSteps, habitOf, percent, routineStats } from '@/routines/rules'
 import { routineButton, routineStatusText, routineToday, scheduledFirst } from '@/routines/listing'
 import { messages } from '@/messages'
 import type { RoutineRow } from '@/sync/types'
-import { primaryButton } from '@/ui/styles'
 import PageHeading from '@/components/PageHeading.vue'
 import NewButton from '@/components/NewButton.vue'
 import RowDelete from '@/components/RowDelete.vue'

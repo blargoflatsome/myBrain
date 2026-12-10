@@ -27,7 +27,7 @@ test.describe('Spec §5 Calendar: a new event starts at a time', () => {
     await page.getByRole('button', { name: msg.calendar.newEvent }).click()
     const dialog = page.getByRole('dialog', { name: msg.calendar.editor.newHeading })
     await expect(dialog.getByRole('checkbox', { name: msg.availability.allDay })).not.toBeChecked()
-    const start = dialog.getByLabel('Starts Time')
+    const start = dialog.getByLabel('Starts Time', { exact: true })
     await expect(start).toBeVisible()
     await dialog.getByLabel(msg.capture.titleLabel).fill('Play Star Wars')
     await dialog.getByLabel(msg.calendar.editor.repeat).selectOption({ label: 'Every 2 weeks' })
@@ -42,7 +42,7 @@ test.describe('Spec §5 Calendar: a new event starts at a time', () => {
     const dialog = page.getByRole('dialog', { name: msg.calendar.editor.heading })
     await openSchedule(dialog)
     await dialog.getByRole('checkbox', { name: msg.availability.allDay }).uncheck()
-    await expect(dialog.getByLabel('Starts Time')).not.toHaveValue('')
+    await expect(dialog.getByLabel('Starts Time', { exact: true })).not.toHaveValue('')
   })
 })
 

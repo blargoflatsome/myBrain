@@ -83,8 +83,8 @@
                   <li v-else-if="task" class="flex flex-wrap items-center justify-between gap-2" data-testid="dash-leftover">
                     <span class="min-w-0 break-words">{{ task.title }}</span>
                     <span class="flex shrink-0 gap-2">
-                      <button type="button" :class="smallButton" :aria-label="m.leftoverUndated(task.title)" @click="leftoverUndated(task)">{{ m.undated }}</button>
-                      <button v-if="!task.parent_id" type="button" :class="smallButton" :aria-label="m.leftoverLetGo(task.title)" @click="leftoverLetGo(task)">{{ m.letGo }}</button>
+                      <AppButton kind="small" :aria-label="m.leftoverUndated(task.title)" @click="leftoverUndated(task)">{{ m.undated }}</AppButton>
+                      <AppButton v-if="!task.parent_id" kind="small" :aria-label="m.leftoverLetGo(task.title)" @click="leftoverLetGo(task)">{{ m.letGo }}</AppButton>
                     </span>
                   </li>
                 </template>
@@ -128,6 +128,7 @@
 </template>
 
 <script setup lang="ts">
+import AppButton from '@/components/AppButton.vue'
 import { linkTo } from '@/router/links'
 // SPEC §5 Dashboard: its parts (widgets) in my order: days since your worst day, Post Its, Up next, yesterday,
 // Important, favorite buckets and Trophies. Updates live.
@@ -152,7 +153,7 @@ import { useUndoInPlace } from '@/composables/useUndoInPlace'
 import type { TaskRow } from '@/sync/types'
 import { addDays } from '@/time/days'
 import { messages } from '@/messages'
-import { card, smallButton, smallNumber } from '@/ui/styles'
+import { card, smallNumber } from '@/ui/styles'
 import TrophiesSection from '@/trophies/components/TrophiesSection.vue'
 import ImportantWidget from '@/dashboard/components/ImportantWidget.vue'
 import FromVaultWidget from '@/dashboard/components/FromVaultWidget.vue'

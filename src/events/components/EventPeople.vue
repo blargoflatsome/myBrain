@@ -38,9 +38,9 @@
       </li>
     </ul>
 
-    <button type="button" :class="[smallButton, 'self-start font-medium']" data-testid="open-contacts" @click="contacts?.open()">
+    <AppButton kind="small" class="self-start font-medium" data-testid="open-contacts" @click="contacts?.open()">
       {{ m.contacts }}
-    </button>
+    </AppButton>
 
     <div class="flex flex-col gap-2" role="group" aria-labelledby="type-someone">
       <span id="type-someone" class="pb-2 text-sm font-medium">{{ m.typeSomeone }}</span>
@@ -49,7 +49,7 @@
         <label :class="fieldLabel"><span class="pb-2">{{ m.contactName }}</span><input v-model="contactName" :class="fieldCompact" autocomplete="off" @keydown.enter.prevent="addContact"></label>
       </div>
       <FieldError :of="contactFieldError" data-testid="people-error" />
-      <button type="button" :class="[smallButton, 'self-start']" @click="addContact">{{ m.addContact }}</button>
+      <AppButton kind="small" class="self-start" @click="addContact">{{ m.addContact }}</AppButton>
     </div>
     <p v-if="contactError" class="text-sm text-danger" role="alert" data-testid="people-error">{{ contactError }}</p>
     <p class="text-sm text-muted" role="status" data-testid="people-status">{{ status }}</p>
@@ -63,6 +63,7 @@
 <script setup lang="ts">
 // SPEC §5 Shared events and invitations: invite people by typing an email or phone number, or from my people (the
 // Contacts window); see who's invited and their answers.
+import AppButton from '@/components/AppButton.vue'
 import { computed, ref, watch } from 'vue'
 import { useServerList } from '@/server/useServerList'
 import ListFailed from '@/components/ListFailed.vue'
@@ -82,7 +83,7 @@ import { useBrainStore } from '@/stores/brain'
 import { sayWhy } from '@/server/server'
 import { messages } from '@/messages'
 import type { PersonRow } from '@/sync/types'
-import { fieldCompact, fieldLabel, smallButton } from '@/ui/styles'
+import { fieldCompact, fieldLabel } from '@/ui/styles'
 
 const props = defineProps<{
   eventId: string

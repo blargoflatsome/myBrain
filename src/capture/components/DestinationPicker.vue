@@ -2,36 +2,35 @@
   <div class="flex flex-col gap-3">
     <template v-if="step === 'pick'">
       <div class="grid grid-cols-2 gap-3" role="group" :aria-label="m.whereHeading">
-        <button
+        <AppButton
           v-for="d in order.filter((d) => props.allowLater || d !== 'later')"
           :key="d"
-          type="button"
-          :class="btn"
+          class="bg-surface font-medium"
           :disabled="disabled"
           @click="pick(d)"
         >
           {{ m.destinations[d] }}
-        </button>
+        </AppButton>
       </div>
     </template>
 
     <template v-else-if="step === 'task'">
       <DateInput v-model="dueDate" :label="m.taskDateLabel" :hint="m.taskDateHint" :input-class="fieldOnPage" />
       <div class="flex gap-3">
-        <button type="button" :class="btn" @click="reset">{{ m.back }}</button>
-        <button type="button" :class="[primary, 'flex-1']" :disabled="disabled" @click="finish({ destination: 'task', dueDate: dueDate || null })">
+        <AppButton class="bg-surface font-medium" @click="reset">{{ m.back }}</AppButton>
+        <AppButton kind="primary" class="flex-1" :disabled="disabled" @click="finish({ destination: 'task', dueDate: dueDate || null })">
           {{ m.saveTask }}
-        </button>
+        </AppButton>
       </div>
     </template>
 
     <template v-else>
       <BucketChoice v-model:bucket-id="bucketId" v-model:new-name="newBucketName" :buckets="buckets" :field-class="fieldOnPage" />
       <div class="flex gap-3">
-        <button type="button" :class="btn" @click="reset">{{ m.back }}</button>
-        <button type="button" :class="[primary, 'flex-1']" :disabled="disabled || (!bucketId && !newBucketName?.trim())" @click="fileToVault">
+        <AppButton class="bg-surface font-medium" @click="reset">{{ m.back }}</AppButton>
+        <AppButton kind="primary" class="flex-1" :disabled="disabled || (!bucketId && !newBucketName?.trim())" @click="fileToVault">
           {{ m.saveAs.vault }}
-        </button>
+        </AppButton>
       </div>
     </template>
   </div>
@@ -39,11 +38,12 @@
 
 <script setup lang="ts">
 // SPEC §5 Orphans: where a thought goes: Task (optional date), The Vault (bucket picker), Quest, Habit, Post It, or Decide later.
+import AppButton from '@/components/AppButton.vue'
 import { useVisibleBuckets } from '@/vault/useVisibleBuckets'
 import { ref, watch } from 'vue'
 import BucketChoice from '@/vault/components/BucketChoice.vue'
 import DateInput from '@/components/DateInput.vue'
-import { fieldOnPage, primaryButton, secondaryButton } from '@/ui/styles'
+import { fieldOnPage } from '@/ui/styles'
 import { useBrainStore } from '@/stores/brain'
 import { messages } from '@/messages'
 import type { CaptureInput, Destination } from '@/capture/capture'
@@ -89,6 +89,4 @@ function reset() {
 }
 defineExpose({ reset })
 
-const btn = [secondaryButton, 'bg-surface font-medium disabled:opacity-50']
-const primary = [primaryButton, 'disabled:opacity-50']
 </script>

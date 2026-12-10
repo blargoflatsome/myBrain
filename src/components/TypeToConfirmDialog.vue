@@ -21,7 +21,7 @@
         >
           {{ confirmLabel }}
         </button>
-        <button type="button" class="flex-1" :class="secondaryButton" @click="close">{{ keepLabel }}</button>
+        <AppButton kind="secondary" class="flex-1" @click="close">{{ keepLabel }}</AppButton>
       </div>
     </form>
     <CloseX @click="close" />
@@ -31,9 +31,10 @@
 <script setup lang="ts">
 // SPEC §2 Confirm before impact: the window that asks me to type a word (DELETE) before something that can't be
 // undone, such as Delete my data (orange) and Delete My Account (red). What it removes goes in the slot.
+import AppButton from '@/components/AppButton.vue'
 import CloseX from '@/components/CloseX.vue'
 import { computed, ref } from 'vue'
-import { field, fieldLabel, secondaryButton } from '@/ui/styles'
+import { field, fieldLabel } from '@/ui/styles'
 
 const props = withDefaults(
   defineProps<{

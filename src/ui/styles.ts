@@ -51,8 +51,24 @@ export const deleteLink = 'self-start text-sm text-danger underline'
 export const warningButton = 'min-h-12 rounded-xl bg-warning px-4 font-semibold text-warning-ink'
 /** The same as a quiet outlined button, where it starts that action. */
 export const warningOutline = 'min-h-11 self-start rounded-xl border border-warning px-4 text-sm font-semibold text-warning'
+/** The same in red, where it starts removing data (Delete My Account on the Account page). */
+export const dangerOutline = 'min-h-11 self-start rounded-xl border border-danger px-4 text-sm font-semibold text-danger'
 /** The confirming action of something that removes data. */
 export const dangerButton = 'min-h-12 rounded-xl bg-danger px-4 font-semibold text-danger-ink'
+
+/** The kinds of AppButton (src/components/AppButton.vue), the only place these looks are used. */
+export const buttonLooks = {
+  primary: primaryButton,
+  primarySmall: primaryButtonSmall,
+  secondary: secondaryButton,
+  small: smallButton,
+  row: rowAction,
+  danger: dangerButton,
+  warning: warningButton,
+  warningOutline,
+  dangerOutline,
+} as const
+export type ButtonKind = keyof typeof buttonLooks
 
 /** A window (dialog) box. */
 export const dialogBox = 'm-auto w-[min(100%-2rem,32rem)] rounded-2xl border border-line bg-surface p-0 text-ink backdrop:bg-black/40'

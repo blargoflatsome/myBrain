@@ -48,9 +48,9 @@
           </div>
           <!-- Tapping a handle: moving without dragging (SPEC §2 Sort by dragging, WCAG 2.5.7). -->
           <div v-if="moving && row.some((p) => p.id === moving)" class="flex flex-wrap gap-2" role="group" :aria-label="messages.routines.editor.moveGroup(name(moving))">
-            <button v-for="b in moveButtons(moving)" :key="b.action" type="button" :class="[smallButton, 'flex-1']" :disabled="!b.can" :data-move="moving" :data-action="b.action" @click="moveBy(moving, b.action)">
+            <AppButton v-for="b in moveButtons(moving)" :key="b.action" kind="small" class="flex-1" :disabled="!b.can" :data-move="moving" :data-action="b.action" @click="moveBy(moving, b.action)">
               {{ b.label }}
-            </button>
+            </AppButton>
           </div>
         </li>
       </template>
@@ -70,7 +70,7 @@
     </div>
     <div class="flex flex-wrap items-center gap-2">
       <UndoLine v-for="l in undoable.ownLines('reset')" :key="l.key" :line="l" tag="p" @undo="(el) => undoable.run(l, el)" />
-      <button v-if="!undoable.ownLines('reset').length" type="button" :class="smallButton" data-testid="arrange-reset" @click="reset">{{ m.resetLayout }}</button>
+      <AppButton v-if="!undoable.ownLines('reset').length" kind="small" data-testid="arrange-reset" @click="reset">{{ m.resetLayout }}</AppButton>
     </div>
   </section>
 </template>
@@ -79,6 +79,7 @@
 // SPEC §5 Dashboard, Widgets, Arrange: the Dashboard as tiles in its rows and pairs. While a tile is dragged by its
 // handle, a drop grid shows every place it can go (New row bars, Left / Right halves); each drop is saved at once.
 // Arrow keys and the handle's buttons do the same without dragging (SPEC §2 Sort by dragging).
+import AppButton from '@/components/AppButton.vue'
 import { computed, nextTick, onBeforeUnmount, ref } from 'vue'
 import UndoLine from '@/components/UndoLine.vue'
 import { useUndoInPlace } from '@/composables/useUndoInPlace'
@@ -98,7 +99,7 @@ import {
   type WidgetId,
 } from '@/dashboard/widgets'
 import { messages } from '@/messages'
-import { checkbox, smallButton } from '@/ui/styles'
+import { checkbox } from '@/ui/styles'
 
 const m = messages.dashboard
 const store = useDashboardStore()

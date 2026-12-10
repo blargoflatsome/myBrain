@@ -24,8 +24,8 @@
         </fieldset>
         <p class="text-sm text-muted">{{ m.later }}</p>
         <div class="flex flex-wrap gap-3">
-          <button type="submit" :class="primaryButton" :disabled="busy" data-testid="consent-allow">{{ m.allow }}</button>
-          <button type="button" :class="secondaryButton" :disabled="busy" data-testid="consent-deny" @click="onDeny">{{ m.deny }}</button>
+          <AppButton kind="primary" type="submit" :disabled="busy" data-testid="consent-allow">{{ m.allow }}</AppButton>
+          <AppButton kind="secondary" :disabled="busy" data-testid="consent-deny" @click="onDeny">{{ m.deny }}</AppButton>
         </div>
       </form>
     </template>
@@ -39,6 +39,7 @@
 // SPEC §10 Assistant connector, the consent page: names the assistant, asks what it may do (See my things always,
 // Add and change on, Delete off), and which site it sends me back to (with a warning for an unknown one); then Allow or
 // Deny sends the browser back to the assistant.
+import AppButton from '@/components/AppButton.vue'
 import { computed, onMounted, reactive, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import PageHeading from '@/components/PageHeading.vue'
@@ -46,7 +47,7 @@ import { allow, deny, loadConsent, DEFAULT_CHOICE, type ConsentRequest } from '@
 import { isKnownSite } from '@/assistant/knownSites'
 import { sayWhy } from '@/server/server'
 import { messages } from '@/messages'
-import { checkbox, primaryButton, secondaryButton } from '@/ui/styles'
+import { checkbox } from '@/ui/styles'
 
 const m = messages.assistantConsent
 const authorizationId = String(useRoute().query.authorization_id ?? '')

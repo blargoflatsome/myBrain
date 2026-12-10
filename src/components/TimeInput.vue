@@ -1,16 +1,19 @@
 <template>
   <div ref="root" class="relative flex flex-col gap-1">
     <label :for="id" :class="labelClass">{{ label }}</label>
-    <input
-      v-if="touch"
-      :id="id"
-      type="time"
-      :value="value"
-      :required="required"
-      :aria-label="ariaLabel"
-      :class="inputClass"
-      @input="emit('update:modelValue', ($event.target as HTMLInputElement).value)"
-    >
+    <!-- SPEC §5 Time fields: phone pickers don't all offer a way to empty the field, so an optional time has Clear. -->
+    <div v-if="touch" class="flex items-center gap-2">
+      <input
+        :id="id"
+        type="time"
+        :value="value"
+        :required="required"
+        :aria-label="ariaLabel"
+        :class="[inputClass, 'min-w-0 flex-1']"
+        @input="emit('update:modelValue', ($event.target as HTMLInputElement).value)"
+      >
+      <AppButton v-if="!required && value" kind="small" class="min-h-11! shrink-0" :aria-label="messages.timeInput.clearLabel(ariaLabel ?? label)" data-testid="time-clear" @click="clearOnPhone">{{ messages.timeInput.clear }}</AppButton>
+    </div>
     <template v-else>
       <input
         :id="id"
@@ -62,6 +65,7 @@
 <script setup lang="ts">
 // SPEC §5 Time fields. On a computer: type a time ("8", "830", "6pm") or pick from a list every 15 minutes, like
 // Google Calendar (an accessible combobox). On a phone or tablet: the device's own time picker.
+import AppButton from '@/components/AppButton.vue'
 import { FIELD_CHANGED } from '@/composables/useFieldError'
 import { computed, nextTick, ref, useId } from 'vue'
 import { formatTime, nearestQuarter, parseTime, QUARTER_HOURS } from '@/time/parse'
@@ -159,5 +163,10 @@ function onKeydown(event: KeyboardEvent) {
     event.stopPropagation()
     open.value = false
   }
+}
+/** The phone's Clear: empties the field and, like a pick, tells a refused field it changed (useFieldError). */
+function clearOnPhone() {
+  emit('update:modelValue', '')
+  root.value?.dispatchEvent(new Event(FIELD_CHANGED, { bubbles: true }))
 }
 </script>

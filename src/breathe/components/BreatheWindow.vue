@@ -25,10 +25,10 @@
       </div>
       <p v-if="breathe.finished" class="max-w-md text-center text-lg" data-testid="breathe-done">{{ m.done }}</p>
       <div class="flex flex-wrap justify-center gap-3">
-        <button v-if="!breathe.finished" type="button" :class="secondaryButton" data-testid="breathe-pause" autofocus @click="breathe.togglePause()">
+        <AppButton v-if="!breathe.finished" kind="secondary" data-testid="breathe-pause" autofocus @click="breathe.togglePause()">
           {{ paused ? m.resume : m.pause }}
-        </button>
-        <button v-else type="button" :class="primaryButton" data-testid="breathe-finish" autofocus @click="dialog?.close()">{{ m.finish }}</button>
+        </AppButton>
+        <AppButton v-else kind="primary" data-testid="breathe-finish" autofocus @click="dialog?.close()">{{ m.finish }}</AppButton>
       </div>
       <CloseX :label="m.close" @click="dialog?.close()" />
     </template>
@@ -37,13 +37,13 @@
 </template>
 
 <script setup lang="ts">
+import AppButton from '@/components/AppButton.vue'
 import { computed, nextTick, onScopeDispose, ref, watch } from 'vue'
 import CloseX from '@/components/CloseX.vue'
 import { breathAt, leftMs } from '@/breathe/breathe'
 import { clock } from '@/focus/timer'
 import { useBreatheStore } from '@/stores/breathe'
 import { useWakeLock } from '@/composables/useWakeLock'
-import { primaryButton, secondaryButton } from '@/ui/styles'
 import { messages } from '@/messages'
 
 const breathe = useBreatheStore()

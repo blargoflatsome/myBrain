@@ -100,7 +100,7 @@
               </div>
             </fieldset>
           </template>
-          <button type="button" :class="[smallButton, 'self-end']" @click="panelOpen = false">{{ m.closeFilters }}</button>
+          <AppButton kind="small" class="self-end" @click="panelOpen = false">{{ m.closeFilters }}</AppButton>
         </div>
 
         <template v-if="!searching">
@@ -144,6 +144,7 @@
 <script setup lang="ts">
 // SPEC §5 Global search and tags: search everything on this device; narrow it with Filters (optional, behind one
 // button), suggested filters and #tags typed in the box; before I type, what I opened and made lately.
+import AppButton from '@/components/AppButton.vue'
 import { readTables } from '@/sync/db'
 import { useDeviceQuery, useRows } from '@/sync/useRows'
 import CloseX from '@/components/CloseX.vue'
@@ -157,7 +158,7 @@ import {
 } from '@/search/search'
 import { fold } from '@/search/search'
 import { messages } from '@/messages'
-import { selected, smallButton } from '@/ui/styles'
+import { selected } from '@/ui/styles'
 import { useJournalLock } from '@/journal/useJournalLock'
 import { usePagination } from '@/composables/usePagination'
 import AppIcon from '@/components/AppIcon.vue'

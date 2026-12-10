@@ -11,7 +11,7 @@
         <ul class="flex flex-col gap-2">
           <li v-for="s in members" :key="s.id" class="flex items-center justify-between gap-3" data-testid="bucket-member">
             <span class="min-w-0 [overflow-wrap:anywhere]">{{ name(s.member) }}</span>
-            <button type="button" :class="rowAction" :aria-label="m.stopSharingWith(name(s.member))" :disabled="busy" @click="unshare(s.member)">{{ m.stopSharing }}</button>
+            <AppButton kind="row" :aria-label="m.stopSharingWith(name(s.member))" :disabled="busy" @click="unshare(s.member)">{{ m.stopSharing }}</AppButton>
           </li>
         </ul>
       </div>
@@ -25,7 +25,7 @@
               <UserAvatar :url="c.avatar_url" size="sm" />
               <span class="min-w-0 [overflow-wrap:anywhere]">{{ c.display_name }}</span>
             </span>
-            <button type="button" :class="rowAction" :aria-label="m.shareWith(c.display_name)" :disabled="busy || members.length >= SHARE_LIMIT" @click="share(c)">{{ m.share }}</button>
+            <AppButton kind="row" :aria-label="m.shareWith(c.display_name)" :disabled="busy || members.length >= SHARE_LIMIT" @click="share(c)">{{ m.share }}</AppButton>
           </li>
         </ul>
         <p v-if="members.length >= SHARE_LIMIT" class="text-sm text-muted">{{ m.shareLimit }}</p>
@@ -37,6 +37,7 @@
 <script setup lang="ts">
 // SPEC §5 The Vault, Shared Vaults: the owner shares a bucket with connections, or stops. Each change goes to the
 // server straight away (online only), apart from the bucket editor's Save.
+import AppButton from '@/components/AppButton.vue'
 import { computed, onMounted, ref } from 'vue'
 import UserAvatar from '@/components/UserAvatar.vue'
 import { myConnections, type Connection } from '@/connections/connections'
@@ -46,7 +47,6 @@ import type { VaultBucketRow, VaultShareRow } from '@/sync/types'
 import { SHARE_LIMIT } from '@/vault/sharing'
 import { sayWhy } from '@/server/server'
 import { useVaultPeople } from '@/vault/useVaultPeople'
-import { rowAction } from '@/ui/styles'
 import { messages } from '@/messages'
 
 const props = defineProps<{ bucket: VaultBucketRow; members: VaultShareRow[] }>()

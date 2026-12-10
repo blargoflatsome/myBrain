@@ -16,7 +16,7 @@
     <div v-if="listOpen" class="flex max-h-[85dvh] flex-col gap-3 p-5">
       <div class="flex items-center justify-between gap-3 pr-12">
         <h2 class="text-lg font-semibold">{{ m.heading }}</h2>
-        <button v-if="alerts.length" type="button" :class="smallButton" @click="clearAll">{{ m.clearAll }}</button>
+        <AppButton v-if="alerts.length" kind="small" @click="clearAll">{{ m.clearAll }}</AppButton>
       </div>
       <p v-if="!alerts.length" class="text-muted">{{ m.empty }}</p>
       <ul v-else class="flex min-h-0 flex-col divide-y divide-line overflow-y-auto">
@@ -35,7 +35,7 @@
         </li>
       </ul>
       <PageControls v-model:page="page" :page-count="pageCount" :label="m.heading" />
-      <button type="button" :class="[smallButton, 'self-end']" @click="dialog?.close()">{{ m.close }}</button>
+      <AppButton kind="small" class="self-end" @click="dialog?.close()">{{ m.close }}</AppButton>
       <p class="sr-only" aria-live="polite">{{ announcement }}</p>
     </div>
     <CloseX @click="dialog?.close()" />
@@ -45,6 +45,7 @@
 <script setup lang="ts">
 // SPEC §6 In-app alerts: the bell in the header with how many alerts I haven't dealt with; it opens them all, newest
 // first, 5 per page (with none, a short "All caught up" message instead). Tapping one takes me where I deal with it and counts it as seen; ✕ or Clear all clears them.
+import AppButton from '@/components/AppButton.vue'
 import AppIcon from '@/components/AppIcon.vue'
 import CloseX from '@/components/CloseX.vue'
 import { momentLabel } from '@/ui/dates'
@@ -57,7 +58,7 @@ import { messages } from '@/messages'
 import { useBrainStore } from '@/stores/brain'
 import { useCelebrateStore } from '@/stores/celebrate'
 import type { NotificationRow } from '@/sync/types'
-import { dialogBox, smallButton } from '@/ui/styles'
+import { dialogBox } from '@/ui/styles'
 
 const m = messages.alerts
 const brain = useBrainStore()

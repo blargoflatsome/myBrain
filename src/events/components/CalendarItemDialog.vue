@@ -32,8 +32,8 @@
       <p v-if="item.kind === 'event' && item.row.cancelled_at" class="rounded-xl bg-bg p-3 text-sm" role="status">{{ messages.invites.cancelledNote }}</p>
       <RichNotes :value="notes" class="text-sm" data-testid="calendar-item-notes" />
       <div class="mt-2 flex gap-2">
-        <button type="button" class="flex-1" :class="primaryButton" @click="emit('edit', item)">{{ m.edit }}</button>
-        <button type="button" :class="secondaryButton" @click="dialog?.close()">{{ cal.editor.close }}</button>
+        <AppButton kind="primary" class="flex-1" @click="emit('edit', item)">{{ m.edit }}</AppButton>
+        <AppButton kind="secondary" @click="dialog?.close()">{{ cal.editor.close }}</AppButton>
       </div>
     </div>
     <CloseX @click="dialog?.close()" />
@@ -43,6 +43,7 @@
 <script setup lang="ts">
 // SPEC §5 Calendar: tapping a task or event of mine opens it here, read-only, over the calendar;
 // Edit opens its editor, still on the calendar.
+import AppButton from '@/components/AppButton.vue'
 import { computed, ref, watch } from 'vue'
 import CloseX from '@/components/CloseX.vue'
 import RichNotes from '@/components/RichNotes.vue'
@@ -50,7 +51,7 @@ import { messages } from '@/messages'
 import type { EventRow, TaskRow } from '@/sync/types'
 import { DEFAULT_PRIORITY, PRIORITIES } from '@/tasks/rules'
 import { dayLabel, dayTimeLabel, timeLabel } from '@/ui/dates'
-import { dialogBox, primaryButton, priorityDot, secondaryButton } from '@/ui/styles'
+import { dialogBox, priorityDot } from '@/ui/styles'
 
 export type CalendarView =
   | { kind: 'task'; title: string; date: string; row: TaskRow; /** A step's Parent Task (SPEC §5 Tasks, Sub-tasks). */ parent?: string }

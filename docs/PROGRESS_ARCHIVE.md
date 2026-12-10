@@ -4,6 +4,10 @@ Older history moved out of `PROGRESS.md` on 2026-11-10 to keep session start-up 
 
 Newest first from here on, up to the next "Step 1" heading; below that, oldest first.
 
+## Context trim, dark only, shared button, Tasks review (merged 2026-12-10, one PR from `tasks-review`)
+- **Stack:** `context-trim` → `dark-only` (light theme and Appearance setting removed, SPEC §3) → `shared-button` (every button is `AppButton`: kinds, spinner after 0.3 s, double-press guard, app-wide disabled look, lint rule) → `tasks-review` (Steps list in the task editor, step page autosave, Prev / Complete / Next fit at 320 px, phone Clear on date and time fields). DECISIONS 2026-12-10.
+- **Merge:** medium review (two nits: phone Clear now tells a refused field it changed; link-style AppButton ignoring `disabled` left, nothing uses it); Help pictures retaken for Tasks, Priority, Routines, Focus and Your data; `test:quick` (498 browser tests) and `test:db` (49 files) passed; prod already had the 7 migrations.
+
 ## Data cleanup stack, Help topics menu, Connect Claude, assistant connector, routines any time, TV feedback, TV app (merged by 2026-12-10; moved from PROGRESS.md as written)
 - **Keeping the database small, branch `data-cleanup` (spec and plan only, agreed 2026-12-03):** SPEC §4 Keeping the database small (nightly tidy, lifetime tally for trophies, server log limits, inactive accounts after 18 months, size warning). Build in three stacked steps at medium effort from `docs/DATA_CLEANUP_PLAN.md`. After merging: set `app_owner` by hand on dev and prod.
   - **Step 1 built, branch `tidy-up` (on `data-cleanup`; migration on dev, not prod):** `tidy_up()` nightly at 08:45 UTC removes old server logs and rows deleted over 90 days ago in tables no trophy counts (5,000 rows per table a night), and sends `app_owner` a "Database almost full" alert above 400 MB, at most weekly, pushed by `send_connection_pushes`. Check: `src/tests/db/tidy_up.sql`.

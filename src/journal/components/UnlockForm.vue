@@ -1,15 +1,8 @@
 <template>
   <form class="flex flex-col gap-3" data-testid="unlock-form" @submit.prevent="submit({ kind: useRecovery ? 'recovery' : 'passphrase', secret })">
-    <button
-      v-if="canUsePasskey"
-      type="button"
-      :class="[primaryButton, 'flex items-center justify-center gap-2']"
-      :disabled="busy || waiting > 0"
-      data-testid="unlock-passkey"
-      @click="submit({ kind: 'passkey' })"
-    >
+    <AppButton v-if="canUsePasskey" kind="primary" class="flex items-center justify-center gap-2" :disabled="busy || waiting > 0" data-testid="unlock-passkey" @click="submit({ kind: 'passkey' })">
       <AppIcon name="lock" size="size-5" />{{ m.unlockWithPasskey }}
-    </button>
+    </AppButton>
     <label :class="fieldLabel">
       {{ useRecovery ? m.recoveryLabel : m.passphrase }}
       <input
@@ -28,9 +21,9 @@
     <p v-if="waiting > 0" class="text-sm text-danger" role="alert">{{ m.waitFor(waiting) }}</p>
     <p v-else-if="error" :id="`${uid}-error`" class="text-sm text-danger" role="alert">{{ error }}</p>
     <div class="flex flex-wrap items-center gap-3">
-      <button type="submit" :class="canUsePasskey ? secondaryButton : primaryButton" :disabled="busy || !secret.trim() || waiting > 0" data-testid="unlock-submit">
+      <AppButton type="submit" :kind="canUsePasskey ? 'secondary' : 'primary'" :disabled="busy || !secret.trim() || waiting > 0" data-testid="unlock-submit">
         {{ busy ? m.working : submitLabel ?? m.unlock }}
-      </button>
+      </AppButton>
       <button type="button" class="min-h-11 text-sm underline underline-offset-4" @click="toggleRecovery">
         {{ useRecovery ? m.usePassphrase : m.useRecovery }}
       </button>
@@ -41,6 +34,7 @@
 <script setup lang="ts">
 // SPEC §5 Locking my journal: unlock with a passkey (first, where it can work), my passphrase, or my recovery key.
 // "unlock" keeps the key on this device; "prove" only hands the journal key to a change (new passphrase and so on).
+import AppButton from '@/components/AppButton.vue'
 import { computed, ref, useId } from 'vue'
 import AppIcon from '@/components/AppIcon.vue'
 import { useBrainStore } from '@/stores/brain'
@@ -51,7 +45,7 @@ import type { JournalKeyBytes, JournalProof } from '@/journal/lockActions'
 import { waitLeft } from '@/journal/lockRules'
 import { useNow } from '@/composables/useNow'
 import { messages } from '@/messages'
-import { field, fieldLabel, primaryButton, secondaryButton } from '@/ui/styles'
+import { field, fieldLabel } from '@/ui/styles'
 
 const props = defineProps<{ purpose: 'unlock' | 'prove'; submitLabel?: string }>()
 const emit = defineEmits<{ unlocked: []; proved: [raw: JournalKeyBytes] }>()

@@ -9,9 +9,9 @@
       {{ recoveryKey }}
     </p>
     <div class="flex flex-wrap gap-2">
-      <button type="button" :class="smallButton" @click="copy">{{ copied ? m.copied : m.copy }}</button>
-      <button type="button" :class="smallButton" @click="download">{{ m.download }}</button>
-      <button type="button" :class="smallButton" @click="print">{{ m.print }}</button>
+      <AppButton kind="small" @click="copy">{{ copied ? m.copied : m.copy }}</AppButton>
+      <AppButton kind="small" @click="download">{{ m.download }}</AppButton>
+      <AppButton kind="small" @click="print">{{ m.print }}</AppButton>
     </div>
     <label class="flex min-h-11 items-center gap-3">
       <input v-model="saved" type="checkbox" :class="checkbox" data-testid="saved-recovery">
@@ -23,9 +23,10 @@
 <script setup lang="ts">
 // SPEC §5 Locking my journal: the recovery key, shown once, with Copy, Download and Print; read out letter by
 // letter for screen readers. I tick that I saved it before going on.
+import AppButton from '@/components/AppButton.vue'
 import { computed, ref } from 'vue'
 import { messages } from '@/messages'
-import { checkbox, smallButton } from '@/ui/styles'
+import { checkbox } from '@/ui/styles'
 
 const props = defineProps<{ recoveryKey: string }>()
 const saved = defineModel<boolean>('saved', { required: true })

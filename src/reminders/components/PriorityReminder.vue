@@ -21,8 +21,8 @@
       <div class="flex w-full max-w-md flex-col gap-4">
         <SlideToComplete :key="`${current.id}-${slider}`" :label="m.slide" :hint="m.slideHint" @complete="act('complete')" />
         <div class="grid grid-cols-2 gap-3">
-          <button type="button" class="font-medium" :class="secondaryButton" @click="act('snooze')">{{ m.snooze }}</button>
-          <button type="button" class="font-medium" :class="secondaryButton" @click="act('cancel')">{{ m.cancel }}</button>
+          <AppButton kind="secondary" class="font-medium" @click="act('snooze')">{{ m.snooze }}</AppButton>
+          <AppButton kind="secondary" class="font-medium" @click="act('cancel')">{{ m.cancel }}</AppButton>
         </div>
       </div>
       <p class="max-w-md text-xs text-muted">{{ m.reliability }}</p>
@@ -32,6 +32,7 @@
 
 <script setup lang="ts">
 // SPEC §5: full-screen reminder for due priority habits and tasks. Stays until slide to complete, Snooze or Cancel.
+import AppButton from '@/components/AppButton.vue'
 import { useRows } from '@/sync/useRows'
 import { useNow } from '@/composables/useNow'
 import AppIcon from '@/components/AppIcon.vue'
@@ -42,7 +43,6 @@ import { useBrainStore } from '@/stores/brain'
 import { duePriorities, type DuePriority } from '@/reminders/priority'
 import { deviceTimeZone, todayIn } from '@/time/days'
 import { messages } from '@/messages'
-import { secondaryButton } from '@/ui/styles'
 
 const brain = useBrainStore()
 const m = messages.priority

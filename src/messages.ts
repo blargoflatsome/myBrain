@@ -9,6 +9,8 @@ export const messages = {
   appName: 'My Brain',
   /** SPEC §2 Windows: the ✕ in every window's top right corner. */
   windows: { close: 'Close' },
+  /** SPEC §2 Buttons: what screen readers hear while a pressed button's action is still going. */
+  button: { working: 'Working' },
   /** SPEC §2 Undo in place: the line left after removing one thing, moving it off a list or clearing a list. */
   undo: {
     undo: 'Undo',
@@ -164,7 +166,6 @@ export const messages = {
     breakTooMany: 'A task holds 20 steps at most, and this checklist is longer. Trim it first.',
     /** SPEC §5 Tasks, Sub-tasks: the Parent Task's page and the sub-task's page. */
     subtasks: {
-      start: 'Add sub-tasks',
       pageHeading: 'Task and its steps',
       stepHeading: 'Step',
       back: 'Back to Tasks',
@@ -202,8 +203,14 @@ export const messages = {
         confirm: 'Delete',
         keep: 'Keep it',
       },
-      saveStep: 'Save step',
       saved: 'Saved',
+      /** SPEC §5 Tasks, Sub-tasks: the task editor's Steps list, typed in and saved with the task. */
+      editorSteps: 'Steps',
+      editorStepsHint: 'Type each step; they are saved with the task.',
+      editorHas: (n: number) => `${n} ${n === 1 ? 'step' : 'steps'} already`,
+      addStepRow: 'Add a step',
+      stepLabel: (n: number) => `Step ${n}`,
+      removeStepRow: (n: number) => `Remove step ${n}`,
       prev: 'Prev',
       next: 'Next',
       complete: 'Complete',
@@ -1831,7 +1838,7 @@ export const messages = {
       { id: 'install', title: 'Install on your phone', what: 'Put My Brain on your home screen. It opens like an app, works offline and can send you reminders.', steps: ['Android (Chrome): tap ⋮ at the top right, then Install app (or Add to home screen), then Install.', 'iPhone (Safari): tap Share, the square with an arrow (on newer iPhones, tap ⋯ first). Then tap Add to Home Screen, then Add.', 'Open My Brain from its new icon on your home screen.'], alt: 'A drawing of two phones. Top: the Android Chrome menu, with the ⋮ button and Install app highlighted. Bottom: the iPhone Safari share menu, with the Share button and Add to Home Screen highlighted.' },
       { id: 'capture', title: 'Capture', what: 'Get a thought out of your head in seconds, from any page.', steps: ['Tap Capture at the bottom right.', 'Type it, or tap Speak it and say it.', 'Say the whole thing, like “add call mom tomorrow to my tasks”, and the form fills in for you. Check it before you save.', 'Pick where it goes, or leave Decide later. Then tap Save.', 'What you picked stays picked, so the next one goes to the same place.'], alt: 'The Tasks page with the Capture button at the bottom right highlighted.' },
       { id: 'orphans', title: 'Orphans', what: 'Things you saved with Decide later wait here.', steps: ['Open More, then Orphans.', 'Tap where each one goes: Task, The Vault, Quest, Habit or Post It.', 'Not sure yet? Tap Skip.', 'Tap Tidy up the Vault to go through Vault items you haven’t touched in a while: Keep, Toss or Edit each one.'], alt: 'The Orphans page with one saved note and the buttons for where it should go highlighted.' },
-      { id: 'tasks', title: 'Tasks', what: 'Your to-do list for each day. Misc. holds tasks with no day yet.', steps: ['Tap + New task, type it and tap Save.', 'Tap the circle to cross it off.', "Not done today? It moves to tomorrow, so it's never lost.", 'Big task? Open it and tap Add sub-tasks, then add its steps one at a time (20 at most). Each step has its own page with Prev, Complete and Next, and can have a day of its own. Tap Break it down to turn a checklist in its notes into steps.', 'Tick Include in Quests on a task or a step and Random Quest and the Daily Quest can offer it when it is due, overdue or undated.', 'Tap Tags beside the list to show only some tags, or group tasks by tag. Habits, routines and Vault buckets have it too.'], alt: 'The Tasks page with the New task button highlighted.' },
+      { id: 'tasks', title: 'Tasks', what: 'Your to-do list for each day. Misc. holds tasks with no day yet.', steps: ['Tap + New task, type it and tap Save.', 'Tap the circle to cross it off.', "Not done today? It moves to tomorrow, so it's never lost.", 'Big task? In its window, tap Add a step and type each step (Enter starts the next; 20 at most); they save with the task. Each step has its own page that saves as you type, with Prev, Complete and Next, and can have a day of its own. Tap Break it down to turn a checklist in its notes into steps.', 'Tick Include in Quests on a task or a step and Random Quest and the Daily Quest can offer it when it is due, overdue or undated.', 'Tap Tags beside the list to show only some tags, or group tasks by tag. Habits, routines and Vault buckets have it too.'], alt: 'The Tasks page with the New task button highlighted.' },
       { id: 'priority', title: 'Priority', what: 'High tasks and priority habits are marked Priority. With a reminder time, they get a full-screen reminder.', steps: ['Set a task to High. Give it a date and, if you like, a reminder time.', 'For a habit, tick Priority under Reminders.', 'When it goes off, slide to complete it, or snooze 10 minutes.'], alt: 'The Tasks page with the Priority label on a High task highlighted.' },
       { id: 'habits', title: 'Habits', what: 'Things you want to do regularly, with streaks.', steps: ['Tap New habit and pick which days. Add notes if you like, the same as on a task.', "Tap the circle when you've done it today.", 'Your streak and best streak show under each one.'], alt: 'The Habits page with the circle next to Take meds highlighted.' },
       { id: 'routines', title: 'Routines', what: 'Steps you do in order, like a morning routine. Run any routine whenever you like; a schedule just puts it on your list for those days.', steps: ['Tap New routine and add the steps. Pick its days: every week, every 2 weeks, or every month on its start date.', 'Tap Start and do one step at a time.', 'Skipped a step? Tap Resume later to finish it.'], alt: 'The Routines page with the Start button highlighted.' },
@@ -1896,9 +1903,9 @@ export const messages = {
   /** SPEC §2 Carousels: the arrows and "2 of 5" every carousel shares. */
   carousel: { previous: 'Previous', next: 'Next', position: (n: number, total: number) => `${n} of ${total}` },
   pages: { previous: 'Previous', next: 'Next', position: (page: number, count: number) => `Page ${page} of ${count}` },
-  timeInput: { placeholder: 'Type a time, like 8:30 am', listLabel: 'Suggested times' },
+  timeInput: { placeholder: 'Type a time, like 8:30 am', listLabel: 'Suggested times', clear: 'Clear', clearLabel: (label: string) => `Clear ${label}` },
   /** SPEC §5 Date fields. */
-  dateInput: { placeholder: 'Type a day, like tomorrow or Nov 20', previousMonth: 'Previous month', nextMonth: 'Next month', today: 'Today', clear: 'Clear' },
+  dateInput: { placeholder: 'Type a day, like tomorrow or Nov 20', previousMonth: 'Previous month', nextMonth: 'Next month', today: 'Today', clear: 'Clear', clearLabel: (label: string) => `Clear ${label}` },
   moveUp: 'Move up',
   moveDown: 'Move down',
   inbox: {

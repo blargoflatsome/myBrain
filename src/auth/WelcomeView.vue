@@ -12,12 +12,13 @@
       </label>
       <FieldError :of="phoneError" />
       <p v-if="error" class="text-sm text-danger" role="alert">{{ error }}</p>
-      <button type="submit" :class="primaryButton" :disabled="saving">{{ m.save }}</button>
+      <AppButton kind="primary" type="submit" :disabled="saving">{{ m.save }}</AppButton>
     </form>
   </main>
 </template>
 
 <script setup lang="ts">
+import AppButton from '@/components/AppButton.vue'
 import { notSaved, useProfileStore } from '@/stores/profile'
 import { safeNext } from '@/security/redirect'
 // SPEC §5 Accounts and contact info: after the first sign-in, a short step for my phone number. Existing accounts see it once too.
@@ -27,7 +28,7 @@ import { isPhone } from '@/events/contacts'
 import { messages } from '@/messages'
 import FieldError from '@/components/FieldError.vue'
 import { useFieldError, vFieldError } from '@/composables/useFieldError'
-import { fieldLabel, fieldOnPage, primaryButton } from '@/ui/styles'
+import { fieldLabel, fieldOnPage } from '@/ui/styles'
 
 const route = useRoute()
 const router = useRouter()

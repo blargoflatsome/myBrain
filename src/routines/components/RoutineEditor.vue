@@ -39,13 +39,13 @@
           <input v-else v-model="s.title" maxlength="500" :aria-label="m.editor.stepLabel(i + 1)" :placeholder="m.editor.stepLabel(i + 1)" :class="[field, 'min-w-0 flex-1']">
           <button type="button" :class="small" :aria-label="m.editor.removeStep(s.title)" @click="remove(i)">✕</button>
           <div v-if="moving === s.key" class="flex w-full gap-2 pl-12" role="group" :aria-label="m.editor.moveGroup(s.title || m.editor.stepLabel(i + 1))">
-            <button type="button" :class="[smallButton, 'flex-1']" :disabled="i === 0" :data-move="s.key" :data-step="-1" @click="moveByButton(i, -1)">↑ {{ messages.moveUp }}</button>
-            <button type="button" :class="[smallButton, 'flex-1']" :disabled="i === stepRows.length - 1" :data-move="s.key" :data-step="1" @click="moveByButton(i, 1)">↓ {{ messages.moveDown }}</button>
+            <AppButton kind="small" class="flex-1" :disabled="i === 0" :data-move="s.key" :data-step="-1" @click="moveByButton(i, -1)">↑ {{ messages.moveUp }}</AppButton>
+            <AppButton kind="small" class="flex-1" :disabled="i === stepRows.length - 1" :data-move="s.key" :data-step="1" @click="moveByButton(i, 1)">↓ {{ messages.moveDown }}</AppButton>
           </div>
         </li>
       </ol>
       <div class="flex flex-wrap items-center gap-2">
-        <button type="button" class="min-h-11 rounded-xl border border-dashed border-line px-3 text-sm" @click="addStep">{{ m.editor.addStep }}</button>
+        <AppButton kind="small" class="border-dashed" @click="addStep">{{ m.editor.addStep }}</AppButton>
         <button
           v-if="habitChoices.length && !choosingHabit"
           type="button"
@@ -92,6 +92,7 @@
 <script setup lang="ts">
 // New or edit routine: title, reminder time and weekdays (or run anytime), ordered steps that can be my own text or
 // one of my habits (SPEC §5 Routines). Delete asks first (SPEC §2).
+import AppButton from '@/components/AppButton.vue'
 import { useRows } from '@/sync/useRows'
 import AppIcon from '@/components/AppIcon.vue'
 import EditorDialog from '@/components/EditorDialog.vue'
@@ -108,7 +109,7 @@ import { ALL_WEEKDAYS } from '@/habits/rules'
 import { messages } from '@/messages'
 import { deviceTimeZone, todayIn } from '@/time/days'
 import ConfirmDialog from '@/components/ConfirmDialog.vue'
-import { checkbox, field, smallButton } from '@/ui/styles'
+import { checkbox, field } from '@/ui/styles'
 
 const props = defineProps<{ routine: RoutineRow | null; steps: RoutineStepRow[]; isNew?: boolean }>()
 const emit = defineEmits<{ save: [RoutineRow, { id?: string; title: string; habitId?: string | null }[], string[]]; delete: [RoutineRow]; close: [] }>()

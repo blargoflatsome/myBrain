@@ -21,17 +21,17 @@
         </template>
         <PassphraseFields v-model:passphrase="passphrase" v-model:repeat="repeat" :problem="shownProblem" />
         <p v-if="error" class="text-sm text-danger" role="alert">{{ error }}</p>
-        <button type="submit" :class="[primaryButton, 'self-start']" :disabled="busy" data-testid="passphrase-next">
+        <AppButton kind="primary" type="submit" class="self-start" :disabled="busy" data-testid="passphrase-next">
           {{ busy ? m.working : action === 'passphrase' ? m.changePassphrase : m.next }}
-        </button>
+        </AppButton>
       </form>
 
       <template v-else-if="step === 'recovery'">
         <RecoveryKeyShow v-model:saved="savedRecovery" :recovery-key="recoveryKey" />
         <p v-if="action !== 'recovery'" class="text-xs text-muted">{{ m.oldCopies }}</p>
-        <button type="button" :class="[primaryButton, 'self-start']" :disabled="!savedRecovery" data-testid="recovery-next" @click="afterRecovery">
+        <AppButton kind="primary" class="self-start" :disabled="!savedRecovery" data-testid="recovery-next" @click="afterRecovery">
           {{ after === 'passkey' ? m.next : m.done }}
-        </button>
+        </AppButton>
       </template>
 
       <form v-else-if="step === 'passkey'" class="flex flex-col gap-4" @submit.prevent="addPasskey">
@@ -42,8 +42,8 @@
         </label>
         <p v-if="error" class="text-sm text-danger" role="alert">{{ error }}</p>
         <div class="flex flex-wrap gap-2">
-          <button type="submit" :class="primaryButton" :disabled="busy || !passkeyName.trim()" data-testid="passkey-add">{{ busy ? m.working : m.addPasskey }}</button>
-          <button type="button" :class="secondaryButton" @click="close">{{ action === 'passkey' ? m.close : m.skip }}</button>
+          <AppButton kind="primary" type="submit" :disabled="busy || !passkeyName.trim()" data-testid="passkey-add">{{ busy ? m.working : m.addPasskey }}</AppButton>
+          <AppButton kind="secondary" @click="close">{{ action === 'passkey' ? m.close : m.skip }}</AppButton>
         </div>
       </form>
 
@@ -51,14 +51,14 @@
         <p>{{ m.turnOffBody }}</p>
         <p v-if="error" class="text-sm text-danger" role="alert">{{ error }}</p>
         <div class="flex flex-col gap-2 sm:flex-row">
-          <button type="button" :class="[warningButton, 'flex-1']" :disabled="busy" data-testid="turn-off-confirm" @click="turnOff">{{ m.turnOff }}</button>
-          <button type="button" :class="[secondaryButton, 'flex-1']" @click="close">{{ m.keep }}</button>
+          <AppButton kind="warning" class="flex-1" :disabled="busy" data-testid="turn-off-confirm" @click="turnOff">{{ m.turnOff }}</AppButton>
+          <AppButton kind="secondary" class="flex-1" @click="close">{{ m.keep }}</AppButton>
         </div>
       </template>
 
       <template v-else-if="step === 'done'">
         <p role="status">{{ doneNote }}</p>
-        <button type="button" :class="[primaryButton, 'self-start']" @click="close">{{ m.done }}</button>
+        <AppButton kind="primary" class="self-start" @click="close">{{ m.done }}</AppButton>
       </template>
     </div>
     <CloseX :label="m.close" @click="close" />
@@ -67,6 +67,7 @@
 
 <script setup lang="ts">
 // SPEC §5 Locking my journal: every lock flow in one window, its screens in the order `lockSteps` gives.
+import AppButton from '@/components/AppButton.vue'
 import { computed, ref, useId } from 'vue'
 import CloseX from '@/components/CloseX.vue'
 import PassphraseFields from '@/journal/components/PassphraseFields.vue'
@@ -78,7 +79,7 @@ import type { JournalKeyBytes, LockAction } from '@/journal/lockActions'
 import { nextStep, lockSteps, passphraseProblem, type LockStep } from '@/journal/lockRules'
 import { NoPrfError, passkeysSupported } from '@/journal/passkeys'
 import { messages } from '@/messages'
-import { field, fieldLabel, primaryButton, secondaryButton, warningButton } from '@/ui/styles'
+import { field, fieldLabel } from '@/ui/styles'
 
 const m = messages.journalLock
 const uid = useId()

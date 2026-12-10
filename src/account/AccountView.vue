@@ -22,7 +22,7 @@
             <input v-model="displayName" maxlength="120" :class="field">
           </label>
           <div class="flex flex-wrap items-center gap-3">
-            <button type="submit" :class="primaryButtonSmall" :disabled="nameSave.saving">{{ m.save }}</button>
+            <AppButton kind="primarySmall" type="submit" :disabled="nameSave.saving">{{ m.save }}</AppButton>
             <!-- SPEC §5 Profiles: my profile as my connections see it. -->
             <RouterLink v-if="brain.userId" :to="`/people/${brain.userId}`" class="inline-flex min-h-11 items-center gap-2 rounded-xl border border-line px-4 text-sm font-medium" data-testid="view-my-profile">
               <AppIcon name="user" size="size-5" />{{ messages.personProfile.viewMine }}
@@ -124,16 +124,16 @@
       <div class="grid gap-4 sm:grid-cols-2" data-testid="data-export">
         <section class="flex flex-col gap-2 rounded-xl border border-line p-4" :aria-label="messages.dataExport.button">
           <p class="text-sm text-muted">{{ messages.dataExport.body }}</p>
-          <button type="button" class="mt-auto min-h-11 self-start rounded-xl border border-line px-4" :disabled="exporting" @click="exportData">
+          <AppButton class="mt-auto self-start" :disabled="exporting" @click="exportData">
             {{ exporting ? messages.dataExport.working : messages.dataExport.button }}
-          </button>
+          </AppButton>
           <p v-if="exportError" class="text-sm text-danger" role="alert">{{ exportError }}</p>
         </section>
         <section class="flex flex-col gap-2 rounded-xl border border-warning/50 p-4" :aria-label="messages.deleteData.button" data-testid="delete-data">
           <p class="text-sm text-muted">{{ messages.deleteData.hint }}</p>
-          <button type="button" class="mt-auto min-h-11 self-start rounded-xl border border-warning px-4 font-semibold text-warning" @click="askWipe">
+          <AppButton kind="warningOutline" class="mt-auto" @click="askWipe">
             {{ messages.deleteData.button }}
-          </button>
+          </AppButton>
           <p v-if="wipeDone" class="text-sm" role="status">{{ wipeDone }}</p>
         </section>
       </div>
@@ -141,15 +141,15 @@
 
     <section class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line px-4 py-3" :aria-label="messages.signOut.button" data-testid="sign-out">
       <p class="min-w-0 text-sm text-muted">{{ g.signOutHint }}</p>
-      <button type="button" :class="[smallButton, 'shrink-0 font-medium']" @click="signOut(false)">
+      <AppButton kind="small" class="shrink-0 font-medium" @click="signOut(false)">
         {{ messages.signOut.button }}
-      </button>
+      </AppButton>
     </section>
 
     <section class="w-auto block rounded-xl border border-danger/40 p-4" data-testid="delete-account" :aria-label="m.deleteHeading">
-      <button type="button" class="mt-auto min-h-11 self-start rounded-xl border border-danger px-4 font-semibold text-danger" @click="askDelete">
+      <AppButton kind="dangerOutline" class="mt-auto" @click="askDelete">
         {{ m.deleteButton }}
-      </button>
+      </AppButton>
       <p class="mt-2 text-sm text-muted" data-testid="inactive-deletion">{{ m.inactiveDeletion }}</p>
     </section>
 
@@ -218,7 +218,7 @@
       <h2 id="export-unlock-heading" class="pr-10 text-lg font-semibold">{{ messages.journalLock.exportHeading }}</h2>
       <p class="text-sm text-muted">{{ messages.journalLock.exportIntro }}</p>
       <UnlockForm purpose="unlock" @unlocked="exportAfterUnlock" />
-      <button type="button" :class="[smallButton, 'self-start']" data-testid="export-skip" @click="exportAfterUnlock">{{ messages.journalLock.exportSkip }}</button>
+      <AppButton kind="small" class="self-start" data-testid="export-skip" @click="exportAfterUnlock">{{ messages.journalLock.exportSkip }}</AppButton>
       <CloseX :label="messages.journalLock.close" @click="exportUnlock?.close()" />
     </dialog>
   </main>
@@ -226,6 +226,7 @@
 
 <script setup lang="ts">
 // SPEC §5 Account page: display name and avatar, then settings. Streaks are on the Habits page.
+import AppButton from '@/components/AppButton.vue'
 import { useRows } from '@/sync/useRows'
 import { useProfileStore } from '@/stores/profile'
 import { useSettingSave } from '@/composables/useSettingSave'
@@ -252,7 +253,7 @@ import PairedDevices from '@/tv/components/PairedDevices.vue'
 import ConnectedAssistants from '@/assistant/components/ConnectedAssistants.vue'
 import AvailabilityCard from '@/events/components/AvailabilityCard.vue'
 import { downloadMyData } from '@/account/export'
-import { checkbox, confirmBox, field, fieldLabel, primaryButtonSmall, smallButton } from '@/ui/styles'
+import { checkbox, confirmBox, field, fieldLabel } from '@/ui/styles'
 import { openPause } from '@/habits/rules'
 import { useCelebrateStore } from '@/stores/celebrate'
 import { CELEBRATION_SETTINGS, parseSetting, type CelebrationSetting } from '@/celebrate/rules'

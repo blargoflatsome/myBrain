@@ -38,7 +38,7 @@
           <input type="checkbox" :class="checkbox" :checked="view.grouped" data-testid="tag-view-group" @change="setGrouped(($event.target as HTMLInputElement).checked)">
           <span>{{ m.groupByTag }}</span>
         </label>
-        <button type="button" :class="[smallButton, 'ml-auto']" @click="close">{{ m.done }}</button>
+        <AppButton kind="small" class="ml-auto" @click="close">{{ m.done }}</AppButton>
       </div>
     </div>
   </div>
@@ -47,9 +47,10 @@
 <script setup lang="ts">
 // SPEC §2 Tags on every list: one Tags button at the right of a list's heading (the slot), opening Show only and
 // Group by tag; what's on stays in view as chips. Every list that carries tags uses this, so they all look alike.
+import AppButton from '@/components/AppButton.vue'
 import { computed, nextTick, ref, useId, useTemplateRef } from 'vue'
 import AppIcon from '@/components/AppIcon.vue'
-import { checkbox, filterChip, rowToggle, smallButton } from '@/ui/styles'
+import { checkbox, filterChip, rowToggle } from '@/ui/styles'
 import { emptyTagView, NO_TAG, tagViewCount, type TagView } from '@/tags/listView'
 import { messages } from '@/messages'
 import type { TagRow } from '@/sync/types'

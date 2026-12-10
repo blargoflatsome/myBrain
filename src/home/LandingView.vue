@@ -2,7 +2,7 @@
   <div class="flex flex-col">
     <header class="mx-auto flex w-full max-w-5xl items-center justify-between gap-3 px-5 pt-[max(1rem,env(safe-area-inset-top))] md:px-8">
       <p class="text-lg font-bold">{{ messages.appName }}</p>
-      <button type="button" :class="secondaryButton" :disabled="busy" data-testid="home-sign-in" @click="signIn">{{ m.signIn }}</button>
+      <AppButton kind="secondary" :disabled="busy" data-testid="home-sign-in" @click="signIn">{{ m.signIn }}</AppButton>
     </header>
 
     <main class="mx-auto flex w-full max-w-5xl flex-col gap-16 px-5 pt-10 pb-12 md:px-8">
@@ -58,6 +58,7 @@
 <script setup lang="ts">
 // SPEC §5 Home page: what signed-out visitors see at /. Two ways in, both Google sign-in (the first time creates the
 // account): Sign in at the top, and Create a free account in the opening section and at the end.
+import AppButton from '@/components/AppButton.vue'
 import { defineAsyncComponent } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import { messages } from '@/messages'
@@ -66,7 +67,6 @@ import { useGoogleSignIn } from '@/auth/googleSignIn'
 import AppIcon from '@/components/AppIcon.vue'
 import AppScreenshot from '@/components/AppScreenshot.vue'
 import CreateAccount from '@/home/CreateAccount.vue'
-import { secondaryButton } from '@/ui/styles'
 
 // Dev-only password sign-in for test accounts: only on the local dev server with VITE_DEV_SIGN_IN=true.
 const DevSignIn = devSignInEnabled(import.meta.env) ? defineAsyncComponent(() => import('@/auth/components/DevSignIn.vue')) : null

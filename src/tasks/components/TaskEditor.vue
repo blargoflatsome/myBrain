@@ -12,20 +12,23 @@
     <TitleField v-model="title" :label="m.editor.title" :error="titleError" hashtags />
     <TaskFields v-model:due-date="dueDate" v-model:notes="notes" v-model:priority="priority" v-model:reminder-time="reminderTime" v-model:include-in-quests="includeInQuests" :reminder-error="reminderError" />
     <TagInput v-model="tags.names.value" />
-    <!-- SPEC §5 Tasks, Sub-tasks: a task's steps have a page of their own; Break it down turns a checklist in the notes into them. -->
-    <div v-if="!isNew" class="flex flex-wrap items-center gap-x-3 gap-y-1" data-testid="task-editor-steps">
-      <button type="button" :class="rowAction" data-testid="task-open-steps" @click="openSteps">
-        <AppIcon name="checklist" />{{ hasSteps ? m.subtasks.pageHeading : m.subtasks.start }}
-      </button>
-      <button v-if="breakable" type="button" :class="rowAction" data-testid="task-break-down" @click="breakDown">
+    <!-- SPEC §5 Tasks, Sub-tasks: steps are typed here and saved with the task; their page orders, opens and
+         deletes them. Break it down turns a checklist in the notes into steps. -->
+    <StepTitles v-if="task?.status === 'open'" v-model="newSteps" :existing="stepTotal" />
+    <div v-if="!isNew && (hasSteps || breakable)" class="flex flex-wrap items-center gap-x-3 gap-y-1" data-testid="task-editor-steps">
+      <AppButton v-if="hasSteps" kind="row" data-testid="task-open-steps" @click="openSteps">
+        <AppIcon name="checklist" />{{ m.subtasks.pageHeading }}
+      </AppButton>
+      <AppButton v-if="breakable" kind="row" data-testid="task-break-down" @click="breakDown">
         {{ m.breakDown }}
-      </button>
+      </AppButton>
     </div>
   </EditorDialog>
 </template>
 
 <script setup lang="ts">
 // Edit a task: title, the shared task fields (TaskFields), then tags; Delete asks first (SPEC §2 Confirm before impact).
+import AppButton from '@/components/AppButton.vue'
 import EditorDialog from '@/components/EditorDialog.vue'
 import TaskFields from '@/tasks/components/TaskFields.vue'
 import TitleField from '@/components/TitleField.vue'
@@ -42,11 +45,11 @@ import { useRouter } from 'vue-router'
 import { stepCount } from '@/tasks/steps'
 import { subtaskCount } from '@/tasks/subtasks'
 import { useRows } from '@/sync/useRows'
-import { rowAction } from '@/ui/styles'
 import AppIcon from '@/components/AppIcon.vue'
+import StepTitles from '@/tasks/components/StepTitles.vue'
 
 const props = withDefaults(defineProps<{ task: TaskRow | null; isNew?: boolean }>(), { isNew: false })
-const emit = defineEmits<{ save: [TaskRow, string[]]; delete: [TaskRow]; close: []; breakdown: [id: string] }>()
+const emit = defineEmits<{ save: [task: TaskRow, tags: string[], steps: string[]]; delete: [TaskRow]; close: []; breakdown: [id: string] }>()
 const m = messages.tasks
 
 const tags = useItemTags('task', computed(() => props.task?.id))
@@ -56,6 +59,7 @@ const dueDate = ref('')
 const priority = ref<number>(DEFAULT_PRIORITY)
 const reminderTime = ref('')
 const includeInQuests = ref(false)
+const newSteps = ref<string[]>([])
 // SPEC §5 Forms: why Save was refused, beside the field it's about.
 const titleError = useFieldError()
 const reminderError = useFieldError()
@@ -70,6 +74,7 @@ watch(
     priority.value = t.priority ?? DEFAULT_PRIORITY
     reminderTime.value = t.reminder_time?.slice(0, 5) ?? ''
     includeInQuests.value = t.include_in_quests === true
+    newSteps.value = []
     titleError.clear()
     reminderError.clear()
   },
@@ -78,8 +83,10 @@ watch(
 const router = useRouter()
 // SPEC §5 Tasks, Sub-tasks: Break it down is only for a task with no sub-tasks and a checklist in its notes.
 const all = useRows((db) => (props.task ? db.tasks.toArray() : Promise.resolve([])), [() => props.task?.id])
-const hasSteps = computed(() => !!props.task && subtaskCount(props.task.id, all.value) > 0)
-const breakable = computed(() => !!props.task && !hasSteps.value && !!stepCount(notes.value))
+const stepTotal = computed(() => (props.task ? subtaskCount(props.task.id, all.value) : 0))
+const hasSteps = computed(() => stepTotal.value > 0)
+// Steps typed here count too: Break it down is for a task that has none either way.
+const breakable = computed(() => !!props.task && !hasSteps.value && !newSteps.value.some((s) => s.trim()) && !!stepCount(notes.value))
 /** Save what's here, then open the task's page of steps. */
 async function openSteps() {
   const id = props.task?.id
@@ -118,7 +125,7 @@ async function save(): Promise<boolean> {
     priority: priority.value,
     reminder_time,
     include_in_quests: includeInQuests.value,
-  }, tags.names.value)
+  }, tags.names.value, newSteps.value.map((s) => s.trim()).filter(Boolean))
   return true
 }
 

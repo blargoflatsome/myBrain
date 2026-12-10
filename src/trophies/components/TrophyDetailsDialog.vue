@@ -17,7 +17,7 @@
         </li>
       </ul>
       <p v-else-if="details.lastDay" class="text-sm text-muted">{{ t.earnedOn(dateWithYear(details.lastDay)) }}</p>
-      <button type="button" class="self-start" :class="secondaryButton" @click="dialog?.close()">{{ t.close }}</button>
+      <AppButton kind="secondary" class="self-start" @click="dialog?.close()">{{ t.close }}</AppButton>
     </div>
     <CloseX @click="dialog?.close()" />
   </dialog>
@@ -26,6 +26,7 @@
 <script setup lang="ts">
 // SPEC §5 Trophies, Profiles: the window an earned trophy opens, the same on my Dashboard and on a connection's
 // profile. Mine says what I did ("You kept…"); someone else's says how it's earned instead.
+import AppButton from '@/components/AppButton.vue'
 import { computed, nextTick, ref } from 'vue'
 import AppIcon from '@/components/AppIcon.vue'
 import CloseX from '@/components/CloseX.vue'
@@ -33,7 +34,7 @@ import { trophyName, type BoardItem } from '@/trophies/board'
 import { TIERS } from '@/trophies/definitions'
 import { messages } from '@/messages'
 import { dateWithYear } from '@/ui/dates'
-import { dialogBox, secondaryButton } from '@/ui/styles'
+import { dialogBox } from '@/ui/styles'
 
 const props = defineProps<{ theirs?: boolean }>()
 const cm = messages.celebrations

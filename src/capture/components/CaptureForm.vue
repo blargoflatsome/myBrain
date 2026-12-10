@@ -4,7 +4,7 @@
     <div v-if="notice" class="flex items-center gap-2 rounded-xl bg-surface p-3 text-ink">
       <p class="min-w-0 flex-1 [overflow-wrap:anywhere]" role="status" data-testid="capture-notice">{{ notice }}</p>
       <!-- Speaking again replaced what was here: put it back (SPEC §5 Speak it fills the form). -->
-      <button v-if="beforeHeard" type="button" :class="smallButton" data-testid="capture-heard-undo" @click="undoHeard">{{ messages.undo.undo }}</button>
+      <AppButton v-if="beforeHeard" kind="small" data-testid="capture-heard-undo" @click="undoHeard">{{ messages.undo.undo }}</AppButton>
     </div>
 
     <!-- Post It: a small formatted note in place of the box (SPEC §5 Quick capture) -->
@@ -103,9 +103,9 @@
     </div>
 
     <!-- SPEC §5 Quick capture: the Save button looks like every editor's and says what it saves. -->
-    <button type="submit" :class="primaryButton" :disabled="saving" data-testid="capture-save">
+    <AppButton kind="primary" type="submit" :disabled="saving" data-testid="capture-save">
       {{ m.saveAs[type] }}
-    </button>
+    </AppButton>
   </form>
 </template>
 
@@ -113,6 +113,7 @@
 // SPEC §5 Quick capture: the text box first, then the type chips under it (Decide later chosen); choosing a type
 // shows its fields and keeps what I typed. Only the title is required. Works offline.
 // Shown in the Capture window over any page (CaptureDialog), and on the /capture page used for sharing from other apps.
+import AppButton from '@/components/AppButton.vue'
 import { useVisibleBuckets } from '@/vault/useVisibleBuckets'
 import AppIcon from '@/components/AppIcon.vue'
 import { computed, defineAsyncComponent, nextTick, onMounted, ref, watch } from 'vue'
@@ -135,7 +136,7 @@ import { useFieldError, vFieldError } from '@/composables/useFieldError'
 import { useSpeech } from '@/composables/useSpeech'
 import { CaptureError, type CaptureInput, type Destination } from '@/capture/capture'
 import { messages } from '@/messages'
-import { fieldOnPage, primaryButton, smallButton } from '@/ui/styles'
+import { fieldOnPage } from '@/ui/styles'
 import { ownsBucket } from '@/vault/sharing'
 import { dayLabel } from '@/ui/dates'
 

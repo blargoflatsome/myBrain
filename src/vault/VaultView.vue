@@ -4,7 +4,7 @@
       <PageHeading :heading="m.heading" :intro="m.intro" />
       <form class="flex gap-2" @submit.prevent="createBucket">
         <input v-model="newBucketName" maxlength="200" :class="fieldOnPage" :aria-label="m.newBucketName" :placeholder="m.newBucketName">
-        <button type="submit" class="shrink-0" :class="primaryButton">{{ m.createBucket }}</button>
+        <AppButton kind="primary" type="submit" class="shrink-0">{{ m.createBucket }}</AppButton>
       </form>
       <p v-if="!buckets.length" class="text-muted">{{ m.noBuckets }}</p>
       <!-- SPEC §5 Bucket tags: the Tags button (SPEC §2 Tags on every list); sections keep the usual order. -->
@@ -47,14 +47,14 @@
             >
               <AppIcon name="star" :filled="bucket.starred" size="size-5" />
             </button>
-            <button type="button" :class="smallButton" data-testid="bucket-settings" @click="openSettings(bucket)">{{ m.settings }}</button>
+            <AppButton kind="small" data-testid="bucket-settings" @click="openSettings(bucket)">{{ m.settings }}</AppButton>
           </div>
         </div>
       </div>
 
       <form class="flex gap-2" @submit.prevent="addItem">
         <input v-model="newItem" maxlength="500" :class="fieldOnPage" :aria-label="m.addLabel(bucket.name)" :placeholder="m.addPlaceholder">
-        <button type="submit" class="shrink-0" :class="primaryButton">{{ m.add }}</button>
+        <AppButton kind="primary" type="submit" class="shrink-0">{{ m.add }}</AppButton>
       </form>
 
       <p v-if="!bucketItems.length" class="text-muted">{{ m.empty }}</p>
@@ -104,9 +104,9 @@
           </li>
         </template>
       </ul>
-      <button v-if="checked.length" type="button" :class="[smallButton, 'self-start']" @click="clearChecked">
+      <AppButton v-if="checked.length" kind="small" class="self-start" @click="clearChecked">
         {{ m.clearChecked }}
-      </button>
+      </AppButton>
       <!-- SPEC §2 Undo in place: Clear checked leaves its Undo where the button was. -->
       <UndoLine v-for="l in undoable.ownLines(bucket.id)" :key="l.key" :line="l" tag="p" @undo="(el) => undoable.run(l, el)" />
     </template>
@@ -137,6 +137,7 @@
 </template>
 
 <script setup lang="ts">
+import AppButton from '@/components/AppButton.vue'
 import { useOpenLinked } from '@/router/links'
 // SPEC §5 The Vault: my buckets; inside one, its items with a quick add box, check-off, ratings and links.
 import { useRows } from '@/sync/useRows'
@@ -150,7 +151,7 @@ import { useBrainStore } from '@/stores/brain'
 import { bucketSorts, checkedItems, findInBucket, FIND_IN_BUCKET_FROM, itemsInBucket, linkLabel, linkTarget, type BucketSort } from '@/vault/rules'
 import { messages } from '@/messages'
 import type { VaultBucketRow, VaultItemRow } from '@/sync/types'
-import { fieldLabel, fieldOnPage, primaryButton, smallButton } from '@/ui/styles'
+import { fieldLabel, fieldOnPage } from '@/ui/styles'
 import ChoiceChips from '@/components/ChoiceChips.vue'
 import ImportantStar from '@/components/ImportantStar.vue'
 import { readKey, writeKey } from '@/ui/storage'

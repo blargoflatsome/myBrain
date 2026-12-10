@@ -11,9 +11,9 @@
             <span class="font-medium [overflow-wrap:anywhere]">{{ m.wantsToConnect(r.display_name) }}</span>
           </span>
           <span class="flex flex-wrap gap-2">
-            <button type="button" :class="primaryButtonSmall" @click="answer(r, 'accept')">{{ m.accept }}</button>
-            <button type="button" :class="smallButton" @click="answer(r, 'decline')">{{ m.decline }}</button>
-            <button type="button" class="min-h-11 rounded-xl border border-line px-4 text-danger" @click="answer(r, 'block')">{{ m.block }}</button>
+            <AppButton kind="primarySmall" @click="answer(r, 'accept')">{{ m.accept }}</AppButton>
+            <AppButton kind="small" @click="answer(r, 'decline')">{{ m.decline }}</AppButton>
+            <AppButton class="text-danger" @click="answer(r, 'block')">{{ m.block }}</AppButton>
           </span>
         </li>
       </ul>
@@ -28,8 +28,8 @@
             <span class="font-medium underline-offset-4 hover:underline [overflow-wrap:anywhere]">{{ c.display_name }}</span>
           </RouterLink>
           <span class="flex shrink-0 gap-1">
-            <button type="button" :class="smallButton" :aria-label="m.removeLabel(c.display_name)" @click="askEnd(c, false)">{{ m.remove }}</button>
-            <button type="button" class="min-h-11 rounded-xl border border-line px-3 text-sm text-danger" :aria-label="m.blockLabel(c.display_name)" @click="askEnd(c, true)">{{ m.block }}</button>
+            <AppButton kind="small" :aria-label="m.removeLabel(c.display_name)" @click="askEnd(c, false)">{{ m.remove }}</AppButton>
+            <AppButton kind="small" class="text-danger" :aria-label="m.blockLabel(c.display_name)" @click="askEnd(c, true)">{{ m.block }}</AppButton>
           </span>
         </li>
       </ul>
@@ -39,7 +39,7 @@
       <ul class="flex flex-col gap-2">
         <li v-for="r in sent" :key="r.id" class="flex min-w-0 items-center justify-between gap-2" data-testid="sent-request">
           <span class="min-w-0 text-sm [overflow-wrap:anywhere]">{{ r.contact }} <span class="text-muted">· {{ m.sent }}</span></span>
-          <button type="button" :class="[smallButton, 'shrink-0']" :aria-label="m.cancelLabel(r.contact)" @click="cancel(r)">{{ m.cancel }}</button>
+          <AppButton kind="small" class="shrink-0" :aria-label="m.cancelLabel(r.contact)" @click="cancel(r)">{{ m.cancel }}</AppButton>
         </li>
       </ul>
     </section>
@@ -51,7 +51,7 @@
           <input v-model="contact" v-field-error="contactError" :class="field" autocomplete="off" maxlength="320">
         </label>
         <FieldError :of="contactError" data-testid="ask-error" />
-        <button type="submit" class="self-start" :class="primaryButtonSmall" :disabled="!brain.online">{{ m.send }}</button>
+        <AppButton kind="primarySmall" type="submit" class="self-start" :disabled="!brain.online">{{ m.send }}</AppButton>
       </form>
       <p v-if="askError" class="text-sm text-danger" role="alert" data-testid="ask-error">{{ askError }}</p>
       <p class="text-sm text-muted" role="status" data-testid="ask-status">{{ askStatus }}</p>
@@ -64,26 +64,26 @@
           <input v-model="code" v-field-error="codeFieldError" :class="[field, 'uppercase tracking-widest']" autocomplete="off" maxlength="8">
         </label>
         <FieldError :of="codeFieldError" data-testid="code-error" />
-        <button type="submit" :class="[smallButton, 'self-start']" :disabled="!brain.online">{{ m.findCode }}</button>
+        <AppButton kind="small" type="submit" class="self-start" :disabled="!brain.online">{{ m.findCode }}</AppButton>
       </form>
       <div v-if="codeOwner" class="flex flex-wrap items-center gap-2" data-testid="code-owner">
         <span class="font-medium [overflow-wrap:anywhere]">{{ codeOwner.already_connected ? m.alreadyConnected(codeOwner.display_name) : m.connectWith(codeOwner.display_name) }}</span>
-        <button v-if="!codeOwner.already_connected" type="button" :class="primaryButtonSmall" @click="useCode">{{ m.connect }}</button>
+        <AppButton v-if="!codeOwner.already_connected" kind="primarySmall" @click="useCode">{{ m.connect }}</AppButton>
       </div>
       <p v-if="codeError" class="text-sm text-danger" role="alert" data-testid="code-error">{{ codeError }}</p>
     </section>
     <section :class="part" aria-labelledby="link-heading">
       <component :is="h" id="link-heading" :class="partHeading">{{ m.linkSection }}</component>
       <p class="text-sm text-muted">{{ m.linkHint }}</p>
-      <button type="button" :class="[smallButton, 'self-start']" :disabled="!brain.online" @click="makeLink">{{ m.makeLink }}</button>
+      <AppButton kind="small" class="self-start" :disabled="!brain.online" @click="makeLink">{{ m.makeLink }}</AppButton>
       <div v-if="fresh" class="flex flex-col gap-2 rounded-xl bg-bg p-3" data-testid="new-link">
         <span class="text-sm text-muted">{{ m.yourLink }}</span>
         <span class="text-sm [overflow-wrap:anywhere]" data-testid="new-link-url">{{ freshUrl }}</span>
         <span class="text-sm text-muted">{{ m.yourCode }}</span>
         <span class="text-2xl font-bold tracking-widest" data-testid="new-link-code">{{ fresh.code }}</span>
         <span class="flex flex-wrap gap-2">
-          <button type="button" :class="smallButton" @click="copyLink">{{ m.copy }}</button>
-          <button v-if="canShare" type="button" :class="smallButton" @click="shareLink">{{ m.share }}</button>
+          <AppButton kind="small" @click="copyLink">{{ m.copy }}</AppButton>
+          <AppButton v-if="canShare" kind="small" @click="shareLink">{{ m.share }}</AppButton>
         </span>
       </div>
       <p class="text-sm text-muted" role="status">{{ linkStatus }}</p>
@@ -92,7 +92,7 @@
         <ul class="flex flex-col gap-2">
           <li v-for="l in links" :key="l.id" class="flex items-center justify-between gap-2 text-sm" data-testid="active-link">
             <span>{{ m.linkExpires(when(l.expires_at)) }}</span>
-            <button type="button" :class="smallButton" @click="cancelOne(l.id)">{{ m.cancelLink }}</button>
+            <AppButton kind="small" @click="cancelOne(l.id)">{{ m.cancelLink }}</AppButton>
           </li>
         </ul>
       </template>
@@ -114,6 +114,7 @@
 // SPEC §10 Connections: requests to answer (Accept, Decline, Block), my connections (remove or block), requests I sent,
 // then the ways to connect: exact email or phone (the answer never says whether they have an account), a code, a link.
 // SPEC §5 Account page, People group: the same part shows on the Connections page and in Account › People (nested).
+import AppButton from '@/components/AppButton.vue'
 import FieldError from '@/components/FieldError.vue'
 import { useFieldError, vFieldError } from '@/composables/useFieldError'
 import { computed, ref } from 'vue'
@@ -146,7 +147,7 @@ import { isEmail, isPhone } from '@/events/contacts'
 import { messages } from '@/messages'
 import { momentLabel } from '@/ui/dates'
 import { useBrainStore } from '@/stores/brain'
-import { card, field, fieldLabel, primaryButtonSmall, smallButton } from '@/ui/styles'
+import { card, field, fieldLabel } from '@/ui/styles'
 
 /** Nested: inside the Account page's People section, so headings are one level lower and parts aren't cards. */
 const props = defineProps<{ nested?: boolean }>()

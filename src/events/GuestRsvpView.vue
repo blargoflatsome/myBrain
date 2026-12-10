@@ -14,14 +14,14 @@
       <p v-else-if="data.passed" class="rounded-xl bg-surface p-4 font-medium" role="status" data-testid="guest-passed">{{ m.passed }}</p>
       <div v-else-if="claim === 'claimed'" class="flex flex-col gap-2 rounded-2xl border border-accent p-4" role="status" data-testid="guest-claimed">
         <p>{{ m.claimed }}</p>
-        <RouterLink :to="`/calendar?date=${data.start_date}`" class="self-start py-2.5" :class="primaryButtonSmall">{{ m.openCalendar }}</RouterLink>
+        <AppButton :to="`/calendar?date=${data.start_date}`" kind="primarySmall" class="self-start py-2.5">{{ m.openCalendar }}</AppButton>
       </div>
       <template v-else>
         <div v-if="claim === 'ask'" class="flex flex-col gap-2 rounded-2xl border border-accent p-4" data-testid="guest-accept-as">
           <p>{{ m.acceptAs(myName) }}</p>
           <span class="flex flex-wrap gap-2">
-            <button type="button" :class="primaryButtonSmall" @click="acceptAsMe">{{ m.acceptAsButton }}</button>
-            <button type="button" :class="smallButton" @click="claim = 'none'">{{ m.stayGuest }}</button>
+            <AppButton kind="primarySmall" @click="acceptAsMe">{{ m.acceptAsButton }}</AppButton>
+            <AppButton kind="small" @click="claim = 'none'">{{ m.stayGuest }}</AppButton>
           </span>
         </div>
         <div class="flex flex-col gap-3 rounded-2xl border border-line p-4">
@@ -36,16 +36,16 @@
         </div>
         <div v-if="offer && data.response !== 'pending' && data.response !== 'no'" class="flex flex-col gap-2 rounded-2xl border border-accent p-4" data-testid="guest-connect">
           <p>{{ m.connectOffer(host) }}</p>
-          <button type="button" class="self-start" :class="primaryButtonSmall" @click="connectHost">{{ m.connect }}</button>
+          <AppButton kind="primarySmall" class="self-start" @click="connectHost">{{ m.connect }}</AppButton>
         </div>
         <p v-if="connectNote" class="text-sm" role="status" data-testid="guest-connect-sent">{{ connectNote }}</p>
-        <button type="button" :class="[smallButton, 'self-start']" @click="addToCalendar"><AppIcon name="calendar" class="mr-1" />{{ m.addToCalendar }}</button>
+        <AppButton kind="small" class="self-start" @click="addToCalendar"><AppIcon name="calendar" class="mr-1" />{{ m.addToCalendar }}</AppButton>
       </template>
 
       <!-- Only once they've answered, and plainly optional, so it never looks like a step to answering (SPEC §10). -->
       <div v-if="!signedIn && !data.passed && !data.cancelled && data.response !== 'pending'" class="flex flex-col gap-2 rounded-2xl bg-surface p-4" data-testid="guest-sign-up">
         <p class="text-sm">{{ m.signUp }}</p>
-        <button type="button" :class="[smallButton, 'self-start']" @click="signUp">{{ m.signUpButton }}</button>
+        <AppButton kind="small" class="self-start" @click="signUp">{{ m.signUpButton }}</AppButton>
       </div>
 
       <form v-if="!data.passed && claim !== 'claimed'" class="flex flex-col gap-2" @submit.prevent="send">
@@ -53,7 +53,7 @@
           {{ m.message(host) }}
           <textarea v-model="message" rows="3" maxlength="2000" class="rounded-xl border border-line bg-surface px-3 py-2 text-base text-ink" :placeholder="m.messagePlaceholder" />
         </label>
-        <button type="submit" :class="[smallButton, 'self-start']">{{ m.send }}</button>
+        <AppButton kind="small" type="submit" class="self-start">{{ m.send }}</AppButton>
         <p v-if="messageSent" class="text-sm" role="status">{{ m.sent }}</p>
       </form>
 
@@ -71,6 +71,7 @@
 <script setup lang="ts">
 // SPEC §5 Shared events: the public page a guest opens from their private link. No account needed: see the event,
 // answer Yes / Maybe / No, message the host, add it to a calendar, or stop the emails.
+import AppButton from '@/components/AppButton.vue'
 import AppIcon from '@/components/AppIcon.vue'
 import { computed, onMounted, ref } from 'vue'
 import RichNotes from '@/components/RichNotes.vue'
@@ -83,7 +84,7 @@ import { whenText } from '@/events/guestMessages'
 import { downloadIcs } from '@/events/ics'
 import { messages } from '@/messages'
 import { sayWhy } from '@/server/server'
-import { fieldLabel, primaryButtonSmall, smallButton } from '@/ui/styles'
+import { fieldLabel } from '@/ui/styles'
 
 const route = useRoute()
 const m = messages.guest

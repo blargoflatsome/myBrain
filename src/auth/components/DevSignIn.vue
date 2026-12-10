@@ -12,7 +12,7 @@
       {{ m.password }}
       <input v-model="password" type="password" autocomplete="current-password" :class="field">
     </label>
-    <button type="submit" :class="[smallButton, 'font-medium']" :disabled="busy">{{ m.button }}</button>
+    <AppButton kind="small" type="submit" class="font-medium" :disabled="busy">{{ m.button }}</AppButton>
     <p v-if="error" class="text-sm text-danger" role="alert">{{ error }}</p>
   </form>
 </template>
@@ -20,11 +20,12 @@
 <script setup lang="ts">
 // Dev-only sign-in (SPEC §3 Testing): the test accounts made by `npm run dev:accounts`, on the local dev server only,
 // so sharing and connections can be tried as more than one person. Never shown in a production build.
+import AppButton from '@/components/AppButton.vue'
 import { ref } from 'vue'
 import { supabase } from '@/lib/supabase'
 import { messages } from '@/messages'
 import { takeReturn } from '@/router/returnTo'
-import { field, fieldLabel, smallButton } from '@/ui/styles'
+import { field, fieldLabel } from '@/ui/styles'
 
 const m = messages.devSignIn
 const users = [

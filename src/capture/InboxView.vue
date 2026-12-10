@@ -11,13 +11,13 @@
         <p class="text-lg font-medium break-words" data-testid="tidy-title">{{ tidyCurrent.title }}</p>
         <p v-if="tidyCurrent.notes" class="line-clamp-3 text-sm text-muted [overflow-wrap:anywhere]">{{ plainText(tidyCurrent.notes) }}</p>
         <div class="flex flex-wrap gap-2">
-          <button type="button" :class="primaryButtonSmall" data-testid="tidy-keep" @click="tidyKeep(tidyCurrent)">{{ t.keep }}</button>
-          <button type="button" :class="smallButton" data-testid="tidy-toss" @click="tidyToss(tidyCurrent)">{{ t.toss }}</button>
-          <button type="button" :class="smallButton" data-testid="tidy-edit" @click="editing = tidyCurrent">{{ t.edit }}</button>
+          <AppButton kind="primarySmall" data-testid="tidy-keep" @click="tidyKeep(tidyCurrent)">{{ t.keep }}</AppButton>
+          <AppButton kind="small" data-testid="tidy-toss" @click="tidyToss(tidyCurrent)">{{ t.toss }}</AppButton>
+          <AppButton kind="small" data-testid="tidy-edit" @click="editing = tidyCurrent">{{ t.edit }}</AppButton>
         </div>
       </section>
       <p v-else class="text-lg font-medium" role="status" data-testid="tidy-done">{{ t.done }}</p>
-      <button type="button" :class="[smallButton, 'self-start']" @click="tidying = false">{{ t.back }}</button>
+      <AppButton kind="small" class="self-start" @click="tidying = false">{{ t.back }}</AppButton>
       <VaultItemEditor :item="editing" :buckets="buckets" @save="tidySave" @delete="tidyToss" @close="editing = null" />
     </template>
     <template v-else>
@@ -37,20 +37,21 @@
         <p class="text-sm text-muted">{{ m.itemPrompt }}</p>
         <p class="text-lg break-words whitespace-pre-wrap" data-testid="orphan-body">{{ current.body }}</p>
         <DestinationPicker :allow-later="false" @choose="(c) => file(current!, c)" />
-        <button v-if="queue.length > 1" type="button" :class="[smallButton, 'self-start']" data-testid="orphan-skip" @click="skip">
+        <AppButton v-if="queue.length > 1" kind="small" class="self-start" data-testid="orphan-skip" @click="skip">
           {{ m.skip }}
-        </button>
+        </AppButton>
       </section>
       <!-- Its count shows only here, never in the menu or Up next, so it never nags. -->
-      <button v-if="stale.length" type="button" :class="[smallButton, 'self-start']" data-testid="tidy-start" @click="startTidy">
+      <AppButton v-if="stale.length" kind="small" class="self-start" data-testid="tidy-start" @click="startTidy">
         <AppIcon name="vault" />{{ t.start(stale.length) }}
-      </button>
+      </AppButton>
     </template>
   </main>
 </template>
 
 <script setup lang="ts">
 // SPEC §5 Orphans: things saved with "Decide later" wait here, shown one at a time until I file, delete or skip them.
+import AppButton from '@/components/AppButton.vue'
 import { useRows } from '@/sync/useRows'
 import { computed, nextTick, ref } from 'vue'
 import { untilShown } from '@/a11y/focus'
@@ -64,7 +65,6 @@ import { messages } from '@/messages'
 import type { CaptureInput } from '@/capture/capture'
 import type { InboxRow } from '@/sync/types'
 import { oldestFirst } from '@/capture/capture'
-import { primaryButtonSmall, smallButton } from '@/ui/styles'
 import VaultItemEditor from '@/vault/components/VaultItemEditor.vue'
 import { useVisibleBuckets } from '@/vault/useVisibleBuckets'
 import { staleItems } from '@/vault/resurface'

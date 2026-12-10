@@ -12,9 +12,9 @@
               <span class="text-sm text-accent">✓ {{ m.added }}</span>
               <button type="button" class="min-h-11 rounded-xl px-3 text-sm underline" :aria-label="m.undoLabel(f.display_name)" @click="emit('undoConnection', f)">{{ m.undo }}</button>
             </span>
-            <button v-else type="button" :class="[smallButton, 'shrink-0']" :aria-label="m.addLabel(f.display_name)" @click="emit('addConnection', f)">
+            <AppButton v-else kind="small" class="shrink-0" :aria-label="m.addLabel(f.display_name)" @click="emit('addConnection', f)">
               {{ m.add }}
-            </button>
+            </AppButton>
           </li>
         </ul>
       </section>
@@ -31,15 +31,15 @@
               <span class="font-medium">{{ personLabel(p) }}</span>
               <span v-if="p.name" class="text-muted"> · {{ p.email || p.phone }}</span>
             </span>
-            <button v-if="withAccounts.has(p.id)" type="button" class="min-h-11 shrink-0 rounded-xl border border-accent px-3 text-sm" :aria-label="c.connectPersonLabel(personLabel(p))" @click="connect(p)">{{ c.connectPerson }}</button>
+            <AppButton v-if="withAccounts.has(p.id)" kind="small" class="shrink-0 border-accent!" :aria-label="c.connectPersonLabel(personLabel(p))" @click="connect(p)">{{ c.connectPerson }}</AppButton>
             <span v-if="isInvited(p)" class="shrink-0 text-sm text-muted">{{ m.invited }}</span>
             <span v-else-if="isAdded(p)" class="flex shrink-0 items-center gap-1">
               <span class="text-sm text-accent">✓ {{ m.added }}</span>
               <button type="button" class="min-h-11 rounded-xl px-3 text-sm underline" :aria-label="m.undoLabel(personLabel(p))" @click="emit('undo', p)">{{ m.undo }}</button>
             </span>
-            <button v-else type="button" :class="[smallButton, 'shrink-0']" :aria-label="m.addLabel(personLabel(p))" @click="emit('add', p)">
+            <AppButton v-else kind="small" class="shrink-0" :aria-label="m.addLabel(personLabel(p))" @click="emit('add', p)">
               {{ m.add }}
-            </button>
+            </AppButton>
           </li>
         </ul>
         <PageControls v-model:page="page" :page-count="pageCount" :label="m.heading" />
@@ -47,7 +47,7 @@
       <p v-else-if="!connections.length" class="text-sm text-muted">{{ m.empty }}</p>
       <p class="text-sm text-muted" role="status" data-testid="contacts-status">{{ status }}</p>
       <RouterLink to="/connections" class="text-sm text-accent underline">{{ c.manage }}</RouterLink>
-      <button type="button" :class="primaryButton" @click="dialog?.close()">{{ m.done }}</button>
+      <AppButton kind="primary" @click="dialog?.close()">{{ m.done }}</AppButton>
     </div>
     <CloseX @click="dialog?.close()" />
   </dialog>
@@ -56,6 +56,7 @@
 <script setup lang="ts">
 // SPEC §5 Calendar, my people: the Contacts window. My people A to Z with a search box; Add keeps the window open
 // (Added, with Undo); people already invited to the event show as Invited.
+import AppButton from '@/components/AppButton.vue'
 import { useRows } from '@/sync/useRows'
 import CloseX from '@/components/CloseX.vue'
 import { computed, ref, watch } from 'vue'
@@ -68,7 +69,7 @@ import { myConnections, peopleWhoAreConnections, peopleWithAccounts, requestConn
 import { messages } from '@/messages'
 import { useBrainStore } from '@/stores/brain'
 import type { PersonRow } from '@/sync/types'
-import { dialogBox, fieldCompact, fieldLabel, primaryButton, smallButton } from '@/ui/styles'
+import { dialogBox, fieldCompact, fieldLabel } from '@/ui/styles'
 
 const props = defineProps<{ pending: PersonToInvite[]; invited: { email?: string | null; phone?: string | null; user_id?: string | null }[] }>()
 const emit = defineEmits<{ add: [PersonRow]; undo: [PersonRow]; addConnection: [Connection]; undoConnection: [Connection] }>()

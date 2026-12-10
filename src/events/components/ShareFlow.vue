@@ -15,19 +15,21 @@
       <template v-if="current && !finished">
         <p class="font-medium" data-testid="share-to">{{ m.to(current.name || current.phone || current.email || '') }}</p>
         <p class="rounded-xl bg-bg p-3 text-sm whitespace-pre-wrap" data-testid="share-body">{{ current.body }}</p>
-        <a
+        <AppButton
           :href="shareHref(current) ?? undefined"
-          class="flex items-center justify-center" :class="primaryButton"
+          kind="primary"
           data-testid="share-open"
-        >{{ current.phone ? m.openText : m.openEmail }}</a>
+        >
+          {{ current.phone ? m.openText : m.openEmail }}
+        </AppButton>
         <div class="flex gap-2">
-          <button type="button" :class="[smallButton, 'flex-1']" @click="next(true)">{{ m.next }}</button>
-          <button type="button" class="min-h-11 rounded-xl border border-line px-3 text-muted" @click="next(false)">{{ m.skip }}</button>
+          <AppButton kind="small" class="flex-1" @click="next(true)">{{ m.next }}</AppButton>
+          <AppButton kind="small" class="text-muted" @click="next(false)">{{ m.skip }}</AppButton>
         </div>
       </template>
       <template v-else>
         <p role="status">{{ m.finished }}</p>
-        <button type="button" :class="primaryButton" @click="close">{{ m.done }}</button>
+        <AppButton kind="primary" @click="close">{{ m.done }}</AppButton>
       </template>
     </div>
     <CloseX @click="close()" />
@@ -37,11 +39,11 @@
 <script setup lang="ts">
 // SPEC §5 Cancelling (Phase 1 texting): one person at a time, open my messaging app (or email app) with their
 // message ready; after I send it and come back, the next one, with "2 of 5", until everyone has been messaged.
+import AppButton from '@/components/AppButton.vue'
 import CloseX from '@/components/CloseX.vue'
 import { computed, onMounted, ref, watch } from 'vue'
 import { markShared, shareHref, type ShareTarget } from '@/events/sharing'
 import { messages } from '@/messages'
-import { primaryButton, smallButton } from '@/ui/styles'
 
 const props = defineProps<{ targets: ShareTarget[]; kind: 'invite' | 'message' | 'cancel' | 'update' }>()
 /** done: how many messages I said I sent. */
