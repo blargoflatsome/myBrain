@@ -699,3 +699,15 @@ The fourth `/improve-codebase-architecture` pass (`docs/ARCHITECTURE_REVIEW_TASK
   - **`daily_quests`:** one row per person per day (`unique (user_id, date)`), `kind` is `quest`, `task` or `sub_task`, `item_id` has no foreign key (it can be any of three tables). Delete my data's Tasks part removes a task or sub-task pick, its Quests part a quest pick.
   - **Counting:** each sub-task is a task row, so Trophies and the lifetime tally count it as a task created and, when done, finished, with no change to the counting (a case in `tallyCases.json` proves it).
   - **The Undated list** leaves out sub-tasks (an undated step shows only inside its parent).
+
+## 2026-12-09 Sub-tasks, step 2: pages, lists and Break it down (SPEC §5 Tasks, Sub-tasks)
+- **Claude's calls (built in step 2; migration `20261209030000_tv_snapshot_subtasks`, on dev):**
+  - **Complete when earlier steps are still open:** the spec says Complete goes "to the next open sub-task, or back to the Parent Task when none is left". Completing the last open step in order with earlier ones still open goes to the first earlier open step, so nothing is skipped; only "none left open" goes back to the parent.
+  - **Routes:** `/tasks/:id` (Parent Task page) and `/steps/:id` (sub-task page); either opens the other's page if the task is the other kind. A task becomes a Parent Task from its editor's **Add sub-tasks** button, which opens that page.
+  - **Parent's page edits through the task editor** (an **Edit** button) rather than a second form, so a task still has one form (CODING_STANDARDS §6). The sub-task page is its own form, `TaskFields` with `subtask`, no tags.
+  - **A step keeps the parent's priority on its row** (reminders and the server read `priority`): saving a parent whose priority changed saves its steps too, and drops their reminders when the parent is no longer High. Steps are never "Important" in search.
+  - **Cascades through one place:** `toggleTask`, `cancelTaskWithSteps`, `deleteTask` (all steps, one Undo) and `completeTask` use `src/tasks/changes.ts`; the first row celebrates, the steps it takes along don't. Crossing off a Parent Task with open steps asks first everywhere (Tasks list, Up next, its page).
+  - **No trash can or Cancel on a scheduled step's row** (the spec deletes a step only from its parent's list); Up next's stuck-task trash can still shows, and asks "Delete this step?". The Dashboard's yesterday-leftovers offer a step Undated only.
+  - **TV:** `tv_snapshot` sends each task's `parent_id` and `parent_title` (the parent itself isn't sent), so Your Day and Up next show the parent's name; the TV's month calendar cells don't.
+  - **Break it down over 20 items** is refused with a message beside the button (no dialog); a **checklist item whose text is over the title length** becomes a title ending in … with the whole text in the step's notes.
+- Not changed (steps 3–5): the old checklist, Routine ↔ Task link, `routines.task_id`, Include in Quests, the Daily Quest and the connector.

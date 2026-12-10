@@ -3,7 +3,7 @@ import { FakeSupabase } from '../support/fakeSupabase'
 // Wording comes from the messages file, so changing a message never breaks a test.
 import { messages as msg } from '../../../messages'
 
-// SPEC §5 Tasks: Steps (the checklist in a task's notes), Break it down into a linked routine.
+// SPEC §5 Tasks: Steps (the checklist in a task's notes). Break it down is in subtasks.spec.ts.
 test.use({ timezoneId: 'America/New_York', locale: 'en-US' })
 const NOW = new Date('2026-11-10T14:00:00Z')
 const TID = 'aaaaaaaa-0000-4000-8000-000000000001'
@@ -47,29 +47,4 @@ test('a task with steps shows how many are done; they open under the row to tick
   await page.getByTestId('task-add-step').press('Enter')
   await expect(page.getByTestId('task-step')).toHaveCount(4)
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0)
-})
-
-test('Break it down makes a run-anytime routine from the open steps, linked both ways; finishing it offers to cross the task off (SPEC §5 Break it down)', async ({ page }) => {
-  server.seed('tasks', [{ id: TID, title: 'Clean the garage', notes: CHECKLIST, due_date: '2026-11-10', priority: 1, status: 'open', source: 'manual' }])
-  await open(page, '/tasks')
-  await page.getByRole('button', { name: /^Clean the garage/ }).click()
-  await page.getByRole('dialog', { name: msg.tasks.editor.heading }).getByTestId('task-break-down').click()
-
-  const editor = page.getByTestId('routine-form')
-  await expect(editor.getByLabel(msg.routines.editor.title)).toHaveValue('Clean the garage')
-  await expect(editor.getByTestId('routine-step-row')).toHaveCount(1) // Buy paint was done already
-  await expect(editor.getByTestId('routine-editor-task')).toContainText(msg.routines.fromTask('Clean the garage'))
-  await editor.getByRole('button', { name: msg.routines.editor.save }).click()
-  await expect.poll(() => server.written('routines').at(-1)).toMatchObject({ title: 'Clean the garage', task_id: TID, weekdays: null })
-  await expect.poll(() => server.written('routine_steps').at(-1)).toMatchObject({ title: 'Tape the edges' })
-
-  const row = page.locator('[data-testid^="routine-"]').filter({ has: page.getByTestId('routine-task') })
-  await expect(row.getByTestId('routine-task')).toContainText(msg.routines.fromTask('Clean the garage'))
-  await row.getByRole('link', { name: /Start/ }).click()
-  await page.getByRole('button', { name: msg.routines.run.completed }).click()
-  await page.getByTestId('routine-cross-off').getByRole('button', { name: msg.routines.crossItOff }).click()
-  await expect.poll(() => lastTask()).toMatchObject({ id: TID, status: 'done' })
-
-  await page.goto('/tasks')
-  await expect(page.getByTestId('task-routine')).toContainText(msg.tasks.routineLine('Clean the garage'))
 })

@@ -1,4 +1,5 @@
 // Event rules (SPEC §5 Calendar and reminders): repeats, occurrences in a date range, and what the calendar shows.
+import { parentTitle } from '@/tasks/subtasks'
 import type { EventInviteRow, EventRepeat, EventRow, InviteResponse, TaskRow } from '@/sync/types'
 import { addDays, daysBetween, weekdayOf } from '@/time/days'
 
@@ -48,7 +49,7 @@ export interface CalendarItem {
   allDay: boolean
   /** CSS classes, space separated (FullCalendar 7's className). */
   className: string
-  extendedProps: { kind: 'task' | 'event'; itemId: string; date: string }
+  extendedProps: { kind: 'task' | 'event'; itemId: string; date: string; /** A scheduled sub-task's Parent Task (SPEC §5 Tasks, Sub-tasks). */ parent?: string }
 }
 
 const hhmm = (time: string) => time.slice(0, 5)
@@ -94,7 +95,7 @@ export function calendarItems(
       start: t.due_date,
       allDay: true,
       className: ['cal-task', `cal-${priority}`, ...(t.status === 'done' ? ['cal-done'] : [])].join(' '),
-      extendedProps: { kind: 'task', itemId: t.id, date: t.due_date },
+      extendedProps: { kind: 'task', itemId: t.id, date: t.due_date, ...(t.parent_id ? { parent: parentTitle(t, data.tasks) ?? undefined } : {}) },
     })
   }
   for (const e of data.events) {

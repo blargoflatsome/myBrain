@@ -22,6 +22,14 @@
   to = "/index.html"
   status = 200
 [[redirects]]
+  from = "/tasks/:id"
+  to = "/index.html"
+  status = 200
+[[redirects]]
+  from = "/steps/:id"
+  to = "/index.html"
+  status = 200
+[[redirects]]
   from = "/capture"
   to = "/index.html"
   status = 200

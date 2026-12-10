@@ -83,7 +83,7 @@
                     <span class="min-w-0 break-words">{{ task.title }}</span>
                     <span class="flex shrink-0 gap-2">
                       <button type="button" :class="smallButton" :aria-label="m.leftoverUndated(task.title)" @click="leftoverUndated(task)">{{ m.undated }}</button>
-                      <button type="button" :class="smallButton" :aria-label="m.leftoverLetGo(task.title)" @click="leftoverLetGo(task)">{{ m.letGo }}</button>
+                      <button v-if="!task.parent_id" type="button" :class="smallButton" :aria-label="m.leftoverLetGo(task.title)" @click="leftoverLetGo(task)">{{ m.letGo }}</button>
                     </span>
                   </li>
                 </template>
@@ -131,7 +131,7 @@ import { linkTo } from '@/router/links'
 // SPEC §5 Dashboard: its parts (widgets) in my order: days since your worst day, Post Its, Up next, yesterday,
 // Important, favorite buckets and Trophies. Updates live.
 import { readDayData } from '@/journal/dayData'
-import { useDeviceQuery } from '@/sync/useRows'
+import { readRows, useDeviceQuery } from '@/sync/useRows'
 import { readTables } from '@/sync/db'
 import { loadVisibleBuckets } from '@/vault/sharing'
 import { dayStats } from '@/journal/stats'
@@ -145,7 +145,7 @@ import { useToday } from '@/composables/useToday'
 import { daysSinceWorstDay, favoriteBuckets, yesterdayLeftovers, yesterdaySummary } from '@/dashboard/stats'
 import UpNextCard from '@/dashboard/components/UpNextCard.vue'
 import WorstDayBoard from '@/dashboard/components/WorstDayBoard.vue'
-import { cancelTask, moveTask } from '@/tasks/rules'
+import { moveTask } from '@/tasks/rules'
 import UndoLine from '@/components/UndoLine.vue'
 import { useUndoInPlace } from '@/composables/useUndoInPlace'
 import type { TaskRow } from '@/sync/types'
@@ -218,7 +218,10 @@ async function leftoverUndated(task: TaskRow) {
 }
 async function leftoverLetGo(task: TaskRow) {
   const place = placeOf(task)
-  await brain.saveTask(cancelTask(task))
-  undoable.offer(messages.undo.cancelled(task.title), () => brain.saveTask(task), place)
+  const steps = (await readRows('tasks')).filter((t) => t.parent_id === task.id && t.status === 'open')
+  await brain.cancelTaskWithSteps(task)
+  undoable.offer(messages.undo.cancelled(task.title), async () => {
+    for (const row of [task, ...steps]) await brain.saveTask(row)
+  }, place)
 }
 </script>

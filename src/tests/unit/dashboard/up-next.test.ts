@@ -162,3 +162,23 @@ describe('SPEC §5 Dashboard: yesterday’s leftovers', () => {
     expect(yesterdayLeftovers(list, TODAY).map((t) => t.id)).toEqual(['high', 'low'])
   })
 })
+
+describe('SPEC §5 Tasks, Sub-tasks: a scheduled sub-task is a task in Up next, with its Parent Task’s name beneath', () => {
+  it('carries the parent’s title (from the row or, on the TV, the name it was sent with), and an undated step is not offered', () => {
+    const d = empty()
+    d.tasks = [
+      task('P', { title: 'Paint the room', due_date: null }),
+      task('buy', { title: 'Buy paint', parent_id: 'P' }),
+      task('tv', { title: 'Tape', parent_id: 'gone', parent_title: 'Sent by the TV' }),
+      task('loose', { title: 'Undated step', parent_id: 'P', due_date: null }),
+    ]
+    const found = upNext(d, at('10:00'), TZ).filter((s) => s.kind === 'task')
+    expect(found.map((s) => [s.title, 'parent' in s ? s.parent : undefined])).toEqual([['Buy paint', 'Paint the room'], ['Tape', 'Sent by the TV']])
+  })
+
+  it('one carried over 3 or more times still asks "Still want this?"', () => {
+    const d = empty()
+    d.tasks = [task('P', { due_date: null }), task('old', { parent_id: 'P', due_date: '2026-11-05' })]
+    expect(upNext(d, at('10:00'), TZ).map((s) => [s.key, s.kind])).toEqual([['task:old', 'stuck_task']])
+  })
+})

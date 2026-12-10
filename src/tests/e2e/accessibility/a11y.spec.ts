@@ -80,6 +80,11 @@ function seedData() {
   server.seed('tasks', [
     { id: 't1', title: 'pay rent', notes: 'before 5', due_date: day, priority: 3, status: 'open', source: 'manual', created_at: '2026-11-01T00:00:01Z' },
     { id: 't2', title: 'email Sam', notes: null, due_date: day, priority: 1, status: 'done', source: 'manual', created_at: '2026-11-01T00:00:02Z' },
+    // SPEC §5 Tasks, Sub-tasks: a Parent Task (t-parent) with open, scheduled and done steps.
+    { id: 't-parent', title: 'Paint the room', notes: null, due_date: null, priority: 3, status: 'open', source: 'manual', created_at: '2026-11-01T00:00:04Z' },
+    { id: 't-step1', title: 'Buy paint', notes: 'Eggshell', due_date: '2026-11-12', priority: 3, status: 'open', source: 'manual', parent_id: 't-parent', sort_order: 0, created_at: '2026-11-01T00:00:05Z' },
+    { id: 't-step2', title: LONG_WORD, notes: null, due_date: null, priority: 3, status: 'open', source: 'manual', parent_id: 't-parent', sort_order: 1, created_at: '2026-11-01T00:00:06Z' },
+    { id: 't-step3', title: 'Move the couch', notes: null, due_date: null, priority: 3, status: 'done', completed_at: '2026-11-09T12:00:00Z', source: 'manual', parent_id: 't-parent', sort_order: 2, created_at: '2026-11-01T00:00:07Z' },
   ])
   server.seed('habits', [
     { id: 'h1', title: 'Take meds', notify_time: '08:00', timer_minutes: 120, weekdays: [0, 1, 2, 3, 4, 5, 6], start_date: '2026-11-01', current_streak: 3, best_streak: 5 },
@@ -126,6 +131,8 @@ async function scan(page: Page, what: string) {
 const PAGES: [string, string, (page: Page) => Promise<void>][] = [
   ['Dashboard', '/', (p) => expect(p.getByTestId('dash-favorite').first()).toBeVisible()],
   ['Tasks', '/tasks', (p) => expect(p.getByText('pay rent')).toBeVisible()],
+  ['Parent Task', '/tasks/t-parent', (p) => expect(p.getByTestId('step-row').first()).toBeVisible()],
+  ['Sub-task', '/steps/t-step1', (p) => expect(p.getByTestId('step-nav')).toBeVisible()],
   ['Habits', '/habits', (p) => expect(p.getByText('Take meds').first()).toBeVisible()],
   ['Routines', '/routines', (p) => expect(p.getByText('Morning').first()).toBeVisible()],
   ['Routine run', `/routines/${RID}/run`, (p) => expect(p.getByTestId('current-step')).toBeVisible()],

@@ -10,8 +10,10 @@
         >
           {{ task.title }}
         </span>
+        <!-- SPEC §5 Tasks, Sub-tasks: a scheduled sub-task shows its Parent Task's name beneath its own title. -->
+        <span v-if="task.parent_id" class="text-xs text-muted [overflow-wrap:anywhere]" data-testid="task-parent">{{ parentTitle }}</span>
         <!-- SPEC §5 High-priority tasks: a High task shows the Priority label priority habits have, and its reminder time. -->
-        <span v-if="priority === 'high'" class="flex flex-wrap items-center gap-x-1.5 text-xs text-carried" data-testid="task-priority">
+        <span v-else-if="priority === 'high'" class="flex flex-wrap items-center gap-x-1.5 text-xs text-carried" data-testid="task-priority">
           <span><AppIcon name="alert" class="mr-1" />{{ messages.habits.priorityBadge }}</span>
           <span v-if="task.reminder_time" class="text-muted tabular-nums" data-testid="task-reminder-time">· {{ timeLabel(task.reminder_time) }}</span>
         </span>
@@ -20,10 +22,22 @@
           {{ m.priority[priority] }}
         </span>
       </button>
-      <RowDelete :label="m.deleteLabel(task.title)" @click="emit('delete')" />
+      <!-- A sub-task is deleted only from its Parent Task's list (SPEC §5 Tasks, Sub-tasks). -->
+      <RowDelete v-if="!task.parent_id" :label="m.deleteLabel(task.title)" @click="emit('delete')" />
     </div>
+    <!-- SPEC §5 Tasks, Sub-tasks: a Parent Task shows how many of its steps are done and opens its page. -->
+    <RouterLink
+      v-if="progress"
+      :to="{ name: 'task', params: { id: task.id } }"
+      class="ml-11 flex min-h-11 items-center gap-1.5 self-start text-sm"
+      :class="progress.done === progress.total ? 'text-done' : 'text-muted'"
+      :aria-label="`${m.steps.showFor(task.title)}: ${m.steps.count(progress.done, progress.total)}`"
+      data-testid="task-step-count"
+    >
+      <AppIcon name="checklist" />{{ m.steps.count(progress.done, progress.total) }}
+    </RouterLink>
     <!-- SPEC §5 Tasks, Steps: the checklist in the notes, opened right under the row. -->
-    <div v-if="count" class="flex flex-col gap-1 pl-11">
+    <div v-if="count && !progress" class="flex flex-col gap-1 pl-11">
       <button
         type="button"
         class="flex min-h-11 items-center gap-1.5 self-start text-sm"
@@ -47,6 +61,8 @@
           <input v-model="newStep" maxlength="500" :aria-label="m.steps.add" :placeholder="m.steps.add" class="min-h-11 min-w-0 flex-1 rounded-xl border border-line bg-bg px-3 text-sm text-ink" data-testid="task-add-step">
         </form>
       </template>
+      <!-- SPEC §5 Tasks, Sub-tasks, Break it down: only with no sub-tasks and a checklist in the notes. -->
+      <button v-if="!task.parent_id" type="button" :class="[rowAction, 'self-start']" data-testid="task-break-down" @click="emit('breakdown')">{{ m.breakDown }}</button>
     </div>
     <!-- SPEC §5 Tasks, Break it down: the routine made from this task. -->
     <p v-if="routine" class="flex flex-wrap items-center gap-x-2 pl-11 text-sm text-muted" data-testid="task-routine">
@@ -60,8 +76,7 @@
       <div class="flex flex-wrap gap-2">
         <button type="button" :class="rowAction" data-testid="task-tomorrow" @click="emit('tomorrow')">{{ m.moveTomorrow }}</button>
         <button type="button" :class="rowAction" data-testid="task-undated" @click="emit('undated')">{{ m.moveUndated }}</button>
-        <button type="button" :class="rowAction" @click="emit('cancel')">{{ m.cancel }}</button>
-        <button v-if="!routine" type="button" :class="rowAction" data-testid="task-break-down" @click="emit('breakdown')">{{ m.breakDown }}</button>
+        <button v-if="!task.parent_id" type="button" :class="rowAction" @click="emit('cancel')">{{ m.cancel }}</button>
       </div>
     </template>
   </li>
@@ -85,7 +100,7 @@ import AppIcon from '@/components/AppIcon.vue'
 import { timeLabel } from '@/ui/dates'
 import RowDelete from '@/components/RowDelete.vue'
 
-const props = defineProps<{ task: TaskRow; today: string; routine?: RoutineRow | null }>()
+const props = defineProps<{ task: TaskRow; today: string; routine?: RoutineRow | null; progress?: { done: number; total: number } | null; parentTitle?: string | null }>()
 const emit = defineEmits<{ toggle: []; edit: []; delete: []; cancel: []; tomorrow: []; undated: []; steps: [change: (notes: string) => string]; breakdown: [] }>()
 const m = messages.tasks
 

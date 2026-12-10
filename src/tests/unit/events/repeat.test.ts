@@ -38,6 +38,14 @@ describe('Spec §5 Calendar: events repeat', () => {
     expect(eventProblem({ ...newEvent(UID, '2026-11-10', '15:00', 'x'), title: 'a' })).toBeNull()
   })
 
+  it('a scheduled sub-task shows with its Parent Task’s name (SPEC §5 Sub-tasks)', () => {
+    const tasks = [
+      { id: 'P', title: 'Paint the room', due_date: null, status: 'open' as const, source: 'manual' as const, deleted_at: null },
+      { id: 's', title: 'Buy paint', due_date: '2026-11-10', parent_id: 'P', status: 'open' as const, source: 'manual' as const, deleted_at: null },
+    ]
+    expect(calendarItems({ tasks, events: [] }, '2026-11-09', '2026-11-15').map((i) => [i.title, i.extendedProps.parent])).toEqual([['Buy paint', 'Paint the room']])
+  })
+
   it('the calendar shows dated tasks (priority colour) and events', () => {
     const items = calendarItems(
       {

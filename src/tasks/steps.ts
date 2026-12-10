@@ -86,3 +86,14 @@ export function addStep(notes: string | null | undefined, text: string): string 
 export function openSteps(notes: string | null | undefined): string[] {
   return stepsIn(notes).filter((s) => !s.done).map((s) => s.text)
 }
+
+/**
+ * The notes without their checklists (Break it down turns them into sub-tasks, SPEC §5 Tasks, Sub-tasks); null when
+ * nothing else is left in them. Nested lists go with the list they are in.
+ */
+export function withoutChecklists(notes: string | null | undefined): string | null {
+  if (!notes) return null
+  const body = parse(notes)
+  for (const list of [...body.querySelectorAll(LIST)]) if (list.isConnected && !list.parentElement?.closest(LIST)) list.remove()
+  return plainText(body.innerHTML).trim() ? body.innerHTML : null
+}

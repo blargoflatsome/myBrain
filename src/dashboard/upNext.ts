@@ -8,6 +8,7 @@ import { finishedOn, isAnytime, isScheduled as routineScheduled, runsOn } from '
 import { remindsOn } from '@/reminders/priority'
 import { myPlace, occursOn } from '@/events/rules'
 import { carryOverCount, tasksForDay } from '@/tasks/rules'
+import { parentTitle } from '@/tasks/subtasks'
 import { wroteIn } from '@/journal/body'
 import { todayIn, zonedTime } from '@/time/days'
 import { live } from '@/sync/live'
@@ -23,12 +24,12 @@ export const JOURNAL_TIME = '19:00'
 
 export type Suggestion =
   | { key: string; kind: 'priority_habit'; id: string; title: string }
-  | { key: string; kind: 'priority_task'; id: string; title: string; date: string }
+  | { key: string; kind: 'priority_task'; id: string; title: string; date: string; parent?: string }
   | { key: string; kind: 'habit'; id: string; title: string; by: number; streak: number }
   | { key: string; kind: 'routine'; id: string; title: string; started: boolean }
   | { key: string; kind: 'event'; id: string; title: string; date: string; time: string }
-  | { key: string; kind: 'stuck_task'; id: string; title: string; times: number }
-  | { key: string; kind: 'task'; id: string; title: string }
+  | { key: string; kind: 'stuck_task'; id: string; title: string; times: number; parent?: string }
+  | { key: string; kind: 'task'; id: string; title: string; parent?: string }
   | { key: string; kind: 'orphans'; count: number }
   | { key: string; kind: 'journal' }
 
@@ -71,6 +72,11 @@ export function upNextFrom(data: UpNextFacts, now: Date, timeZone: string, journ
   const at = now.getTime()
   const pauses = live(data.habitPauses ?? [])
   const out: Suggestion[] = []
+  // SPEC §5 Tasks, Sub-tasks: a scheduled sub-task shows its Parent Task's name beneath its title.
+  const parentOfRow = (t: TaskRow) => {
+    const parent = parentTitle(t, data.tasks as TaskRow[])
+    return parent ? { parent } : {}
+  }
 
   // 1. Priority habits and High tasks with a reminder, due today (or carried over), earliest reminder first,
   //    once their reminder is less than 2 hours away; ones set for much later wait until after today's tasks.
@@ -83,7 +89,7 @@ export function upNextFrom(data: UpNextFacts, now: Date, timeZone: string, journ
   const reminded = new Set<string>()
   for (const t of (data.tasks as TaskRow[]).filter((t) => remindsOn(t, today))) {
     reminded.add(t.id)
-    priority.push({ when: zonedTime(today, t.reminder_time, timeZone), s: { key: `task:${t.id}`, kind: 'priority_task', id: t.id, title: t.title, date: today } })
+    priority.push({ when: zonedTime(today, t.reminder_time, timeZone), s: { key: `task:${t.id}`, kind: 'priority_task', id: t.id, title: t.title, date: today, ...parentOfRow(t) } })
   }
   priority.sort((a, b) => a.when - b.when)
   const leads = (p: (typeof priority)[number]) => p.anytime || p.when - at <= SOON_MS
@@ -120,8 +126,8 @@ export function upNextFrom(data: UpNextFacts, now: Date, timeZone: string, journ
   // 5 and 6. Today's open tasks in the Tasks page order; ones carried over 3+ times first, asking "Still want this?".
   const open = tasksForDay(data.tasks as TaskRow[], today, today, timeZone).filter((t) => t.status === 'open' && !reminded.has(t.id))
   const stuck = open.filter((t) => carryOverCount(t, today) >= STUCK_TIMES)
-  out.push(...stuck.map((t) => ({ key: `task:${t.id}`, kind: 'stuck_task' as const, id: t.id, title: t.title, times: carryOverCount(t, today) })))
-  out.push(...open.filter((t) => !stuck.includes(t)).map((t) => ({ key: `task:${t.id}`, kind: 'task' as const, id: t.id, title: t.title })))
+  out.push(...stuck.map((t) => ({ key: `task:${t.id}`, kind: 'stuck_task' as const, id: t.id, title: t.title, times: carryOverCount(t, today), ...parentOfRow(t) })))
+  out.push(...open.filter((t) => !stuck.includes(t)).map((t) => ({ key: `task:${t.id}`, kind: 'task' as const, id: t.id, title: t.title, ...parentOfRow(t) })))
 
   // Priority items whose reminder is still more than 2 hours away.
   out.push(...later)

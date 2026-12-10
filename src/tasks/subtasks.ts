@@ -1,6 +1,7 @@
 // Sub-tasks (SPEC §5 Tasks, Sub-tasks): the rules for a Parent Task's steps. Pure functions over task rows; the
 // database refuses the same breaches (`check_subtask_rules`), so screens ask here first and say why.
 import type { TaskRow } from '@/sync/types'
+import { clipTitle } from '@/lib/titles'
 
 /** At most this many sub-tasks per Parent Task (SPEC §5 Tasks, Sub-tasks). */
 export const MAX_SUBTASKS = 20
@@ -77,3 +78,51 @@ export function subtaskRefusal(task: TaskRow, parent: TaskRow | null | undefined
 
 /** Whether there is room for one more sub-task under this task. */
 export const hasRoomForStep = (parentId: string, tasks: readonly TaskRow[]): boolean => subtaskCount(parentId, tasks) < MAX_SUBTASKS
+
+/** The Parent Task of a sub-task (the one not deleted), or null. */
+export const parentOf = (task: TaskRow, tasks: readonly TaskRow[]): TaskRow | null =>
+  task.parent_id ? (tasks.find((t) => t.id === task.parent_id && live(t)) ?? null) : null
+
+/**
+ * Where "Complete" takes me from a sub-task: the next open one after it, else the first open one before it (none
+ * wrapping past the end is a gap in the spec, DECISIONS 2026-12-09), else null for the Parent Task. `openSteps` is
+ * taken before the step was completed.
+ */
+export function stepAfterComplete(openSteps: readonly TaskRow[], id: string): TaskRow | null {
+  const at = openSteps.findIndex((t) => t.id === id)
+  if (at < 0) return null
+  return openSteps[at + 1] ?? openSteps.slice(0, at)[0] ?? null
+}
+
+/** A new open sub-task at the end of the Parent Task's order (a sub-task uses its parent's priority). */
+export function newStepRow(parent: TaskRow, title: string, tasks: readonly TaskRow[], now: Date = new Date()): TaskRow | null {
+  const clipped = clipTitle(title)
+  if (!clipped) return null
+  const last = Math.max(-1, ...tasks.filter((t) => t.parent_id === parent.id && live(t)).map((t) => t.sort_order ?? 0))
+  return {
+    id: crypto.randomUUID(),
+    user_id: parent.user_id,
+    title: clipped,
+    notes: null,
+    due_date: null,
+    priority: parent.priority,
+    status: 'open',
+    source: 'manual',
+    parent_id: parent.id,
+    sort_order: last + 1,
+    created_at: now.toISOString(),
+    deleted_at: null,
+  }
+}
+
+/** The open sub-tasks with one moved from place `from` to place `to` (Move up, Move down, drag), only those whose place changed. */
+export function movedSteps(openSteps: readonly TaskRow[], from: number, to: number): TaskRow[] {
+  if (from === to || from < 0 || to < 0 || from >= openSteps.length || to >= openSteps.length) return []
+  const order = [...openSteps]
+  const [row] = order.splice(from, 1)
+  order.splice(to, 0, row!)
+  return order.map((t, i) => ({ t, i })).filter(({ t, i }) => t.sort_order !== i).map(({ t, i }) => ({ ...t, sort_order: i }))
+}
+
+/** The name shown beneath a scheduled sub-task: its Parent Task's title, or null for any other task. */
+export const parentTitle = (task: TaskRow, tasks: readonly TaskRow[]): string | null => (task.parent_id ? (parentOf(task, tasks)?.title ?? task.parent_title ?? null) : null)

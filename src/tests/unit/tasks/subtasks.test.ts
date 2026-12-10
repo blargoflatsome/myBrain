@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { TaskRow } from '@/sync/types'
-import { MAX_SUBTASKS, allStepsDone, hasRoomForStep, neighbourStep, openSubtasks, stepProgress, subtaskCount, subtaskRefusal, subtasksOf } from '@/tasks/subtasks'
+import { MAX_SUBTASKS, allStepsDone, hasRoomForStep, movedSteps, neighbourStep, newStepRow, openSubtasks, parentTitle, stepAfterComplete, stepProgress, subtaskCount, subtaskRefusal, subtasksOf } from '@/tasks/subtasks'
 import { undatedTasks } from '@/tasks/rules'
 
 const ME = 'me'
@@ -112,5 +112,49 @@ describe('Spec §5 Sub-tasks: at most 20 sub-tasks, one level deep, under a task
 describe('Spec §5 Sub-tasks, On the lists: an undated sub-task shows only inside its Parent Task', () => {
   it('Undated lists standalone tasks and Parent Tasks, never their undated steps', () => {
     expect(ids(undatedTasks([task('P'), step('a'), task('alone')]))).toEqual(['P', 'alone'])
+  })
+})
+
+describe('Spec §5 Sub-tasks: Complete goes to the next open sub-task, or back to the Parent Task when none is left', () => {
+  const open = [step('a', { sort_order: 0 }), step('b', { sort_order: 1 }), step('c', { sort_order: 2 })]
+  it.each([
+    ['a', 'b'],
+    ['b', 'c'],
+    // The last open one in order, with earlier ones still open: the first of those, so nothing is left behind.
+    ['c', 'a'],
+  ])('completing %s goes to %s', (from, to) => {
+    expect(stepAfterComplete(open, from)?.id).toBe(to)
+  })
+  it('the only open sub-task goes back to the Parent Task (null)', () => {
+    expect(stepAfterComplete([open[0]!], 'a')).toBeNull()
+  })
+})
+
+describe('Spec §5 Sub-tasks: Move up, Move down and dragging keep my order', () => {
+  const open = [step('a', { sort_order: 0 }), step('b', { sort_order: 1 }), step('c', { sort_order: 2 })]
+  it('moving one place saves only the places that changed', () => {
+    expect(movedSteps(open, 2, 1).map((t) => [t.id, t.sort_order])).toEqual([['c', 1], ['b', 2]])
+  })
+  it('an end that cannot move, or the same place, changes nothing', () => {
+    expect(movedSteps(open, 0, -1)).toEqual([])
+    expect(movedSteps(open, 1, 1)).toEqual([])
+  })
+})
+
+describe('Spec §5 Sub-tasks: Add a step', () => {
+  it('goes at the end of the order, after done ones too, uses the parent’s priority and is open and undated', () => {
+    const tasks = [task('P', { priority: 3 }), step('a', { sort_order: 4, status: 'done' })]
+    expect(newStepRow(tasks[0]!, '  Buy paint  ', tasks)).toMatchObject({ title: 'Buy paint', parent_id: 'P', sort_order: 5, priority: 3, status: 'open', due_date: null })
+  })
+  it('an empty title makes nothing', () => {
+    expect(newStepRow(task('P'), '   ', [])).toBeNull()
+  })
+})
+
+describe('Spec §5 Sub-tasks: a scheduled sub-task shows its Parent Task’s name', () => {
+  it('is the parent’s title, or the one the TV was sent, and null for any other task', () => {
+    expect(parentTitle(step('a'), [task('P', { title: 'Paint the room' })])).toBe('Paint the room')
+    expect(parentTitle(step('a', { parent_title: 'From the TV' }), [])).toBe('From the TV')
+    expect(parentTitle(task('alone'), [task('P')])).toBeNull()
   })
 })

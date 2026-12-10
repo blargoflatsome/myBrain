@@ -4,11 +4,12 @@
   <div class="flex flex-col gap-2">
     <NotesEditor ref="notesEditor" :model-value="notes" :label="m.notesLabel" :test-id="notesTestId" @update:model-value="emit('update:notes', $event)" />
     <!-- SPEC §5 Tasks, Steps: a checklist at the end of the notes, with the cursor on its first line. -->
-    <button v-if="!hasSteps" type="button" :class="[rowAction, 'self-start']" data-testid="add-steps" @click="addSteps">
+    <button v-if="!hasSteps && !subtask" type="button" :class="[rowAction, 'self-start']" data-testid="add-steps" @click="addSteps">
       <AppIcon name="checklist" />{{ t.steps.addSteps }}
     </button>
   </div>
-  <PriorityPicker :model-value="priority" @update:model-value="emit('update:priority', $event)" />
+  <!-- SPEC §5 Tasks, Sub-tasks: a sub-task has no priority of its own; `priority` is its Parent Task's, which decides its reminder. -->
+  <PriorityPicker v-if="!subtask" :model-value="priority" @update:model-value="emit('update:priority', $event)" />
   <!-- SPEC §5 High-priority tasks: a High task with a date can have a full-screen reminder. -->
   <div v-if="priority === HIGH && dueDate" class="flex flex-col" data-testid="task-reminder">
     <TimeInput v-field-error="reminderError" :model-value="reminderTime" :label="t.reminderLabel" :input-class="fieldClass" @update:model-value="emit('update:reminderTime', $event)" />
@@ -33,8 +34,8 @@ import { computed, nextTick, ref } from 'vue'
 import { addStep, stepCount } from '@/tasks/steps'
 
 const props = withDefaults(
-  defineProps<{ dueDate: string; notes: string; priority: number; reminderTime?: string; reminderError: FieldErrorState; fieldClass?: string; notesTestId?: string }>(),
-  { reminderTime: '', fieldClass: field, notesTestId: 'task-notes' },
+  defineProps<{ dueDate: string; notes: string; priority: number; reminderTime?: string; reminderError: FieldErrorState; fieldClass?: string; notesTestId?: string; subtask?: boolean }>(),
+  { reminderTime: '', fieldClass: field, notesTestId: 'task-notes', subtask: false },
 )
 const emit = defineEmits<{ 'update:dueDate': [value: string]; 'update:notes': [value: string]; 'update:priority': [value: number]; 'update:reminderTime': [value: string] }>()
 const m = messages.capture

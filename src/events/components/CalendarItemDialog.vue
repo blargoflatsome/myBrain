@@ -12,7 +12,11 @@
           <dt class="text-muted">{{ m.repeats }}</dt>
           <dd>{{ repeatText }}</dd>
         </div>
-        <div v-if="item.kind === 'task'" class="flex flex-wrap items-center gap-x-2">
+        <div v-if="item.kind === 'task' && item.parent" class="flex flex-wrap gap-x-2" data-testid="calendar-item-parent">
+          <dt class="text-muted">{{ t.subtasks.partOf }}</dt>
+          <dd class="[overflow-wrap:anywhere]">{{ item.parent }}</dd>
+        </div>
+        <div v-else-if="item.kind === 'task'" class="flex flex-wrap items-center gap-x-2">
           <dt class="text-muted">{{ t.priorityLabel }}</dt>
           <dd class="flex items-center gap-1.5"><span class="size-2 rounded-full" :class="dot[priority]" aria-hidden="true" />{{ t.priority[priority] }}</dd>
         </div>
@@ -49,7 +53,7 @@ import { dayLabel, dayTimeLabel, timeLabel } from '@/ui/dates'
 import { dialogBox, primaryButton, priorityDot, secondaryButton } from '@/ui/styles'
 
 export type CalendarView =
-  | { kind: 'task'; title: string; date: string; row: TaskRow }
+  | { kind: 'task'; title: string; date: string; row: TaskRow; /** A step's Parent Task (SPEC §5 Tasks, Sub-tasks). */ parent?: string }
   | { kind: 'event'; title: string; date: string; row: EventRow }
 
 const props = defineProps<{ item: CalendarView | null }>()

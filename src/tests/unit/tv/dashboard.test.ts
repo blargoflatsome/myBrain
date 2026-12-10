@@ -94,6 +94,11 @@ describe('SPEC §9 Your Day: what’s left of today, titles only: events, then t
     ])
   })
 
+  it('a scheduled sub-task is a task row with its Parent Task’s name beneath; an open task alone has none (SPEC §5 Sub-tasks)', () => {
+    const { rows } = day({ tasks: [task('Buy paint', { parent_id: 'P', parent_title: 'Paint the room' }), task('Pay rent')] })
+    expect(rows.map((r) => [r.title, r.parent])).toEqual([['Buy paint', 'Paint the room'], ['Pay rent', undefined]])
+  })
+
   it('routines scheduled today and not finished come after tasks, before habits; a finished one leaves', () => {
     const routine = (id: string, weekdays: number[] | null): RoutineRow => ({ id, title: id, weekdays, start_date: '2026-11-01', deleted_at: null })
     const finished: RoutineRunRow = { id: 'run', user_id: 'me', routine_id: 'Done', date: TODAY, started_at: `${TODAY}T12:00:00Z`, finished_at: `${TODAY}T12:10:00Z`, deleted_at: null }

@@ -56,7 +56,7 @@
         <ul class="flex flex-col gap-2">
           <template v-for="e in undoable.placed(section.items, sectionList(section.key))" :key="e.key">
             <UndoLine v-if="e.line" :line="e.line" @undo="(el) => undoable.run(e.line!, el)" />
-            <TaskItem v-else :task="e.row" :today="today" :routine="routineFor(e.row)" v-on="rowEvents(e.row)" />
+            <TaskItem v-else :task="e.row" :today="today" :routine="routineFor(e.row)" :progress="progressOf(e.row)" :parent-title="parentTitleOf(e.row)" v-on="rowEvents(e.row)" />
           </template>
         </ul>
       </template>
@@ -65,12 +65,14 @@
     <ul v-if="rest.length" class="flex flex-col gap-2">
       <template v-for="e in undoable.placed(rest, listKey)" :key="e.key">
         <UndoLine v-if="e.line" :line="e.line" @undo="(el) => undoable.run(e.line!, el)" />
-        <TaskItem v-else :task="e.row" :today="today" :routine="routineFor(e.row)" v-on="rowEvents(e.row)" />
+        <TaskItem v-else :task="e.row" :today="today" :routine="routineFor(e.row)" :progress="progressOf(e.row)" :parent-title="parentTitleOf(e.row)" v-on="rowEvents(e.row)" />
       </template>
     </ul>
 
-    <TaskEditor :task="editing" :is-new="isNew" @save="saveEdit" @delete="askDelete" @close="editing = null" />
+    <TaskEditor :task="editing" :is-new="isNew" @save="saveEdit" @delete="askDelete" @close="editing = null" @breakdown="askBreakDown" />
     <ConfirmTaskDelete ref="confirmDelete" @confirm="remove" />
+    <ConfirmCompleteParent ref="confirmComplete" @confirm="(t) => brain.toggleTask(t)" />
+    <ConfirmBreakDown ref="confirmBreak" />
   </main>
 </template>
 
@@ -82,12 +84,15 @@ import { computed, ref, watch } from 'vue'
 import TaskItem from '@/tasks/components/TaskItem.vue'
 import TaskEditor from '@/tasks/components/TaskEditor.vue'
 import ConfirmTaskDelete from '@/tasks/components/ConfirmTaskDelete.vue'
+import ConfirmCompleteParent from '@/tasks/components/ConfirmCompleteParent.vue'
+import ConfirmBreakDown from '@/tasks/components/ConfirmBreakDown.vue'
+import { parentOf, stepProgress, subtaskCount } from '@/tasks/subtasks'
 import PageHeading from '@/components/PageHeading.vue'
 import NewButton from '@/components/NewButton.vue'
 import { useBrainStore } from '@/stores/brain'
 import { useToday } from '@/composables/useToday'
 import { addDays, daysBetween } from '@/time/days'
-import { cancelTask, clearDone, clearedForDay, moveTask, tasksForDay, toggleDone, undatedTasks } from '@/tasks/rules'
+import { clearDone, clearedForDay, moveTask, tasksForDay, undatedTasks } from '@/tasks/rules'
 import TagListBar from '@/tags/components/TagListBar.vue'
 import TagSections from '@/tags/components/TagSections.vue'
 import { useTagList } from '@/tags/useTagList'
@@ -101,6 +106,7 @@ import { selected, smallButton } from '@/ui/styles'
 import { blankTask } from '@/tasks/actions'
 
 const brain = useBrainStore()
+const router = useRouter()
 const m = messages.tasks
 const { today, timeZone } = useToday()
 
@@ -174,6 +180,9 @@ async function clearCrossedOff() {
 const editing = ref<TaskRow | null>(null)
 const isNew = ref(false)
 function edit(t: TaskRow) {
+  // SPEC §5 Tasks, Sub-tasks: a sub-task and a Parent Task open their own pages; any other task its editor.
+  if (t.parent_id) return void router.push({ name: 'subtask', params: { id: t.id } })
+  if (subtaskCount(t.id, all.value) > 0) return void router.push({ name: 'task', params: { id: t.id } })
   isNew.value = false
   editing.value = t
 }
@@ -190,10 +199,14 @@ useOpenLinked('task', all, (task) => {
   } else view.value = 'undated'
   edit(task)
 })
-async function saveEdit(t: TaskRow, tags: string[]) {
-  if (isNew.value) await brain.addTask({ ...t, source: 'manual', tags })
-  else await brain.saveTask(t, tags)
-  editing.value = null
+let saving: Promise<void> = Promise.resolve()
+function saveEdit(t: TaskRow, tags: string[]) {
+  saving = (async () => {
+    if (isNew.value) await brain.addTask({ ...t, source: 'manual', tags })
+    else await brain.saveTask(t, tags)
+    editing.value = null
+  })()
+  return saving
 }
 // SPEC §5 Tasks: a task that keeps slipping moves to tomorrow or Undated in one tap, with Undo.
 async function move(t: TaskRow, dueDate: string | null) {
@@ -202,21 +215,30 @@ async function move(t: TaskRow, dueDate: string | null) {
   undoable.offer(dueDate ? messages.undo.movedTomorrow(t.title) : messages.undo.movedUndated(t.title), () => brain.saveTask(t), place)
 }
 
-// ---------- Steps and Break it down (SPEC §5 Tasks) ----------
+// ---------- Sub-tasks, Steps and Break it down (SPEC §5 Tasks) ----------
 const routines = useRows('routines')
 const routineFor = (t: TaskRow) => routines.value.find((r) => r.task_id === t.id) ?? null
-const router = useRouter()
+const progressOf = (t: TaskRow) => (t.parent_id ? null : stepProgress(t.id, all.value))
+const parentTitleOf = (t: TaskRow) => parentOf(t, all.value)?.title ?? null
+const confirmComplete = ref<InstanceType<typeof ConfirmCompleteParent> | null>(null)
+const confirmBreak = ref<InstanceType<typeof ConfirmBreakDown> | null>(null)
+// The editor saves first (a checklist just written counts), then Break it down asks.
+async function askBreakDown(id: string) {
+  await saving
+  await confirmBreak.value?.ask(id)
+}
 /** What a task row's buttons do. */
 function rowEvents(t: TaskRow) {
   return {
-    toggle: () => brain.saveTask(toggleDone(t)),
+    // Crossing a Parent Task off with open steps asks first; crossing it off again puts it back.
+    toggle: () => (t.status === 'done' ? brain.toggleTask(t) : confirmComplete.value?.ask(t, () => brain.toggleTask(t))),
     edit: () => edit(t),
     delete: () => askDelete(t),
-    cancel: () => brain.saveTask(cancelTask(t)),
+    cancel: () => brain.cancelTaskWithSteps(t),
     tomorrow: () => move(t, addDays(today.value, 1)),
     undated: () => move(t, null),
     steps: (change: (notes: string) => string) => brain.saveTaskNotes(t.id, change),
-    breakdown: () => router.push({ name: 'routines', query: { breakdown: t.id } }),
+    breakdown: () => confirmBreak.value?.ask(t.id),
   }
 }
 // SPEC §2 Confirm before impact: a task asks first (no Undo line).

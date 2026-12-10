@@ -73,6 +73,8 @@ export interface TaskRow extends BaseRow {
   include_in_quests?: boolean
   /** A sub-task completed by completing its Parent Task, so reopening the parent reopens only these. */
   completed_with_parent?: boolean
+  /** Only on the TV's copy of a scheduled sub-task (`tv_snapshot`), where its Parent Task isn't sent. */
+  parent_title?: string | null
 }
 
 /** The day's pick for the Dashboard's Daily Quest, one per day so every device shows the same (SPEC §5 Dashboard). */
