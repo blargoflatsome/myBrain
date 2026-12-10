@@ -315,6 +315,8 @@ export interface HabitPauseRow extends BaseRow {
 export interface RoutineRow extends BaseRow {
   /** 1 = every week, 2 = every 2 weeks (counted from the week it started). */
   week_interval?: number
+  /** Every month on the start date's day, like a habit (weekdays then don't matter). Never with run-anytime. */
+  monthly?: boolean
   title: string
   notify_time?: string | null
   /** 0 = Sunday ... 6 = Saturday; null = run anytime (no schedule, no reminder). */

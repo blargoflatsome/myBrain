@@ -216,3 +216,17 @@ describe('Spec §5 Routines: any routine can run any time', () => {
     expect(scheduledFirst(rows).map((r) => r.routine.id)).toEqual(['b', 'd', 'a', 'c'])
   })
 })
+
+describe('SPEC §5 Routines: every month on the start date’s day, the same as a habit', () => {
+  const monthly: RoutineRow = { ...routine, monthly: true, start_date: '2026-01-31' }
+  it('is scheduled on that day of each month, and a 31st falls on a shorter month’s last day', () => {
+    expect(isScheduled(monthly, '2026-03-31')).toBe(true)
+    expect(isScheduled(monthly, '2026-04-30')).toBe(true)
+    expect(isScheduled(monthly, '2026-02-28')).toBe(true)
+    expect(isScheduled(monthly, '2026-04-29')).toBe(false)
+  })
+  it('is not scheduled before it starts, and a routine that runs any time is never scheduled', () => {
+    expect(isScheduled(monthly, '2025-12-31')).toBe(false)
+    expect(isScheduled({ ...monthly, weekdays: null }, '2026-03-31')).toBe(false)
+  })
+})

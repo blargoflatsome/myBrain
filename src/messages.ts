@@ -532,6 +532,8 @@ export const messages = {
     biweekly: 'Every 2 weeks',
     monthly: 'Every month',
     monthlyOn: (day: number) => `Every month on the ${ordinal(day)}`,
+    weekdays: 'Repeats on',
+    startDate: 'Starts on',
   },
   welcome: {
     heading: 'One more thing',
@@ -1856,7 +1858,7 @@ export const messages = {
       { id: 'search', title: 'Search and tags', what: "Find anything you've saved.", steps: ['Tap the magnifying glass at the top and type a word.', 'Tap the funnel to narrow it to one type, Important things or a tag. Type a tag name and Search offers it as a filter.', 'Tag tasks, habits, routines and Vault buckets (like Work or Home) to find them together.'], alt: 'The top of the screen with the search button highlighted.' },
       { id: 'offline', title: 'Works offline', what: "No signal? Keep going. Changes upload when you're back online.", steps: ['The dot at the top shows how saving is going.', 'Hover over it, or look in the side menu on a computer, to see Synced, Offline or how many are waiting.', 'Your phone and computer stay in step.'], alt: 'The top of the screen with the sync dot highlighted.' },
       { id: 'tv', title: 'My Brain on your TV', what: 'Your calendar, your day, routines, quests and the Focus timer on a Samsung TV, driven by the remote.', steps: ['Open the My Brain app on your TV. It shows a code and a QR code.', 'Scan the QR code with your phone, or open Account, then Paired devices, and type the code. Then tap Pair this TV.', 'To stop it, tap Unpair beside the TV under Paired devices.'], alt: 'The Paired devices section of the Account page with the box for the TV’s code highlighted.' },
-      { id: 'assistant', title: 'Use My Brain from Claude', what: 'Ask Claude what’s left today, or hand it a brain dump to sort into tasks, habits, routines and the Vault.', steps: ['Open Account, then Connected assistants, then Connect Claude.', 'In Claude, add a custom connector with that address, and paste the client ID under Advanced settings. Then sign in with Google.', 'Choose what Claude may do: see your things, add and change them, and delete them.', 'To see what it changed, or to stop it, open Account, then Connected assistants.'], alt: 'The Connected assistants section of the Account page, with Claude and what it changed highlighted, and Connect Claude below it.' },
+      { id: 'assistant', title: 'Use My Brain from Claude', what: 'Ask Claude what’s left today, hand it a brain dump to sort into tasks, habits, routines and the Vault, or have it turn a project into a task with its steps.', steps: ['Open Account, then Connected assistants, then Connect Claude.', 'In Claude, add a custom connector with that address, and paste the client ID under Advanced settings. Then sign in with Google.', 'Choose what Claude may do: see your things, add and change them, and delete them.', 'To see what it changed, or to stop it, open Account, then Connected assistants.'], alt: 'The Connected assistants section of the Account page, with Claude and what it changed highlighted, and Connect Claude below it.' },
       { id: 'data', title: 'Your data', what: 'Download everything, or start fresh.', steps: ['Open Account, then Your data.', 'Tap Download my data to save a copy.', 'Delete my data lets you pick what to remove first.'], alt: 'The Your data section of the Account page with the Download my data button highlighted.' },
     ],
   },
@@ -2017,12 +2019,22 @@ export const messages = {
     notFor: (field: string, kind: string) => `A ${kind} doesn’t have ${field}.`,
     nothingToChange: 'Nothing was given to change.',
     stepIsHabit: 'That step is one of your habits. Change the habit itself instead.',
+    /** SPEC §10 Sub-tasks and routine editing: the sub-task rules the database keeps, said before it has to refuse. */
+    stepsFull: 'A task holds 20 steps at most. Finish or delete one first, or leave some out.',
+    parentIsStep: 'That’s a step of another task, and steps don’t have steps of their own. Add them to its task instead.',
+    parentGone: 'That task isn’t open any more, so it takes no new steps.',
+    hasSteps: 'That task has steps of its own, so it can’t become one.',
+    stepNeedsParent: 'A step needs a task of yours to belong to.',
+    priorityOfStep: 'A step uses its task’s priority. Change the task’s priority instead.',
+    positionOfStep: 'Only a step (or a routine step) has a position.',
+    stepNotOpen: 'Only an open step can be moved. Steps that are done keep their place at the end.',
+    noReminderAnytime: 'A routine that runs any time has no reminder. Give it weekdays first.',
     problem: 'My Brain had a problem. Try again in a moment.',
     notConfigured: 'My Brain’s connector isn’t set up on this site yet.',
   },
   /** SPEC §10 Assistant connector: the one-line summary of each change, shown under the assistant on the Account page. */
   assistantLog: {
-    kinds: { task: 'task', habit: 'habit', routine: 'routine', routine_step: 'routine step', vault_item: 'Vault item', quest: 'quest', post_it: 'Post It', orphan: 'Orphan' },
+    kinds: { task: 'task', sub_task: 'step', habit: 'habit', routine: 'routine', routine_step: 'routine step', vault_item: 'Vault item', quest: 'quest', post_it: 'Post It', orphan: 'Orphan' },
     added: (kind: string, title: string) => `Added the ${kind} “${title}”`,
     addedStep: (step: string, routine: string) => `Added “${step}” to the routine “${routine}”`,
     addedToBucket: (title: string, bucket: string) => `Added “${title}” to ${bucket}`,
@@ -2030,6 +2042,9 @@ export const messages = {
     checkedIn: (title: string) => `Checked in “${title}”`,
     changed: (kind: string, title: string) => `Changed the ${kind} “${title}”`,
     deleted: (kind: string, title: string) => `Deleted the ${kind} “${title}”`,
+    addedWithSteps: (title: string, steps: number) => `Added the task “${title}” with ${steps} ${steps === 1 ? 'step' : 'steps'}`,
+    addedSteps: (steps: number, title: string) => `Added ${steps} ${steps === 1 ? 'step' : 'steps'} to the task “${title}”`,
+    completedWithSteps: (title: string, steps: number) => `Crossed off “${title}” and its ${steps} open ${steps === 1 ? 'step' : 'steps'}`,
   },
   /** SPEC §9 TV app: the screens on the TV itself. */
   tv: {

@@ -15,7 +15,7 @@ export function newRoutine(userId: string | undefined, today: string): RoutineRo
  */
 export function withRoutineRules(routine: RoutineRow): RoutineRow {
   const weekdays = routine.weekdays?.length ? [...routine.weekdays].sort((a, b) => a - b) : null
-  return { ...routine, title: withoutHashTags(clipTitle(routine.title)), weekdays, notify_time: weekdays ? routine.notify_time || null : null, week_interval: routine.week_interval ?? 1 }
+  return { ...routine, title: withoutHashTags(clipTitle(routine.title)), weekdays, notify_time: weekdays ? routine.notify_time || null : null, week_interval: weekdays ? (routine.week_interval ?? 1) : 1, monthly: weekdays ? !!routine.monthly : false }
 }
 
 /** A new step at `position`: my own words, or a habit (its name as it is now). Its stats start `today`. */
