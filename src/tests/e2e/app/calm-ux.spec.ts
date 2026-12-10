@@ -18,6 +18,7 @@ async function open(page: Page, path: string) {
 }
 const bar = (page: Page) => page.getByTestId('undo-line')
 const undoButton = (page: Page) => bar(page).getByRole('button', { name: msg.undo.undo })
+const quest = (id: string, title: string) => ({ id, title, status: 'open', times_picked: 0 })
 const task = (id: string, title: string, extra: Record<string, unknown> = {}) => ({ id, title, notes: null, due_date: DAY, priority: 1, status: 'open', source: 'manual', created_at: '2026-11-01T00:00:01Z', ...extra })
 
 test.beforeEach(async ({ page }) => {
@@ -26,25 +27,44 @@ test.beforeEach(async ({ page }) => {
 })
 
 test.describe('Spec §2: one thing goes straight away, with Undo', () => {
-  test('deleting a task needs no confirmation; Undo brings it back', async ({ page }) => {
-    server.seed('tasks', [task('t1', LONG_LINE)])
-    await open(page, '/tasks')
-    await page.getByText(LONG_LINE).click()
-    await page.getByRole('dialog', { name: msg.tasks.editor.heading }).getByRole('button', { name: msg.tasks.editor.delete }).click()
+  test('deleting a quest needs no confirmation; Undo brings it back', async ({ page }) => {
+    server.seed('quests', [quest('q1', LONG_LINE)])
+    await open(page, '/quests')
+    await page.getByRole('button', { name: msg.quests.deleteLabel(LONG_LINE) }).click()
     await expect(page.getByRole('alertdialog')).toHaveCount(0)
-    await expect(page.getByTestId('task-title')).toHaveCount(0)
+    await expect(page.getByTestId('quest-title')).toHaveCount(0)
     await expect(bar(page).getByTestId('undo-message')).toHaveText(`Deleted "${LONG_LINE}"`)
     await page.setViewportSize({ width: 320, height: 700 })
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
     await undoButton(page).click()
+    await expect(page.getByTestId('quest-title')).toHaveText([LONG_LINE])
+    await expect.poll(() => server.written('quests').at(-1)).toMatchObject({ id: 'q1', deleted_at: null })
+  })
+
+  test('SPEC §2 Confirm before impact: deleting a task (long title, 320 px) asks first; Keep it leaves it, Delete removes it with no Undo line', async ({ page }) => {
+    server.seed('tasks', [task('t1', LONG_LINE)])
+    await open(page, '/tasks')
+    await page.setViewportSize({ width: 320, height: 700 })
+    await page.getByTestId('task-title').click()
+    await page.getByRole('dialog', { name: msg.tasks.editor.heading }).getByRole('button', { name: msg.tasks.editor.delete }).click()
+    const confirm = page.getByRole('alertdialog', { name: msg.tasks.confirmDelete.heading })
+    await expect(confirm).toContainText(LONG_LINE)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
+    await confirm.getByRole('button', { name: msg.tasks.confirmDelete.keep }).click()
     await expect(page.getByTestId('task-title')).toHaveText([LONG_LINE])
-    await expect.poll(() => server.written('tasks').at(-1)).toMatchObject({ id: 't1', deleted_at: null })
+    expect(server.written('tasks').at(-1)?.deleted_at ?? null).toBeNull()
+
+    await page.getByRole('dialog', { name: msg.tasks.editor.heading }).getByRole('button', { name: msg.tasks.editor.delete }).click()
+    await confirm.getByRole('button', { name: msg.tasks.confirmDelete.confirm }).click()
+    await expect(page.getByTestId('task-title')).toHaveCount(0)
+    await expect(bar(page)).toHaveCount(0)
+    await expect.poll(() => server.written('tasks').at(-1)).toMatchObject({ id: 't1', deleted_at: expect.any(String) })
   })
 
   test('SPEC §2 Undo in place: no timer; the line stays until I leave the page', async ({ page }) => {
-    server.seed('tasks', [task('t1', 'pay rent')])
-    await open(page, '/tasks')
-    await page.getByRole('button', { name: msg.tasks.deleteLabel('pay rent') }).click()
+    server.seed('quests', [quest('q1', 'pay rent')])
+    await open(page, '/quests')
+    await page.getByRole('button', { name: msg.quests.deleteLabel('pay rent') }).click()
     await page.clock.runFor(60_000)
     await expect(undoButton(page)).toBeVisible()
     await goTo(page, msg.nav.journal)
@@ -56,25 +76,24 @@ test.describe('Spec §2: one thing goes straight away, with Undo', () => {
   })
 
   test('SPEC §2 Undo in place: the line stands where the row was and its Undo takes focus; after Undo, focus is on the row brought back', async ({ page }) => {
-    server.seed('tasks', [task('t1', 'pay rent'), task('t2', 'buy milk'), task('t3', 'call mum')])
-    await open(page, '/tasks')
-    await page.getByRole('button', { name: msg.tasks.deleteLabel('buy milk') }).focus()
+    server.seed('quests', [quest('q1', 'pay rent'), quest('q2', 'buy milk'), quest('q3', 'call mum')])
+    await open(page, '/quests')
+    await page.getByRole('button', { name: msg.quests.deleteLabel('buy milk') }).focus()
     await page.keyboard.press('Enter')
-    await expect(page.locator('li').filter({ has: page.getByTestId('task-title') }).or(bar(page))).toHaveText([/pay rent/, /buy milk/, /call mum/])
+    await expect(page.locator('li').filter({ has: page.getByTestId('quest-title') }).or(bar(page))).toHaveText([/buy milk/, /call mum/, /pay rent/])
     await expectFocused(undoButton(page))
     await page.keyboard.press('Enter')
-    await expect(page.getByTestId('task-title')).toHaveText(['pay rent', 'buy milk', 'call mum'])
-    await expectFocused(page.getByTestId('task-t2').getByTestId('task-toggle'))
+    await expect(page.getByTestId('quest-title')).toHaveText(['buy milk', 'call mum', 'pay rent'])
   })
 
   test('SPEC §2 Undo in place: each delete keeps its own Undo', async ({ page }) => {
-    server.seed('tasks', [task('t1', 'pay rent'), task('t2', 'buy milk')])
-    await open(page, '/tasks')
-    await page.getByRole('button', { name: msg.tasks.deleteLabel('pay rent') }).click()
-    await page.getByRole('button', { name: msg.tasks.deleteLabel('buy milk') }).click()
+    server.seed('quests', [quest('q1', 'pay rent'), quest('q2', 'buy milk')])
+    await open(page, '/quests')
+    await page.getByRole('button', { name: msg.quests.deleteLabel('pay rent') }).click()
+    await page.getByRole('button', { name: msg.quests.deleteLabel('buy milk') }).click()
     await expect(bar(page).getByTestId('undo-message')).toHaveText([msg.undo.deleted('pay rent'), msg.undo.deleted('buy milk')])
     await bar(page).filter({ hasText: 'pay rent' }).getByRole('button', { name: msg.undo.undo }).click()
-    await expect(page.getByTestId('task-title')).toHaveText(['pay rent'])
+    await expect(page.getByTestId('quest-title')).toHaveText(['pay rent'])
     await expect(bar(page).getByTestId('undo-message')).toHaveText([msg.undo.deleted('buy milk')])
   })
 

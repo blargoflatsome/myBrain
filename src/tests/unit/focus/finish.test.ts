@@ -8,7 +8,7 @@ import { checkIn } from '@/focus/room'
 import { FakeRemote } from '@/tests/support/fakeRemote'
 
 // The focus room is a server call; here it answers whether someone else is in the room.
-vi.mock('@/focus/room', () => ({ checkIn: vi.fn(), leave: vi.fn(async () => {}) }))
+vi.mock('@/focus/room', () => ({ checkIn: vi.fn(), leave: vi.fn(async () => {}), done: vi.fn(async () => {}) }))
 
 const UID = '11111111-1111-4111-8111-111111111111'
 const NOW = new Date('2026-11-12T12:00:00Z').getTime()

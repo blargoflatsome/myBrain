@@ -59,6 +59,36 @@ begin
   exception when sqlstate '22023' then null;
   end;
 
+  -- Finished things colour the dot: only the kinds, each once in order, and a counter that goes up (SPEC §5 Focus timer).
+  perform set_config('request.jwt.claims', json_build_object('sub', bob, 'role', 'authenticated')::text, true);
+  perform public.focus_done(array['task']);
+  perform public.focus_done(array['task', 'habit']);
+  perform set_config('request.jwt.claims', json_build_object('sub', alice, 'role', 'authenticated')::text, true);
+  r := public.focus_room();
+  if r->'dots'->0->'k' <> '["task", "habit"]'::jsonb or (r->'dots'->0->>'q')::int <> 2 then
+    raise exception 'FAIL: Spec §5 Focus timer: Alice sees Bob''s kinds, each once, in order (got %)', r;
+  end if;
+  if (select array_agg(k order by k) from jsonb_object_keys(r->'dots'->0) k) <> array['id', 'k', 'q', 's'] then
+    raise exception 'FAIL: Spec §5 Focus timer: nothing but the kinds and a counter is added to a dot (got %)', r->'dots'->0;
+  end if;
+  begin
+    perform public.focus_done(array['Buy milk']);
+    raise exception 'FAIL: Spec §8: only the four kinds can be said';
+  exception when sqlstate '22023' then null;
+  end;
+  -- Someone not in the room (Carol: the setting is off) shares nothing, and it's no error.
+  perform set_config('request.jwt.claims', json_build_object('sub', carol, 'role', 'authenticated')::text, true);
+  perform public.focus_done(array['quest']);
+  select count(*) into n from public.focus_presence where user_id = carol;
+  if n <> 0 then raise exception 'FAIL: Spec §5 Focus timer: with Show me in the focus room off, nothing is shared'; end if;
+  -- After 2 minutes the kinds are no longer sent.
+  execute 'reset role';
+  update public.focus_presence set done_at = now() - interval '3 minutes' where user_id = bob;
+  execute 'set local role authenticated';
+  perform set_config('request.jwt.claims', json_build_object('sub', alice, 'role', 'authenticated')::text, true);
+  r := public.focus_room();
+  if r->'dots'->0 ? 'k' then raise exception 'FAIL: Spec §5 Focus timer: old kinds are no longer sent (got %)', r; end if;
+
   -- Leaving takes my dot away.
   perform set_config('request.jwt.claims', json_build_object('sub', bob, 'role', 'authenticated')::text, true);
   perform public.focus_leave();

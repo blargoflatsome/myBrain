@@ -51,7 +51,8 @@
     <p v-if="inviteError" class="text-sm text-danger" role="alert">{{ inviteError }}</p>
     <p v-if="inviteNotice" class="rounded-xl border border-line bg-surface p-3 text-sm" role="status" data-testid="invite-notice">{{ inviteNotice }}</p>
     <CalendarItemDialog :item="viewItem" @edit="editItem" @close="viewItem = null" />
-    <TaskEditor :task="editingTask" @save="saveTask" @delete="deleteTask" @close="editingTask = null" />
+    <TaskEditor :task="editingTask" @save="saveTask" @delete="(t) => confirmTaskDelete?.open(t)" @close="editingTask = null" />
+    <ConfirmTaskDelete ref="confirmTaskDelete" @confirm="deleteTask" />
     <EventEditor :event="editing" :is-new="isNew" :with-people="startPeople" @save="saveEvent" @delete="deleteEvent" @cancel="startCancel" @close="editing = null" />
     <InvitedEventDialog :event="viewing" :invite="viewingInvite" @drop-out="startDropOut" @close="viewing = null" />
     <CancelEventDialog :event="cancelling" :mode="cancelMode" @done="cancelled" @close="cancelling = null" />
@@ -89,6 +90,7 @@ import type { CalendarOptions, DateClickInfo, DatesSetInfo, EventClickInfo } fro
 import EventEditor from '@/events/components/EventEditor.vue'
 import CalendarItemDialog, { type CalendarView } from '@/events/components/CalendarItemDialog.vue'
 import TaskEditor from '@/tasks/components/TaskEditor.vue'
+import ConfirmTaskDelete from '@/tasks/components/ConfirmTaskDelete.vue'
 import InvitedEventDialog from '@/events/components/InvitedEventDialog.vue'
 import CancelEventDialog from '@/events/components/CancelEventDialog.vue'
 import ConfirmDialog from '@/components/ConfirmDialog.vue'
@@ -223,10 +225,11 @@ async function saveTask(t: TaskRow, tags: string[]) {
   await brain.saveTask(t, tags)
   editingTask.value = null
 }
-async function deleteTask(t: TaskRow) {
-  const putBack = await brain.deleteTask(t.id)
+// SPEC §2 Confirm before impact: a task asks first (no Undo line).
+const confirmTaskDelete = ref<InstanceType<typeof ConfirmTaskDelete> | null>(null)
+async function deleteTask(id: string) {
+  await brain.deleteTask(id)
   editingTask.value = null
-  undoable.offer(messages.undo.deleted(t.title), putBack)
 }
 const undoable = useUndoInPlace()
 

@@ -667,3 +667,13 @@ The fourth `/improve-codebase-architecture` pass (`docs/ARCHITECTURE_REVIEW_TASK
 - **Decided (user):** the Trophy rules and the nightly fold share one contract, `src/tests/support/tallyCases.json`, checked on both sides (`tallyContract.test.ts`, `tally_contract.sql`); the nightly tidy is split into parts (`tidy_logs`, `tidy_deleted`, `tidy_trophy_rows`, `tidy_inactive_accounts`, `warn_db_size`), one failing part still stopping the night's run; `countedHistory` in `src/trophies/rules.ts` owns which rows count (tally first, then Shared Vaults' "mine"); `habitGone` and `routineGone` return every row their delete saves.
 - **Decided (user), not to re-suggest:** the app keeps its own once-an-hour limit on noting activity (`src/session/activity.ts`) even though the server's `mark_active` also writes at most hourly: it saves a call each time a phone comes back to the app.
 - 2026-12-07: "Kept N of the last M" looks back over the best streak once it passes 30 days (so it never reads 30 of 30 beside a 32 streak), and "You are on your best streak!" replaces it while the current streak has reached the best.
+
+## 2026-12-09 Focus window
+- **Decided (user):** the Focus ✕ must show on iPhones (it sits inside the safe area, above the text, with its own ring), and the quiet room's dots are warm, larger, glowing and slowly drifting (steady under reduce motion), with a bigger swell when someone finishes a part. Still no counts or names. TV Focus dots unchanged.
+
+## 2026-12-09 Deleting a task asks first
+- **Decided (user):** deleting a task shows the usual "Delete this task?" confirm (Delete / Keep it) instead of an Undo line, from every place (Tasks row and editor, calendar task window, Dashboard stuck task), since tasks hold a lot and the trash can is too easy to hit. Soft delete underneath is unchanged; quests, Vault items, steps etc. still use Undo in place (SPEC §2).
+
+## 2026-12-09 Quiet room dots glow for what people finish
+- **Decided (user):** a dot in the Focus quiet room glows green, blue, purple or orange when that person finishes a task, habit, routine or quest, to show they're working. Several kinds in one stretch cycle once each (3 tasks glow green once; a task then a habit glows green, then blue).
+- **Claude's calls:** only the kind is shared (anonymous like the dots), only by people in the room; seen at the others' next check-in (up to a minute) so the room stays light; a separate `focus_done` call (additive migration `20261209010000_focus_dot_colours`) so older apps keep working; follows the Celebrations setting; TV unchanged.

@@ -37,6 +37,7 @@
       </div>
       <button v-else type="button" :class="primaryButtonSmall" data-testid="up-next-do" @click="doIt">{{ action }}</button>
     </div>
+    <ConfirmTaskDelete ref="confirmDelete" @confirm="(id) => brain.deleteTask(id)" />
   </section>
 </template>
 
@@ -60,6 +61,7 @@ import { suggestionReason, suggestionTitle } from '@/dashboard/upNextText'
 import { messages } from '@/messages'
 import ArrowCarousel from '@/components/ArrowCarousel.vue'
 import RowDelete from '@/components/RowDelete.vue'
+import ConfirmTaskDelete from '@/tasks/components/ConfirmTaskDelete.vue'
 import { card, cardActions, primaryButtonSmall } from '@/ui/styles'
 
 const m = messages.dashboard
@@ -144,11 +146,10 @@ async function doIt() {
   }
 }
 
-// A task carried over 3+ times: the trash can deletes it straight away, with Undo in place (SPEC §5 Dashboard, §2).
-async function deleteStuck() {
+// A task carried over 3+ times: the trash can asks first, like every task delete (SPEC §5 Dashboard, §2).
+const confirmDelete = ref<InstanceType<typeof ConfirmTaskDelete> | null>(null)
+function deleteStuck() {
   const s = current.value
-  if (s?.kind !== 'stuck_task') return
-  const putBack = await brain.deleteTask(s.id)
-  undoable.offer(messages.undo.deleted(s.title), putBack)
+  if (s?.kind === 'stuck_task') confirmDelete.value?.open(s)
 }
 </script>

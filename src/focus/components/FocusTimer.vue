@@ -8,22 +8,28 @@
     data-testid="focus-timer"
     @close="onClose"
   >
-    <!-- SPEC §5 Focus timer, the quiet room: a faint dot for each other person focusing now; no count, no names.
+    <!-- SPEC §5 Focus timer, the quiet room: a warm glowing dot that gently drifts and twinkles for each other person focusing now; no count, no names.
          Screen readers hear one line instead. -->
     <div v-if="showing" class="pointer-events-none absolute inset-0" aria-hidden="true" data-testid="focus-room">
       <span
         v-for="dot in focus.room.dots"
         :key="dot.id"
-        class="absolute size-2 -translate-1/2 rounded-full bg-white transition-[opacity,box-shadow] duration-1000 motion-reduce:transition-none"
-        :class="glowing(dot, now) ? 'opacity-70 shadow-[0_0_12px_4px_rgb(255_255_255/0.35)]' : 'opacity-20'"
-        :style="{ left: `${dotPlace(dot.id).x}%`, top: `${dotPlace(dot.id).y}%` }"
+        class="focus-dot absolute size-4 -translate-1/2 rounded-full bg-[#f6d98f] transition-[opacity,box-shadow,background-color] duration-1000 motion-reduce:transition-none"
+        :class="[
+          glowing(dot, now) || glows.playing.value[dot.id] ? 'opacity-100' : 'opacity-60',
+          (glowing(dot, now) || glows.playing.value[dot.id]) && celebrate.level === 'full' ? 'focus-dot-glow' : '',
+          glows.playing.value[dot.id] ? '' : glowing(dot, now) ? 'shadow-[0_0_28px_12px_rgb(246_217_143/0.6)]' : 'shadow-[0_0_14px_4px_rgb(246_217_143/0.3)]',
+        ]"
+        :style="{ left: `${dotPlace(dot.id).x}%`, top: `${dotPlace(dot.id).y}%`, animationDelay: `${dotPlace(dot.id).x % 3}s`, ...kindStyle(glows.playing.value[dot.id]) }"
         data-testid="focus-dot"
       />
     </div>
     <p v-if="showing && focus.room.dots.length" class="sr-only">{{ m.othersHere }}</p>
 
     <template v-if="showing && focus.state">
-      <button type="button" :class="[round, 'absolute top-4 right-4']" :aria-label="m.close" data-testid="focus-close" @click="focus.stop()">
+      <!-- On iPhones the full-screen window runs under the status bar and notch (viewport-fit=cover), so the ✕ sits
+           inside the safe area and above the text. Its own ring keeps it visible on any black. -->
+      <button type="button" :class="[round, 'absolute top-[max(1rem,env(safe-area-inset-top))] right-[max(1rem,env(safe-area-inset-right))] z-10 border border-white/40']" :aria-label="m.close" data-testid="focus-close" @click="focus.stop()">
         <AppIcon name="close" size="size-7" />
       </button>
       <p class="relative text-2xl font-semibold" data-testid="focus-phase">{{ m.phase[focus.state.phase] }}</p>
@@ -62,13 +68,25 @@ import AppIcon from '@/components/AppIcon.vue'
 import { computed, onScopeDispose, ref, watch } from 'vue'
 import { useFocusStore } from '@/stores/focus'
 import { clock, remainingMs } from '@/focus/timer'
-import { dotPlace, glowing } from '@/focus/room'
+import { dotPlace, glowing, type DotKind } from '@/focus/room'
+import { KIND_RGB, useDotGlows } from '@/focus/dotGlow'
+import { useCelebrateStore } from '@/stores/celebrate'
 import { chime } from '@/focus/chime'
 import { messages } from '@/messages'
 import { useWakeLock } from '@/composables/useWakeLock'
 
 const focus = useFocusStore()
 const m = messages.focus
+const celebrate = useCelebrateStore()
+
+// SPEC §5 Focus timer: a dot glows in a colour for what that person just finished (not with Celebrations off).
+const glows = useDotGlows(() => celebrate.level !== 'off')
+watch(() => focus.room.dots, (dots) => glows.update(dots), { immediate: true })
+function kindStyle(kind: DotKind | undefined) {
+  if (!kind) return {}
+  const rgb = KIND_RGB[kind]
+  return { backgroundColor: `rgb(${rgb})`, boxShadow: `0 0 28px 12px rgb(${rgb} / 0.6)` }
+}
 
 const now = ref(Date.now())
 const time = computed(() => (focus.state ? clock(remainingMs(focus.state, now.value)) : '00:00'))

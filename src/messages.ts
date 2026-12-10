@@ -136,6 +136,12 @@ export const messages = {
     moveUndated: 'Misc.',
     newTask: 'New task',
     deleteLabel: (title: string) => `Delete ${title}`,
+    confirmDelete: {
+      heading: 'Delete this task?',
+      body: (title: string) => `"${title}" and its notes, steps and tags will be removed from all your devices.`,
+      confirm: 'Delete',
+      keep: 'Keep it',
+    },
     crossOff: (title: string) => `Cross off ${title}`,
     uncross: (title: string) => `Un-cross ${title}`,
     priorityLabel: 'Priority',

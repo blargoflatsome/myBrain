@@ -587,12 +587,13 @@ test.describe('Spec §2 Windows keep focus inside while open and give it back wh
   })
 
   test('SPEC §2 Undo in place: deleted from its editor window by keyboard, focus lands on the Undo where the row was', async ({ page }) => {
-    await page.goto('/tasks')
-    const row = page.getByRole('button', { name: /^pay rent/ }).first()
+    server.seed('quests', [{ id: 'q-del', title: 'Build a shed', status: 'open', times_picked: 0 }])
+    await page.goto('/quests')
+    const row = page.getByRole('button', { name: /^Build a shed/ }).first()
     await row.focus()
     await page.keyboard.press('Enter')
     const editor = page.getByRole('dialog')
-    await editor.getByRole('button', { name: msg.tasks.editor.delete }).focus()
+    await editor.getByRole('button', { name: msg.quests.editor.delete }).focus()
     await page.keyboard.press('Enter')
     await expect(editor).toBeHidden()
     await expectFocused(page.getByTestId('undo-button'))
