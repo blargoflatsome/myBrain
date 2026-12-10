@@ -1,6 +1,6 @@
 <template>
-  <dialog
-    ref="dialog"
+  <AppDialog
+    ref="dialog" size="custom"
     class="m-auto max-h-[92dvh] w-[min(100%-2rem,30rem)] rounded-2xl border border-line bg-surface p-5 text-ink backdrop:bg-black/40"
     :aria-label="event?.title ?? ''"
     data-testid="invited-event"
@@ -46,7 +46,7 @@
       <AppButton kind="small" @click="dialog?.close()">{{ messages.calendar.editor.close }}</AppButton>
     </div>
     <CloseX @click="dialog?.close()" />
-  </dialog>
+  </AppDialog>
 </template>
 
 <script setup lang="ts">
@@ -55,6 +55,7 @@
 import TextArea from '@/components/TextArea.vue'
 import ChoiceChips from '@/components/ChoiceChips.vue'
 import CheckBox from '@/components/CheckBox.vue'
+import AppDialog from '@/components/AppDialog.vue'
 import AppButton from '@/components/AppButton.vue'
 import CloseX from '@/components/CloseX.vue'
 import RichNotes from '@/components/RichNotes.vue'
@@ -82,7 +83,7 @@ const audiences = [
 const c = messages.connections
 const brain = useBrainStore()
 
-const dialog = ref<HTMLDialogElement | null>(null)
+const dialog = ref<InstanceType<typeof AppDialog> | null>(null)
 const audience = ref<'host' | 'everyone'>('host')
 const text = ref('')
 const notice = ref('')

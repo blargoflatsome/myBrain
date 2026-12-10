@@ -1,6 +1,6 @@
 <template>
   <!-- What earned a trophy: each level reached and when, or the one thing for a single-step trophy. -->
-  <dialog ref="dialog" :class="dialogBox" :aria-label="details ? trophyName(details) : t.heading" data-testid="trophy-details">
+  <AppDialog ref="dialog" :aria-label="details ? trophyName(details) : t.heading" data-testid="trophy-details">
     <div v-if="details" class="flex flex-col gap-6 p-5">
       <div class="flex items-center gap-3 pr-10">
         <span class="flex size-12 shrink-0 items-center justify-center rounded-full bg-done text-bg" aria-hidden="true"><AppIcon name="trophy" size="size-6" /></span>
@@ -20,12 +20,13 @@
       <AppButton kind="secondary" class="self-start" @click="dialog?.close()">{{ t.close }}</AppButton>
     </div>
     <CloseX @click="dialog?.close()" />
-  </dialog>
+  </AppDialog>
 </template>
 
 <script setup lang="ts">
 // SPEC §5 Trophies, Profiles: the window an earned trophy opens, the same on my Dashboard and on a connection's
 // profile. Mine says what I did ("You kept…"); someone else's says how it's earned instead.
+import AppDialog from '@/components/AppDialog.vue'
 import AppButton from '@/components/AppButton.vue'
 import { computed, nextTick, ref } from 'vue'
 import AppIcon from '@/components/AppIcon.vue'
@@ -34,12 +35,11 @@ import { trophyName, type BoardItem } from '@/trophies/board'
 import { TIERS } from '@/trophies/definitions'
 import { messages } from '@/messages'
 import { dateWithYear } from '@/ui/dates'
-import { dialogBox } from '@/ui/styles'
 
 const props = defineProps<{ theirs?: boolean }>()
 const cm = messages.celebrations
 const t = cm.trophies
-const dialog = ref<HTMLDialogElement | null>(null)
+const dialog = ref<InstanceType<typeof AppDialog> | null>(null)
 const details = ref<BoardItem | null>(null)
 
 const about = computed(() => {

@@ -214,13 +214,13 @@
       :keep-label="messages.signOut.unsent.keep"
       @confirm="signOut(true)"
     />
-    <dialog ref="exportUnlock" :aria-labelledby="'export-unlock-heading'" :class="[confirmBox, 'flex-col gap-3 open:flex']" data-testid="export-unlock">
+    <AppDialog ref="exportUnlock" size="confirm" class="flex-col gap-3 open:flex" :aria-labelledby="'export-unlock-heading'" data-testid="export-unlock">
       <h2 id="export-unlock-heading" class="pr-10 text-lg font-semibold">{{ messages.journalLock.exportHeading }}</h2>
       <p class="text-sm text-muted">{{ messages.journalLock.exportIntro }}</p>
       <UnlockForm purpose="unlock" @unlocked="exportAfterUnlock" />
       <AppButton kind="small" class="self-start" data-testid="export-skip" @click="exportAfterUnlock">{{ messages.journalLock.exportSkip }}</AppButton>
       <CloseX :label="messages.journalLock.close" @click="exportUnlock?.close()" />
-    </dialog>
+    </AppDialog>
   </main>
 </template>
 
@@ -229,6 +229,7 @@
 import TextInput from '@/components/TextInput.vue'
 import SelectField from '@/components/SelectField.vue'
 import CheckBox from '@/components/CheckBox.vue'
+import AppDialog from '@/components/AppDialog.vue'
 import AppButton from '@/components/AppButton.vue'
 import { useRows } from '@/sync/useRows'
 import { useProfileStore } from '@/stores/profile'
@@ -256,7 +257,7 @@ import PairedDevices from '@/tv/components/PairedDevices.vue'
 import ConnectedAssistants from '@/assistant/components/ConnectedAssistants.vue'
 import AvailabilityCard from '@/events/components/AvailabilityCard.vue'
 import { downloadMyData } from '@/account/export'
-import { confirmBox, fieldLabel } from '@/ui/styles'
+import { fieldLabel } from '@/ui/styles'
 import { openPause } from '@/habits/rules'
 import { useCelebrateStore } from '@/stores/celebrate'
 import { CELEBRATION_SETTINGS, parseSetting, type CelebrationSetting } from '@/celebrate/rules'
@@ -340,7 +341,7 @@ const exportError = ref('')
 // SPEC §5 Locking my journal: a locked journal asks to be unlocked first, so the file has the writing readable;
 // Skip saves it encrypted.
 const { locked: journalLocked } = useJournalLock()
-const exportUnlock = ref<HTMLDialogElement | null>(null)
+const exportUnlock = ref<InstanceType<typeof AppDialog> | null>(null)
 async function exportData() {
   if (journalLocked.value) return exportUnlock.value?.showModal()
   await runExport()

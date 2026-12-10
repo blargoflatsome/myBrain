@@ -114,9 +114,9 @@
         />
       </div>
     </Teleport>
-    <dialog
-      :id="fullScreenId"
-      ref="fullScreenWindow"
+    <AppDialog
+      :id="fullScreenId" ref="fullScreenWindow"
+      size="custom"
       class="m-0 h-dvh max-h-none w-full max-w-none border-0 bg-surface p-0 text-ink"
       :aria-label="label"
       @cancel="onCancel"
@@ -129,6 +129,7 @@
 // SPEC §5 Journal: a formatted-text editor (bold, italic, underline, strikethrough, headings, lists, checklists,
 // quotes, links) that can be opened full screen for easier typing.
 import TextInput from '@/components/TextInput.vue'
+import AppDialog from '@/components/AppDialog.vue'
 import AppButton from '@/components/AppButton.vue'
 import AppIcon from '@/components/AppIcon.vue'
 import { onBeforeUnmount, nextTick, ref, useId, watch } from 'vue'
@@ -230,7 +231,7 @@ function applyLink() {
 // ---------- Full screen ----------
 const fullScreen = ref(false)
 const fullScreenId = `rte-full-${useId()}`
-const fullScreenWindow = ref<HTMLDialogElement | null>(null)
+const fullScreenWindow = ref<InstanceType<typeof AppDialog> | null>(null)
 async function toggleFullScreen() {
   if (fullScreen.value) {
     // Closing puts the box back (@close); focus goes back to what had it before, like any window (SPEC §2).

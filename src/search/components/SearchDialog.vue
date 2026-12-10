@@ -1,8 +1,8 @@
 <template>
-  <dialog
-    ref="dialog"
-    :aria-label="m.windowLabel"
+  <AppDialog
+    ref="dialog" size="custom"
     class="m-0 h-dvh max-h-none w-full max-w-none bg-bg p-0 text-ink backdrop:bg-black/50 md:mx-auto md:mt-[8dvh] md:h-auto md:max-h-[80dvh] md:max-w-xl md:rounded-2xl md:border md:border-line"
+    :aria-label="m.windowLabel"
     data-testid="search-dialog"
     @close="onClosed"
   >
@@ -138,7 +138,7 @@
       </div>
     </div>
     <CloseX :label="m.close" @click="store.close()" />
-  </dialog>
+  </AppDialog>
 </template>
 
 <script setup lang="ts">
@@ -146,6 +146,7 @@
 // button), suggested filters and #tags typed in the box; before I type, what I opened and made lately.
 import FilterChip from '@/components/FilterChip.vue'
 import TextInput from '@/components/TextInput.vue'
+import AppDialog from '@/components/AppDialog.vue'
 import AppButton from '@/components/AppButton.vue'
 import { readTables } from '@/sync/db'
 import { useDeviceQuery, useRows } from '@/sync/useRows'
@@ -180,7 +181,7 @@ async function openJournal() {
   await router.push('/journal')
 }
 
-const dialog = ref<HTMLDialogElement | null>(null)
+const dialog = ref<InstanceType<typeof AppDialog> | null>(null)
 const box = ref<{ focus: () => void; select: () => void } | null>(null)
 const query = ref('')
 const filters = reactive<SearchFilters>(emptyFilters())

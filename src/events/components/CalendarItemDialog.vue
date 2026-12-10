@@ -1,5 +1,5 @@
 <template>
-  <dialog ref="dialog" :class="dialogBox" :aria-label="item?.title ?? ''" data-testid="calendar-item" @close="emit('close')">
+  <AppDialog ref="dialog" :aria-label="item?.title ?? ''" data-testid="calendar-item" @close="emit('close')">
     <div v-if="item" class="flex flex-col gap-3 p-5">
       <p class="text-sm text-muted">{{ m.kinds[item.kind] }}</p>
       <h2 class="text-xl font-bold [overflow-wrap:anywhere]" :class="struck ? 'line-through' : ''">{{ item.title }}</h2>
@@ -37,12 +37,13 @@
       </div>
     </div>
     <CloseX @click="dialog?.close()" />
-  </dialog>
+  </AppDialog>
 </template>
 
 <script setup lang="ts">
 // SPEC §5 Calendar: tapping a task or event of mine opens it here, read-only, over the calendar;
 // Edit opens its editor, still on the calendar.
+import AppDialog from '@/components/AppDialog.vue'
 import AppButton from '@/components/AppButton.vue'
 import { computed, ref, watch } from 'vue'
 import CloseX from '@/components/CloseX.vue'
@@ -51,7 +52,7 @@ import { messages } from '@/messages'
 import type { EventRow, TaskRow } from '@/sync/types'
 import { DEFAULT_PRIORITY, PRIORITIES } from '@/tasks/rules'
 import { dayLabel, dayTimeLabel, timeLabel } from '@/ui/dates'
-import { dialogBox, priorityDot } from '@/ui/styles'
+import { priorityDot } from '@/ui/styles'
 
 export type CalendarView =
   | { kind: 'task'; title: string; date: string; row: TaskRow; /** A step's Parent Task (SPEC §5 Tasks, Sub-tasks). */ parent?: string }
@@ -64,7 +65,7 @@ const cal = messages.calendar
 const t = messages.tasks
 const dot = priorityDot
 
-const dialog = ref<HTMLDialogElement | null>(null)
+const dialog = ref<InstanceType<typeof AppDialog> | null>(null)
 watch(
   () => props.item,
   (i) => {

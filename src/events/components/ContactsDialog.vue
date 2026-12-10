@@ -1,5 +1,5 @@
 <template>
-  <dialog ref="dialog" :class="dialogBox" :aria-label="m.heading" data-testid="contacts-dialog" @close="search = ''">
+  <AppDialog ref="dialog" :aria-label="m.heading" data-testid="contacts-dialog" @close="search = ''">
     <div class="flex max-h-[85dvh] flex-col gap-3 p-5">
       <h3 class="text-lg font-semibold">{{ m.heading }}</h3>
       <section v-if="connections.length" class="flex flex-col gap-1" aria-labelledby="contacts-on-my-brain" data-testid="contacts-connections">
@@ -50,13 +50,14 @@
       <AppButton kind="primary" @click="dialog?.close()">{{ m.done }}</AppButton>
     </div>
     <CloseX @click="dialog?.close()" />
-  </dialog>
+  </AppDialog>
 </template>
 
 <script setup lang="ts">
 // SPEC §5 Calendar, my people: the Contacts window. My people A to Z with a search box; Add keeps the window open
 // (Added, with Undo); people already invited to the event show as Invited.
 import TextInput from '@/components/TextInput.vue'
+import AppDialog from '@/components/AppDialog.vue'
 import AppButton from '@/components/AppButton.vue'
 import { useRows } from '@/sync/useRows'
 import CloseX from '@/components/CloseX.vue'
@@ -70,7 +71,7 @@ import { myConnections, peopleWhoAreConnections, peopleWithAccounts, requestConn
 import { messages } from '@/messages'
 import { useBrainStore } from '@/stores/brain'
 import type { PersonRow } from '@/sync/types'
-import { dialogBox, fieldLabel } from '@/ui/styles'
+import { fieldLabel } from '@/ui/styles'
 
 const props = defineProps<{ pending: PersonToInvite[]; invited: { email?: string | null; phone?: string | null; user_id?: string | null }[] }>()
 const emit = defineEmits<{ add: [PersonRow]; undo: [PersonRow]; addConnection: [Connection]; undoConnection: [Connection] }>()
@@ -107,7 +108,7 @@ async function connect(p: PersonRow) {
   withAccounts.value = await peopleWithAccounts().catch(() => new Set<string>())
 }
 
-const dialog = ref<HTMLDialogElement | null>(null)
+const dialog = ref<InstanceType<typeof AppDialog> | null>(null)
 defineExpose({
   open: () => {
     dialog.value?.showModal()

@@ -52,13 +52,13 @@
       </section>
     </div>
 
-    <dialog ref="topicsWindow" :class="dialogBox" aria-labelledby="help-topics-window-heading" data-testid="help-topics-window">
+    <AppDialog ref="topicsWindow" aria-labelledby="help-topics-window-heading" data-testid="help-topics-window">
       <div class="flex max-h-[calc(100dvh-4rem)] flex-col gap-3 overflow-y-auto p-5">
         <h2 id="help-topics-window-heading" class="pr-10 text-lg font-bold">{{ m.topicsLabel }}</h2>
         <HelpTopicLinks :topics="m.topics" :current="current" @choose="chooseFromWindow" />
       </div>
       <CloseX @click="topicsWindow?.close()" />
-    </dialog>
+    </AppDialog>
   </main>
 </template>
 
@@ -66,6 +66,7 @@
 // SPEC §5 Help: one short section per topic (a line on what it's for, a picture with what to tap, at most three
 // steps), written for short attention spans. The topic links stay in view: a side menu on wide screens (1024 px and
 // up), a pinned Topics button that opens them in a window on narrower ones.
+import AppDialog from '@/components/AppDialog.vue'
 import AppButton from '@/components/AppButton.vue'
 import { nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef } from 'vue'
 import { useRoute } from 'vue-router'
@@ -75,10 +76,9 @@ import AppScreenshot from '@/components/AppScreenshot.vue'
 import CloseX from '@/components/CloseX.vue'
 import PageHeading from '@/components/PageHeading.vue'
 import HelpTopicLinks from './components/HelpTopicLinks.vue'
-import { dialogBox } from '@/ui/styles'
 
 const m = messages.help
-const topicsWindow = useTemplateRef<HTMLDialogElement>('topicsWindow')
+const topicsWindow = useTemplateRef<InstanceType<typeof AppDialog>>('topicsWindow')
 const sections = useTemplateRef<HTMLElement[]>('sections')
 /** The topic being read, marked in the menu. */
 const current = ref<string | null>(null)

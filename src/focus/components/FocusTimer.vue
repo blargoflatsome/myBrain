@@ -1,8 +1,9 @@
 <template>
   <!-- Full screen: black, with only the time and what to do now (SPEC §5 Focus timer). A real window (showModal), so it
        sits above any other window and the page behind is inert; Escape minimizes it. -->
-  <dialog
-    ref="dialog"
+  <AppDialog
+    size="custom"
+    :open="showing"
     class="m-0 h-dvh max-h-none w-full max-w-none flex-col items-center justify-center gap-6 border-0 bg-black px-6 text-white open:flex"
     :aria-label="m.heading"
     data-testid="focus-timer"
@@ -32,7 +33,7 @@
         <AppButton kind="bare" :class="pill" data-testid="focus-minimize" @click="focus.minimized = true">{{ m.minimize }}</AppButton>
       </div>
     </template>
-  </dialog>
+  </AppDialog>
 
   <!-- Minimized: a small pill in the bottom-left corner of every page; tap it to open the full screen again. -->
   <AppButton
@@ -52,6 +53,7 @@
 
 <script setup lang="ts">
 // SPEC §5 Focus timer: a full-screen Pomodoro timer that can be minimized to a pill and keeps going.
+import AppDialog from '@/components/AppDialog.vue'
 import AppButton from '@/components/AppButton.vue'
 import AppIcon from '@/components/AppIcon.vue'
 import { computed, onScopeDispose, ref, watch } from 'vue'
@@ -77,18 +79,8 @@ const time = computed(() => (focus.state ? clock(remainingMs(focus.state, now.va
 const paused = computed(() => focus.state?.pausedMs !== null && focus.state?.pausedMs !== undefined)
 const announcement = ref('')
 
-const dialog = ref<HTMLDialogElement | null>(null)
+// Open while the timer shows; Escape (or the browser closing it) minimizes the timer, never stops it.
 const showing = computed(() => !!focus.state && !focus.minimized)
-// Open and close the window with the timer; Escape (or the browser closing it) minimizes the timer, never stops it.
-watch(
-  [showing, dialog],
-  ([show, el]) => {
-    if (!el) return
-    if (show && !el.open) el.showModal()
-    else if (!show && el.open) el.close()
-  },
-  { immediate: true, flush: 'post' },
-)
 function onClose() {
   if (showing.value) focus.minimized = true
 }

@@ -11,7 +11,7 @@
     </span>
   </AppButton>
 
-  <dialog ref="dialog" :class="dialogBox" :aria-label="m.heading" data-testid="alerts-list" @close="listOpen = false">
+  <AppDialog ref="dialog" :aria-label="m.heading" data-testid="alerts-list" @close="listOpen = false">
     <div v-if="listOpen" class="flex max-h-[85dvh] flex-col gap-3 p-5">
       <div class="flex items-center justify-between gap-3 pr-12">
         <h2 class="text-lg font-semibold">{{ m.heading }}</h2>
@@ -38,12 +38,13 @@
       <p class="sr-only" aria-live="polite">{{ announcement }}</p>
     </div>
     <CloseX @click="dialog?.close()" />
-  </dialog>
+  </AppDialog>
 </template>
 
 <script setup lang="ts">
 // SPEC §6 In-app alerts: the bell in the header with how many alerts I haven't dealt with; it opens them all, newest
 // first, 5 per page (with none, a short "All caught up" message instead). Tapping one takes me where I deal with it and counts it as seen; ✕ or Clear all clears them.
+import AppDialog from '@/components/AppDialog.vue'
 import AppButton from '@/components/AppButton.vue'
 import AppIcon from '@/components/AppIcon.vue'
 import CloseX from '@/components/CloseX.vue'
@@ -57,7 +58,6 @@ import { messages } from '@/messages'
 import { useBrainStore } from '@/stores/brain'
 import { useCelebrateStore } from '@/stores/celebrate'
 import type { NotificationRow } from '@/sync/types'
-import { dialogBox } from '@/ui/styles'
 
 const m = messages.alerts
 const brain = useBrainStore()
@@ -68,7 +68,7 @@ const { page, pageCount, pageItems } = usePagination(alerts, 5)
 
 const when = (iso: string) => momentLabel(iso)
 
-const dialog = ref<HTMLDialogElement | null>(null)
+const dialog = ref<InstanceType<typeof AppDialog> | null>(null)
 const announcement = ref('')
 // The list is only built while it's open.
 const listOpen = ref(false)

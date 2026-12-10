@@ -92,6 +92,9 @@ export const dialogBox = 'm-auto w-[min(100%-2rem,32rem)] rounded-2xl border bor
 /** A small confirmation window box. */
 export const confirmBox = 'm-auto w-[min(100%-2rem,24rem)] rounded-2xl border border-line bg-surface p-5 text-ink backdrop:bg-black/50'
 
+/** The looks of AppDialog (`custom`: the caller's classes only, like the phone's More panel). */
+export const dialogLooks = { window: dialogBox, confirm: confirmBox, custom: '' } as const
+
 /** The priority dot colours (SPEC §2 Calm by design: muted, always shown with the label). */
 export const priorityDot = { high: 'bg-prio-high', medium: 'bg-prio-medium', low: 'bg-prio-low' } as const
 
