@@ -3,12 +3,14 @@ import pluginVue from 'eslint-plugin-vue'
 
 // SPEC §2 Every button is one button: only AppButton draws a <button>, so every button gets the disabled look, the
 // double-press guard and the spinner. SPEC §2 Every field is one field: only the field components draw a text box,
-// dropdown or checkbox, so they all look and size the same. Look in src/components first.
+// dropdown or checkbox, so they all look and size the same. SPEC §2 Every window is one window: only AppDialog draws a
+// <dialog>, so every window has the same box. Look in src/components first.
 const sharedControls = [
   { element: 'button', message: 'Use AppButton (src/components/AppButton.vue) with a kind; `bare` for a one-off click area.' },
   { element: 'input', message: 'Use TextInput, CheckBox, DateInput or TimeInput (src/components).' },
   { element: 'select', message: 'Use SelectField (src/components/SelectField.vue), or ChoiceChips for up to 10 options.' },
   { element: 'textarea', message: 'Use TextArea (src/components/TextArea.vue).' },
+  { element: 'dialog', message: 'Use AppDialog (src/components/AppDialog.vue), or EditorDialog / ConfirmDialog.' },
 ]
 
 export default defineConfigWithVueTs(
@@ -33,6 +35,8 @@ export default defineConfigWithVueTs(
         { name: '@/ui/styles', importNames: ['field', 'fieldOnPage', 'fieldCompact', 'fieldLooks'], message: 'Use TextInput, TextArea or SelectField (src/components) with a surface.' },
         { name: '@/ui/styles', importNames: ['checkbox', 'checkboxWarning'], message: 'Use CheckBox (src/components/CheckBox.vue).' },
         // Filter chips and Yes / Maybe / No answers have one component each.
+        // SPEC §2 Every window is one window: the window boxes belong to AppDialog.
+        { name: '@/ui/styles', importNames: ['dialogBox', 'confirmBox', 'dialogLooks'], message: 'Use AppDialog (src/components/AppDialog.vue) with a size.' },
         { name: '@/ui/styles', importNames: ['filterChip'], message: 'Use FilterChip (src/components/FilterChip.vue).' },
         { name: '@/ui/styles', importNames: ['choice'], message: 'Use ChoiceChips with `wide` (src/components/ChoiceChips.vue).' },
       ] }],
@@ -103,6 +107,7 @@ export default defineConfigWithVueTs(
       'src/components/TextArea.vue',
       'src/components/SelectField.vue',
       'src/components/CheckBox.vue',
+      'src/components/AppDialog.vue',
       'src/components/FilterChip.vue',
       // The date and time controls (native pickers on phones) and the slider control.
       'src/components/DateInput.vue',

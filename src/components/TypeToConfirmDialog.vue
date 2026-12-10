@@ -1,8 +1,8 @@
 <template>
-  <dialog
-    ref="dialog"
-    :aria-label="heading"
+  <AppDialog
+    ref="dialog" size="custom"
     class="m-auto max-h-[92dvh] w-[min(28rem,calc(100%-2rem))] rounded-2xl border border-line bg-bg p-5 text-ink backdrop:bg-black/60"
+    :aria-label="heading"
   >
     <form class="flex flex-col gap-3" @submit.prevent="confirm">
       <h2 class="text-xl font-bold">{{ heading }}</h2>
@@ -25,13 +25,14 @@
       </div>
     </form>
     <CloseX @click="close" />
-  </dialog>
+  </AppDialog>
 </template>
 
 <script setup lang="ts">
 // SPEC §2 Confirm before impact: the window that asks me to type a word (DELETE) before something that can't be
 // undone, such as Delete my data (orange) and Delete My Account (red). What it removes goes in the slot.
 import TextInput from '@/components/TextInput.vue'
+import AppDialog from '@/components/AppDialog.vue'
 import AppButton from '@/components/AppButton.vue'
 import CloseX from '@/components/CloseX.vue'
 import { computed, ref } from 'vue'
@@ -54,7 +55,7 @@ const props = withDefaults(
 )
 const emit = defineEmits<{ confirm: [] }>()
 
-const dialog = ref<HTMLDialogElement | null>(null)
+const dialog = ref<InstanceType<typeof AppDialog> | null>(null)
 const typed = ref('')
 const matches = computed(() => typed.value.trim().toUpperCase() === props.word)
 

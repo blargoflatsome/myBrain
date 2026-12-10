@@ -1,5 +1,5 @@
 <template>
-  <dialog ref="dialog" :class="dialogBox" :aria-label="m.heading" @close="emit('close')">
+  <AppDialog ref="dialog" :aria-label="m.heading" @close="emit('close')">
     <div class="flex flex-col gap-8 p-5">
       <div class="flex flex-col items-start gap-3">
         <h2 class="text-lg font-semibold">{{ m.heading }}</h2>
@@ -45,7 +45,7 @@
       </div>
     </div>
     <CloseX @click="dialog?.close()" />
-  </dialog>
+  </AppDialog>
 </template>
 
 <script setup lang="ts">
@@ -53,6 +53,7 @@
 // tag, delete it, or see everything on it in Search. The page does the work and offers Undo.
 import TextInput from '@/components/TextInput.vue'
 import SelectField from '@/components/SelectField.vue'
+import AppDialog from '@/components/AppDialog.vue'
 import AppButton from '@/components/AppButton.vue'
 import { computed, ref, watch } from 'vue'
 import AppIcon from '@/components/AppIcon.vue'
@@ -62,7 +63,7 @@ import { useFieldError, vFieldError } from '@/composables/useFieldError'
 import { TAG_MAX } from '@/tags/rules'
 import { messages } from '@/messages'
 import type { TagRow } from '@/sync/types'
-import { dialogBox, fieldLabel } from '@/ui/styles'
+import { fieldLabel } from '@/ui/styles'
 
 const props = defineProps<{ tag: TagRow | null; tags: TagRow[] }>()
 const emit = defineEmits<{
@@ -74,7 +75,7 @@ const emit = defineEmits<{
 }>()
 const m = messages.tagsPage.editor
 
-const dialog = ref<HTMLDialogElement | null>(null)
+const dialog = ref<InstanceType<typeof AppDialog> | null>(null)
 const name = ref('')
 // SPEC §5 Forms: an empty name is refused beside the box, in the app's words.
 const nameError = useFieldError()

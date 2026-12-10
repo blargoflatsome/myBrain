@@ -1,8 +1,8 @@
 <template>
   <!-- SPEC §5 Breathe: a full-screen window, a 5-minute timer inside a ring that grows as I breathe in and shrinks as I
        breathe out. A real window (showModal), so it opens above the Focus timer or anything else that's open. -->
-  <dialog
-    ref="dialog"
+  <AppDialog
+    ref="dialog" size="custom"
     class="m-0 h-dvh max-h-none w-full max-w-none flex-col items-center justify-center gap-8 border-0 bg-bg px-6 text-ink open:flex"
     :aria-label="m.heading"
     data-testid="breathe"
@@ -33,10 +33,11 @@
       <CloseX :label="m.close" @click="dialog?.close()" />
     </template>
     <p class="sr-only" aria-live="polite">{{ announcement }}</p>
-  </dialog>
+  </AppDialog>
 </template>
 
 <script setup lang="ts">
+import AppDialog from '@/components/AppDialog.vue'
 import AppButton from '@/components/AppButton.vue'
 import { computed, nextTick, onScopeDispose, ref, watch } from 'vue'
 import CloseX from '@/components/CloseX.vue'
@@ -57,7 +58,7 @@ const announcement = ref('')
 // A fresh ring each time Breathe opens, so its first breath starts with the words.
 const ringKey = ref(0)
 
-const dialog = ref<HTMLDialogElement | null>(null)
+const dialog = ref<InstanceType<typeof AppDialog> | null>(null)
 const showing = computed(() => !!breathe.state)
 watch(
   [showing, dialog],

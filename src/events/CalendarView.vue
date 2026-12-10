@@ -40,13 +40,13 @@
     <p v-if="view !== 'dayGridMonth' && unavailable.length" class="flex items-center gap-2 text-sm text-muted" data-testid="unavailable-key">
       <span class="unavailable-swatch size-4 shrink-0 rounded" aria-hidden="true" />{{ messages.availability.shadingKey }}
     </p>
-    <dialog ref="availabilityDialog" :class="dialogBox" :aria-label="messages.availability.open" data-testid="availability-dialog">
+    <AppDialog ref="availabilityDialog" :aria-label="messages.availability.open" data-testid="availability-dialog">
       <div class="flex max-h-[85dvh] flex-col gap-3 overflow-y-auto p-5">
         <h2 class="pr-10 text-xl font-bold">{{ messages.availability.open }}</h2>
         <AvailabilityCard />
       </div>
       <CloseX @click="availabilityDialog?.close()" />
-    </dialog>
+    </AppDialog>
 
     <p v-if="inviteError" class="text-sm text-danger" role="alert">{{ inviteError }}</p>
     <p v-if="inviteNotice" class="rounded-xl border border-line bg-surface p-3 text-sm" role="status" data-testid="invite-notice">{{ inviteNotice }}</p>
@@ -70,6 +70,7 @@
 </template>
 
 <script setup lang="ts">
+import AppDialog from '@/components/AppDialog.vue'
 import AppButton from '@/components/AppButton.vue'
 import { useOpenLinked } from '@/router/links'
 // SPEC §5 Calendar and reminders: month, week and day views of my dated tasks and events.
@@ -106,7 +107,7 @@ import { messages } from '@/messages'
 import type { EventRow, TaskRow } from '@/sync/types'
 import UndoLine from '@/components/UndoLine.vue'
 import { useUndoInPlace } from '@/composables/useUndoInPlace'
-import { dialogBox, selected } from '@/ui/styles'
+import { selected } from '@/ui/styles'
 import NewButton from '@/components/NewButton.vue'
 import CloseX from '@/components/CloseX.vue'
 import AvailabilityCard from '@/events/components/AvailabilityCard.vue'
@@ -140,7 +141,7 @@ const items = useDeviceQuery<CalendarItem[]>(
 const emptyDay = computed(() => view.value === 'timeGridDay' && !items.value.some((i) => i.start.slice(0, 10) <= range.value.from && (i.end ?? i.start).slice(0, 10) >= range.value.from))
 
 // SPEC §10 Scheduler: my not-available times, shaded in Week and Day (never shown to anyone else).
-const availabilityDialog = ref<HTMLDialogElement | null>(null)
+const availabilityDialog = ref<InstanceType<typeof AppDialog> | null>(null)
 const myRules = useRows('availability_rules')
 const myExceptions = useRows('availability_exceptions')
 const unavailable = computed(() => (view.value === 'dayGridMonth' ? [] : myUnavailable(myRules.value, myExceptions.value, range.value.from, range.value.to)))

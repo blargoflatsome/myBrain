@@ -28,8 +28,8 @@
     </ul>
   </nav>
 
-  <dialog
-    ref="sheet"
+  <AppDialog
+    ref="sheet" size="custom"
     class="m-0 mt-auto w-full max-w-none rounded-t-2xl border border-line bg-surface p-0 text-ink backdrop:bg-black/40"
     :aria-label="messages.nav.more"
     data-testid="more-sheet"
@@ -47,12 +47,13 @@
       <AppButton kind="secondary" class="mt-2" @click="sheet?.close()">{{ messages.nav.closeMore }}</AppButton>
     </div>
     <CloseX @click="sheet?.close()" />
-  </dialog>
+  </AppDialog>
 </template>
 
 <script setup lang="ts">
 // SPEC §2 Navigation: on phones, a tab bar along the bottom (Tasks, Habits, Calendar, The Vault, More); More opens a
 // panel from the bottom with everything else. The Dashboard is "My Brain" in the header.
+import AppDialog from '@/components/AppDialog.vue'
 import AppButton from '@/components/AppButton.vue'
 import CloseX from '@/components/CloseX.vue'
 import { computed, ref, watch } from 'vue'
@@ -64,7 +65,7 @@ import AppIcon from '@/components/AppIcon.vue'
 defineProps<{ inboxCount: number }>()
 const route = useRoute()
 const moreCurrent = computed(() => inMore(route.path))
-const sheet = ref<HTMLDialogElement | null>(null)
+const sheet = ref<InstanceType<typeof AppDialog> | null>(null)
 function openMore() {
   sheet.value?.showModal()
 }

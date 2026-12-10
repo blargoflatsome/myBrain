@@ -756,3 +756,10 @@ Third of the shared-components steps (each its own PR). Only the field component
 - **Prevention:** lint refuses a raw `input`, `select` or `textarea` in any `.vue` file (`vue/no-restricted-html-elements`) and importing `field`, `fieldOnPage`, `fieldCompact`, `fieldLooks`, `checkbox` or `checkboxWarning` outside their components.
 - **Exceptions:** the TV page (`src/tv/screen/**`), `DateInput` / `TimeInput` and `SlideToComplete` (they are controls themselves). Capture keeps its two `eslint-disable` comments: its title box is the one field no other form has, and the editor-frame lint block refuses even the shared fields there.
 - **Claude's calls:** `SelectField` and `CheckBox` hold their value with an inner `v-model`, so callers that passed `:value` / `:checked` with `@change` now pass `:model-value` with `@update:model-value` (or `v-model`), or the box would start empty.
+
+## 2026-12-10: Every window is one shared piece (user)
+Fourth of the shared-components steps (each its own PR). Only `AppDialog` (`src/components/AppDialog.vue`) draws a `<dialog>` now, with a `size`: `window` (`dialogBox`), `confirm` (`confirmBox`) or `custom` (the caller's classes only: the phone's More panel and the full-screen screens); `dialogLooks` in `src/ui/styles.ts`. It exposes the native API (`showModal()`, `close()`, an `open` getter, `el`), so callers only retyped their refs (`ref<InstanceType<typeof AppDialog> | null>`), and `@close`, `@cancel` and every attribute land on the `<dialog>`. An optional `open` prop opens and closes it from state; it replaces the identical watches in `FocusTimer` and `PriorityReminder`.
+- **Look changes:** none. No Help picture changed.
+- **Prevention:** lint refuses a raw `dialog` in any `.vue` file (`vue/no-restricted-html-elements`) and importing `dialogBox`, `confirmBox` or `dialogLooks` outside `AppDialog`.
+- **Exceptions:** the TV page (`src/tv/screen/**`).
+- **Claude's calls:** the `open` prop defaults to `undefined`, not `false`, so a window opened by `showModal()` isn't closed by a prop nobody set.

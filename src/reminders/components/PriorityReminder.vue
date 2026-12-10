@@ -1,10 +1,12 @@
 <template>
   <!-- A real window (showModal), so it sits above any other open window. It only goes when I act on it: no Escape,
        no click outside (closedby="none", and cancel is stopped for browsers without closedby). -->
-  <dialog
+  <AppDialog
     ref="dialog"
-    closedby="none"
+    size="custom"
+    :open="!!current"
     class="m-0 h-dvh max-h-none w-full max-w-none flex-col items-center justify-center gap-8 border-0 bg-bg p-6 text-center text-ink open:flex"
+    closedby="none"
     role="alertdialog"
     :aria-label="m.overlayLabel"
     data-testid="priority-reminder"
@@ -27,16 +29,17 @@
       </div>
       <p class="max-w-md text-xs text-muted">{{ m.reliability }}</p>
     </template>
-  </dialog>
+  </AppDialog>
 </template>
 
 <script setup lang="ts">
 // SPEC §5: full-screen reminder for due priority habits and tasks. Stays until slide to complete, Snooze or Cancel.
+import AppDialog from '@/components/AppDialog.vue'
 import AppButton from '@/components/AppButton.vue'
 import { useRows } from '@/sync/useRows'
 import { useNow } from '@/composables/useNow'
 import AppIcon from '@/components/AppIcon.vue'
-import { computed, nextTick, ref, watch } from 'vue'
+import { computed, nextTick, ref } from 'vue'
 import SlideToComplete from '@/reminders/components/SlideToComplete.vue'
 import RichNotes from '@/components/RichNotes.vue'
 import { useBrainStore } from '@/stores/brain'
@@ -64,16 +67,7 @@ const due = computed(() =>
 const current = computed<DuePriority | undefined>(() => due.value[0])
 const slider = ref(0)
 
-const dialog = ref<HTMLDialogElement | null>(null)
-watch(
-  [() => !!current.value, dialog],
-  ([show, el]) => {
-    if (!el) return
-    if (show && !el.open) el.showModal()
-    else if (!show && el.open) el.close()
-  },
-  { immediate: true, flush: 'post' },
-)
+const dialog = ref<InstanceType<typeof AppDialog> | null>(null)
 // A browser can still close it (a second Escape with no tap in between): open it again while something is due.
 function onClose() {
   void nextTick(() => {

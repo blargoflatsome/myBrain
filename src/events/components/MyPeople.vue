@@ -24,7 +24,7 @@
     </ul>
     <PageControls v-model:page="page" :page-count="pageCount" :label="m.heading" />
 
-    <dialog ref="editor" :class="dialogBox" :aria-label="adding ? m.addHeading : m.editHeading" @close="editing = null">
+    <AppDialog ref="editor" :aria-label="adding ? m.addHeading : m.editHeading" @close="editing = null">
       <form v-if="editing" class="flex flex-col gap-3 p-5" novalidate @submit.prevent="saveEdit">
         <h3 class="text-lg font-semibold">{{ adding ? m.addHeading : m.editHeading }}</h3>
         <label :class="fieldLabel">{{ m.name }}<TextInput v-model="name" maxlength="120" autocomplete="off" /></label>
@@ -38,13 +38,14 @@
         </div>
       </form>
       <CloseX @click="editor?.close()" />
-    </dialog>
+    </AppDialog>
   </section>
 </template>
 
 <script setup lang="ts">
 // SPEC §5 Calendar, my people: on the Account page I can fix a saved person's name, email or phone, or remove them.
 import TextInput from '@/components/TextInput.vue'
+import AppDialog from '@/components/AppDialog.vue'
 import AppButton from '@/components/AppButton.vue'
 import { useRows } from '@/sync/useRows'
 import RowDelete from '@/components/RowDelete.vue'
@@ -63,7 +64,7 @@ import { peopleWithAccounts, requestConnection } from '@/connections/connections
 import { messages } from '@/messages'
 import { useBrainStore } from '@/stores/brain'
 import type { PersonRow } from '@/sync/types'
-import { dialogBox, fieldLabel } from '@/ui/styles'
+import { fieldLabel } from '@/ui/styles'
 
 const m = messages.myPeople
 const c = messages.connections
@@ -72,7 +73,7 @@ const rows = useRows('people')
 const people = computed(() => sortPeople(rows.value))
 const { page, pageCount, pageItems } = usePagination(people, 10)
 
-const editor = ref<HTMLDialogElement | null>(null)
+const editor = ref<InstanceType<typeof AppDialog> | null>(null)
 const editing = ref<PersonRow | null>(null)
 const name = ref('')
 const email = ref('')
