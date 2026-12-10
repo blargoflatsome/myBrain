@@ -97,7 +97,7 @@ test.describe('Spec §10 Connections part 4: the guest page', () => {
     const dialog = page.getByRole('dialog', { name: msg.calendar.editor.heading })
     await openSchedule(dialog)
     await openAttendees(dialog)
-    await dialog.getByLabel('Starts Date').fill('2026-11-11')
+    await dialog.getByLabel('Starts Date', { exact: true }).fill('2026-11-11')
     await dialog.getByRole('button', { name: msg.capture.save }).click()
     const confirm = page.getByRole('alertdialog', { name: msg.connections.letEveryoneKnow.heading })
     await confirm.getByRole('button', { name: msg.connections.letEveryoneKnow.confirm }).click()
