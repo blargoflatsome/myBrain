@@ -19,7 +19,7 @@ import { ref } from 'vue'
 import { confirmBox } from '@/ui/styles'
 
 // onConfirm is taken as a prop so a confirm that takes a moment shows its button's spinner (SPEC §2 Buttons).
-const { onConfirm } = defineProps<{ heading: string; body: string; confirmLabel: string; keepLabel: string; onConfirm?: () => unknown }>()
+const { onConfirm = undefined } = defineProps<{ heading: string; body: string; confirmLabel: string; keepLabel: string; onConfirm?: () => unknown }>()
 const emit = defineEmits<{ close: [] }>()
 
 const dialog = ref<HTMLDialogElement | null>(null)
