@@ -37,6 +37,8 @@ const FULL_PULL_AFTER_MS = 80 * 86_400_000
 const LAST_PULL_KEY = 'lastPullAt'
 /** The tally cutoffs the last purge of counted rows used: the same cutoffs leave nothing new to remove. */
 const PURGED_TALLY_KEY = 'purgedTally'
+/** SPEC §5 Dashboard, Daily Quest: a day's pick is kept this long, as on the server (the nightly tidy). */
+const KEEP_DAILY_QUEST_DAYS = 7
 
 export class SyncEngine {
   private flushing: Promise<void> | null = null
@@ -239,7 +241,18 @@ export class SyncEngine {
         await this.db.rows(table).bulkDelete(old)
       })
     }
+    await this.purgeOldDailyQuests(now)
     await this.purgeTallied()
+  }
+
+  /** Daily Quest picks older than the server keeps (its dates, like the tidy's, by UTC), unless a change is queued. */
+  private async purgeOldDailyQuests(now: number): Promise<void> {
+    const cutoff = new Date(now - KEEP_DAILY_QUEST_DAYS * 86_400_000).toISOString().slice(0, 10)
+    await this.db.transaction('rw', [this.db.daily_quests, this.db.outbox], async () => {
+      const queued = new Set((await this.db.outbox.toArray()).map((e) => e.rowId))
+      const old = await this.db.daily_quests.where('date').below(cutoff).filter((r) => !queued.has(r.id)).primaryKeys()
+      await this.db.daily_quests.bulkDelete(old)
+    })
   }
 
   /**

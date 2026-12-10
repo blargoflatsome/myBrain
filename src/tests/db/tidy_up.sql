@@ -32,6 +32,8 @@ begin
     (alice, now() - interval '25 hours'), (alice, now() - interval '23 hours');
   insert into public.tv_pair_tries (user_id, created_at) values
     (alice, now() - interval '25 hours'), (alice, now() - interval '23 hours');
+  insert into public.daily_quests (user_id, date, kind, item_id) values
+    (alice, current_date - 8, 'quest', gen_random_uuid()), (alice, current_date - 7, 'quest', gen_random_uuid());
 
   -- Deleted long ago, deleted recently, and old but live.
   insert into public.inbox (user_id, body, created_at, deleted_at) values
@@ -69,6 +71,8 @@ begin
   select (select count(*) from public.connect_code_tries where user_id = alice)
        + (select count(*) from public.tv_pair_tries where user_id = alice) into n;
   if n <> 2 then raise exception 'FAIL: Spec §4 Server logs: wrong-code counts keep 1 day (% left)', n; end if;
+  select count(*) into n from public.daily_quests where user_id = alice;
+  if n <> 1 then raise exception 'FAIL: Spec §5 Daily Quest: picks are kept 7 days (% left)', n; end if;
 
   select count(*) into n from public.inbox where user_id = alice and body <> 'old';
   if n <> 2 or exists (select 1 from public.inbox where user_id = alice and body = 'old') then

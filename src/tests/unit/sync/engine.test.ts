@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { LocalDb } from '@/sync/db'
 import { SyncEngine } from '@/sync/engine'
 import { FakeRemote } from '../../support/fakeRemote'
-import type { HabitLogRow, LifetimeTallyRow, NotificationRow, SyncStatus, TaskRow } from '@/sync/types'
+import type { DailyQuestRow, HabitLogRow, LifetimeTallyRow, NotificationRow, SyncStatus, TaskRow } from '@/sync/types'
 
 let db: LocalDb
 let remote: FakeRemote
@@ -327,6 +327,17 @@ describe('Spec §7: deleted rows do not pile up on the device', () => {
     await db.outbox.add({ table: 'notifications', rowId: 'queued', row: alert('queued', old) })
     await engine.purgeDeleted(now)
     expect((await db.notifications.toArray()).map((n) => n.id).sort()).toEqual(['live', 'queued', 'recent'])
+  })
+})
+
+describe('SPEC §5 Dashboard Daily Quest: picks are kept 7 days', () => {
+  it('a pick over 7 days old is removed; a week-old one and one with a change queued are kept', async () => {
+    const now = Date.parse('2026-11-11T12:00:00Z')
+    const pick = (id: string, date: string): DailyQuestRow => ({ id, date, kind: 'quest', item_id: 'q', deleted_at: null })
+    await db.daily_quests.bulkPut([pick('old', '2026-11-03'), pick('week', '2026-11-04'), pick('queued', '2026-11-01')])
+    await db.outbox.add({ table: 'daily_quests', rowId: 'queued', row: pick('queued', '2026-11-01') })
+    await engine.purgeDeleted(now)
+    expect((await db.daily_quests.toArray()).map((r) => r.id).sort()).toEqual(['queued', 'week'])
   })
 })
 
