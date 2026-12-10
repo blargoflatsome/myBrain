@@ -4,8 +4,8 @@
     <p class="mt-2 text-muted">{{ body }}</p>
     <slot />
     <div class="mt-4 flex gap-2">
-      <button type="button" :class="[dangerButton, 'flex-1']" @click="emit('confirm')">{{ confirmLabel }}</button>
-      <button type="button" :class="[secondaryButton, 'flex-1']" @click="close">{{ keepLabel }}</button>
+      <AppButton kind="danger" class="flex-1" @click="() => onConfirm?.()">{{ confirmLabel }}</AppButton>
+      <AppButton kind="secondary" class="flex-1" @click="close">{{ keepLabel }}</AppButton>
     </div>
     <CloseX @click="dialog?.close()" />
   </dialog>
@@ -13,12 +13,14 @@
 
 <script setup lang="ts">
 // The "are you sure?" window shown before anything removes data (SPEC §2 Confirm before impact).
+import AppButton from '@/components/AppButton.vue'
 import CloseX from '@/components/CloseX.vue'
 import { ref } from 'vue'
-import { confirmBox, dangerButton, secondaryButton } from '@/ui/styles'
+import { confirmBox } from '@/ui/styles'
 
-defineProps<{ heading: string; body: string; confirmLabel: string; keepLabel: string }>()
-const emit = defineEmits<{ confirm: []; close: [] }>()
+// onConfirm is taken as a prop so a confirm that takes a moment shows its button's spinner (SPEC §2 Buttons).
+const { onConfirm } = defineProps<{ heading: string; body: string; confirmLabel: string; keepLabel: string; onConfirm?: () => unknown }>()
+const emit = defineEmits<{ close: [] }>()
 
 const dialog = ref<HTMLDialogElement | null>(null)
 function open() {

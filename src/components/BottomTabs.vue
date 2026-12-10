@@ -44,7 +44,7 @@
           </RouterLink>
         </li>
       </ul>
-      <button type="button" class="mt-2" :class="secondaryButton" @click="sheet?.close()">{{ messages.nav.closeMore }}</button>
+      <AppButton kind="secondary" class="mt-2" @click="sheet?.close()">{{ messages.nav.closeMore }}</AppButton>
     </div>
     <CloseX @click="sheet?.close()" />
   </dialog>
@@ -53,13 +53,13 @@
 <script setup lang="ts">
 // SPEC §2 Navigation: on phones, a tab bar along the bottom (Tasks, Habits, Calendar, The Vault, More); More opens a
 // panel from the bottom with everything else. The Dashboard is "My Brain" in the header.
+import AppButton from '@/components/AppButton.vue'
 import CloseX from '@/components/CloseX.vue'
 import { computed, ref, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import { messages } from '@/messages'
 import { MAIN_NAV, MORE_NAV, inMore } from '@/ui/nav'
 import AppIcon from '@/components/AppIcon.vue'
-import { secondaryButton } from '@/ui/styles'
 
 defineProps<{ inboxCount: number }>()
 const route = useRoute()

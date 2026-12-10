@@ -9,8 +9,8 @@
       </RouterLink>
       <p v-if="firstLine" class="line-clamp-2 text-sm text-muted [overflow-wrap:anywhere]">{{ firstLine }}</p>
       <div :class="cardActions">
-        <button type="button" :class="primaryButtonSmall" data-testid="from-vault-keep" @click="keep(current)">{{ m.keep }}</button>
-        <button type="button" :class="smallButton" data-testid="from-vault-delete" @click="remove(current)">{{ m.delete }}</button>
+        <AppButton kind="primarySmall" data-testid="from-vault-keep" @click="keep(current)">{{ m.keep }}</AppButton>
+        <AppButton kind="small" data-testid="from-vault-delete" @click="remove(current)">{{ m.delete }}</AppButton>
       </div>
     </template>
   </section>
@@ -19,6 +19,7 @@
 <script setup lang="ts">
 // SPEC §5 Dashboard, From the Vault: old Vault items one at a time, never a list: Keep or Delete, and the next one
 // shows. Nothing to sort or label; the item that has waited longest comes back first.
+import AppButton from '@/components/AppButton.vue'
 import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
 import { useRows } from '@/sync/useRows'
@@ -32,7 +33,7 @@ import UndoLine from '@/components/UndoLine.vue'
 import { linkTo } from '@/router/links'
 import { plainText } from '@/journal/body'
 import { messages } from '@/messages'
-import { card, cardActions, primaryButtonSmall, smallButton } from '@/ui/styles'
+import { card, cardActions } from '@/ui/styles'
 import type { VaultItemRow } from '@/sync/types'
 
 const m = messages.dashboard.fromVault

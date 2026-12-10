@@ -11,14 +11,14 @@
             </option>
           </select>
         </label>
-        <button type="submit" :class="[primaryButton, 'self-start']" :disabled="!picked || sending">{{ m.send }}</button>
+        <AppButton kind="primary" type="submit" class="self-start" :disabled="!picked || sending">{{ m.send }}</AppButton>
       </form>
       <p v-else class="text-sm text-muted">{{ m.noEvents }}</p>
       <p v-if="error" class="text-sm text-danger" role="alert">{{ error }}</p>
       <p class="text-sm text-muted" role="status" data-testid="invite-status">{{ status }}</p>
       <div class="flex flex-col gap-2 border-t border-line pt-4">
         <span class="text-sm text-muted">{{ m.orNew }}</span>
-        <button type="button" :class="[secondaryButton, 'self-start']" @click="startNew">{{ m.newEvent }}</button>
+        <AppButton kind="secondary" class="self-start" @click="startNew">{{ m.newEvent }}</AppButton>
       </div>
     </div>
     <CloseX @click="dialog?.close()" />
@@ -28,6 +28,7 @@
 <script setup lang="ts">
 // SPEC §5 Profiles, Invite to event: invite a connection to one of my upcoming events, or start a new event with
 // them already added.
+import AppButton from '@/components/AppButton.vue'
 import { useRows } from '@/sync/useRows'
 import { computed, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
@@ -38,7 +39,7 @@ import { inviteChoices, type InviteChoice } from '@/profiles/rules'
 import { messages } from '@/messages'
 import { useBrainStore } from '@/stores/brain'
 import { dayTimeLabel } from '@/ui/dates'
-import { dialogBox, field, fieldLabel, primaryButton, secondaryButton } from '@/ui/styles'
+import { dialogBox, field, fieldLabel } from '@/ui/styles'
 
 const props = defineProps<{ friendId: string; name: string; invitedEvents: string[] }>()
 const emit = defineEmits<{ invited: [eventId: string] }>()

@@ -22,7 +22,7 @@
       <p class="-mt-2 text-xs text-muted">{{ m.variables }}</p>
       <p v-if="settingSave.failed" class="text-sm text-danger" role="alert">{{ settingSave.notice }}</p>
       <div class="flex items-center gap-3">
-        <button type="button" :class="primaryButtonSmall" @click="save">{{ m.save }}</button>
+        <AppButton kind="primarySmall" @click="save">{{ m.save }}</AppButton>
         <p v-if="!settingSave.failed && settingSave.notice" class="text-sm text-muted" role="status">{{ settingSave.notice }}</p>
       </div>
     </template>
@@ -31,6 +31,7 @@
 
 <script setup lang="ts">
 // SPEC §5 Accounts and contact info, Cancelling: phone number, whether my free/busy is shared, and my two cancellation messages.
+import AppButton from '@/components/AppButton.vue'
 import { useProfileStore } from '@/stores/profile'
 import { useSettingSave } from '@/composables/useSettingSave'
 import FieldError from '@/components/FieldError.vue'
@@ -38,7 +39,7 @@ import { useFieldError, vFieldError } from '@/composables/useFieldError'
 import { onMounted, ref } from 'vue'
 import { isPhone } from '@/events/contacts'
 import { messages } from '@/messages'
-import { checkbox, field, fieldLabel, primaryButtonSmall } from '@/ui/styles'
+import { checkbox, field, fieldLabel } from '@/ui/styles'
 
 const m = messages.eventSettings
 const w = messages.welcome

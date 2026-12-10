@@ -9,6 +9,8 @@ export const messages = {
   appName: 'My Brain',
   /** SPEC §2 Windows: the ✕ in every window's top right corner. */
   windows: { close: 'Close' },
+  /** SPEC §2 Buttons: what screen readers hear while a pressed button's action is still going. */
+  button: { working: 'Working' },
   /** SPEC §2 Undo in place: the line left after removing one thing, moving it off a list or clearing a list. */
   undo: {
     undo: 'Undo',

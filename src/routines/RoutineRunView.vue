@@ -19,12 +19,12 @@
           <AppIcon v-if="currentHabit.is_priority" name="alert" class="mr-1 text-carried" />{{ m.run.habitNote }}
         </p>
         <div class="grid grid-cols-2 gap-3">
-          <button type="button" class="min-h-14 rounded-xl border border-line px-4 text-lg font-medium" :disabled="busy" @click="act('skipped')">
+          <AppButton class="min-h-14! text-lg font-medium" :disabled="busy" @click="act('skipped')">
             {{ m.run.skip }}
-          </button>
-          <button type="button" class="min-h-14 rounded-xl bg-accent px-4 text-lg font-semibold text-accent-ink" :disabled="busy" @click="act('completed')">
+          </AppButton>
+          <AppButton kind="primary" class="min-h-14! text-lg" :disabled="busy" @click="act('completed')">
             {{ m.run.completed }}
-          </button>
+          </AppButton>
         </div>
         <!-- A run-anytime routine can still start fresh instead of going back over its skips. -->
         <button v-if="resuming" type="button" class="min-h-11 self-start text-sm text-muted underline" @click="startAgain = true">
@@ -46,6 +46,7 @@
 <script setup lang="ts">
 // SPEC §5 Routines: one step at a time (the steps themselves run in useRoutineRun, shared with the TV).
 // A routine's reminder notification opens this screen directly (/routines/<id>/run).
+import AppButton from '@/components/AppButton.vue'
 import { useRows, useRow } from '@/sync/useRows'
 import AppIcon from '@/components/AppIcon.vue'
 import { computed } from 'vue'

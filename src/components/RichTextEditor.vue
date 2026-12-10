@@ -101,7 +101,7 @@
             :aria-label="m.linkAddress"
             :placeholder="m.linkPlaceholder"
           >
-          <button type="submit" class="min-h-10 rounded-lg bg-accent px-3 text-sm font-semibold text-accent-ink">{{ m.linkApply }}</button>
+          <AppButton type="submit" kind="primarySmall">{{ m.linkApply }}</AppButton>
           <button type="button" class="min-h-10 rounded-lg border border-line px-3 text-sm" @click="linkOpen = false">{{ m.linkCancel }}</button>
         </form>
 
@@ -128,6 +128,7 @@
 <script setup lang="ts">
 // SPEC §5 Journal: a formatted-text editor (bold, italic, underline, strikethrough, headings, lists, checklists,
 // quotes, links) that can be opened full screen for easier typing.
+import AppButton from '@/components/AppButton.vue'
 import AppIcon from '@/components/AppIcon.vue'
 import { onBeforeUnmount, nextTick, ref, useId, watch } from 'vue'
 import { EditorContent, useEditor } from '@tiptap/vue-3'

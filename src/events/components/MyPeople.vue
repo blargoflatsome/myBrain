@@ -3,7 +3,7 @@
     <h3 id="my-people-settings" class="font-semibold">{{ m.heading }}</h3>
     <p class="text-sm text-muted">{{ m.hint }}</p>
     <div>
-      <button type="button" :class="smallButton" @click="startAdd">{{ m.add }}</button>
+      <AppButton kind="small" @click="startAdd">{{ m.add }}</AppButton>
     </div>
     <p class="text-sm text-muted" role="status" data-testid="people-notice">{{ notice }}</p>
     <p v-if="!people.length" class="text-muted">{{ m.empty }}</p>
@@ -16,7 +16,7 @@
             <span v-if="p.name" class="text-muted"> · {{ p.email || p.phone }}</span>
           </button>
           <span class="flex shrink-0 flex-wrap justify-end gap-1">
-            <button v-if="withAccounts.has(p.id)" type="button" class="min-h-11 rounded-xl border border-accent px-3 text-sm" :aria-label="c.connectPersonLabel(personLabel(p))" @click="connect(p)">{{ c.connectPerson }}</button>
+            <AppButton v-if="withAccounts.has(p.id)" kind="small" class="border-accent!" :aria-label="c.connectPersonLabel(personLabel(p))" @click="connect(p)">{{ c.connectPerson }}</AppButton>
             <RowDelete :label="m.removeLabel(personLabel(p))" @click="askRemove(p)" />
           </span>
         </li>
@@ -33,8 +33,8 @@
         <label :class="fieldLabel">{{ m.phone }}<input v-model="phone" v-field-error="phoneError" type="tel" maxlength="40" :class="field" autocomplete="off"></label>
         <FieldError :of="phoneError" data-testid="person-error" />
         <div class="flex gap-2">
-          <button type="submit" class="flex-1" :class="primaryButton">{{ m.save }}</button>
-          <button type="button" :class="secondaryButton" @click="editor?.close()">{{ m.cancel }}</button>
+          <AppButton kind="primary" type="submit" class="flex-1">{{ m.save }}</AppButton>
+          <AppButton kind="secondary" @click="editor?.close()">{{ m.cancel }}</AppButton>
         </div>
       </form>
       <CloseX @click="editor?.close()" />
@@ -44,6 +44,7 @@
 
 <script setup lang="ts">
 // SPEC §5 Calendar, my people: on the Account page I can fix a saved person's name, email or phone, or remove them.
+import AppButton from '@/components/AppButton.vue'
 import { useRows } from '@/sync/useRows'
 import RowDelete from '@/components/RowDelete.vue'
 import CloseX from '@/components/CloseX.vue'
@@ -61,7 +62,7 @@ import { peopleWithAccounts, requestConnection } from '@/connections/connections
 import { messages } from '@/messages'
 import { useBrainStore } from '@/stores/brain'
 import type { PersonRow } from '@/sync/types'
-import { dialogBox, field, fieldLabel, primaryButton, secondaryButton, smallButton } from '@/ui/styles'
+import { dialogBox, field, fieldLabel } from '@/ui/styles'
 
 const m = messages.myPeople
 const c = messages.connections

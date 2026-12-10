@@ -36,7 +36,7 @@
         <p class="text-sm text-muted" data-testid="up-next-stuck">{{ u.stuck(current.times) }}</p>
         <RowDelete :label="u.deleteStuck(current.title)" danger @click="deleteStuck" />
       </div>
-      <button v-else type="button" :class="primaryButtonSmall" data-testid="up-next-do" @click="doIt">{{ action }}</button>
+      <AppButton v-else kind="primarySmall" data-testid="up-next-do" @click="doIt">{{ action }}</AppButton>
     </div>
     <ConfirmTaskDelete ref="confirmDelete" @confirm="(id) => brain.deleteTask(id)" />
     <ConfirmCompleteParent ref="confirmComplete" @confirm="(t) => brain.completeTask(t.id)" />
@@ -44,6 +44,7 @@
 </template>
 
 <script setup lang="ts">
+import AppButton from '@/components/AppButton.vue'
 import { linkTo } from '@/router/links'
 // SPEC §5 Dashboard Up next: the first thing worth doing now (see upNext.ts for the order). The main button does it
 // here where it can, otherwise opens the right page; the carousel's arrows, dots, swipes and keys step through the rest.
@@ -65,7 +66,7 @@ import ArrowCarousel from '@/components/ArrowCarousel.vue'
 import RowDelete from '@/components/RowDelete.vue'
 import ConfirmTaskDelete from '@/tasks/components/ConfirmTaskDelete.vue'
 import ConfirmCompleteParent from '@/tasks/components/ConfirmCompleteParent.vue'
-import { card, cardActions, primaryButtonSmall } from '@/ui/styles'
+import { card, cardActions } from '@/ui/styles'
 
 const m = messages.dashboard
 const u = m.upNext

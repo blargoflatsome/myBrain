@@ -72,14 +72,9 @@
     </EventPeople>
     <p v-if="event?.cancelled_at" class="rounded-xl bg-bg p-3 text-sm" role="status">{{ messages.invites.cancelledNote }}</p>
     <template #actions>
-      <button
-        v-if="!isNew && event && !event.cancelled_at"
-        type="button"
-        :class="warningOutline"
-        @click="emit('cancel', event)"
-      >
+      <AppButton v-if="!isNew && event && !event.cancelled_at" kind="warningOutline" @click="emit('cancel', event)">
         {{ messages.cancelEvent.button }}
-      </button>
+      </AppButton>
     </template>
   </EditorDialog>
 
@@ -96,6 +91,7 @@
 <script setup lang="ts">
 // SPEC §5 Calendar and reminders: add or edit a personal event: title, start and end (or all day), repeat,
 // reminder, notes. Delete asks first; deleting a repeating event deletes the whole series.
+import AppButton from '@/components/AppButton.vue'
 import { readRows } from '@/sync/useRows'
 import EditorDialog from '@/components/EditorDialog.vue'
 import TimeInput from '@/components/TimeInput.vue'
@@ -115,7 +111,7 @@ import { eventProblem, nextWholeHour, REMINDERS, REPEATS } from '@/events/rules'
 import { messages } from '@/messages'
 import type { EventRepeat, EventRow } from '@/sync/types'
 import ConfirmDialog from '@/components/ConfirmDialog.vue'
-import { checkbox, field, fieldLabel, warningOutline } from '@/ui/styles'
+import { checkbox, field, fieldLabel } from '@/ui/styles'
 import { dayLabel, timeLabel } from '@/ui/dates'
 
 const props = defineProps<{ event: EventRow | null; isNew: boolean; withPeople?: PersonToInvite[] }>()

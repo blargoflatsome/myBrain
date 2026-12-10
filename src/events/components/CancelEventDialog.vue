@@ -19,10 +19,10 @@
       <p v-else-if="!error" class="text-sm text-muted">{{ m.nobody }}</p>
       <p v-if="error" class="text-sm text-danger" role="alert">{{ error }}</p>
       <div class="flex gap-2">
-        <button type="button" :class="[warningButton, 'flex-1 disabled:opacity-50']" :disabled="busy || !brain.online" @click="confirm">
+        <AppButton kind="warning" class="flex-1 disabled:opacity-50" :disabled="busy || !brain.online" @click="confirm">
           {{ mode === 'cancel' ? m.confirmCancel : m.confirmDrop }}
-        </button>
-        <button type="button" class="flex-1" :class="secondaryButton" @click="dialog?.close()">{{ m.keep }}</button>
+        </AppButton>
+        <AppButton kind="secondary" class="flex-1" @click="dialog?.close()">{{ m.keep }}</AppButton>
       </div>
     </div>
     <CloseX @click="dialog?.close()" />
@@ -32,6 +32,7 @@
 <script setup lang="ts">
 // SPEC §5 Cancelling: "Cancel and notify". The confirmation lists exactly who will be told and shows my message;
 // nothing is sent unless I confirm. The creator cancels for everyone; an attendee only drops out.
+import AppButton from '@/components/AppButton.vue'
 import { useProfileStore } from '@/stores/profile'
 import CloseX from '@/components/CloseX.vue'
 import { computed, ref, watch } from 'vue'
@@ -42,7 +43,6 @@ import { stillCounts } from '@/events/rules'
 import { sayWhy } from '@/server/server'
 import { messages } from '@/messages'
 import type { EventRow } from '@/sync/types'
-import { secondaryButton, warningButton } from '@/ui/styles'
 
 const props = defineProps<{ event: EventRow | null; mode: 'cancel' | 'drop' }>()
 const emit = defineEmits<{ done: [ShareTarget[]]; close: [] }>()

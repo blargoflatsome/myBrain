@@ -30,9 +30,9 @@
         </div>
       </fieldset>
 
-      <button type="button" class="min-h-12 self-start rounded-xl bg-accent px-5 font-semibold text-accent-ink" @click="pick">
+      <AppButton kind="primary" class="self-start" @click="pick">
         <AppIcon name="shuffle" class="mr-1" />{{ m.pick }}
-      </button>
+      </AppButton>
     </section>
 
     <section v-if="current" ref="resultBox" tabindex="-1" class="flex flex-col gap-3 rounded-2xl border border-line border-l-4 border-l-accent bg-surface p-4" data-testid="quest-result" aria-live="polite">
@@ -45,7 +45,7 @@
         <span v-if="(current.times_picked ?? 0) > 1" class="text-muted">{{ m.pickedCount((current.times_picked ?? 1) - 1) }}</span>
       </p>
       <div class="flex flex-wrap gap-2">
-        <button type="button" :class="primaryButtonSmall" @click="accept(current)">{{ m.accept }}</button>
+        <AppButton kind="primarySmall" @click="accept(current)">{{ m.accept }}</AppButton>
         <button type="button" :class="quiet" @click="pick">{{ m.reroll }}</button>
         <button type="button" :class="quiet" @click="finish(current, 'result')">{{ m.done }}</button>
       </div>
@@ -58,7 +58,7 @@
       <p v-if="currentTask.parent_id" class="text-sm text-muted" data-testid="quest-step-line">{{ m.stepOnly }}</p>
       <RichNotes :value="currentTask.notes" />
       <div class="flex flex-wrap gap-2">
-        <button type="button" :class="primaryButtonSmall" @click="taskDone(currentTask)">{{ m.taskDone }}</button>
+        <AppButton kind="primarySmall" @click="taskDone(currentTask)">{{ m.taskDone }}</AppButton>
         <button v-if="!currentTask.due_date" type="button" :class="quiet" @click="doToday(currentTask)">{{ m.doToday }}</button>
         <button type="button" :class="quiet" @click="pick">{{ m.reroll }}</button>
       </div>
@@ -96,9 +96,9 @@
                 <span v-if="doneCounts.get(q.id)" :class="tag" data-testid="quest-done-count">{{ m.doneCount(doneCounts.get(q.id)!) }}</span>
               </span>
             </button>
-            <button type="button" :class="[smallButton, 'shrink-0']" :aria-label="m.pickThisLabel(q.title)" @click="pickThis(q)">
+            <AppButton kind="small" class="shrink-0" :aria-label="m.pickThisLabel(q.title)" @click="pickThis(q)">
               {{ m.pickThis }}
-            </button>
+            </AppButton>
             <RowDelete :label="m.deleteLabel(q.title)" @click="remove(q)" />
           </li>
         </template>
@@ -112,6 +112,7 @@
 </template>
 
 <script setup lang="ts">
+import AppButton from '@/components/AppButton.vue'
 import { useOpenLinked } from '@/router/links'
 // SPEC §5 Random Quest: pick a project from the bucket list when bored, filtered by time and energy.
 import { useRows } from '@/sync/useRows'
@@ -136,7 +137,7 @@ import { messages } from '@/messages'
 import type { EnergyLevel,  QuestRow, TaskRow, TimeBucket } from '@/sync/types'
 import PageControls from '@/components/PageControls.vue'
 import { usePagination } from '@/composables/usePagination'
-import { filterChip, primaryButtonSmall, smallButton } from '@/ui/styles'
+import { filterChip } from '@/ui/styles'
 
 const QUESTS_PER_PAGE = 10
 const brain = useBrainStore()

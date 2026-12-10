@@ -4,7 +4,7 @@
     <p v-if="task === null" class="text-muted" role="status">{{ m.notFound }}</p>
     <template v-else-if="task">
       <PageHeading :heading="task.title">
-        <button type="button" :class="smallButton" data-testid="task-edit" @click="editing = task">{{ m.edit }}</button>
+        <AppButton kind="small" data-testid="task-edit" @click="editing = task">{{ m.edit }}</AppButton>
       </PageHeading>
       <p class="flex flex-wrap items-center gap-x-3 text-sm text-muted">
         <span v-if="task.due_date" data-testid="task-page-date">{{ dayLabel(task.due_date) }}</span>
@@ -33,8 +33,8 @@
             <RouterLink :to="{ name: 'subtask', params: { id: s.id } }" class="flex min-h-11 min-w-0 flex-1 items-center text-base [overflow-wrap:anywhere]" :aria-label="m.openLabel(s.title)" data-testid="step-title">{{ s.title }}</RouterLink>
             <RowDelete :label="m.deleteLabel(s.title)" @click="askDeleteStep(s)" />
             <div v-if="moving === s.id" class="flex w-full gap-2 pl-12" role="group" :aria-label="m.moveGroup(s.title)">
-              <button type="button" :class="[smallButton, 'flex-1']" :disabled="i === 0" :data-move="s.id" :data-step="-1" @click="moveByButton(i, -1)">↑ {{ messages.moveUp }}</button>
-              <button type="button" :class="[smallButton, 'flex-1']" :disabled="i === open.length - 1" :data-move="s.id" :data-step="1" @click="moveByButton(i, 1)">↓ {{ messages.moveDown }}</button>
+              <AppButton kind="small" class="flex-1" :disabled="i === 0" :data-move="s.id" :data-step="-1" @click="moveByButton(i, -1)">↑ {{ messages.moveUp }}</AppButton>
+              <AppButton kind="small" class="flex-1" :disabled="i === open.length - 1" :data-move="s.id" :data-step="1" @click="moveByButton(i, 1)">↓ {{ messages.moveDown }}</AppButton>
             </div>
           </li>
         </ol>
@@ -51,7 +51,7 @@
           <div class="flex gap-2">
             <!-- eslint-disable-next-line vue/no-restricted-html-elements -- the add-a-step box -->
             <input id="add-step" v-model="newStep" maxlength="500" :disabled="full" :aria-describedby="full || problem ? 'add-step-note' : undefined" :class="[field, 'min-w-0 flex-1']" data-testid="add-step">
-            <button type="submit" :class="primaryButton" :disabled="full" data-testid="add-step-button">{{ m.addButton }}</button>
+            <AppButton kind="primary" type="submit" :disabled="full" data-testid="add-step-button">{{ m.addButton }}</AppButton>
           </div>
           <p v-if="full || problem" id="add-step-note" class="text-sm text-muted" data-testid="add-step-note">{{ problem || m.full }}</p>
         </form>
@@ -60,8 +60,8 @@
       <!-- SPEC §5 Tasks, Sub-tasks: finishing the last step never completes the task; it asks. -->
       <p v-if="task.status === 'open' && allDone" class="rounded-xl bg-surface p-3" role="status" data-testid="all-steps-done">{{ m.allDone }}</p>
       <div class="flex flex-wrap gap-2">
-        <button v-if="task.status === 'open'" type="button" :class="primaryButton" data-testid="task-complete" @click="complete">{{ m.completeTask }}</button>
-        <button v-else-if="task.status === 'done'" type="button" :class="secondaryButton" data-testid="task-reopen" @click="brain.toggleTask(task)">{{ m.reopenTask }}</button>
+        <AppButton v-if="task.status === 'open'" kind="primary" data-testid="task-complete" @click="complete">{{ m.completeTask }}</AppButton>
+        <AppButton v-else-if="task.status === 'done'" kind="secondary" data-testid="task-reopen" @click="brain.toggleTask(task)">{{ m.reopenTask }}</AppButton>
       </div>
     </template>
 
@@ -76,6 +76,7 @@
 <script setup lang="ts">
 // SPEC §5 Tasks, Sub-tasks: a Parent Task's page: its steps by title, in my order (drag, or Move up / Move down),
 // completed ones crossed out at the bottom, Add a step, and the task's own Edit, Complete and Delete.
+import AppButton from '@/components/AppButton.vue'
 import { computed, nextTick, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import PageHeading from '@/components/PageHeading.vue'
@@ -92,7 +93,7 @@ import type { TaskRow } from '@/sync/types'
 import { allStepsDone, hasRoomForStep, openSubtasks, stepProgress, subtasksOf } from '@/tasks/subtasks'
 import { messages } from '@/messages'
 import { dayLabel } from '@/ui/dates'
-import { field, primaryButton, secondaryButton, smallButton } from '@/ui/styles'
+import { field } from '@/ui/styles'
 
 const m = messages.tasks.subtasks
 const brain = useBrainStore()

@@ -51,8 +51,8 @@
     </div>
 
     <div v-if="loaded" class="flex flex-wrap items-center gap-3 border-t border-line pt-4">
-      <button type="button" :class="primaryButtonSmall" @click="save">{{ m.save }}</button>
-      <button type="button" :class="smallButton" @click="test">{{ m.test }}</button>
+      <AppButton kind="primarySmall" @click="save">{{ m.save }}</AppButton>
+      <AppButton kind="small" @click="test">{{ m.test }}</AppButton>
       <p v-if="notice" class="text-sm text-muted" role="status">{{ notice }}</p>
     </div>
   </section>
@@ -60,13 +60,14 @@
 
 <script setup lang="ts">
 // SPEC §6: Web Push, quiet hours, and whether priority reminders ring during them.
+import AppButton from '@/components/AppButton.vue'
 import { useProfileStore } from '@/stores/profile'
 import { useSettingSave } from '@/composables/useSettingSave'
 import TimeInput from '@/components/TimeInput.vue'
 import { onMounted, ref } from 'vue'
 import { isPushOn, sendTestPush, turnPushOff, turnPushOn, type PushRefusal } from '@/notifications/push'
 import { messages } from '@/messages'
-import { checkbox, field, primaryButtonSmall, smallButton } from '@/ui/styles'
+import { checkbox, field } from '@/ui/styles'
 
 const m = messages.notifications
 

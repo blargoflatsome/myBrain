@@ -55,9 +55,9 @@
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <!-- SPEC §2 Rows look alike: journal days are the exception, with an Edit button. -->
-            <button v-if="editingDate !== e.date && !locked" type="button" :class="rowAction" :aria-label="m.editLabel(shortDay(e.date))" data-testid="journal-edit" @click="editingDate = e.date">
+            <AppButton v-if="editingDate !== e.date && !locked" kind="row" :aria-label="m.editLabel(shortDay(e.date))" data-testid="journal-edit" @click="editingDate = e.date">
               <AppIcon name="pencil" />{{ m.edit }}
-            </button>
+            </AppButton>
           </div>
         </div>
         <JournalStatsCard v-if="hasStats(e.stats)" :stats="e.stats" />
@@ -75,9 +75,9 @@
           />
           <SaveStatus class="-mt-2" :busy="busy.has(`${e.date}:body`)" :has-saved="true" test-id="save-status-writing" />
           <JournalTomorrow :date="e.date" :entry="e" min-height="12rem" @busy="track(e.date, 'tomorrow', $event)" />
-          <button type="button" class="self-start" :class="primaryButtonSmall" @click="finishEditing(e.date)">
+          <AppButton kind="primarySmall" class="self-start" @click="finishEditing(e.date)">
             {{ m.done }}
-          </button>
+          </AppButton>
         </template>
         <template v-else-if="isEncrypted(e.body)">
           <p v-if="!locked" class="text-sm text-muted" data-testid="journal-unreadable">{{ lm.couldNotOpen }}</p>
@@ -99,6 +99,7 @@
 <script setup lang="ts">
 // SPEC §5 Journal: end-of-day check-in with the day's stats, formatted writing (full screen if wanted), and every
 // past entry, always editable. Tasks for tomorrow are added with Capture, like anywhere else.
+import AppButton from '@/components/AppButton.vue'
 import { useRows, useDeviceQuery } from '@/sync/useRows'
 import { useNow } from '@/composables/useNow'
 import { computed, defineAsyncComponent, nextTick, onScopeDispose, ref, watch } from 'vue'
@@ -122,7 +123,6 @@ import type { JournalEntryRow, JournalStats } from '@/sync/types'
 import { shortDay } from '@/ui/dates'
 import PageControls from '@/components/PageControls.vue'
 import { usePagination } from '@/composables/usePagination'
-import { primaryButtonSmall, rowAction } from '@/ui/styles'
 import AppIcon from '@/components/AppIcon.vue'
 
 // The formatting editor (Tiptap) is large, so it loads the first time it's shown, not with the app.

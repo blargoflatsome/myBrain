@@ -14,14 +14,14 @@
         <RichNotes :value="shown.task.notes" />
       </template>
       <div :class="cardActions">
-        <button type="button" :class="primaryButtonSmall" data-testid="daily-quest-done" @click="done(shown)">{{ m.done }}</button>
+        <AppButton kind="primarySmall" data-testid="daily-quest-done" @click="done(shown)">{{ m.done }}</AppButton>
       </div>
     </template>
     <p v-else-if="shown" class="text-muted" data-testid="daily-quest-done-line">{{ m.doneLine(shown.title) }}</p>
     <template v-else-if="poolEmpty">
       <p class="text-muted">{{ m.emptyLine }}</p>
       <div :class="cardActions">
-        <RouterLink :to="{ name: 'quests', query: { new: '1' } }" :class="smallButton" data-testid="daily-quest-create">{{ m.create }}</RouterLink>
+        <AppButton :to="{ name: 'quests', query: { new: '1' } }" kind="small" data-testid="daily-quest-create">{{ m.create }}</AppButton>
       </div>
     </template>
     <ConfirmCompleteParent ref="confirmComplete" @confirm="(t) => brain.completeTask(t.id)" />
@@ -31,8 +31,8 @@
 <script setup lang="ts">
 // SPEC §5 Dashboard, Daily Quest: one pick for the day (a quest, or a task or sub-task with Include in Quests), the same
 // on every device. The first device to need it makes it; Done crosses it off, and there is no re-roll.
+import AppButton from '@/components/AppButton.vue'
 import { computed, ref, watch } from 'vue'
-import { RouterLink } from 'vue-router'
 import { useDeviceQuery, useRows } from '@/sync/useRows'
 import { useBrainStore } from '@/stores/brain'
 import { useToday } from '@/composables/useToday'
@@ -43,7 +43,7 @@ import UndoLine from '@/components/UndoLine.vue'
 import RichNotes from '@/components/RichNotes.vue'
 import ConfirmCompleteParent from '@/tasks/components/ConfirmCompleteParent.vue'
 import { messages } from '@/messages'
-import { card, cardActions, primaryButtonSmall, smallButton } from '@/ui/styles'
+import { card, cardActions } from '@/ui/styles'
 
 const m = messages.dashboard.dailyQuest
 const q = messages.quests

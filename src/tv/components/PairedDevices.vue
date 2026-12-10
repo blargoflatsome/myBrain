@@ -15,7 +15,7 @@
             <span class="block font-medium">{{ m.device(d.name, dayOfLabel(d.created_at)) }}</span>
             <span class="block text-muted">{{ d.last_seen_at ? m.lastSeen(momentLabel(d.last_seen_at)) : m.neverSeen }}</span>
           </span>
-          <button type="button" :class="smallButton" :aria-label="m.unpairLabel(d.name, dayOfLabel(d.created_at))" @click="unpair(d)">{{ m.unpair }}</button>
+          <AppButton kind="small" :aria-label="m.unpairLabel(d.name, dayOfLabel(d.created_at))" @click="unpair(d)">{{ m.unpair }}</AppButton>
         </li>
       </template>
     </ul>
@@ -26,6 +26,7 @@
 <script setup lang="ts">
 // SPEC §9 Signing in by pairing: the Account page lists my paired TVs, when each was last seen, and Unpair, which
 // works straight away with Undo in place (SPEC §2). The list comes from the server (SPEC §7 Lists from the server).
+import AppButton from '@/components/AppButton.vue'
 import { computed, ref } from 'vue'
 import ListFailed from '@/components/ListFailed.vue'
 import UndoLine from '@/components/UndoLine.vue'
@@ -36,7 +37,6 @@ import { myPairedDevices, unpairDevice, type PairedDevice } from '@/tv/devices'
 import { sayWhy } from '@/server/server'
 import { dayOfLabel, momentLabel } from '@/ui/dates'
 import { messages } from '@/messages'
-import { smallButton } from '@/ui/styles'
 
 const m = messages.pairedDevices
 const devices = useServerList(myPairedDevices, [] as PairedDevice[])

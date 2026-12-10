@@ -26,11 +26,11 @@
         <TimeInput v-model="ruleFrom" :label="m.from" label-class="text-xs text-muted" :input-class="fieldCompact" />
         <TimeInput v-model="ruleUntil" v-field-error="ruleError" :label="m.until" label-class="text-xs text-muted" :input-class="fieldCompact" />
         <FieldError :of="ruleError" class="col-span-3" />
-        <button type="submit" class="col-span-3" :class="primaryButtonSmall">{{ m.add }}</button>
+        <AppButton kind="primarySmall" type="submit" class="col-span-3">{{ m.add }}</AppButton>
       </form>
       <div v-else-if="!addingWork" class="flex flex-wrap gap-2">
-        <button type="button" class="min-h-11 rounded-xl border border-dashed border-line px-3 text-sm" @click="addingRule = true">{{ m.addWeekly }}</button>
-        <button type="button" class="min-h-11 rounded-xl border border-dashed border-line px-3 text-sm" data-testid="add-work-hours" @click="addingWork = true">{{ m.workHours }}</button>
+        <AppButton kind="small" class="border-dashed" @click="addingRule = true">{{ m.addWeekly }}</AppButton>
+        <AppButton kind="small" class="border-dashed" data-testid="add-work-hours" @click="addingWork = true">{{ m.workHours }}</AppButton>
       </div>
       <!-- SPEC §10 Scheduler: Work hours adds the same times on several days at once. -->
       <form v-if="addingWork" class="flex flex-col gap-2" data-testid="work-hours" @submit.prevent="addWorkHours">
@@ -42,7 +42,7 @@
           <TimeInput v-model="workUntil" v-field-error="workError" :label="m.until" label-class="text-xs text-muted" :input-class="fieldCompact" />
         </div>
         <FieldError :of="workError" />
-        <button type="submit" :class="primaryButtonSmall">{{ m.addWorkHours }}</button>
+        <AppButton kind="primarySmall" type="submit">{{ m.addWorkHours }}</AppButton>
       </form>
     </div>
 
@@ -79,15 +79,16 @@
         </div>
         <label class="flex flex-col gap-1 text-xs text-muted">{{ m.note }}<input v-model="exNote" :class="fieldCompact"></label>
         <FieldError :of="exError" />
-        <button type="submit" :class="primaryButtonSmall">{{ m.add }}</button>
+        <AppButton kind="primarySmall" type="submit">{{ m.add }}</AppButton>
       </form>
-      <button v-else type="button" class="min-h-11 self-start rounded-xl border border-dashed border-line px-3 text-sm" @click="addingException = true">{{ m.addException }}</button>
+      <AppButton v-else kind="small" class="self-start border-dashed" @click="addingException = true">{{ m.addException }}</AppButton>
     </div>
   </section>
 </template>
 
 <script setup lang="ts">
 // SPEC §5 Availability schedule: weekly times I'm never free, and one-off days (unavailable, or available after all).
+import AppButton from '@/components/AppButton.vue'
 import FieldError from '@/components/FieldError.vue'
 import { useFieldError, vFieldError } from '@/composables/useFieldError'
 import { useRows } from '@/sync/useRows'
@@ -102,7 +103,7 @@ import type { AvailabilityExceptionRow, AvailabilityRuleRow } from '@/sync/types
 import { todayIn, deviceTimeZone } from '@/time/days'
 import { formatTime } from '@/time/parse'
 import { messages } from '@/messages'
-import { fieldCompact, primaryButtonSmall } from '@/ui/styles'
+import { fieldCompact } from '@/ui/styles'
 import { dayLabel } from '@/ui/dates'
 
 const brain = useBrainStore()

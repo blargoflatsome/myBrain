@@ -14,18 +14,19 @@
     <TagInput v-model="tags.names.value" />
     <!-- SPEC §5 Tasks, Sub-tasks: a task's steps have a page of their own; Break it down turns a checklist in the notes into them. -->
     <div v-if="!isNew" class="flex flex-wrap items-center gap-x-3 gap-y-1" data-testid="task-editor-steps">
-      <button type="button" :class="rowAction" data-testid="task-open-steps" @click="openSteps">
+      <AppButton kind="row" data-testid="task-open-steps" @click="openSteps">
         <AppIcon name="checklist" />{{ hasSteps ? m.subtasks.pageHeading : m.subtasks.start }}
-      </button>
-      <button v-if="breakable" type="button" :class="rowAction" data-testid="task-break-down" @click="breakDown">
+      </AppButton>
+      <AppButton v-if="breakable" kind="row" data-testid="task-break-down" @click="breakDown">
         {{ m.breakDown }}
-      </button>
+      </AppButton>
     </div>
   </EditorDialog>
 </template>
 
 <script setup lang="ts">
 // Edit a task: title, the shared task fields (TaskFields), then tags; Delete asks first (SPEC §2 Confirm before impact).
+import AppButton from '@/components/AppButton.vue'
 import EditorDialog from '@/components/EditorDialog.vue'
 import TaskFields from '@/tasks/components/TaskFields.vue'
 import TitleField from '@/components/TitleField.vue'
@@ -42,7 +43,6 @@ import { useRouter } from 'vue-router'
 import { stepCount } from '@/tasks/steps'
 import { subtaskCount } from '@/tasks/subtasks'
 import { useRows } from '@/sync/useRows'
-import { rowAction } from '@/ui/styles'
 import AppIcon from '@/components/AppIcon.vue'
 
 const props = withDefaults(defineProps<{ task: TaskRow | null; isNew?: boolean }>(), { isNew: false })

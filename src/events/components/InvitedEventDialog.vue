@@ -28,7 +28,7 @@
           <ul class="flex flex-col gap-1">
             <li v-for="(a, i) in attendees" :key="a.user_id ?? `guest-${i}`" class="flex min-w-0 items-center justify-between gap-2 text-sm" data-testid="attendee">
               <span class="min-w-0 [overflow-wrap:anywhere]">{{ a.display_name }}<span v-if="a.is_host" class="text-muted"> · {{ c.host }}</span></span>
-              <button v-if="a.user_id && a.can_connect" type="button" class="min-h-11 shrink-0 rounded-xl border border-accent px-3" :aria-label="c.connectPersonLabel(a.display_name)" @click="connectTo(a)">{{ c.connectPerson }}</button>
+              <AppButton v-if="a.user_id && a.can_connect" kind="small" class="shrink-0 border-accent!" :aria-label="c.connectPersonLabel(a.display_name)" @click="connectTo(a)">{{ c.connectPerson }}</AppButton>
               <span v-else-if="a.connected" class="shrink-0 text-muted">{{ c.connected }}</span>
             </li>
           </ul>
@@ -45,16 +45,16 @@
             <label class="flex items-center gap-1"><input v-model="audience" type="radio" value="everyone" class="accent-[var(--accent)]">{{ m.messageEveryone }}</label>
           </div>
           <textarea v-model="text" rows="2" maxlength="2000" class="rounded-xl border border-line bg-bg px-3 py-2 text-base" :placeholder="m.messagePlaceholder" :aria-label="m.messagePlaceholder" />
-          <button type="submit" :class="[smallButton, 'self-start']">{{ m.send }}</button>
+          <AppButton kind="small" type="submit" class="self-start">{{ m.send }}</AppButton>
           <p v-if="notice" class="text-sm" role="status">{{ notice }}</p>
         </form>
-        <button v-if="answer === 'yes' || answer === 'maybe'" type="button" :class="warningOutline" @click="emit('dropOut', event)">
+        <AppButton v-if="answer === 'yes' || answer === 'maybe'" kind="warningOutline" @click="emit('dropOut', event)">
           {{ m.dropOut }}
-        </button>
+        </AppButton>
       </template>
       <p class="text-xs text-muted">{{ m.readOnly }}</p>
       <p v-if="error" class="text-sm text-danger" role="alert">{{ error }}</p>
-      <button type="button" :class="smallButton" @click="dialog?.close()">{{ messages.calendar.editor.close }}</button>
+      <AppButton kind="small" @click="dialog?.close()">{{ messages.calendar.editor.close }}</AppButton>
     </div>
     <CloseX @click="dialog?.close()" />
   </dialog>
@@ -63,6 +63,7 @@
 <script setup lang="ts">
 // SPEC §5 Shared events: an event I was invited to. Read-only; I answer Yes / Maybe / No, message the host or
 // everyone going, or drop out (cancel and notify).
+import AppButton from '@/components/AppButton.vue'
 import CloseX from '@/components/CloseX.vue'
 import RichNotes from '@/components/RichNotes.vue'
 import { dayTimeLabel } from '@/ui/dates'
@@ -73,7 +74,7 @@ import { sayWhy } from '@/server/server'
 import { eventAttendees, setEventVisibility, type Attendee } from '@/connections/connections'
 import { messages } from '@/messages'
 import type { EventInviteRow, EventRow } from '@/sync/types'
-import { checkbox, choice, smallButton, warningOutline } from '@/ui/styles'
+import { checkbox, choice } from '@/ui/styles'
 
 const props = defineProps<{ event: EventRow | null; invite: EventInviteRow | null }>()
 const emit = defineEmits<{ close: []; dropOut: [EventRow] }>()

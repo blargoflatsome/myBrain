@@ -3,9 +3,9 @@
     <div class="flex flex-col gap-8 p-5">
       <div class="flex flex-col items-start gap-3">
         <h2 class="text-lg font-semibold">{{ m.heading }}</h2>
-        <button type="button" :class="smallButton" data-testid="tag-show-items" @click="tag && emit('search', tag)">
+        <AppButton kind="small" data-testid="tag-show-items" @click="tag && emit('search', tag)">
           <AppIcon name="search" />{{ m.showItems }}
-        </button>
+        </AppButton>
       </div>
 
       <form class="flex flex-col gap-3" novalidate @submit.prevent="save">
@@ -17,13 +17,13 @@
         <div v-if="clash" class="flex flex-col gap-3 rounded-xl bg-bg p-3" role="alert" data-testid="tag-clash">
           <p class="text-sm break-words">{{ m.clash(clash.name) }}</p>
           <div class="flex flex-wrap gap-2">
-            <button type="button" :class="primaryButtonSmall" @click="mergeInto(clash)">{{ m.clashYes }}</button>
-            <button type="button" :class="smallButton" @click="clash = null">{{ m.clashNo }}</button>
+            <AppButton kind="primarySmall" @click="mergeInto(clash)">{{ m.clashYes }}</AppButton>
+            <AppButton kind="small" @click="clash = null">{{ m.clashNo }}</AppButton>
           </div>
         </div>
         <div v-else class="flex gap-2">
-          <button type="submit" class="flex-1" :class="primaryButton">{{ m.save }}</button>
-          <button type="button" :class="secondaryButton" @click="dialog?.close()">{{ m.close }}</button>
+          <AppButton kind="primary" type="submit" class="flex-1">{{ m.save }}</AppButton>
+          <AppButton kind="secondary" @click="dialog?.close()">{{ m.close }}</AppButton>
         </div>
       </form>
 
@@ -35,7 +35,7 @@
             <option value="">{{ m.mergeChoose }}</option>
             <option v-for="t in others" :key="t.id" :value="t.id">#{{ t.name }}</option>
           </select>
-          <button type="button" class="disabled:opacity-50" :class="secondaryButton" :disabled="!target" @click="mergeChosen">{{ m.mergeButton }}</button>
+          <AppButton kind="secondary" class="disabled:opacity-50" :disabled="!target" @click="mergeChosen">{{ m.mergeButton }}</AppButton>
         </div>
       </section>
 
@@ -51,6 +51,7 @@
 <script setup lang="ts">
 // SPEC §5 Tags page: one tag's window: rename it (a name another tag has offers to merge), merge it into another
 // tag, delete it, or see everything on it in Search. The page does the work and offers Undo.
+import AppButton from '@/components/AppButton.vue'
 import { computed, ref, watch } from 'vue'
 import AppIcon from '@/components/AppIcon.vue'
 import CloseX from '@/components/CloseX.vue'
@@ -59,7 +60,7 @@ import { useFieldError, vFieldError } from '@/composables/useFieldError'
 import { TAG_MAX } from '@/tags/rules'
 import { messages } from '@/messages'
 import type { TagRow } from '@/sync/types'
-import { dialogBox, field, fieldLabel, primaryButton, primaryButtonSmall, secondaryButton, smallButton } from '@/ui/styles'
+import { dialogBox, field, fieldLabel } from '@/ui/styles'
 
 const props = defineProps<{ tag: TagRow | null; tags: TagRow[] }>()
 const emit = defineEmits<{

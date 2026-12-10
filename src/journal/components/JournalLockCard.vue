@@ -7,15 +7,15 @@
     <p class="text-sm text-muted">{{ state.on ? m.hintOn : m.hintOff }}</p>
     <p v-if="state.on && state.unlocked && state.pending > 0" class="text-sm" role="status" data-testid="journal-locking">{{ m.locking(state.pending) }}</p>
 
-    <button v-if="!state.on" type="button" :class="[primaryButtonSmall, 'self-start']" data-testid="journal-lock-on" @click="lockDialog?.open('setup')">
+    <AppButton v-if="!state.on" kind="primarySmall" class="self-start" data-testid="journal-lock-on" @click="lockDialog?.open('setup')">
       {{ m.turnOn }}
-    </button>
+    </AppButton>
 
     <template v-else>
       <div class="flex flex-wrap gap-2">
-        <button type="button" :class="smallButton" data-testid="journal-change-passphrase" @click="lockDialog?.open('passphrase')">{{ m.changePassphrase }}</button>
-        <button type="button" :class="smallButton" data-testid="journal-new-recovery" @click="lockDialog?.open('recovery')">{{ m.newRecovery }}</button>
-        <button v-if="canAddPasskey" type="button" :class="smallButton" data-testid="journal-add-passkey" @click="lockDialog?.open('passkey')">{{ m.addPasskey }}</button>
+        <AppButton kind="small" data-testid="journal-change-passphrase" @click="lockDialog?.open('passphrase')">{{ m.changePassphrase }}</AppButton>
+        <AppButton kind="small" data-testid="journal-new-recovery" @click="lockDialog?.open('recovery')">{{ m.newRecovery }}</AppButton>
+        <AppButton v-if="canAddPasskey" kind="small" data-testid="journal-add-passkey" @click="lockDialog?.open('passkey')">{{ m.addPasskey }}</AppButton>
       </div>
 
       <div class="flex flex-col gap-1">
@@ -36,8 +36,8 @@
       </div>
 
       <div class="flex flex-wrap gap-2">
-        <button type="button" :class="warningOutline" data-testid="journal-lock-off" @click="lockDialog?.open('off')">{{ m.turnOff }}</button>
-        <button type="button" :class="warningOutline" data-testid="journal-start-over" @click="confirmStartOver?.open()">{{ m.startOver }}</button>
+        <AppButton kind="warningOutline" data-testid="journal-lock-off" @click="lockDialog?.open('off')">{{ m.turnOff }}</AppButton>
+        <AppButton kind="warningOutline" data-testid="journal-start-over" @click="confirmStartOver?.open()">{{ m.startOver }}</AppButton>
       </div>
     </template>
 
@@ -60,6 +60,7 @@
 <script setup lang="ts">
 // SPEC §5 Locking my journal: the Account page's Your data card. Turn the lock on; once on, change the passphrase,
 // get a new recovery key, add or remove passkeys, turn it off, or start the journal over.
+import AppButton from '@/components/AppButton.vue'
 import { computed, ref, useId } from 'vue'
 import AppIcon from '@/components/AppIcon.vue'
 import RowDelete from '@/components/RowDelete.vue'
@@ -73,7 +74,6 @@ import { useUndoInPlace } from '@/composables/useUndoInPlace'
 import type { JournalPasskeyRow } from '@/sync/types'
 import { dayLabel } from '@/ui/dates'
 import { messages } from '@/messages'
-import { primaryButtonSmall, smallButton, warningOutline } from '@/ui/styles'
 
 const m = messages.journalLock
 const uid = useId()

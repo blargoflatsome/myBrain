@@ -15,7 +15,11 @@ export default defineConfigWithVueTs(
       // wiki my-brain-ui: "+ New" buttons only on pages (*View.vue), in the PageHeading slot.
       'vue/no-restricted-syntax': ['error', { selector: "VElement[rawName='NewButton']", message: 'Put NewButton in the page’s PageHeading slot (a *View.vue file), not inside a component.' }],
       // wiki my-brain-ui: short choices are ChoiceChips; nothing draws its own chips.
-      'no-restricted-imports': ['error', { paths: [{ name: '@/ui/styles', importNames: ['chip'], message: 'Use ChoiceChips (src/components/ChoiceChips.vue) for a short choice.' }] }],
+      'no-restricted-imports': ['error', { paths: [
+        { name: '@/ui/styles', importNames: ['chip'], message: 'Use ChoiceChips (src/components/ChoiceChips.vue) for a short choice.' },
+        // SPEC §2 Buttons: one button component, so every button looks, sizes, disables and spins the same.
+        { name: '@/ui/styles', importNames: ['primaryButton', 'primaryButtonSmall', 'secondaryButton', 'smallButton', 'rowAction', 'dangerButton', 'dangerOutline', 'warningButton', 'warningOutline', 'buttonLooks'], message: 'Use AppButton (src/components/AppButton.vue) with a kind.' },
+      ] }],
     },
   },
   {
@@ -67,6 +71,11 @@ export default defineConfigWithVueTs(
   {
     // The chip style itself, and the toggles and radios that aren't a choice of one value.
     files: ['src/components/ChoiceChips.vue', 'src/components/HowOften.vue'],
+    rules: { 'no-restricted-imports': 'off' },
+  },
+  {
+    // The button looks themselves.
+    files: ['src/components/AppButton.vue'],
     rules: { 'no-restricted-imports': 'off' },
   },
   {

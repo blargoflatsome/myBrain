@@ -5,7 +5,7 @@
         <dt class="font-medium">{{ item.label }}</dt>
         <dd class="flex min-w-0 flex-wrap items-center gap-2">
           <code class="min-w-0 break-all" :data-testid="item.testId">{{ item.value }}</code>
-          <button type="button" :class="smallButton" :aria-label="m.copyLabel(item.name)" @click="copy(item)">{{ m.copy }}</button>
+          <AppButton kind="small" :aria-label="m.copyLabel(item.name)" @click="copy(item)">{{ m.copy }}</AppButton>
         </dd>
       </div>
     </dl>
@@ -16,10 +16,10 @@
 <script setup lang="ts">
 // SPEC §10 Assistant connector, How anyone connects their own Claude: the connector's address and Claude's client id
 // (public: Claude is a public client with no secret), each with Copy. Not shown when this copy has no client id set.
+import AppButton from '@/components/AppButton.vue'
 import { ref } from 'vue'
 import MoreOptions from '@/components/MoreOptions.vue'
 import { messages } from '@/messages'
-import { smallButton } from '@/ui/styles'
 
 defineProps<{ startOpen?: boolean }>()
 

@@ -13,7 +13,7 @@
           <span class="block text-muted">{{ allowedLine(a) }}</span>
           <span class="block text-muted">{{ m.allowed(dayOfLabel(a.created_at)) }}</span>
         </span>
-        <button type="button" :class="smallButton" :aria-label="m.disconnectLabel(a.client_name)" @click="ask(a)">{{ m.disconnect }}</button>
+        <AppButton kind="small" :aria-label="m.disconnectLabel(a.client_name)" @click="ask(a)">{{ m.disconnect }}</AppButton>
         <MoreOptions v-if="actions.state.value === 'ready'" class="w-full" :title="m.changesHeading(changesOf(a).length)" :summary="m.changesHint" test-id="assistant-changes">
           <p v-if="!changesOf(a).length" class="text-sm text-muted">{{ m.changesNone }}</p>
           <ul v-else class="flex flex-col gap-2 text-sm">
@@ -42,6 +42,7 @@
 <script setup lang="ts">
 // SPEC §10 Assistant connector: each assistant I've allowed, what it may do and when, and Disconnect. Disconnecting
 // can't be undone (it has to connect again), so it asks first (SPEC §2 Confirm before impact).
+import AppButton from '@/components/AppButton.vue'
 import { ref } from 'vue'
 import ConfirmDialog from '@/components/ConfirmDialog.vue'
 import ConnectClaude from '@/assistant/components/ConnectClaude.vue'
@@ -52,7 +53,6 @@ import { disconnectAssistant, myAssistantActions, myAssistants, type AssistantAc
 import { sayWhy } from '@/server/server'
 import { dayOfLabel, momentLabel } from '@/ui/dates'
 import { messages } from '@/messages'
-import { smallButton } from '@/ui/styles'
 
 const m = messages.connectedAssistants
 const assistants = useServerList(myAssistants, [] as ConnectedAssistant[])

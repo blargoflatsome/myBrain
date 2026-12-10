@@ -4,9 +4,9 @@
     <p v-if="!brain.online" class="rounded-xl bg-bg p-3 text-sm" role="status" data-testid="cheers-offline">{{ m.offline }}</p>
 
     <div v-if="cheers.draft === null" class="flex flex-wrap gap-2">
-      <button type="button" :class="primaryButtonSmall" :disabled="!brain.online" data-testid="cheers-did-it" @click="startDidIt">{{ m.didIt }}</button>
-      <button v-if="cheers.stuckToday()" type="button" :class="smallButton" :disabled="!brain.online || posting" data-testid="cheers-unstuck" @click="postUnstuck">{{ m.unstuck }}</button>
-      <button v-else type="button" :class="smallButton" :disabled="!brain.online || posting" data-testid="cheers-stuck" @click="postStuck">{{ m.stuck }}</button>
+      <AppButton kind="primarySmall" :disabled="!brain.online" data-testid="cheers-did-it" @click="startDidIt">{{ m.didIt }}</AppButton>
+      <AppButton v-if="cheers.stuckToday()" kind="small" :disabled="!brain.online || posting" data-testid="cheers-unstuck" @click="postUnstuck">{{ m.unstuck }}</AppButton>
+      <AppButton v-else kind="small" :disabled="!brain.online || posting" data-testid="cheers-stuck" @click="postStuck">{{ m.stuck }}</AppButton>
     </div>
 
     <form v-else :class="card" novalidate data-testid="did-it-form" @submit.prevent="postDidIt">
@@ -28,8 +28,8 @@
       <p :id="countId" class="text-sm text-muted" :aria-live="left <= 20 ? 'polite' : 'off'" data-testid="did-it-left">{{ m.left(left) }}</p>
       <p v-if="formError" :id="errorId" class="text-sm text-danger" role="alert" data-testid="did-it-error">{{ formError }}</p>
       <div class="flex flex-wrap gap-2">
-        <button type="submit" :class="primaryButtonSmall" :disabled="!brain.online || posting" data-testid="did-it-post">{{ m.post }}</button>
-        <button type="button" :class="smallButton" @click="cancelDidIt">{{ m.cancel }}</button>
+        <AppButton kind="primarySmall" type="submit" :disabled="!brain.online || posting" data-testid="did-it-post">{{ m.post }}</AppButton>
+        <AppButton kind="small" @click="cancelDidIt">{{ m.cancel }}</AppButton>
       </div>
     </form>
     <p v-if="postError" class="text-sm text-danger" role="alert" data-testid="cheers-post-error">{{ postError }}</p>
@@ -39,16 +39,16 @@
       <h2 id="stuck-heading" class="text-lg font-semibold">{{ stuckPanel.others > 0 ? m.notAlone : m.stuck }}</h2>
       <p v-if="stuckPanel.others > 0" data-testid="stuck-others">{{ m.othersStuck(stuckPanel.others) }}</p>
       <p data-testid="stuck-line">{{ stuckPanel.line }}</p>
-      <button type="button" :class="[smallButton, 'flex items-center gap-2 self-start']" data-testid="stuck-breathe" @click="breathe.open()">
+      <AppButton kind="small" class="flex items-center gap-2 self-start" data-testid="stuck-breathe" @click="breathe.open()">
         <AppIcon name="wind" size="size-5" />
         {{ m.breathe }}
-      </button>
+      </AppButton>
     </section>
 
     <section class="flex flex-col gap-3" aria-labelledby="feed-heading">
       <div class="flex items-center justify-between gap-2">
         <h2 id="feed-heading" class="sr-only">{{ m.heading }}</h2>
-        <button type="button" :class="[smallButton, 'ml-auto']" :disabled="!brain.online || loading" data-testid="cheers-refresh" @click="refresh">{{ loading ? m.refreshing : m.refresh }}</button>
+        <AppButton kind="small" class="ml-auto" :disabled="!brain.online || loading" data-testid="cheers-refresh" @click="refresh">{{ loading ? m.refreshing : m.refresh }}</AppButton>
       </div>
       <ListFailed v-if="feed.state.value === 'failed'" :message="m.loadFailed" @retry="load" />
       <p v-else-if="feed.state.value === 'ready' && !posts.length" class="text-muted" data-testid="cheers-empty">{{ m.empty }}</p>
@@ -68,7 +68,7 @@
             <p class="[overflow-wrap:anywhere]" data-testid="hidden-post">{{ hiddenText(h) }}</p>
             <p class="text-xs text-muted">{{ m.hiddenOn(dayOfLabel(h.created_at, now)) }}</p>
           </div>
-          <button type="button" :class="rowAction" :aria-label="m.showAgainLabel(hiddenText(h))" data-testid="show-again" @click="unhide(h)">{{ m.showAgain }}</button>
+          <AppButton kind="row" :aria-label="m.showAgainLabel(hiddenText(h))" data-testid="show-again" @click="unhide(h)">{{ m.showAgain }}</AppButton>
         </li>
       </ul>
     </MoreOptions>
@@ -78,6 +78,7 @@
 <script setup lang="ts">
 // SPEC §5 Cheers: the anonymous 48-hour feed, I did it!, I'm stuck (with Breathe), reactions and Hide posts from this
 // person. Everything comes from the server; nothing here is kept on the device.
+import AppButton from '@/components/AppButton.vue'
 import { computed, nextTick, ref, useId, watch } from 'vue'
 import { useServerList } from '@/server/useServerList'
 import ListFailed from '@/components/ListFailed.vue'
@@ -98,7 +99,7 @@ import { useRoute, useRouter } from 'vue-router'
 import UndoLine from '@/components/UndoLine.vue'
 import { useUndoInPlace } from '@/composables/useUndoInPlace'
 import { dayOfLabel } from '@/ui/dates'
-import { card, field, fieldLabel, primaryButtonSmall, rowAction, smallButton } from '@/ui/styles'
+import { card, field, fieldLabel } from '@/ui/styles'
 import { messages } from '@/messages'
 
 const m = messages.cheers

@@ -11,7 +11,7 @@
         <UserAvatar :url="person.avatar_url" size="lg" />
         <h1 class="min-w-0 text-2xl font-bold [overflow-wrap:anywhere]" data-testid="profile-name">{{ person.display_name }}</h1>
       </div>
-      <button v-if="!isMe" type="button" :class="[primaryButton, 'self-start']" @click="inviteDialog?.open()">{{ m.invite }}</button>
+      <AppButton v-if="!isMe" kind="primary" class="self-start" @click="inviteDialog?.open()">{{ m.invite }}</AppButton>
       <ProfileTrophies :badges="person.badges" :theirs="!isMe" />
       <ProfileVault :buckets="buckets" />
       <InviteToEventDialog
@@ -29,6 +29,7 @@
 <script setup lang="ts">
 // SPEC §5 Profiles: a connection's profile: their picture, name, earned trophies and Invite to event. Read fresh from
 // the server each visit, which only answers for connections. My own profile is drawn from this device instead.
+import AppButton from '@/components/AppButton.vue'
 import { readTables } from '@/sync/db'
 import { useRows, useDeviceQuery } from '@/sync/useRows'
 import { computed, ref, watch } from 'vue'
@@ -43,7 +44,6 @@ import { useBrainStore } from '@/stores/brain'
 import { useProfileStore } from '@/stores/profile'
 import { activeBuckets, itemsInBucket } from '@/vault/rules'
 import { ownsBucket } from '@/vault/sharing'
-import { primaryButton } from '@/ui/styles'
 
 const m = messages.personProfile
 const route = useRoute()

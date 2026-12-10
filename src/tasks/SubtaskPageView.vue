@@ -8,18 +8,18 @@
         <TitleField v-model="title" :label="messages.tasks.editor.title" :error="titleError" />
         <TaskFields v-model:due-date="dueDate" v-model:notes="notes" v-model:reminder-time="reminderTime" v-model:include-in-quests="includeInQuests" subtask :priority="parent.priority ?? 1" :reminder-error="reminderError" />
         <div class="flex items-center gap-3">
-          <button type="submit" :class="primaryButton" data-testid="step-save">{{ m.saveStep }}</button>
+          <AppButton kind="primary" type="submit" data-testid="step-save">{{ m.saveStep }}</AppButton>
           <span v-if="saved" class="text-sm text-muted" role="status">{{ m.saved }}</span>
         </div>
       </form>
       <!-- SPEC §5 Tasks, Sub-tasks: Prev and Next step through the open steps and stop at the ends; Complete moves on. -->
       <nav class="flex gap-2" :aria-label="m.stepNav" data-testid="step-nav">
         <template v-if="step.status === 'open'">
-          <button type="button" :class="[secondaryButton, 'flex-1']" :disabled="!prev" data-testid="step-prev" @click="go(prev)">‹ {{ m.prev }}</button>
-          <button type="button" :class="[primaryButton, 'flex-1']" data-testid="step-complete" @click="complete">{{ m.complete }}</button>
-          <button type="button" :class="[secondaryButton, 'flex-1']" :disabled="!next" data-testid="step-next" @click="go(next)">{{ m.next }} ›</button>
+          <AppButton kind="secondary" class="flex-1" :disabled="!prev" data-testid="step-prev" @click="go(prev)">‹ {{ m.prev }}</AppButton>
+          <AppButton kind="primary" class="flex-1" data-testid="step-complete" @click="complete">{{ m.complete }}</AppButton>
+          <AppButton kind="secondary" class="flex-1" :disabled="!next" data-testid="step-next" @click="go(next)">{{ m.next }} ›</AppButton>
         </template>
-        <button v-else-if="step.status === 'done'" type="button" :class="[secondaryButton, 'flex-1']" data-testid="step-reopen" @click="reopen">{{ m.markIncomplete }}</button>
+        <AppButton v-else-if="step.status === 'done'" kind="secondary" class="flex-1" data-testid="step-reopen" @click="reopen">{{ m.markIncomplete }}</AppButton>
       </nav>
     </template>
   </main>
@@ -28,6 +28,7 @@
 <script setup lang="ts">
 // SPEC §5 Tasks, Sub-tasks: one step's page: a link back to its Parent Task, Title, Notes, date and (for a High parent
 // with a date) a reminder, then Prev, Complete and Next at the bottom. No priority, repeat, checklist, tags or Cancel.
+import AppButton from '@/components/AppButton.vue'
 import { computed, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import PageHeading from '@/components/PageHeading.vue'
@@ -41,7 +42,6 @@ import { checkedReminder } from '@/tasks/actions'
 import { neighbourStep, openSubtasks, parentOf, stepAfterComplete } from '@/tasks/subtasks'
 import { storedNotes } from '@/journal/body'
 import { messages } from '@/messages'
-import { primaryButton, secondaryButton } from '@/ui/styles'
 
 const m = messages.tasks.subtasks
 const brain = useBrainStore()

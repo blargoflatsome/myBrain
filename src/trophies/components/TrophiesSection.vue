@@ -28,19 +28,12 @@
     </div>
 
     <div :class="cardActions">
-      <button
-        type="button"
-        :class="smallButton"
-        aria-controls="dash-trophy-list"
-        :aria-expanded="showAll"
-        data-testid="dash-trophies-more"
-        @click="showAll = !showAll"
-      >
+      <AppButton kind="small" aria-controls="dash-trophy-list" :aria-expanded="showAll" data-testid="dash-trophies-more" @click="showAll = !showAll">
         {{ showAll ? t.seeFewer : t.seeAll }}
-      </button>
-      <button type="button" :class="smallButton" data-testid="dash-trophies-locked" @click="lockedDialog?.showModal()">
+      </AppButton>
+      <AppButton kind="small" data-testid="dash-trophies-locked" @click="lockedDialog?.showModal()">
         {{ t.seeLocked }}
-      </button>
+      </AppButton>
     </div>
 
     <dialog ref="lockedDialog" :class="dialogBox" :aria-label="t.lockedHeading" data-testid="locked-trophies">
@@ -51,7 +44,7 @@
         </div>
         <p v-if="!locked.length" class="text-sm text-muted">{{ t.lockedNone }}</p>
         <TrophyGroups :items="locked" id-prefix="locked-cat" @open="openDetails" />
-        <button type="button" class="self-start" :class="secondaryButton" @click="lockedDialog?.close()">{{ t.close }}</button>
+        <AppButton kind="secondary" class="self-start" @click="lockedDialog?.close()">{{ t.close }}</AppButton>
       </div>
       <CloseX @click="lockedDialog?.close()" />
     </dialog>
@@ -64,6 +57,7 @@
 // SPEC §5 Trophies: the Dashboard's Trophies section: my 3 newest levels earned; See all trophies lists what I've
 // earned by category, with progress; See locked trophies opens a window with the rest, started or not (surprises as ???).
 // Tapping an earned trophy opens what I did to earn it.
+import AppButton from '@/components/AppButton.vue'
 import { computed, ref } from 'vue'
 import AppIcon from '@/components/AppIcon.vue'
 import CloseX from '@/components/CloseX.vue'
@@ -73,7 +67,7 @@ import TrophyDetailsDialog from '@/trophies/components/TrophyDetailsDialog.vue'
 import { closestTrophy, newest, trophyName, type BoardItem } from '@/trophies/board'
 import { TIERS } from '@/trophies/definitions'
 import { messages } from '@/messages'
-import { card, cardActions, dialogBox, secondaryButton, smallButton } from '@/ui/styles'
+import { card, cardActions, dialogBox } from '@/ui/styles'
 
 const props = defineProps<{ items: BoardItem[] }>()
 const cm = messages.celebrations
