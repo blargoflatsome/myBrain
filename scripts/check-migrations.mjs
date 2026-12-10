@@ -1,4 +1,4 @@
-// CODING_STANDARDS §9: every migration works with the code already on main, because prod gets it before CI passes.
+// wiki my-brain-database: every migration works with the code already on main, because prod gets it before CI passes.
 // Fails when a migration that main doesn't have yet removes or reshapes something (drops a table, column, function,
 // view or type; renames; changes a column's type; makes a column required). Those take two steps: add the new shape
 // first, drop the old one in a later step once main no longer uses it. A statement that is safe anyway (main no longer
@@ -53,7 +53,7 @@ for (const file of files.filter((f) => existsSync(f))) {
 }
 if (problems.length) {
   console.error(
-    'Migrations must work with the code on main (CODING_STANDARDS §9): add the new shape first, drop the old one in a\n' +
+    'Migrations must work with the code on main (wiki my-brain-database): add the new shape first, drop the old one in a\n' +
       'later step. If this is safe, say why on the line or the line above: -- safe for main: <why>\n  ' +
       problems.join('\n  '),
   )

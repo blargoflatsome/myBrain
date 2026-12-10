@@ -184,7 +184,7 @@ export class LocalDb extends Dexie {
 }
 
 /**
- * Deleted rows are hidden unless a reader asks for them by name (CODING_STANDARDS §9): `true` for every table read, or
+ * Deleted rows are hidden unless a reader asks for them by name (wiki my-brain-database): `true` for every table read, or
  * the keys of the ones that need them (trophy history counts deleted tasks; day stats name deleted quests).
  */
 export interface ReadOptions<K extends string = string> {

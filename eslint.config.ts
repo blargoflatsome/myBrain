@@ -10,11 +10,11 @@ export default defineConfigWithVueTs(
       // Formatting rules that fight short one-line elements; layout is left to the author.
       'vue/singleline-html-element-content-newline': 'off',
       'vue/max-attributes-per-line': 'off',
-      // Coding standard (docs/CODING_STANDARDS.md): in a .vue file the template comes first, then the script.
+      // Coding standard (wiki my-brain-ui): in a .vue file the template comes first, then the script.
       'vue/block-order': ['error', { order: ['template', 'script', 'style'] }],
-      // CODING_STANDARDS §6: "+ New" buttons only on pages (*View.vue), in the PageHeading slot.
+      // wiki my-brain-ui: "+ New" buttons only on pages (*View.vue), in the PageHeading slot.
       'vue/no-restricted-syntax': ['error', { selector: "VElement[rawName='NewButton']", message: 'Put NewButton in the page’s PageHeading slot (a *View.vue file), not inside a component.' }],
-      // CODING_STANDARDS §6: short choices are ChoiceChips; nothing draws its own chips.
+      // wiki my-brain-ui: short choices are ChoiceChips; nothing draws its own chips.
       'no-restricted-imports': ['error', { paths: [{ name: '@/ui/styles', importNames: ['chip'], message: 'Use ChoiceChips (src/components/ChoiceChips.vue) for a short choice.' }] }],
     },
   },
@@ -23,7 +23,7 @@ export default defineConfigWithVueTs(
     rules: { 'vue/no-restricted-syntax': 'off' },
   },
   {
-    // CODING_STANDARDS §3 and §9: pages read my data through src/sync/useRows.ts, which hides deleted rows and
+    // wiki my-brain-code and my-brain-database: pages read my data through src/sync/useRows.ts, which hides deleted rows and
     // follows sign-in, never from the device database directly.
     files: ['src/**/*.vue'],
     rules: {
@@ -31,9 +31,9 @@ export default defineConfigWithVueTs(
         'error',
         { selector: "MemberExpression[object.name='brain'][property.name='db']", message: 'Read rows with useRows, useRow, useDeviceQuery, readRows or findRow (src/sync/useRows.ts).' },
         { selector: "ImportDeclaration[source.value='@/composables/useLiveQuery']", message: 'Read rows with useRows, useRow or useDeviceQuery (src/sync/useRows.ts).' },
-        // CODING_STANDARDS §3: only actions say I finished something (after saving it), so nothing kept depends on a screen.
+        // wiki my-brain-code: only actions say I finished something (after saving it), so nothing kept depends on a screen.
         { selector: "ImportDeclaration[source.value='@/celebrate/bus'] ImportSpecifier[imported.name='achieved']", message: 'Say it from the action that saves it (src/<feature>/actions.ts or the brain store), not from a screen.' },
-        // CODING_STANDARDS §3: server functions go through one seam, which refuses offline and says why a call failed.
+        // wiki my-brain-code: server functions go through one seam, which refuses offline and says why a call failed.
         { selector: "CallExpression[callee.property.name='rpc']", message: 'Call the server through src/server/server.ts (a brain action when it changes my tables), not supabase.rpc.' },
       ],
     },
@@ -70,7 +70,7 @@ export default defineConfigWithVueTs(
     rules: { 'no-restricted-imports': 'off' },
   },
   {
-    // CODING_STANDARDS §6: an item type made in more than one place has one *Fields component. These files only hold
+    // wiki my-brain-ui: an item type made in more than one place has one *Fields component. These files only hold
     // the frame (window, type chips, Save) and must not draw their own fields.
     files: [
       'src/tasks/components/TaskEditor.vue',
