@@ -48,7 +48,8 @@ export function questActions({ ready }: ActionContext) {
     const { engine: e, uid } = ready()
     const logId = crypto.randomUUID()
     await e.save('quest_logs', { id: logId, user_id: uid, quest_id: quest.id, date: todayIn(timeZone, now), completed_at: now.toISOString(), deleted_at: null })
-    await e.save('quests', finished(quest, now))
+    // The row as it is now, not the screen's copy: a pick saved just before (Daily Quest's Done) must stay counted.
+    await change(quest.id, (q) => finished(q, now))
     achieved({ kind: 'quest', energy: quest.energy_level ?? null })
     return logId
   }
