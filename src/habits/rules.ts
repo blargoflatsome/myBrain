@@ -196,9 +196,11 @@ export function habitRefresh(
 }
 
 /**
- * "Kept 26 of the last 30" (SPEC §5 Habits): of the scheduled days in the last `days` days, how many were kept,
- * out of those already settled (today counts only once it's kept or missed). Pass the best streak as `days` once it
- * passes 30, so the window grows with it (see keptWindow).
+ * "Kept 26 of the last 30" (SPEC §5 Habits): of the habit's settled scheduled days (kept or missed; today counts only
+ * once it's settled), how many were kept. It looks back 30 days, or over the last scheduled days as many as the best
+ * streak once that reaches further back, so the window grows with it. A streak counts scheduled days, not calendar
+ * days, so a Mon/Wed/Fri habit's 45-day best looks back about 15 weeks. Paused days take a place in the window, so
+ * after a long pause old days drop out and the line hides until there's a new one.
  */
 export function keptLately(
   habit: HabitRow,
@@ -206,20 +208,20 @@ export function keptLately(
   now: Date,
   timeZone: string,
   pauses: readonly HabitPauseRow[] = [],
-  days = 30,
+  best = 0,
 ) {
-  const from = addDays(todayIn(timeZone, now), 1 - days)
-  let kept = 0
-  let total = 0
-  for (const { status } of dayStatuses(habit, logs, now, timeZone, from, pauses)) {
-    if (status === 'completed') kept++
-    if (status === 'completed' || status === 'missed') total++
-  }
-  return { kept, total }
+  const today = todayIn(timeZone, now)
+  const isSettled = (s: DayStatus) => s === 'completed' || s === 'missed'
+  // Scheduled days up to now (paused ones too, so a long pause pushes old days out); today only once it's settled.
+  const scheduled = dayStatuses(habit, logs, now, timeZone, habit.start_date, pauses).filter(
+    (d) => d.status !== 'not_scheduled' && (d.date < today || isSettled(d.status)),
+  )
+  const byBest = best ? scheduled[Math.max(0, scheduled.length - best)]?.date : undefined
+  const lastMonth = addDays(today, -29)
+  const from = byBest && byBest < lastMonth ? byBest : lastMonth
+  const lately = scheduled.filter((d) => d.date >= from && isSettled(d.status))
+  return { kept: lately.filter((d) => d.status === 'completed').length, total: lately.length }
 }
-
-/** How far back "Kept N of the last M" looks (SPEC §5 Habits): 30 days, or the best streak once it is longer. */
-export const keptWindow = (best: number) => Math.max(30, best)
 
 /** On a best streak (SPEC §5 Habits): the current streak has reached the best, so that line replaces "Kept N of M". */
 export const onBestStreak = (streak: { current: number; best: number }) => streak.current > 0 && streak.current >= streak.best

@@ -367,7 +367,7 @@ test.describe('SPEC §9 Focus timer', () => {
     await press(page, 'Enter')
     await expect(page.getByTestId('tv-focus-pause')).toBeFocused()
     await expect(page.getByTestId('tv-focus-time')).toHaveText('25:00')
-    await expect(page.getByTestId('tv-focus-dot')).toHaveCount(1)
+    await expect(page.getByTestId('focus-dot')).toHaveCount(1)
     expect(calls('tv_focus_room')[0]!.args).toMatchObject({ device_key: 'old-key', p_phase: 'work' })
 
     // A whole work part with the timer showing: the night screen stays off, and the session is kept for trophies.

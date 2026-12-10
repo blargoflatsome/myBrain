@@ -842,28 +842,6 @@ body {
   pointer-events: none;
 }
 
-.tv-focus-dot {
-  position: absolute;
-  width: 0.4rem;
-  height: 0.4rem;
-  margin: -0.2rem 0 0 -0.2rem;
-  border-radius: 50%;
-  background: #fff;
-  opacity: 0.2;
-  transition: opacity 1s, box-shadow 1s;
-}
-
-.tv-focus-dot-glow {
-  opacity: 0.7;
-  box-shadow: 0 0 0.5rem 0.2rem rgba(255, 255, 255, 0.35);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .tv-focus-dot {
-    transition: none;
-  }
-}
-
 .tv-focus-close {
   position: absolute;
   top: 1.5rem;

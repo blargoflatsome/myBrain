@@ -9,9 +9,10 @@ export const MAX_DOTS = 40
 export interface RoomDot {
   id: string
   endsAt: number
-  /** What that person finished lately, each kind once in the order they did it (SPEC §5 Focus timer, 2026-12-09). */
-  kinds?: DotKind[]
-  /** Goes up with each new set of kinds, so a screen plays a set once however many check-ins carry it. */
+  /** What that person finished lately, each kind once in the order they did it, with the counter of the set that added
+   * it, so a screen plays only what's new since its last check-in (SPEC §5 Focus timer, 2026-12-10). */
+  done?: { kind: DotKind; seq: number }[]
+  /** The latest set's counter, so a screen plays a set once however many check-ins carry it. */
   seq?: number
 }
 
@@ -27,7 +28,7 @@ export interface Room {
 
 interface Answer {
   /** s: seconds until that person's part ends (kept short so a check-in stays small). */
-  dots: { id: string; s: number; k?: DotKind[]; q?: number }[]
+  dots: { id: string; s: number; k?: DotKind[]; n?: number[]; q?: number }[]
   together: boolean
 }
 
@@ -41,7 +42,7 @@ export async function checkIn(part: { phase: FocusPhase; endsAt: number }, fn = 
   const now = Date.now()
   const a = data ?? {}
   return {
-    dots: (a.dots ?? []).slice(0, MAX_DOTS).map((d) => ({ id: d.id, endsAt: now + d.s * 1000, kinds: d.k?.filter((k) => DOT_KINDS.includes(k)), seq: d.q })),
+    dots: (a.dots ?? []).slice(0, MAX_DOTS).map((d) => ({ id: d.id, endsAt: now + d.s * 1000, done: doneKinds(d), seq: d.q })),
     together: !!a.together,
   }
 }
@@ -49,6 +50,11 @@ export async function checkIn(part: { phase: FocusPhase; endsAt: number }, fn = 
 /** Leave the room (the timer stopped). If it fails, my dot fades by itself when my part's time is up. */
 export async function leave(fn = 'focus_leave', extra?: Record<string, unknown>): Promise<void> {
   await serverCall(fn, extra).catch(() => {})
+}
+
+/** A dot's finished kinds, known kinds only, each with its set's counter (the latest one if the server left it out). */
+function doneKinds(d: Answer['dots'][number]): RoomDot['done'] {
+  return d.k?.map((kind, i) => ({ kind, seq: d.n?.[i] ?? d.q ?? 0 })).filter((x) => DOT_KINDS.includes(x.kind))
 }
 
 /** Say what I just finished, so the others' dots glow in its colour. Only works while I'm in the room. */

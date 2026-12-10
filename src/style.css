@@ -445,19 +445,6 @@ dialog::backdrop {
   content: '\2713\00a0' / '';
 }
 
-/* SPEC §5 Focus timer, the quiet room: each other person's dot drifts a few pixels and twinkles slowly; when they
-   finish a part it swells once. Reduce motion stops both (the rule above), leaving a steady glow. */
-@keyframes focus-dot-drift {
-  0%, 100% { translate: 0 0; scale: 1; }
-  50% { translate: 6px -8px; scale: 1.25; }
-}
-@keyframes focus-dot-swell {
-  from { scale: 2.2; }
-  to { scale: 1; }
-}
-.focus-dot { animation: focus-dot-drift 7s ease-in-out infinite; }
-.focus-dot-glow { animation: focus-dot-swell 1.6s ease-out, focus-dot-drift 7s ease-in-out infinite; }
-
 /* SPEC §5 Celebrations. <html data-celebrate> is full, gentle or off (Off shows nothing here). Full moves; Gentle
    only glows for a moment, with no movement, so it suits reduce-motion too. */
 @keyframes celebrate-pulse {

@@ -99,7 +99,7 @@ test.describe('Spec §5 Focus timer: the quiet room', () => {
     server.rpcResults.focus_room = { dots: [{ ...dot('a', 600), k: ['task', 'habit'], q: 1 }], together: true }
     await open(page, '/')
     await page.getByTestId('focus-open').locator('visible=true').click()
-    const shown = page.getByTestId('focus-dot')
+    const shown = page.getByTestId('focus-dot-light')
     await expect(shown).toHaveCSS('background-color', 'rgb(126, 211, 139)')
     await page.clock.runFor(2100)
     await expect(shown).toHaveCSS('background-color', 'rgb(110, 168, 240)')

@@ -54,7 +54,7 @@ import { computed, ref, watch } from 'vue'
 import HabitEditor from '@/habits/components/HabitEditor.vue'
 import { useBrainStore } from '@/stores/brain'
 import { useToday } from '@/composables/useToday'
-import { dayStatus, deadline, dueByMidnight, isScheduled, keptLately, keptWindow, newHabit, openPause, streaks, type DayStatus } from '@/habits/rules'
+import { dayStatus, deadline, dueByMidnight, isScheduled, keptLately, newHabit, openPause, streaks, type DayStatus } from '@/habits/rules'
 import { addDays } from '@/time/days'
 import { messages } from '@/messages'
 import { momentLabel } from '@/ui/dates'
@@ -117,7 +117,7 @@ const byHabit = computed(() => {
     map.set(h.id, {
       status: dayStatus(h, today.value, logs.value, now.value, timeZone.value, pauses.value),
       streak,
-      kept: keptLately(h, logs.value, now.value, timeZone.value, pauses.value, keptWindow(streak.best)),
+      kept: keptLately(h, logs.value, now.value, timeZone.value, pauses.value, streak.best),
     })
   }
   return map

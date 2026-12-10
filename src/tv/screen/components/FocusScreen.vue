@@ -1,16 +1,8 @@
 <template>
   <main class="tv-focus" :aria-label="m.heading" data-testid="tv-focus">
-    <!-- SPEC §5 Focus timer, the quiet room: a faint dot for each other person focusing now; no count, no names.
-         Screen readers hear one line instead. -->
+    <!-- SPEC §5 Focus timer, the quiet room (FocusDots, shared with the app). Screen readers hear one line instead. -->
     <div class="tv-focus-room" aria-hidden="true" data-testid="tv-focus-room">
-      <span
-        v-for="dot in focus.room.value.dots"
-        :key="dot.id"
-        class="tv-focus-dot"
-        :class="{ 'tv-focus-dot-glow': glowing(dot, focus.now.value) }"
-        :style="{ left: `${dotPlace(dot.id).x}%`, top: `${dotPlace(dot.id).y}%` }"
-        data-testid="tv-focus-dot"
-      />
+      <FocusDots :dots="focus.room.value.dots" :now="focus.now.value" />
     </div>
     <p v-if="focus.room.value.dots.length" class="tv-sr-only">{{ m.othersHere }}</p>
 
@@ -36,7 +28,7 @@
 // round, Pause / Resume, Skip, Minimize and ✕, and the quiet room's dots. While it shows the TV is kept awake and the
 // night screen is held off. Back minimizes it, like Escape in the app.
 import { inject, onMounted, onScopeDispose, ref } from 'vue'
-import { dotPlace, glowing } from '@/focus/room'
+import FocusDots from '@/focus/components/FocusDots.vue'
 import { useWakeLock } from '@/composables/useWakeLock'
 import { IDLE_HOLD } from '@/tv/screen/idle'
 import { keepTvAwake } from '@/tv/screen/awake'
