@@ -17,6 +17,8 @@ export interface CaptureInput {
   priority?: number
   /** Task only: 'HH:MM', kept only for a High task with a date (SPEC §5 High-priority tasks). */
   reminderTime?: string | null
+  /** Task only: Include in Quests (SPEC §5 Random Quest). */
+  includeInQuests?: boolean
   /** Vault only. */
   bucketId?: string
   /** Vault only, optional (SPEC §5 Forms: the same form as the item editor). */

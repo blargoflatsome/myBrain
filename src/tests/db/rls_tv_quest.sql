@@ -22,10 +22,12 @@ begin
     (hike,  alice, 'Go for a hike', 'Bring water', 'open'),
     (paint, alice, 'Paint the fence', null, 'accepted'),
     (bobs,  bob,   'Bob''s quest', null, 'open');
-  insert into public.tasks (id, user_id, title, notes, due_date, status) values
-    (stamps,   alice, 'Buy stamps', 'Post office closes at 5', null, 'open'),
-    (later,    alice, 'Next week', null, today + 7, 'open'),
-    (bob_task, bob,   'Bob''s task', null, null, 'open');
+  -- Only tasks with Include in Quests ticked are in the draw (SPEC §5 Random Quest, 2026-12-09); 'Plain' isn't ticked.
+  insert into public.tasks (id, user_id, title, notes, due_date, status, include_in_quests) values
+    (stamps,   alice, 'Buy stamps', 'Post office closes at 5', null, 'open', true),
+    (later,    alice, 'Next week', null, today + 7, 'open', true),
+    (gen_random_uuid(), alice, 'Plain', null, null, 'open', false),
+    (bob_task, bob,   'Bob''s task', null, null, 'open', true);
 
   execute 'set local role anon';
   perform set_config('request.jwt.claims', json_build_object('role', 'anon')::text, true);

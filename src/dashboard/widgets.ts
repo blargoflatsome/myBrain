@@ -3,7 +3,7 @@
 // profile) and is kept on this device too. A layout I never changed is saved as null, so it follows the default.
 
 /** Every widget. The Chalkboard holds Days since your worst day and the Post Its. */
-export const WIDGETS = ['chalkboard', 'upNext', 'yesterday', 'important', 'fromVault', 'favorites', 'trophies'] as const
+export const WIDGETS = ['chalkboard', 'upNext', 'yesterday', 'important', 'fromVault', 'favorites', 'trophies', 'dailyQuest'] as const
 export type WidgetId = (typeof WIDGETS)[number]
 
 export interface WidgetPlace {
@@ -24,6 +24,7 @@ const DEFAULT: DashboardLayout = [
   { id: 'favorites' },
   { id: 'important', beside: true },
   { id: 'trophies' },
+  { id: 'dailyQuest' },
 ]
 /** Earlier defaults: a saved layout equal to one of these was never changed, so it follows today's default. */
 const PAST_DEFAULTS: string[][] = [['worstDay', 'postIts', 'upNext', 'yesterday', 'important', 'fromVault', 'favorites', 'trophies']]

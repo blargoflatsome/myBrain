@@ -15,8 +15,8 @@ export interface QuestDraw {
 }
 
 /** What one press of Pick draws: a quest or a task from the fresh draw, or null when nothing fits. */
-export function drawOne(draw: QuestDraw, filter: QuestFilter, recentTasks: readonly string[], today: string, timeZone: string, random: () => number = Math.random): Picked | null {
-  return pickFromDraw(draw.quests, tasksInDraw(draw.tasks, today, timeZone), filter, recentTasks, random)
+export function drawOne(draw: QuestDraw, filter: QuestFilter, recentTasks: readonly string[], today: string, random: () => number = Math.random): Picked | null {
+  return pickFromDraw(draw.quests, tasksInDraw(draw.tasks, today), filter, recentTasks, random)
 }
 
 export type Shown = { kind: 'quest'; quest: QuestRow } | { kind: 'task'; task: TaskRow }
@@ -30,7 +30,7 @@ export interface QuestLine {
 const m = messages.quests
 
 /** `onUnpaired`: a press refused because the TV was unpaired sends it back to pairing, like the snapshot does. */
-export function useTvQuest(deviceKey: () => string | null, today: () => string, timeZone: () => string, onUnpaired: () => void) {
+export function useTvQuest(deviceKey: () => string | null, today: () => string, onUnpaired: () => void) {
   const open = ref(false)
   const energy = ref<EnergyLevel | null>(null)
   const time = ref<TimeBucket | null>(null)
@@ -64,7 +64,7 @@ export function useTvQuest(deviceKey: () => string | null, today: () => string, 
   const pick = () =>
     act(async () => {
       const draw = await serverCall<QuestDraw>('tv_quest_draw', { device_key: deviceKey() })
-      const choice = drawOne(draw, { energy: energy.value, time: time.value }, recentTasks, today(), timeZone())
+      const choice = drawOne(draw, { energy: energy.value, time: time.value }, recentTasks, today())
       notice.value = ''
       if (!choice) {
         shown.value = null

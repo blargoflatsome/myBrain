@@ -37,8 +37,10 @@
       </div>
       <!-- SPEC §5 Random Quest: a task can come up too; it has its own buttons and leaves quest numbers alone. -->
       <div v-else-if="shownTask" class="tv-quest-result" aria-live="polite" data-testid="tv-quest-task">
-        <p class="tv-muted">{{ m.taskResultHeading }}</p>
+        <p class="tv-muted">{{ shownTask.parent_id ? m.stepResultHeading : m.taskResultHeading }}</p>
+        <p v-if="shownTask.parent_id && shownTask.parent_title" class="tv-muted">{{ m.stepOf(shownTask.parent_title) }}</p>
         <h3 class="tv-quest-title" data-testid="tv-quest-title">{{ shownTask.title }}</h3>
+        <p v-if="shownTask.parent_id" class="tv-muted" data-testid="tv-quest-step-line">{{ m.stepOnly }}</p>
         <RichNotes class="tv-quest-notes" :value="shownTask.notes" />
         <div class="tv-quest-buttons">
           <button ref="firstResult" type="button" class="tv-button" data-testid="tv-quest-task-done" @click="run(() => quest.taskDone(shownTask!))">{{ m.taskDone }}</button>

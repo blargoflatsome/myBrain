@@ -36,6 +36,7 @@
           <UpNextCard v-else-if="id === 'upNext'" />
           <ImportantWidget v-else-if="id === 'important'" />
           <FromVaultWidget v-else-if="id === 'fromVault'" />
+          <DailyQuestWidget v-else-if="id === 'dailyQuest'" />
           <!-- Yesterday (SPEC §5 Dashboard). -->
           <section v-else-if="id === 'yesterday' && stats" :class="card" data-testid="dash-yesterday" aria-labelledby="dash-yesterday-heading">
             <h2 id="dash-yesterday-heading" class="text-lg font-semibold">{{ m.yesterdayHeading }}</h2>
@@ -155,6 +156,7 @@ import { card, smallButton, smallNumber } from '@/ui/styles'
 import TrophiesSection from '@/trophies/components/TrophiesSection.vue'
 import ImportantWidget from '@/dashboard/components/ImportantWidget.vue'
 import FromVaultWidget from '@/dashboard/components/FromVaultWidget.vue'
+import DailyQuestWidget from '@/dashboard/components/DailyQuestWidget.vue'
 import ArrangeBoard from '@/dashboard/components/ArrangeBoard.vue'
 import { useDashboardStore } from '@/stores/dashboard'
 import { dashboardRows } from '@/dashboard/widgets'

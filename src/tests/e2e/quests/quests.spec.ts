@@ -123,7 +123,7 @@ test.describe('Spec §5 Random Quest', () => {
 test.describe('Spec §5 Random Quest: tasks in the draw', () => {
   test('an Undated task can come up; Do it today dates it, and Done crosses it off', async ({ page }) => {
     await page.clock.install({ time: new Date('2026-11-10T15:00:00Z') })
-    server.seed('tasks', [{ id: 't1', title: 'call grandma', due_date: null, status: 'open', source: 'manual', priority: 1 }])
+    server.seed('tasks', [{ id: 't1', title: 'call grandma', due_date: null, status: 'open', source: 'manual', priority: 1, include_in_quests: true }])
     await page.goto('/quests')
     const card = page.getByTestId('quest-task-result')
     // The task arrives with the first sync; until then there's nothing to pick.
@@ -136,5 +136,24 @@ test.describe('Spec §5 Random Quest: tasks in the draw', () => {
     await card.getByRole('button', { name: msg.quests.taskDone }).click()
     await expect.poll(() => server.written('tasks').at(-1)).toMatchObject({ id: 't1', status: 'done' })
     expect(server.written('quests')).toHaveLength(0)
+  })
+  test('a ticked sub-task comes up as itself with its Parent Task’s name and "Do just this one step?"; an unticked task never does', async ({ page }) => {
+    await page.clock.install({ time: new Date('2026-11-10T15:00:00Z') })
+    const base = { due_date: null, status: 'open', source: 'manual', priority: 1 }
+    server.seed('tasks', [
+      { ...base, id: 'p', title: 'Clear the garage' },
+      { ...base, id: 's', title: 'Sort the paint cans', parent_id: 'p', include_in_quests: true },
+      { ...base, id: 'u', title: 'Not for quests' },
+    ])
+    await page.goto('/quests')
+    const card = page.getByTestId('quest-task-result')
+    await expect(async () => {
+      await page.getByRole('button', { name: msg.quests.pick }).click()
+      await expect(card.getByRole('heading', { name: 'Sort the paint cans' })).toBeVisible({ timeout: 500 })
+    }).toPass()
+    await expect(card).toContainText(msg.quests.stepOf('Clear the garage'))
+    await expect(page.getByTestId('quest-step-line')).toHaveText(msg.quests.stepOnly)
+    await card.getByRole('button', { name: msg.quests.taskDone }).click()
+    await expect.poll(() => server.written('tasks').at(-1)).toMatchObject({ id: 's', status: 'done' })
   })
 })

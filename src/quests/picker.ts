@@ -1,6 +1,5 @@
 // Random Quest (SPEC §5): random pick, skipping the last 3 picked, filtered by time and energy available.
 import type { EnergyLevel, QuestRow, TaskRow, TimeBucket } from '@/sync/types'
-import { tasksForDay, undatedTasks } from '@/tasks/rules'
 
 export const ENERGY_LEVELS: EnergyLevel[] = ['ugh', 'fun', 'needs_setup', 'medicated'] // least to most
 export const TIME_BUCKETS: TimeBucket[] = ['30m', '2h', 'half_day', 'full_day'] // shortest to longest
@@ -69,9 +68,13 @@ export const acceptQuest = (q: QuestRow): QuestRow => ({ ...q, status: 'accepted
 /** Done (SPEC §5 Random Quest): back to the list to be picked again, out of In progress; the store logs the completion. */
 export const finishQuest = (q: QuestRow, now: Date = new Date()): QuestRow => ({ ...q, status: 'open', completed_at: now.toISOString() })
 
-/** Tasks in the draw (SPEC §5 Random Quest): open tasks due today, carried-over ones too, and open Undated tasks. */
-export function tasksInDraw(tasks: TaskRow[], today: string, timeZone: string): TaskRow[] {
-  return [...tasksForDay(tasks, today, today, timeZone), ...undatedTasks(tasks)].filter((t) => t.status === 'open')
+/**
+ * Tasks in the draw (SPEC §5 Random Quest, 2026-12-09): open tasks and sub-tasks with Include in Quests ticked that are due
+ * today, carried over, or undated; one ticked for a later day waits for it. A ticked Parent Task is drawn as itself, never
+ * as its sub-tasks, and a ticked sub-task as itself (an undated one too, though the lists hide it): each row stands alone.
+ */
+export function tasksInDraw(tasks: TaskRow[], today: string): TaskRow[] {
+  return tasks.filter((t) => !t.deleted_at && t.status === 'open' && t.include_in_quests === true && (!t.due_date || t.due_date <= today))
 }
 
 export type Picked = { kind: 'quest' | 'task'; id: string }

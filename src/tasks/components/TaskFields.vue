@@ -6,6 +6,14 @@
   </div>
   <!-- SPEC §5 Tasks, Sub-tasks: a sub-task has no priority of its own; `priority` is its Parent Task's, which decides its reminder. -->
   <PriorityPicker v-if="!subtask" :model-value="priority" @update:model-value="emit('update:priority', $event)" />
+  <!-- SPEC §5 Random Quest, Tasks in the draw: off unless ticked. -->
+  <label class="flex items-start gap-3" data-testid="task-include-in-quests">
+    <input v-model="includeInQuests" type="checkbox" class="mt-1" :class="checkbox">
+    <span>
+      <span class="font-medium">{{ m.includeInQuests }}</span>
+      <span class="block text-sm text-muted">{{ m.includeInQuestsHint }}</span>
+    </span>
+  </label>
   <!-- SPEC §5 High-priority tasks: a High task with a date can have a full-screen reminder. -->
   <div v-if="priority === HIGH && dueDate" class="flex flex-col" data-testid="task-reminder">
     <TimeInput v-field-error="reminderError" :model-value="reminderTime" :label="t.reminderLabel" :input-class="fieldClass" @update:model-value="emit('update:reminderTime', $event)" />
@@ -24,12 +32,13 @@ import { vFieldError, type FieldError as FieldErrorState } from '@/composables/u
 import PriorityPicker from '@/tasks/components/PriorityPicker.vue'
 import { HIGH } from '@/tasks/rules'
 import { messages } from '@/messages'
-import { field } from '@/ui/styles'
+import { checkbox, field } from '@/ui/styles'
 
 withDefaults(
   defineProps<{ dueDate: string; notes: string; priority: number; reminderTime?: string; reminderError: FieldErrorState; fieldClass?: string; notesTestId?: string; subtask?: boolean }>(),
   { reminderTime: '', fieldClass: field, notesTestId: 'task-notes', subtask: false },
 )
+const includeInQuests = defineModel<boolean>('includeInQuests', { default: false })
 const emit = defineEmits<{ 'update:dueDate': [value: string]; 'update:notes': [value: string]; 'update:priority': [value: number]; 'update:reminderTime': [value: string] }>()
 const m = messages.capture
 const t = messages.tasks

@@ -10,7 +10,7 @@
     @close="emit('close')"
   >
     <TitleField v-model="title" :label="m.editor.title" :error="titleError" hashtags />
-    <TaskFields v-model:due-date="dueDate" v-model:notes="notes" v-model:priority="priority" v-model:reminder-time="reminderTime" :reminder-error="reminderError" />
+    <TaskFields v-model:due-date="dueDate" v-model:notes="notes" v-model:priority="priority" v-model:reminder-time="reminderTime" v-model:include-in-quests="includeInQuests" :reminder-error="reminderError" />
     <TagInput v-model="tags.names.value" />
     <!-- SPEC §5 Tasks, Sub-tasks: a task's steps have a page of their own; Break it down turns a checklist in the notes into them. -->
     <div v-if="!isNew" class="flex flex-wrap items-center gap-x-3 gap-y-1" data-testid="task-editor-steps">
@@ -55,6 +55,7 @@ const notes = ref('')
 const dueDate = ref('')
 const priority = ref<number>(DEFAULT_PRIORITY)
 const reminderTime = ref('')
+const includeInQuests = ref(false)
 // SPEC §5 Forms: why Save was refused, beside the field it's about.
 const titleError = useFieldError()
 const reminderError = useFieldError()
@@ -68,6 +69,7 @@ watch(
     dueDate.value = t.due_date ?? ''
     priority.value = t.priority ?? DEFAULT_PRIORITY
     reminderTime.value = t.reminder_time?.slice(0, 5) ?? ''
+    includeInQuests.value = t.include_in_quests === true
     titleError.clear()
     reminderError.clear()
   },
@@ -115,6 +117,7 @@ async function save(): Promise<boolean> {
     due_date,
     priority: priority.value,
     reminder_time,
+    include_in_quests: includeInQuests.value,
   }, tags.names.value)
   return true
 }

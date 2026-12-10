@@ -8,7 +8,7 @@ import { withoutHashTags } from '@/tags/rules'
 import { deviceTimeZone } from '@/time/days'
 
 /** A new task as Capture, Orphans, the Tasks page, the task editor or an assistant gives it. */
-export type TaskDraft = Partial<Pick<TaskRow, 'id' | 'notes' | 'due_date' | 'priority' | 'reminder_time'>> & {
+export type TaskDraft = Partial<Pick<TaskRow, 'id' | 'notes' | 'due_date' | 'priority' | 'reminder_time' | 'include_in_quests'>> & {
   title: string
   /** Where it was added: Capture (and Orphans, and an assistant) or the Tasks page. */
   source: 'capture' | 'manual'
@@ -45,6 +45,8 @@ export function newTask(draft: TaskDraft, userId: string, now = new Date(), time
     due_date: draft.due_date || null,
     priority: draft.priority ?? DEFAULT_PRIORITY,
     reminder_time,
+    // Off unless ticked (SPEC §5 Random Quest, Tasks in the draw).
+    include_in_quests: draft.include_in_quests === true,
     status: 'open',
     source: draft.source,
     // Set here too, so tasks keep the order they were added in before they reach the server.

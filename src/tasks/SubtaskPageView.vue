@@ -6,7 +6,7 @@
       <PageHeading :heading="m.stepHeading" />
       <form class="flex flex-col gap-6" novalidate @submit.prevent="save">
         <TitleField v-model="title" :label="messages.tasks.editor.title" :error="titleError" />
-        <TaskFields v-model:due-date="dueDate" v-model:notes="notes" v-model:reminder-time="reminderTime" subtask :priority="parent.priority ?? 1" :reminder-error="reminderError" />
+        <TaskFields v-model:due-date="dueDate" v-model:notes="notes" v-model:reminder-time="reminderTime" v-model:include-in-quests="includeInQuests" subtask :priority="parent.priority ?? 1" :reminder-error="reminderError" />
         <div class="flex items-center gap-3">
           <button type="submit" :class="primaryButton" data-testid="step-save">{{ m.saveStep }}</button>
           <span v-if="saved" class="text-sm text-muted" role="status">{{ m.saved }}</span>
@@ -65,6 +65,7 @@ const title = ref('')
 const notes = ref('')
 const dueDate = ref('')
 const reminderTime = ref('')
+const includeInQuests = ref(false)
 const titleError = useFieldError()
 const reminderError = useFieldError()
 const saved = ref(false)
@@ -79,6 +80,7 @@ watch(
     notes.value = t.notes ?? ''
     dueDate.value = t.due_date ?? ''
     reminderTime.value = t.reminder_time?.slice(0, 5) ?? ''
+    includeInQuests.value = t.include_in_quests === true
     titleError.clear()
     reminderError.clear()
     saved.value = false
@@ -103,7 +105,7 @@ async function save(): Promise<boolean> {
     await reminderError.refuse(messages.tasks.reminderPast)
     return false
   }
-  await brain.saveStep({ ...t, title: title.value.trim(), notes: storedNotes(notes.value), due_date, reminder_time })
+  await brain.saveStep({ ...t, title: title.value.trim(), notes: storedNotes(notes.value), due_date, reminder_time, include_in_quests: includeInQuests.value })
   saved.value = true
   return true
 }
@@ -111,7 +113,7 @@ async function save(): Promise<boolean> {
 /** Whether the form differs from what is saved, so moving on never loses what I typed. */
 const dirty = computed(() => {
   const t = step.value
-  return !!t && (title.value !== t.title || (storedNotes(notes.value) ?? '') !== (t.notes ?? '') || dueDate.value !== (t.due_date ?? '') || reminderTime.value !== (t.reminder_time?.slice(0, 5) ?? ''))
+  return !!t && (title.value !== t.title || (storedNotes(notes.value) ?? '') !== (t.notes ?? '') || dueDate.value !== (t.due_date ?? '') || reminderTime.value !== (t.reminder_time?.slice(0, 5) ?? '') || includeInQuests.value !== (t.include_in_quests === true))
 })
 async function go(to: TaskRow | null) {
   if (!to || (dirty.value && !(await save()))) return

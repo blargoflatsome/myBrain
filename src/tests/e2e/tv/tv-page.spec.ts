@@ -293,7 +293,7 @@ test.describe('SPEC §9 Go on a Quest', () => {
   })
 
   test('a task can come up in the draw: Do it today dates it, Done crosses it off', async ({ page }) => {
-    const stamps = { id: 't1', title: 'Buy stamps', due_date: null, status: 'open', source: 'manual', created_at: '2026-11-20T10:00:00Z', deleted_at: null }
+    const stamps = { id: 't1', title: 'Buy stamps', include_in_quests: true, due_date: null, status: 'open', source: 'manual', created_at: '2026-11-20T10:00:00Z', deleted_at: null }
     // The draw has no notes; the picked task is read in full to show them.
     server.rpcResults.tv_quest_draw = { quests: [], tasks: [stamps] }
     server.rpcResults.tv_draw_task = { ...stamps, notes: '<p>The post office closes at 5</p>' }
