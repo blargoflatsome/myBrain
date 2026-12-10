@@ -8,10 +8,10 @@
           ×
         </AppButton>
       </span>
-      <input
-        v-model="typed"
-        :list="listId"
+      <TextInput
+        v-model="typed" surface="custom"
         class="bare min-h-9 min-w-24 flex-1 bg-transparent px-1 text-base text-ink focus-visible:outline-none"
+        :list="listId"
         :aria-label="m.add"
         :placeholder="modelValue.length ? '' : m.placeholder"
         autocomplete="off"
@@ -19,7 +19,7 @@
         @keydown="onKey"
         @change="add"
         @blur="add"
-      >
+      />
       <datalist :id="listId">
         <option v-for="s in suggestions" :key="s" :value="s" />
       </datalist>
@@ -29,6 +29,7 @@
 
 <script setup lang="ts">
 // SPEC §5 Global search and tags: add tags by typing a name; my existing tags are suggested.
+import TextInput from '@/components/TextInput.vue'
 import AppButton from '@/components/AppButton.vue'
 import { useRows } from '@/sync/useRows'
 import { computed, ref } from 'vue'

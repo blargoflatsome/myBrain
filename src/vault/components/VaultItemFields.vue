@@ -4,7 +4,7 @@
     :buckets="buckets"
     :bucket-id="bucketId"
     :new-name="newBucketName"
-    :field-class="fieldClass"
+    :surface="surface"
     @update:bucket-id="emit('update:bucketId', $event)"
     @update:new-name="emit('update:newBucketName', $event)"
   />
@@ -33,7 +33,7 @@
     </fieldset>
     <label :class="fieldLabel">
       <span class="pb-2">{{ m.link }}</span>
-      <input :value="link" :class="fieldClass" autocomplete="off" inputmode="url" @input="emit('update:link', ($event.target as HTMLInputElement).value)">
+      <TextInput :surface="surface" :value="link" autocomplete="off" inputmode="url" @input="emit('update:link', ($event.target as HTMLInputElement).value)" />
       <span class="text-xs">{{ m.linkHint }}</span>
     </label>
   </MoreOptions>
@@ -42,6 +42,7 @@
 <script setup lang="ts">
 // SPEC §5 Forms: the one Vault item form (Capture and the item editor): bucket, notes, then rating and link in More
 // details.
+import TextInput from '@/components/TextInput.vue'
 import AppButton from '@/components/AppButton.vue'
 import AppIcon from '@/components/AppIcon.vue'
 import BucketChoice from '@/vault/components/BucketChoice.vue'
@@ -49,7 +50,7 @@ import MoreOptions from '@/components/MoreOptions.vue'
 import NotesEditor from '@/components/NotesEditor.vue'
 import type { VaultBucketRow } from '@/sync/types'
 import { messages } from '@/messages'
-import { field, fieldLabel } from '@/ui/styles'
+import { fieldLabel, type FieldSurface } from '@/ui/styles'
 
 withDefaults(
   defineProps<{
@@ -59,10 +60,10 @@ withDefaults(
     notes: string
     rating: number | null
     link: string
-    fieldClass?: string
+    surface?: FieldSurface
     notesTestId?: string
   }>(),
-  { fieldClass: field, notesTestId: 'vault-notes' },
+  { surface: 'card', notesTestId: 'vault-notes' },
 )
 const emit = defineEmits<{
   'update:bucketId': [id: string]

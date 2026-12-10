@@ -27,10 +27,10 @@
     <dialog ref="editor" :class="dialogBox" :aria-label="adding ? m.addHeading : m.editHeading" @close="editing = null">
       <form v-if="editing" class="flex flex-col gap-3 p-5" novalidate @submit.prevent="saveEdit">
         <h3 class="text-lg font-semibold">{{ adding ? m.addHeading : m.editHeading }}</h3>
-        <label :class="fieldLabel">{{ m.name }}<input v-model="name" maxlength="120" :class="field" autocomplete="off"></label>
-        <label :class="fieldLabel">{{ m.email }}<input v-model="email" v-field-error="emailError" type="email" maxlength="320" :class="field" autocomplete="off"></label>
+        <label :class="fieldLabel">{{ m.name }}<TextInput v-model="name" maxlength="120" autocomplete="off" /></label>
+        <label :class="fieldLabel">{{ m.email }}<TextInput v-model="email" v-field-error="emailError" type="email" maxlength="320" autocomplete="off" /></label>
         <FieldError :of="emailError" data-testid="person-error" />
-        <label :class="fieldLabel">{{ m.phone }}<input v-model="phone" v-field-error="phoneError" type="tel" maxlength="40" :class="field" autocomplete="off"></label>
+        <label :class="fieldLabel">{{ m.phone }}<TextInput v-model="phone" v-field-error="phoneError" type="tel" maxlength="40" autocomplete="off" /></label>
         <FieldError :of="phoneError" data-testid="person-error" />
         <div class="flex gap-2">
           <AppButton kind="primary" type="submit" class="flex-1">{{ m.save }}</AppButton>
@@ -44,6 +44,7 @@
 
 <script setup lang="ts">
 // SPEC §5 Calendar, my people: on the Account page I can fix a saved person's name, email or phone, or remove them.
+import TextInput from '@/components/TextInput.vue'
 import AppButton from '@/components/AppButton.vue'
 import { useRows } from '@/sync/useRows'
 import RowDelete from '@/components/RowDelete.vue'
@@ -62,7 +63,7 @@ import { peopleWithAccounts, requestConnection } from '@/connections/connections
 import { messages } from '@/messages'
 import { useBrainStore } from '@/stores/brain'
 import type { PersonRow } from '@/sync/types'
-import { dialogBox, field, fieldLabel } from '@/ui/styles'
+import { dialogBox, fieldLabel } from '@/ui/styles'
 
 const m = messages.myPeople
 const c = messages.connections

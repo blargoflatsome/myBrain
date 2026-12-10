@@ -47,7 +47,7 @@
       <form v-if="!data.passed && claim !== 'claimed'" class="flex flex-col gap-2" @submit.prevent="send">
         <label :class="fieldLabel">
           {{ m.message(host) }}
-          <textarea v-model="message" rows="3" maxlength="2000" class="rounded-xl border border-line bg-surface px-3 py-2 text-base text-ink" :placeholder="m.messagePlaceholder" />
+          <TextArea v-model="message" surface="custom" class="rounded-xl border border-line bg-surface px-3 py-2 text-base text-ink" rows="3" maxlength="2000" :placeholder="m.messagePlaceholder" />
         </label>
         <AppButton kind="small" type="submit" class="self-start">{{ m.send }}</AppButton>
         <p v-if="messageSent" class="text-sm" role="status">{{ m.sent }}</p>
@@ -67,6 +67,7 @@
 <script setup lang="ts">
 // SPEC §5 Shared events: the public page a guest opens from their private link. No account needed: see the event,
 // answer Yes / Maybe / No, message the host, add it to a calendar, or stop the emails.
+import TextArea from '@/components/TextArea.vue'
 import ChoiceChips from '@/components/ChoiceChips.vue'
 import AppButton from '@/components/AppButton.vue'
 import AppIcon from '@/components/AppIcon.vue'

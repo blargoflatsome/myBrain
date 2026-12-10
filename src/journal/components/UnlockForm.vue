@@ -5,18 +5,17 @@
     </AppButton>
     <label :class="fieldLabel">
       {{ useRecovery ? m.recoveryLabel : m.passphrase }}
-      <input
+      <TextInput
         v-model="secret"
         :type="useRecovery ? 'text' : 'password'"
         :autocomplete="useRecovery ? 'off' : 'current-password'"
         :autocapitalize="useRecovery ? 'characters' : 'off'"
         spellcheck="false"
         maxlength="500"
-        :class="field"
         :aria-describedby="error ? `${uid}-error` : undefined"
         :aria-invalid="!!error"
         data-testid="unlock-secret"
-      >
+      />
     </label>
     <p v-if="waiting > 0" class="text-sm text-danger" role="alert">{{ m.waitFor(waiting) }}</p>
     <p v-else-if="error" :id="`${uid}-error`" class="text-sm text-danger" role="alert">{{ error }}</p>
@@ -34,6 +33,7 @@
 <script setup lang="ts">
 // SPEC §5 Locking my journal: unlock with a passkey (first, where it can work), my passphrase, or my recovery key.
 // "unlock" keeps the key on this device; "prove" only hands the journal key to a change (new passphrase and so on).
+import TextInput from '@/components/TextInput.vue'
 import AppButton from '@/components/AppButton.vue'
 import { computed, ref, useId } from 'vue'
 import AppIcon from '@/components/AppIcon.vue'
@@ -45,7 +45,7 @@ import type { JournalKeyBytes, JournalProof } from '@/journal/lockActions'
 import { waitLeft } from '@/journal/lockRules'
 import { useNow } from '@/composables/useNow'
 import { messages } from '@/messages'
-import { field, fieldLabel } from '@/ui/styles'
+import { fieldLabel } from '@/ui/styles'
 
 const props = defineProps<{ purpose: 'unlock' | 'prove'; submitLabel?: string }>()
 const emit = defineEmits<{ unlocked: []; proved: [raw: JournalKeyBytes] }>()

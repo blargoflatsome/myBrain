@@ -15,7 +15,7 @@
     </template>
 
     <template v-else-if="step === 'task'">
-      <DateInput v-model="dueDate" :label="m.taskDateLabel" :hint="m.taskDateHint" :input-class="fieldOnPage" />
+      <DateInput v-model="dueDate" :label="m.taskDateLabel" :hint="m.taskDateHint" surface="page" />
       <div class="flex gap-3">
         <AppButton class="bg-surface font-medium" @click="reset">{{ m.back }}</AppButton>
         <AppButton kind="primary" class="flex-1" :disabled="disabled" @click="finish({ destination: 'task', dueDate: dueDate || null })">
@@ -25,7 +25,7 @@
     </template>
 
     <template v-else>
-      <BucketChoice v-model:bucket-id="bucketId" v-model:new-name="newBucketName" :buckets="buckets" :field-class="fieldOnPage" />
+      <BucketChoice v-model:bucket-id="bucketId" v-model:new-name="newBucketName" :buckets="buckets" surface="page" />
       <div class="flex gap-3">
         <AppButton class="bg-surface font-medium" @click="reset">{{ m.back }}</AppButton>
         <AppButton kind="primary" class="flex-1" :disabled="disabled || (!bucketId && !newBucketName?.trim())" @click="fileToVault">
@@ -43,7 +43,6 @@ import { useVisibleBuckets } from '@/vault/useVisibleBuckets'
 import { ref, watch } from 'vue'
 import BucketChoice from '@/vault/components/BucketChoice.vue'
 import DateInput from '@/components/DateInput.vue'
-import { fieldOnPage } from '@/ui/styles'
 import { useBrainStore } from '@/stores/brain'
 import { messages } from '@/messages'
 import type { CaptureInput, Destination } from '@/capture/capture'

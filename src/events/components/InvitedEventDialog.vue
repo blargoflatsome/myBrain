@@ -29,11 +29,11 @@
         </section>
         <label class="flex items-center justify-between gap-4 text-sm">
           <span><span class="font-medium">{{ c.showMe }}</span><span class="block text-xs text-muted">{{ c.showMeHint }}</span></span>
-          <input v-model="showMe" type="checkbox" :class="checkbox" @change="saveShowMe">
+          <CheckBox v-model="showMe" @change="saveShowMe" />
         </label>
         <form class="flex flex-col gap-2" @submit.prevent="send">
           <ChoiceChips v-model="audience" :label="m.message" :options="audiences" />
-          <textarea v-model="text" rows="2" maxlength="2000" class="rounded-xl border border-line bg-bg px-3 py-2 text-base" :placeholder="m.messagePlaceholder" :aria-label="m.messagePlaceholder" />
+          <TextArea v-model="text" rows="2" maxlength="2000" :placeholder="m.messagePlaceholder" :aria-label="m.messagePlaceholder" />
           <AppButton kind="small" type="submit" class="self-start">{{ m.send }}</AppButton>
           <p v-if="notice" class="text-sm" role="status">{{ notice }}</p>
         </form>
@@ -52,7 +52,9 @@
 <script setup lang="ts">
 // SPEC §5 Shared events: an event I was invited to. Read-only; I answer Yes / Maybe / No, message the host or
 // everyone going, or drop out (cancel and notify).
+import TextArea from '@/components/TextArea.vue'
 import ChoiceChips from '@/components/ChoiceChips.vue'
+import CheckBox from '@/components/CheckBox.vue'
 import AppButton from '@/components/AppButton.vue'
 import CloseX from '@/components/CloseX.vue'
 import RichNotes from '@/components/RichNotes.vue'
@@ -64,7 +66,6 @@ import { sayWhy } from '@/server/server'
 import { eventAttendees, setEventVisibility, type Attendee } from '@/connections/connections'
 import { messages } from '@/messages'
 import type { EventInviteRow, EventRow } from '@/sync/types'
-import { checkbox } from '@/ui/styles'
 
 const props = defineProps<{ event: EventRow | null; invite: EventInviteRow | null }>()
 const emit = defineEmits<{ close: []; dropOut: [EventRow] }>()

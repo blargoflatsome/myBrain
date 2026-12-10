@@ -91,16 +91,16 @@
         </div>
 
         <form v-if="linkOpen" class="flex gap-2 border-b border-line p-2" @submit.prevent="applyLink">
-          <input
-            ref="linkBox"
-            v-model="linkUrl"
+          <TextInput
+            ref="linkBox" v-model="linkUrl"
+            surface="custom"
+            class="min-h-10 flex-1 rounded-lg border border-line bg-bg px-2 text-base text-ink"
             type="text"
             autocomplete="url"
             inputmode="url"
-            class="min-h-10 flex-1 rounded-lg border border-line bg-bg px-2 text-base text-ink"
             :aria-label="m.linkAddress"
             :placeholder="m.linkPlaceholder"
-          >
+          />
           <AppButton type="submit" kind="primarySmall">{{ m.linkApply }}</AppButton>
           <AppButton kind="bare" class="min-h-10 rounded-lg border border-line px-3 text-sm" @click="linkOpen = false">{{ m.linkCancel }}</AppButton>
         </form>
@@ -128,6 +128,7 @@
 <script setup lang="ts">
 // SPEC §5 Journal: a formatted-text editor (bold, italic, underline, strikethrough, headings, lists, checklists,
 // quotes, links) that can be opened full screen for easier typing.
+import TextInput from '@/components/TextInput.vue'
 import AppButton from '@/components/AppButton.vue'
 import AppIcon from '@/components/AppIcon.vue'
 import { onBeforeUnmount, nextTick, ref, useId, watch } from 'vue'
@@ -202,7 +203,7 @@ function toggleMark(key: Mark) {
 // ---------- Links: a small inline box instead of a browser prompt ----------
 const linkOpen = ref(false)
 const linkUrl = ref('')
-const linkBox = ref<HTMLInputElement | null>(null)
+const linkBox = ref<{ focus: () => void } | null>(null)
 async function openLink() {
   linkUrl.value = (editor.value?.getAttributes('link').href as string | undefined) ?? ''
   linkOpen.value = true

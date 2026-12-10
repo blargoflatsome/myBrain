@@ -48,7 +48,7 @@
       <form class="flex flex-col gap-2" novalidate @submit.prevent="ask">
         <label :class="fieldLabel">
           {{ m.askLabel }}
-          <input v-model="contact" v-field-error="contactError" :class="field" autocomplete="off" maxlength="320">
+          <TextInput v-model="contact" v-field-error="contactError" autocomplete="off" maxlength="320" />
         </label>
         <FieldError :of="contactError" data-testid="ask-error" />
         <AppButton kind="primarySmall" type="submit" class="self-start" :disabled="!brain.online">{{ m.send }}</AppButton>
@@ -61,7 +61,7 @@
       <form class="flex flex-col gap-2" novalidate @submit.prevent="findCode">
         <label :class="fieldLabel">
           {{ m.codeLabel }}
-          <input v-model="code" v-field-error="codeFieldError" :class="[field, 'uppercase tracking-widest']" autocomplete="off" maxlength="8">
+          <TextInput v-model="code" v-field-error="codeFieldError" class="uppercase tracking-widest" autocomplete="off" maxlength="8" />
         </label>
         <FieldError :of="codeFieldError" data-testid="code-error" />
         <AppButton kind="small" type="submit" class="self-start" :disabled="!brain.online">{{ m.findCode }}</AppButton>
@@ -114,6 +114,7 @@
 // SPEC §10 Connections: requests to answer (Accept, Decline, Block), my connections (remove or block), requests I sent,
 // then the ways to connect: exact email or phone (the answer never says whether they have an account), a code, a link.
 // SPEC §5 Account page, People group: the same part shows on the Connections page and in Account › People (nested).
+import TextInput from '@/components/TextInput.vue'
 import AppButton from '@/components/AppButton.vue'
 import FieldError from '@/components/FieldError.vue'
 import { useFieldError, vFieldError } from '@/composables/useFieldError'
@@ -147,7 +148,7 @@ import { isEmail, isPhone } from '@/events/contacts'
 import { messages } from '@/messages'
 import { momentLabel } from '@/ui/dates'
 import { useBrainStore } from '@/stores/brain'
-import { card, field, fieldLabel } from '@/ui/styles'
+import { card, fieldLabel } from '@/ui/styles'
 
 /** Nested: inside the Account page's People section, so headings are one level lower and parts aren't cards. */
 const props = defineProps<{ nested?: boolean }>()

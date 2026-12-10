@@ -32,7 +32,7 @@
             <span v-if="habitById(s.habitId)?.is_priority" class="text-carried" role="img" :aria-label="messages.habits.priorityBadge"><AppIcon name="alert" /></span>
             <span class="ml-auto shrink-0 text-xs text-muted">{{ m.editor.habitTag }}</span>
           </span>
-          <input v-else v-model="s.title" maxlength="500" :aria-label="m.editor.stepLabel(i + 1)" :placeholder="m.editor.stepLabel(i + 1)" :class="[field, 'min-w-0 flex-1']">
+          <TextInput v-else v-model="s.title" class="min-w-0 flex-1" maxlength="500" :aria-label="m.editor.stepLabel(i + 1)" :placeholder="m.editor.stepLabel(i + 1)" />
           <AppButton kind="small" :aria-label="m.editor.removeStep(s.title)" @click="remove(i)">✕</AppButton>
           <div v-if="moving === s.key" class="flex w-full gap-2 pl-12" role="group" :aria-label="m.editor.moveGroup(s.title || m.editor.stepLabel(i + 1))">
             <AppButton kind="small" class="flex-1" :disabled="i === 0" :data-move="s.key" :data-step="-1" @click="moveByButton(i, -1)">↑ {{ messages.moveUp }}</AppButton>
@@ -50,10 +50,10 @@
         >
           {{ m.editor.addHabit }}
         </AppButton>
-        <select v-if="choosingHabit" :class="[field, 'min-h-11']" :aria-label="m.editor.chooseHabit" @change="addHabitStep">
+        <SelectField v-if="choosingHabit" model-value="" class="min-h-11" :aria-label="m.editor.chooseHabit" @change="addHabitStep">
           <option value="">{{ m.editor.chooseHabit }}</option>
           <option v-for="h in habitChoices" :key="h.id" :value="h.id">{{ h.is_priority ? `${h.title} (${messages.habits.priorityBadge})` : h.title }}</option>
-        </select>
+        </SelectField>
       </div>
       <p v-if="stepRows.some((r) => r.habitId)" class="text-xs text-muted">{{ m.editor.habitHint }}</p>
     </fieldset>
@@ -65,13 +65,13 @@
           <span class="font-medium">{{ m.editor.anytime }}</span>
           <span class="block text-xs text-muted">{{ m.editor.anytimeHint }}</span>
         </span>
-        <input v-model="anytime" type="checkbox" :class="checkbox">
+        <CheckBox v-model="anytime" />
       </label>
       <template v-if="!anytime">
-        <ScheduleFields v-model:week-interval="weekInterval" v-model:monthly="monthly" v-model:weekdays="weekdays" v-model:start-date="startDate" :min-start="earliestStart" :field-class="field" />
+        <ScheduleFields v-model:week-interval="weekInterval" v-model:monthly="monthly" v-model:weekdays="weekdays" v-model:start-date="startDate" :min-start="earliestStart" surface="card" />
       </template>
     </fieldset>
-    <TimeInput v-if="!anytime" v-model="notifyTime" :label="m.editor.notifyTime" :input-class="field" />
+    <TimeInput v-if="!anytime" v-model="notifyTime" :label="m.editor.notifyTime" surface="card" />
     <TagInput v-model="tags.names.value" />
   </EditorDialog>
 
@@ -88,8 +88,11 @@
 <script setup lang="ts">
 // New or edit routine: title, reminder time and weekdays (or run anytime), ordered steps that can be my own text or
 // one of my habits (SPEC §5 Routines). Delete asks first (SPEC §2).
-import AppButton from '@/components/AppButton.vue'
 import DragHandle from '@/components/DragHandle.vue'
+import TextInput from '@/components/TextInput.vue'
+import SelectField from '@/components/SelectField.vue'
+import CheckBox from '@/components/CheckBox.vue'
+import AppButton from '@/components/AppButton.vue'
 import { useRows } from '@/sync/useRows'
 import AppIcon from '@/components/AppIcon.vue'
 import EditorDialog from '@/components/EditorDialog.vue'
@@ -106,7 +109,6 @@ import { ALL_WEEKDAYS } from '@/habits/rules'
 import { messages } from '@/messages'
 import { deviceTimeZone, todayIn } from '@/time/days'
 import ConfirmDialog from '@/components/ConfirmDialog.vue'
-import { checkbox, field } from '@/ui/styles'
 
 const props = defineProps<{ routine: RoutineRow | null; steps: RoutineStepRow[]; isNew?: boolean }>()
 const emit = defineEmits<{ save: [RoutineRow, { id?: string; title: string; habitId?: string | null }[], string[]]; delete: [RoutineRow]; close: [] }>()

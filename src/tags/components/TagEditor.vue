@@ -11,7 +11,7 @@
       <form class="flex flex-col gap-3" novalidate @submit.prevent="save">
         <label :class="fieldLabel">
           <span class="pb-2">{{ m.name }}</span>
-          <input v-model="name" v-field-error="nameError" :maxlength="TAG_MAX" required :class="field" @input="clash = null">
+          <TextInput v-model="name" v-field-error="nameError" :maxlength="TAG_MAX" required @input="clash = null" />
         </label>
         <FieldError :of="nameError" />
         <div v-if="clash" class="flex flex-col gap-3 rounded-xl bg-bg p-3" role="alert" data-testid="tag-clash">
@@ -31,10 +31,10 @@
         <h3 id="tag-merge-heading" class="font-medium">{{ m.merge }}</h3>
         <p class="text-sm break-words text-muted">{{ m.mergeHint(tag?.name ?? '') }}</p>
         <div class="flex flex-wrap gap-2">
-          <select v-model="target" :class="[field, 'min-w-0 flex-1']" :aria-label="m.mergeChoose">
+          <SelectField v-model="target" class="min-w-0 flex-1" :aria-label="m.mergeChoose">
             <option value="">{{ m.mergeChoose }}</option>
             <option v-for="t in others" :key="t.id" :value="t.id">#{{ t.name }}</option>
-          </select>
+          </SelectField>
           <AppButton kind="secondary" class="disabled:opacity-50" :disabled="!target" @click="mergeChosen">{{ m.mergeButton }}</AppButton>
         </div>
       </section>
@@ -51,6 +51,8 @@
 <script setup lang="ts">
 // SPEC §5 Tags page: one tag's window: rename it (a name another tag has offers to merge), merge it into another
 // tag, delete it, or see everything on it in Search. The page does the work and offers Undo.
+import TextInput from '@/components/TextInput.vue'
+import SelectField from '@/components/SelectField.vue'
 import AppButton from '@/components/AppButton.vue'
 import { computed, ref, watch } from 'vue'
 import AppIcon from '@/components/AppIcon.vue'
@@ -60,7 +62,7 @@ import { useFieldError, vFieldError } from '@/composables/useFieldError'
 import { TAG_MAX } from '@/tags/rules'
 import { messages } from '@/messages'
 import type { TagRow } from '@/sync/types'
-import { dialogBox, field, fieldLabel } from '@/ui/styles'
+import { dialogBox, fieldLabel } from '@/ui/styles'
 
 const props = defineProps<{ tag: TagRow | null; tags: TagRow[] }>()
 const emit = defineEmits<{

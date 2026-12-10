@@ -9,7 +9,7 @@
       <slot />
       <label :class="fieldLabel">
         {{ typeLabel }}
-        <input v-model="typed" :class="field" autocomplete="off" autocapitalize="characters" spellcheck="false">
+        <TextInput v-model="typed" autocomplete="off" autocapitalize="characters" spellcheck="false" />
       </label>
       <p v-if="error" class="text-sm text-danger" role="alert">{{ error }}</p>
       <div class="flex flex-col gap-2 sm:flex-row">
@@ -31,10 +31,11 @@
 <script setup lang="ts">
 // SPEC §2 Confirm before impact: the window that asks me to type a word (DELETE) before something that can't be
 // undone, such as Delete my data (orange) and Delete My Account (red). What it removes goes in the slot.
+import TextInput from '@/components/TextInput.vue'
 import AppButton from '@/components/AppButton.vue'
 import CloseX from '@/components/CloseX.vue'
 import { computed, ref } from 'vue'
-import { field, fieldLabel } from '@/ui/styles'
+import { fieldLabel } from '@/ui/styles'
 
 const props = withDefaults(
   defineProps<{

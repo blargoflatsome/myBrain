@@ -11,7 +11,7 @@
         :min="min"
         :required="required"
         :aria-label="ariaLabel"
-        :class="[inputClass, 'min-w-0 flex-1']"
+        :class="[fieldLooks[surface], 'min-w-0 flex-1']"
         @input="emit('update:modelValue', ($event.target as HTMLInputElement).value)"
       >
       <AppButton v-if="!required && modelValue" kind="small" class="min-h-11! shrink-0" :aria-label="m.clearLabel(ariaLabel ?? label)" data-testid="date-clear" @click="clearOnPhone">{{ m.clear }}</AppButton>
@@ -33,7 +33,7 @@
         :aria-activedescendant="open && active ? cellId(active) : undefined"
         :aria-describedby="hint ? `${id}-hint` : undefined"
         :placeholder="m.placeholder"
-        :class="inputClass"
+        :class="fieldLooks[surface]"
         data-testid="date-input"
         @input="onInput"
         @click="open ? (open = false) : showGrid()"
@@ -98,6 +98,7 @@
 // SPEC §5 Date fields, the partner of the time fields. On a computer: type a day ("tomorrow", "Fri", "Nov 20",
 // "11/20") or pick it from a month grid (an accessible combobox with a grid: arrows move by day and week, Page Up and
 // Page Down by month, Enter picks, Escape closes just the grid). On a phone or tablet: the device's own date picker.
+import { fieldLooks, type FieldSurface } from '@/ui/styles'
 import AppButton from '@/components/AppButton.vue'
 import { FIELD_CHANGED } from '@/composables/useFieldError'
 import { computed, ref, useId, watch } from 'vue'
@@ -118,9 +119,10 @@ const props = withDefaults(
     min?: string
     hint?: string
     labelClass?: string
-    inputClass?: string
+    /** What the box sits on (src/ui/styles.ts fieldLooks); none by default. */
+    surface?: FieldSurface
   }>(),
-  { ariaLabel: undefined, required: false, min: undefined, hint: undefined, labelClass: 'pb-2 text-sm text-muted', inputClass: '' },
+  { ariaLabel: undefined, required: false, min: undefined, hint: undefined, labelClass: 'pb-2 text-sm text-muted', surface: 'custom' },
 )
 const emit = defineEmits<{ 'update:modelValue': [value: string] }>()
 const m = messages.dateInput

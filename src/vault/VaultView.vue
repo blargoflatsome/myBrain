@@ -3,7 +3,7 @@
     <template v-if="!bucket">
       <PageHeading :heading="m.heading" :intro="m.intro" />
       <form class="flex gap-2" @submit.prevent="createBucket">
-        <input v-model="newBucketName" maxlength="200" :class="fieldOnPage" :aria-label="m.newBucketName" :placeholder="m.newBucketName">
+        <TextInput v-model="newBucketName" surface="page" maxlength="200" :aria-label="m.newBucketName" :placeholder="m.newBucketName" />
         <AppButton kind="primary" type="submit" class="shrink-0">{{ m.createBucket }}</AppButton>
       </form>
       <p v-if="!buckets.length" class="text-muted">{{ m.noBuckets }}</p>
@@ -53,7 +53,7 @@
       </div>
 
       <form class="flex gap-2" @submit.prevent="addItem">
-        <input v-model="newItem" maxlength="500" :class="fieldOnPage" :aria-label="m.addLabel(bucket.name)" :placeholder="m.addPlaceholder">
+        <TextInput v-model="newItem" surface="page" maxlength="500" :aria-label="m.addLabel(bucket.name)" :placeholder="m.addPlaceholder" />
         <AppButton kind="primary" type="submit" class="shrink-0">{{ m.add }}</AppButton>
       </form>
 
@@ -64,7 +64,7 @@
       <ChoiceChips v-if="bucketItems.length > 1" :label="m.sort" :options="sortOptions" :model-value="shownSort" test-id="vault-sort" @update:model-value="setSort" />
       <label v-if="bucketItems.length >= FIND_IN_BUCKET_FROM" :class="fieldLabel">
         <span class="pb-2">{{ m.find }}</span>
-        <input v-model="find" type="search" maxlength="200" :class="fieldOnPage" data-testid="vault-find">
+        <TextInput v-model="find" surface="page" type="search" maxlength="200" data-testid="vault-find" />
       </label>
       <p v-if="bucketItems.length && !shownItems.length" class="text-muted" role="status">{{ m.noneFound }}</p>
       <ul class="flex flex-col gap-2">
@@ -137,6 +137,7 @@
 </template>
 
 <script setup lang="ts">
+import TextInput from '@/components/TextInput.vue'
 import AppButton from '@/components/AppButton.vue'
 import { useOpenLinked } from '@/router/links'
 // SPEC §5 The Vault: my buckets; inside one, its items with a quick add box, check-off, ratings and links.
@@ -151,7 +152,7 @@ import { useBrainStore } from '@/stores/brain'
 import { bucketSorts, checkedItems, findInBucket, FIND_IN_BUCKET_FROM, itemsInBucket, linkLabel, linkTarget, type BucketSort } from '@/vault/rules'
 import { messages } from '@/messages'
 import type { VaultBucketRow, VaultItemRow } from '@/sync/types'
-import { fieldLabel, fieldOnPage } from '@/ui/styles'
+import { fieldLabel } from '@/ui/styles'
 import ChoiceChips from '@/components/ChoiceChips.vue'
 import ImportantStar from '@/components/ImportantStar.vue'
 import { readKey, writeKey } from '@/ui/storage'

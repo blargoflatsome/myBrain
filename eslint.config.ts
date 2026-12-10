@@ -2,9 +2,13 @@ import { defineConfigWithVueTs, vueTsConfigs } from '@vue/eslint-config-typescri
 import pluginVue from 'eslint-plugin-vue'
 
 // SPEC §2 Every button is one button: only AppButton draws a <button>, so every button gets the disabled look, the
-// double-press guard and the spinner. Look in src/components first.
+// double-press guard and the spinner. SPEC §2 Every field is one field: only the field components draw a text box,
+// dropdown or checkbox, so they all look and size the same. Look in src/components first.
 const sharedControls = [
   { element: 'button', message: 'Use AppButton (src/components/AppButton.vue) with a kind; `bare` for a one-off click area.' },
+  { element: 'input', message: 'Use TextInput, CheckBox, DateInput or TimeInput (src/components).' },
+  { element: 'select', message: 'Use SelectField (src/components/SelectField.vue), or ChoiceChips for up to 10 options.' },
+  { element: 'textarea', message: 'Use TextArea (src/components/TextArea.vue).' },
 ]
 
 export default defineConfigWithVueTs(
@@ -25,6 +29,9 @@ export default defineConfigWithVueTs(
         { name: '@/ui/styles', importNames: ['chip'], message: 'Use ChoiceChips (src/components/ChoiceChips.vue) for a short choice.' },
         // SPEC §2 Buttons: one button component, so every button looks, sizes, disables and spins the same.
         { name: '@/ui/styles', importNames: ['primaryButton', 'primaryButtonSmall', 'secondaryButton', 'smallButton', 'rowAction', 'dangerButton', 'dangerOutline', 'warningButton', 'warningOutline', 'deleteLink', 'buttonLooks'], message: 'Use AppButton (src/components/AppButton.vue) with a kind.' },
+        // SPEC §2 Every field is one field: text boxes, dropdowns and checkboxes have one component each.
+        { name: '@/ui/styles', importNames: ['field', 'fieldOnPage', 'fieldCompact', 'fieldLooks'], message: 'Use TextInput, TextArea or SelectField (src/components) with a surface.' },
+        { name: '@/ui/styles', importNames: ['checkbox', 'checkboxWarning'], message: 'Use CheckBox (src/components/CheckBox.vue).' },
         // Filter chips and Yes / Maybe / No answers have one component each.
         { name: '@/ui/styles', importNames: ['filterChip'], message: 'Use FilterChip (src/components/FilterChip.vue).' },
         { name: '@/ui/styles', importNames: ['choice'], message: 'Use ChoiceChips with `wide` (src/components/ChoiceChips.vue).' },
@@ -92,6 +99,10 @@ export default defineConfigWithVueTs(
     // The shared controls themselves: each draws its own element with its own look.
     files: [
       'src/components/AppButton.vue',
+      'src/components/TextInput.vue',
+      'src/components/TextArea.vue',
+      'src/components/SelectField.vue',
+      'src/components/CheckBox.vue',
       'src/components/FilterChip.vue',
       // The date and time controls (native pickers on phones) and the slider control.
       'src/components/DateInput.vue',
@@ -121,7 +132,7 @@ export default defineConfigWithVueTs(
       'vue/no-restricted-html-elements': [
         'error',
         ...sharedControls,
-        { element: ['input', 'select', 'textarea', 'fieldset'], message: 'Use the item type’s *Fields component, TitleField, ChoiceChips or another shared field instead.' },
+        { element: ['TextInput', 'TextArea', 'SelectField', 'fieldset'], message: 'Use the item type’s *Fields component, TitleField, ChoiceChips or another shared field instead.' },
       ],
     },
   },

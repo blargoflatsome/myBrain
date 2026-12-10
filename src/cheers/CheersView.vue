@@ -12,10 +12,10 @@
     <form v-else :class="card" novalidate data-testid="did-it-form" @submit.prevent="postDidIt">
       <label :class="fieldLabel">
         <span>{{ m.didItLabel }}</span>
-        <textarea
+        <TextArea
           ref="box"
           v-model="cheers.draft"
-          :class="[field, 'min-h-24 py-2 [field-sizing:content]']"
+          class="min-h-24 py-2 [field-sizing:content]"
           :maxlength="MAX_CHARS"
           rows="3"
           :aria-invalid="formError ? 'true' : undefined"
@@ -78,6 +78,7 @@
 <script setup lang="ts">
 // SPEC §5 Cheers: the anonymous 48-hour feed, I did it!, I'm stuck (with Breathe), reactions and Hide posts from this
 // person. Everything comes from the server; nothing here is kept on the device.
+import TextArea from '@/components/TextArea.vue'
 import AppButton from '@/components/AppButton.vue'
 import { computed, nextTick, ref, useId, watch } from 'vue'
 import { useServerList } from '@/server/useServerList'
@@ -99,7 +100,7 @@ import { useRoute, useRouter } from 'vue-router'
 import UndoLine from '@/components/UndoLine.vue'
 import { useUndoInPlace } from '@/composables/useUndoInPlace'
 import { dayOfLabel } from '@/ui/dates'
-import { card, field, fieldLabel } from '@/ui/styles'
+import { card, fieldLabel } from '@/ui/styles'
 import { messages } from '@/messages'
 
 const m = messages.cheers
@@ -131,7 +132,7 @@ async function refresh() {
 }
 
 // ---------- Posting ----------
-const box = ref<HTMLTextAreaElement | null>(null)
+const box = ref<{ focus: () => void } | null>(null)
 const posting = ref(false)
 const formError = ref('')
 const postError = ref('')

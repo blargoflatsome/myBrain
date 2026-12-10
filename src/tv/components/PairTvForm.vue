@@ -2,17 +2,16 @@
   <form class="flex flex-col gap-2" novalidate data-testid="pair-tv-form" @submit.prevent="pair">
     <label :class="fieldLabel">
       {{ m.codeLabel }}
-      <input
+      <TextInput
         v-model="code"
         v-field-error="codeError"
-        :class="field"
         class="font-mono tracking-widest uppercase"
         maxlength="12"
         autocomplete="off"
         autocapitalize="characters"
         spellcheck="false"
         data-testid="pair-code"
-      >
+      />
     </label>
     <FieldError :of="codeError" data-testid="pair-error" />
     <div>
@@ -26,6 +25,7 @@
 <script setup lang="ts">
 // SPEC §9 Signing in by pairing: I type (or the QR code fills in) the code shown on my TV and approve it with Pair this
 // TV. A wrong or old code is refused on the box; offline and the daily limit say so for the whole form.
+import TextInput from '@/components/TextInput.vue'
 import AppButton from '@/components/AppButton.vue'
 import { ref } from 'vue'
 import FieldError from '@/components/FieldError.vue'
@@ -33,7 +33,7 @@ import { useFieldError, vFieldError } from '@/composables/useFieldError'
 import { pairTv, cleanCode } from '@/tv/devices'
 import { sayWhy } from '@/server/server'
 import { messages } from '@/messages'
-import { field, fieldLabel } from '@/ui/styles'
+import { fieldLabel } from '@/ui/styles'
 
 const props = defineProps<{ initialCode?: string }>()
 const emit = defineEmits<{ paired: [] }>()

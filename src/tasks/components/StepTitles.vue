@@ -5,16 +5,15 @@
     <p v-if="existing" class="-mt-1 text-xs text-muted">{{ m.editorHas(existing) }}</p>
     <ol ref="list" class="flex flex-col gap-2">
       <li v-for="(_, i) in titles" :key="i" class="flex items-center gap-1.5">
-        <!-- eslint-disable-next-line vue/no-restricted-html-elements -- a step's title box -->
-        <input
+        <TextInput
           v-model="titles[i]"
+          class="min-w-0 flex-1"
           maxlength="500"
           :aria-label="m.stepLabel(existing + i + 1)"
           :placeholder="m.stepLabel(existing + i + 1)"
-          :class="[field, 'min-w-0 flex-1']"
           data-testid="editor-step"
           @keydown.enter.prevent="addRow(i + 1)"
-        >
+        />
         <AppButton kind="bare" :class="rowDelete" :aria-label="m.removeStepRow(existing + i + 1)" @click="removeRow(i)">
           <AppIcon name="close" size="size-5" />
         </AppButton>
@@ -30,12 +29,13 @@
 <script setup lang="ts">
 // SPEC §5 Tasks, Sub-tasks: the task editor's Steps, like a routine's: type a title per step, saved with the task.
 // Reordering, opening and deleting steps happen on the Parent Task's page.
+import TextInput from '@/components/TextInput.vue'
 import { computed, nextTick, ref } from 'vue'
 import AppButton from '@/components/AppButton.vue'
 import AppIcon from '@/components/AppIcon.vue'
 import { MAX_SUBTASKS } from '@/tasks/subtasks'
 import { messages } from '@/messages'
-import { field, rowDelete } from '@/ui/styles'
+import { rowDelete } from '@/ui/styles'
 
 const props = withDefaults(defineProps<{ /** Steps the task has already. */ existing?: number }>(), { existing: 0 })
 const titles = defineModel<string[]>({ required: true })
