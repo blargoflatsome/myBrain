@@ -5,6 +5,9 @@ import type { Locator, Page } from '@playwright/test'
  * (SortableJS reacts to the pointer as it moves).
  */
 export async function dragHandle(page: Page, handle: Locator, target: Locator, where: 'above' | 'below') {
+  // A person sees both ends before dragging; in a tall window on a phone the target can sit scrolled off screen.
+  await target.scrollIntoViewIfNeeded()
+  await handle.scrollIntoViewIfNeeded()
   const from = (await handle.boundingBox())!
   const to = (await target.boundingBox())!
   const x = from.x + from.width / 2
