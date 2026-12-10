@@ -45,15 +45,15 @@ test.describe('Spec §5 Journal: tomorrow and better than yesterday', () => {
 
   test('"Was today better than yesterday?" is answered Yes or No, and tapping again clears it', async ({ page }) => {
     await open(page, '/journal')
-    const group = page.getByRole('radiogroup', { name: msg.journal.betterLabel })
-    await group.getByRole('radio', { name: msg.guest.yes }).click()
-    await expect(group.getByRole('radio', { name: msg.guest.yes })).toHaveAttribute('aria-checked', 'true')
+    const group = page.getByRole('group', { name: msg.journal.betterLabel })
+    await group.getByRole('button', { name: msg.guest.yes }).click()
+    await expect(group.getByRole('button', { name: msg.guest.yes })).toHaveAttribute('aria-pressed', 'true')
     await expect.poll(() => lastWrite('journal_entries')).toMatchObject({ date: '2026-11-10', better_than_yesterday: true })
-    await group.getByRole('radio', { name: msg.guest.no }).click()
+    await group.getByRole('button', { name: msg.guest.no }).click()
     await expect.poll(() => lastWrite('journal_entries')).toMatchObject({ better_than_yesterday: false })
     // Wait for the first tap to show before tapping again (a slow phone can otherwise take both as one).
-    await expect(group.getByRole('radio', { name: msg.guest.no })).toHaveAttribute('aria-checked', 'true')
-    await group.getByRole('radio', { name: msg.guest.no }).click()
+    await expect(group.getByRole('button', { name: msg.guest.no })).toHaveAttribute('aria-pressed', 'true')
+    await group.getByRole('button', { name: msg.guest.no }).click()
     await expect.poll(() => lastWrite('journal_entries')).toMatchObject({ better_than_yesterday: null })
   })
 })
