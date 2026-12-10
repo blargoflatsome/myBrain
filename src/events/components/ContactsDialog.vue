@@ -10,7 +10,7 @@
             <span v-if="invitedIds.has(f.friend_id)" class="shrink-0 text-sm text-muted">{{ m.invited }}</span>
             <span v-else-if="addedIds.has(f.friend_id)" class="flex shrink-0 items-center gap-1">
               <span class="text-sm text-accent">✓ {{ m.added }}</span>
-              <button type="button" class="min-h-11 rounded-xl px-3 text-sm underline" :aria-label="m.undoLabel(f.display_name)" @click="emit('undoConnection', f)">{{ m.undo }}</button>
+              <AppButton kind="link" :aria-label="m.undoLabel(f.display_name)" @click="emit('undoConnection', f)">{{ m.undo }}</AppButton>
             </span>
             <AppButton v-else kind="small" class="shrink-0" :aria-label="m.addLabel(f.display_name)" @click="emit('addConnection', f)">
               {{ m.add }}
@@ -35,7 +35,7 @@
             <span v-if="isInvited(p)" class="shrink-0 text-sm text-muted">{{ m.invited }}</span>
             <span v-else-if="isAdded(p)" class="flex shrink-0 items-center gap-1">
               <span class="text-sm text-accent">✓ {{ m.added }}</span>
-              <button type="button" class="min-h-11 rounded-xl px-3 text-sm underline" :aria-label="m.undoLabel(personLabel(p))" @click="emit('undo', p)">{{ m.undo }}</button>
+              <AppButton kind="link" :aria-label="m.undoLabel(personLabel(p))" @click="emit('undo', p)">{{ m.undo }}</AppButton>
             </span>
             <AppButton v-else kind="small" class="shrink-0" :aria-label="m.addLabel(personLabel(p))" @click="emit('add', p)">
               {{ m.add }}

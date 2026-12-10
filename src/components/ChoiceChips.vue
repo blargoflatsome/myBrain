@@ -2,16 +2,16 @@
   <fieldset class="flex flex-col gap-2" :data-testid="testId">
     <legend class="mb-1 pb-2 text-sm text-muted">{{ label }}</legend>
     <div :class="wide ? 'flex gap-2' : 'flex flex-wrap gap-2 lg:gap-4'">
-      <button
+      <AppButton
         v-for="o in options"
         :key="String(o.value)"
-        type="button"
+        kind="bare"
         :class="wide ? choice(modelValue === o.value) : chip(modelValue === o.value)"
         :aria-pressed="modelValue === o.value"
         @click="emit('update:modelValue', o.value)"
       >
         <slot name="option" :option="o">{{ o.label }}</slot>
-      </button>
+      </AppButton>
       <slot />
     </div>
   </fieldset>
@@ -21,6 +21,7 @@
 // wiki my-brain-ui, Forms: every short fixed choice (up to 10 options) is one row of chips, the chosen one tinted
 // with a check mark. Capture, the editors and Orphans all use this; nothing draws its own chips. `wide`: two or three
 // answers sharing the row (Yes / Maybe / No), tinted with no check mark.
+import AppButton from '@/components/AppButton.vue'
 import { chip, choice } from '@/ui/styles'
 
 defineProps<{ label: string; options: readonly { value: T; label: string }[]; modelValue: T | null; testId?: string; wide?: boolean }>()

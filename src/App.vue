@@ -12,13 +12,13 @@
     <div v-if="showChrome && wide" class="sticky top-0 h-dvh w-56 shrink-0 border-r border-line bg-bg">
       <nav :aria-label="messages.nav.label" class="flex h-full flex-col overflow-y-auto px-3 pt-4 pb-[env(safe-area-inset-bottom)]">
         <RouterLink to="/" class="mb-4 px-3 text-lg font-bold">{{ messages.appName }}</RouterLink>
-        <button
-          type="button"
+        <AppButton
+          kind="bare"
           class="mb-2 flex min-h-12 items-center gap-2 rounded-xl border border-line px-3 text-base text-muted hover:bg-surface"
           @click="searchWindow.open()"
         >
           <AppIcon name="search" />{{ messages.nav.search }}
-        </button>
+        </AppButton>
         <ul class="flex flex-col gap-1">
           <li v-for="item in MAIN_NAV" :key="item.to">
             <RouterLink :to="item.to" class="flex min-h-12 items-center gap-3 rounded-xl px-3 text-base text-muted hover:bg-surface" active-class="!bg-surface !text-ink font-semibold">
@@ -26,8 +26,8 @@
             </RouterLink>
           </li>
         </ul>
-        <button
-          type="button"
+        <AppButton
+          kind="bare"
           class="mt-1 flex min-h-12 items-center justify-between rounded-xl px-3 text-base text-muted hover:bg-surface"
           :aria-expanded="moreOpen"
           aria-controls="nav-more"
@@ -39,7 +39,7 @@
             <span v-if="inboxCount && !moreOpen" class="rounded-full bg-accent px-2 text-xs text-accent-ink" aria-hidden="true">{{ inboxCount }}</span>
             <AppIcon :name="moreOpen ? 'chevronUp' : 'chevronDown'" />
           </span>
-        </button>
+        </AppButton>
         <ul v-show="moreOpen" id="nav-more" class="flex flex-col gap-1 pl-2">
           <li v-for="item in MORE_NAV" :key="item.to">
             <RouterLink :to="item.to" class="flex min-h-12 items-center gap-3 rounded-xl px-3 text-base text-muted hover:bg-surface" exact-active-class="!bg-surface !text-ink font-semibold">
@@ -64,9 +64,9 @@
     </div>
 
     <!-- SPEC §5: a persistent button to capture from anywhere in the app. It opens over the current page. -->
-    <button
+    <AppButton
       v-if="showChrome && route.name !== 'capture'"
-      type="button"
+      kind="bare"
       class="fixed right-4 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-20 flex min-h-14 md:bottom-[max(1rem,env(safe-area-inset-bottom))] items-center rounded-full bg-accent px-6 text-lg font-semibold text-accent-ink shadow-lg"
       :class="{ 'capture-pulse': pulsing }"
       data-testid="capture-button"
@@ -74,7 +74,7 @@
       @click="capture.open()"
     >
       + {{ messages.capture.openButton }}
-    </button>
+    </AppButton>
     <BottomTabs v-if="showChrome" :inbox-count="inboxCount" />
     <CaptureDialog v-if="showChrome" />
     <SearchDialog v-if="showChrome" />
@@ -90,6 +90,7 @@
 <script setup lang="ts">
 import { useRows } from '@/sync/useRows'
 import AppIcon from '@/components/AppIcon.vue'
+import AppButton from '@/components/AppButton.vue'
 import { computed, ref, watch } from 'vue'
 import AppHeader from '@/components/AppHeader.vue'
 import AppFooter from '@/components/AppFooter.vue'

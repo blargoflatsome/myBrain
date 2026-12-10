@@ -10,10 +10,10 @@
         <UndoLine v-if="line" :line="line" @undo="(el) => undoable.run(line, el)" />
         <li v-else-if="u" class="flex items-center gap-3 rounded-2xl border border-line bg-surface p-3" data-testid="tag-row">
           <!-- SPEC §2 Rows look alike: the title opens the tag's window, the trash can deletes it with Undo. -->
-          <button type="button" class="flex min-h-11 min-w-0 flex-1 flex-col items-start gap-0.5 text-left" @click="editing = u.tag">
+          <AppButton kind="bare" class="flex min-h-11 min-w-0 flex-1 flex-col items-start gap-0.5 text-left" @click="editing = u.tag">
             <span class="max-w-full font-medium break-words" data-testid="tag-name">#{{ u.tag.name }}</span>
             <span class="text-xs text-muted" data-testid="tag-counts">{{ m.counts(u.counts) }}</span>
-          </button>
+          </AppButton>
           <RowDelete :label="m.deleteLabel(u.tag.name)" @click="remove(u.tag)" />
         </li>
       </template>
@@ -25,6 +25,7 @@
 <script setup lang="ts">
 // SPEC §5 Tags page: every tag A to Z with what it's on; tap one to open its window (rename, merge, delete, or see
 // everything on it in Search); the trash can deletes it. Each change happens straight away with Undo (SPEC §2 Calm by design).
+import AppButton from '@/components/AppButton.vue'
 import { readTables } from '@/sync/db'
 import { useDeviceQuery } from '@/sync/useRows'
 import { computed, ref } from 'vue'

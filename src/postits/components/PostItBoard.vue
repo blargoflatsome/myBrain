@@ -32,9 +32,9 @@
           data-testid="postit"
         >
           <span class="postit-tape" aria-hidden="true" />
-          <button
+          <AppButton
             v-if="editingId !== current.id"
-            type="button"
+            kind="bare"
             :class="[icon, 'absolute top-1 right-1']"
             :aria-label="m.delete"
             :title="m.delete"
@@ -42,22 +42,22 @@
             @click="deleteNote(current)"
           >
             <AppIcon name="close" size="size-5" :stroke-width="2.25" />
-          </button>
+          </AppButton>
           <template v-if="editingId === current.id">
             <RichTextEditor v-model="draft" :label="m.note(index + 1)" min-height="6rem" autofocus @update:model-value="editError = ''" @focus="revealNote" />
             <PostItColors v-model="draftColor" />
             <p v-if="editError" class="text-sm font-medium" role="alert">{{ editError }}</p>
             <div class="flex flex-wrap gap-2">
-              <button type="button" :class="[btn, 'font-semibold']" @click="saveEdit(current)">{{ m.save }}</button>
-              <button type="button" :class="btn" @click="cancelEdit">{{ m.cancel }}</button>
+              <AppButton kind="bare" :class="[btn, 'font-semibold']" @click="saveEdit(current)">{{ m.save }}</AppButton>
+              <AppButton kind="bare" :class="btn" @click="cancelEdit">{{ m.cancel }}</AppButton>
             </div>
           </template>
           <template v-else>
             <!-- eslint-disable-next-line vue/no-v-html -- cleaned to the editor's own formatting by cleanHtml (DOMPurify) -->
             <div class="rich flex-1 pr-6 text-lg" data-testid="postit-body" v-html="cleanHtml(current.body)" />
-            <button type="button" :class="[icon, '-mb-2 -ml-3 self-start']" :aria-label="m.edit" :title="m.edit" data-action="edit" @click="startEdit(current)">
+            <AppButton kind="bare" :class="[icon, '-mb-2 -ml-3 self-start']" :aria-label="m.edit" :title="m.edit" data-action="edit" @click="startEdit(current)">
               <AppIcon name="pencil" size="size-5" />
-            </button>
+            </AppButton>
           </template>
         </article>
       </Transition>
@@ -69,6 +69,7 @@
 // SPEC §5 Dashboard: Post Its at the top, like sticky notes taped to the page. Several sit in a stack, newest on top,
 // shown one at a time in the shared carousel (SPEC §2 Carousels).
 // On the note shown: an edit icon (bottom left) to edit in place, and an X (top right) that deletes it, with Undo.
+import AppButton from '@/components/AppButton.vue'
 import { useRows } from '@/sync/useRows'
 import AppIcon from '@/components/AppIcon.vue'
 import ArrowCarousel from '@/components/ArrowCarousel.vue'

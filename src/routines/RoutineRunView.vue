@@ -27,9 +27,9 @@
           </AppButton>
         </div>
         <!-- A run-anytime routine can still start fresh instead of going back over its skips. -->
-        <button v-if="resuming" type="button" class="min-h-11 self-start text-sm text-muted underline" @click="startAgain = true">
+        <AppButton v-if="resuming" kind="link" class="self-start" @click="startAgain = true">
           {{ m.run.startAgain }}
-        </button>
+        </AppButton>
       </section>
 
       <div v-else-if="finished" class="flex items-center gap-4 rounded-2xl bg-surface p-6" role="status" data-testid="routine-finished">

@@ -180,8 +180,8 @@
           {{ messages.deleteData.parts[p] }}
         </label>
         <div class="flex gap-3 text-xs">
-          <button type="button" class="text-muted underline" @click="wipeChosen = [...wipeParts]">{{ messages.deleteData.selectAll }}</button>
-          <button type="button" class="text-muted underline" @click="wipeChosen = []">{{ messages.deleteData.selectNone }}</button>
+          <AppButton kind="link" @click="wipeChosen = [...wipeParts]">{{ messages.deleteData.selectAll }}</AppButton>
+          <AppButton kind="link" @click="wipeChosen = []">{{ messages.deleteData.selectNone }}</AppButton>
         </div>
       </fieldset>
       <p class="text-sm text-muted">{{ messages.deleteData.keeps }}</p>

@@ -3,8 +3,9 @@
     <div class="flex items-center justify-between gap-3">
       <h2 id="dash-important-heading" class="text-lg font-semibold">{{ m.heading }}</h2>
       <!-- SPEC §2 Folded away, never out of sight: the funnel is tinted while a type is chosen. -->
-      <button
+      <AppButton
         v-if="all.length && typeOptions.length > 2"
+        kind="bare"
         type="button"
         class="flex size-11 shrink-0 items-center justify-center rounded-xl border"
         :class="filterOpen || shownType !== 'all' ? selected : 'border-line text-ink'"
@@ -16,7 +17,7 @@
         @click="filterOpen = !filterOpen"
       >
         <AppIcon name="filter" size="size-5" />
-      </button>
+      </AppButton>
     </div>
     <p v-if="!all.length" class="text-muted">{{ m.empty }}</p>
     <template v-else>
@@ -27,9 +28,9 @@
         <h3 class="px-1 text-xs font-semibold text-muted">{{ messages.search.types[g.type] }}</h3>
         <SearchResultRow v-for="r in g.items" :key="r.id" :doc="r" query="" :star="false" class="border border-line hover:border-accent" @open="open(r)" />
       </div>
-      <button v-if="shownCount < total" type="button" class="min-h-11 self-start px-3 text-sm font-medium text-accent" data-testid="dash-important-all" @click="seeAll">
+      <AppButton v-if="shownCount < total" kind="accentLink" data-testid="dash-important-all" @click="seeAll">
         {{ m.seeAll(total) }}
-      </button>
+      </AppButton>
     </template>
   </section>
 </template>
@@ -37,6 +38,7 @@
 <script setup lang="ts">
 // SPEC §5 Dashboard, Important widget: what I've marked as mattering, in one place (open High tasks, priority habits,
 // starred Vault items, Important journal days), Search's rows, with See all opening Search already filtered.
+import AppButton from '@/components/AppButton.vue'
 import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useDeviceQuery } from '@/sync/useRows'

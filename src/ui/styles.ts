@@ -67,6 +67,18 @@ export const buttonLooks = {
   warning: warningButton,
   warningOutline,
   dangerOutline,
+  /** A text link that acts (Select all, Show more): the same size and muted colour everywhere. */
+  link: 'min-h-11 text-sm text-muted underline underline-offset-4',
+  /** A text link that leads somewhere new (Open the Vault, Search everything). */
+  accentLink: 'min-h-11 self-start text-sm font-medium text-accent',
+  /** The quiet Delete link at the bottom of an editor (it asks first or offers Undo). */
+  delete: deleteLink,
+  /** A round icon button (✕, the bell, ‹ ›): a 44 px target. */
+  icon: 'flex size-11 shrink-0 items-center justify-center rounded-full text-muted hover:bg-bg hover:text-ink',
+  /** An outlined square icon button (the header's buttons, a day's ‹ ›). */
+  iconOutline: 'flex size-10 min-[360px]:size-11 shrink-0 items-center justify-center rounded-xl border border-line',
+  /** No look or layout of its own: a one-off click area (a row that opens, a nav link) styled by its caller. */
+  bare: '',
 } as const
 export type ButtonKind = keyof typeof buttonLooks
 

@@ -12,23 +12,23 @@
 
     <div class="flex flex-wrap items-center justify-between gap-2">
       <div class="flex items-center gap-1">
-        <button type="button" class="flex size-11 items-center justify-center rounded-xl border border-line" :aria-label="m.previous" @click="api()?.prev()">‹</button>
+        <AppButton kind="iconOutline" :aria-label="m.previous" @click="api()?.prev()">‹</AppButton>
         <AppButton kind="small" @click="api()?.today()">{{ m.today }}</AppButton>
-        <button type="button" class="flex size-11 items-center justify-center rounded-xl border border-line" :aria-label="m.next" @click="api()?.next()">›</button>
+        <AppButton kind="iconOutline" :aria-label="m.next" @click="api()?.next()">›</AppButton>
         <h2 class="ml-2 text-lg font-semibold" data-testid="calendar-title">{{ title }}</h2>
       </div>
       <div class="flex rounded-xl border border-line p-1" role="group" :aria-label="m.heading">
-        <button
+        <AppButton
           v-for="v in views"
           :key="v.name"
-          type="button"
+          kind="bare"
           class="min-h-9 rounded-lg px-3 text-sm"
           :class="view === v.name ? [selected, 'border'] : 'border border-transparent text-muted'"
           :aria-pressed="view === v.name"
           @click="changeView(v.name)"
         >
           {{ v.label }}
-        </button>
+        </AppButton>
       </div>
     </div>
 

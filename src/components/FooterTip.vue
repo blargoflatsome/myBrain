@@ -6,13 +6,14 @@
       {{ tip.text }}
       <RouterLink v-if="tip.help" :to="`/help#${tip.help}`" class="inline-flex min-h-6 items-center underline underline-offset-4">{{ m.moreInHelp }}</RouterLink>
     </p>
-    <button type="button" class="inline-flex min-h-6 items-center underline underline-offset-4" data-testid="footer-next-tip" @click="next">{{ m.nextTip }}</button>
+    <AppButton kind="link" data-testid="footer-next-tip" @click="next">{{ m.nextTip }}</AppButton>
   </div>
 </template>
 
 <script setup lang="ts">
 // SPEC §5 Tips in the footer: one short tip on each page I open, with More in Help and Next tip. It never changes
 // while I'm on a page (SPEC §2 nothing moves on its own), and tips can't be turned off (user).
+import AppButton from '@/components/AppButton.vue'
 import { computed, ref, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import { messages } from '@/messages'

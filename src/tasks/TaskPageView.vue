@@ -19,17 +19,13 @@
         <p v-if="open.length > 1" class="text-xs text-muted">{{ m.dragHint }}</p>
         <ol ref="openList" class="flex flex-col gap-2" data-testid="open-steps">
           <li v-for="(s, i) in open" :key="s.id" class="flex flex-wrap items-center gap-1.5 rounded-2xl border border-line bg-surface p-1.5" data-testid="step-row">
-            <button
-              type="button"
-              class="drag-handle flex size-11 shrink-0 cursor-grab touch-none items-center justify-center rounded-xl text-xl text-muted active:cursor-grabbing"
+            <DragHandle
               :aria-label="m.drag(s.title)"
               :data-handle="s.id"
               :aria-expanded="moving === s.id"
               @keydown="moveByKey($event, i)"
               @click="moving = moving === s.id ? null : s.id"
-            >
-              <span aria-hidden="true">⠿</span>
-            </button>
+            />
             <RouterLink :to="{ name: 'subtask', params: { id: s.id } }" class="flex min-h-11 min-w-0 flex-1 items-center text-base [overflow-wrap:anywhere]" :aria-label="m.openLabel(s.title)" data-testid="step-title">{{ s.title }}</RouterLink>
             <RowDelete :label="m.deleteLabel(s.title)" @click="askDeleteStep(s)" />
             <div v-if="moving === s.id" class="flex w-full gap-2 pl-12" role="group" :aria-label="m.moveGroup(s.title)">
@@ -76,6 +72,7 @@
 <script setup lang="ts">
 // SPEC §5 Tasks, Sub-tasks: a Parent Task's page: its steps by title, in my order (drag, or Move up / Move down),
 // completed ones crossed out at the bottom, Add a step, and the task's own Edit, Complete and Delete.
+import DragHandle from '@/components/DragHandle.vue'
 import AppButton from '@/components/AppButton.vue'
 import { computed, nextTick, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'

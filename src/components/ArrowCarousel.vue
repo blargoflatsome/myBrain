@@ -9,28 +9,28 @@
       <div class="touch-pan-y" @pointerdown="onPointerDown" @pointerup="onPointerUp" @pointercancel="swipeX = null">
         <slot />
       </div>
-      <button v-if="count > 1 && index > 0" ref="prev" type="button" :class="[arrow, prevClass]" :aria-label="c.previous" :data-testid="`${testPrefix}-prev`" @click="go(-1)">
+      <AppButton v-if="count > 1 && index > 0" ref="prev" kind="bare" type="button" :class="[arrow, prevClass]" :aria-label="c.previous" :data-testid="`${testPrefix}-prev`" @click="go(-1)">
         <AppIcon name="chevronLeft" size="size-6" :stroke-width="2.25" />
-      </button>
-      <button v-if="count > 1 && index < count - 1" ref="next" type="button" :class="[arrow, nextClass]" :aria-label="c.next" :data-testid="`${testPrefix}-next`" @click="go(1)">
+      </AppButton>
+      <AppButton v-if="count > 1 && index < count - 1" ref="next" kind="bare" type="button" :class="[arrow, nextClass]" :aria-label="c.next" :data-testid="`${testPrefix}-next`" @click="go(1)">
         <AppIcon name="chevronRight" size="size-6" :stroke-width="2.25" />
-      </button>
+      </AppButton>
     </div>
     <!-- Computer: where I am. -->
     <p v-if="count > 1" class="hidden text-sm text-muted tabular-nums md:block" :data-testid="`${testPrefix}-count`">{{ c.position(index + 1, count) }}</p>
     <!-- Phone: a dot for each, the current one highlighted. -->
     <div v-if="count > 1" class="flex flex-wrap justify-center gap-1 md:hidden" :data-testid="`${testPrefix}-dots`">
-      <button
+      <AppButton
         v-for="i in count"
         :key="i"
-        type="button"
+        kind="bare"
         class="flex size-8 items-center justify-center rounded-full"
         :aria-label="dotLabel(i, count)"
         :aria-current="i - 1 === index ? 'true' : undefined"
         @click="show(i - 1)"
       >
         <span class="block rounded-full transition-all" :class="i - 1 === index ? 'h-2.5 w-5 bg-ink' : 'size-2.5 border border-control bg-transparent'" aria-hidden="true" />
-      </button>
+      </AppButton>
     </div>
     <p class="sr-only" aria-live="polite" :data-testid="`${testPrefix}-announcement`">{{ announcement }}</p>
   </section>
@@ -39,6 +39,7 @@
 <script setup lang="ts">
 // SPEC §2 Carousels: the one way to step through things one at a time (the Post Its, Up next). The page keeps what
 // is shown (v-model:index) and draws it in the slot; this draws the arrows, count, dots and handles swipes and keys.
+import AppButton from '@/components/AppButton.vue'
 import { nextTick, ref } from 'vue'
 import { messages } from '@/messages'
 import AppIcon from '@/components/AppIcon.vue'
@@ -64,8 +65,8 @@ const props = withDefaults(
 )
 const index = defineModel<number>('index', { required: true })
 const c = messages.carousel
-const prev = ref<HTMLButtonElement | null>(null)
-const next = ref<HTMLButtonElement | null>(null)
+const prev = ref<InstanceType<typeof AppButton> | null>(null)
+const next = ref<InstanceType<typeof AppButton> | null>(null)
 const announcement = ref('')
 
 function show(to: number) {
@@ -74,7 +75,7 @@ function show(to: number) {
   announcement.value = c.position(to + 1, props.count)
 }
 function go(step: -1 | 1) {
-  const fromArrow = document.activeElement === prev.value ? 'prev' : document.activeElement === next.value ? 'next' : null
+  const fromArrow = document.activeElement === prev.value?.el ? 'prev' : document.activeElement === next.value?.el ? 'next' : null
   show(index.value + step)
   // At either end one arrow goes away: keep focus on the other one rather than losing it.
   if (fromArrow) void nextTick(() => (fromArrow === 'prev' ? prev.value ?? next.value : next.value ?? prev.value)?.focus())

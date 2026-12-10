@@ -2,9 +2,9 @@
   <li :class="[card, 'gap-2']" data-testid="cheer-post" :data-kind="post.kind">
     <div class="flex items-start justify-between gap-2">
       <p class="min-w-0 flex-1 text-base [overflow-wrap:anywhere]" :class="post.kind === 'did_it' ? '' : 'font-semibold'" data-testid="cheer-text">{{ postText(post.kind, post.body) }}</p>
-      <button
+      <AppButton
         v-if="!post.mine"
-        type="button"
+        kind="bare"
         :class="[rowDelete, '-my-1 -mr-1']"
         :aria-label="m.hide"
         :title="m.hide"
@@ -12,7 +12,7 @@
         @click="emit('hide', post)"
       >
         <AppIcon name="block" size="size-5" />
-      </button>
+      </AppButton>
     </div>
     <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
       <p class="text-xs text-muted">
@@ -30,10 +30,10 @@
       <!-- Someone else's: one compact row. The one I sent is coloured and bolder, the rest fade; tapping mine takes it
            back, tapping another switches to it (SPEC §5 Cheers, Compact). -->
       <div v-else role="group" :aria-label="m.reactionsLabel" class="-my-1 -mr-1 flex">
-        <button
+        <AppButton
           v-for="r in REACTIONS"
           :key="r"
-          type="button"
+          kind="bare"
           class="flex size-11 items-center justify-center rounded-xl hover:bg-bg"
           :class="post.my_reaction === r ? 'bg-accent/10 text-accent' : post.my_reaction ? 'text-muted' : 'text-ink'"
           :aria-label="m.reactions[r]"
@@ -44,7 +44,7 @@
           @click="tap(r)"
         >
           <AppIcon :name="REACTION_ICONS[r]" size="size-5" :filled="post.my_reaction === r" :stroke-width="post.my_reaction === r ? 2.75 : 2" />
-        </button>
+        </AppButton>
       </div>
     </div>
   </li>
@@ -53,6 +53,7 @@
 <script setup lang="ts">
 // SPEC §5 Cheers: one anonymous post. Reactions are the only thing anyone can do; the block icon hides posts from
 // this person (with Undo, in the page).
+import AppButton from '@/components/AppButton.vue'
 import AppIcon from '@/components/AppIcon.vue'
 import type { CheerPost } from '@/cheers/cheers'
 import { agoLabel, postText, REACTION_ICONS, REACTIONS, type Reaction } from '@/cheers/rules'

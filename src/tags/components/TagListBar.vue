@@ -2,10 +2,10 @@
   <div class="flex flex-col gap-3">
     <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
       <div class="min-w-0"><slot /></div>
-      <button
+      <AppButton
         v-if="choices.tags.length"
         ref="button"
-        type="button"
+        kind="bare"
         class="ml-auto"
         :class="rowToggle(open || count > 0)"
         :aria-expanded="open"
@@ -14,22 +14,22 @@
         @click="open = !open"
       >
         <AppIcon name="tag" />{{ count ? m.buttonOn(count) : m.button }}
-      </button>
+      </AppButton>
     </div>
     <!-- SPEC §2 Folded away, never out of sight: each choice that's on shows here and comes off with one tap. -->
     <div v-if="count" class="flex flex-wrap items-center gap-2" data-testid="tag-view-chips">
-      <button v-for="c in onChips" :key="c.key" type="button" class="flex items-center gap-1" :class="filterChip(true)" :aria-label="m.remove(c.label)" @click="takeOff(c.remove)">
-        {{ c.label }}<AppIcon name="close" />
-      </button>
-      <button type="button" class="min-h-11 px-2 text-sm text-muted underline underline-offset-4" @click="takeOff(() => emit('update:view', emptyTagView()))">{{ m.clear }}</button>
+      <FilterChip v-for="c in onChips" :key="c.key" removable :aria-label="m.remove(c.label)" @click="takeOff(c.remove)">
+        {{ c.label }}
+      </FilterChip>
+      <AppButton kind="link" @click="takeOff(() => emit('update:view', emptyTagView()))">{{ m.clear }}</AppButton>
     </div>
     <div v-if="open && choices.tags.length" :id="panelId" class="flex flex-col gap-4 rounded-2xl border border-line p-3" data-testid="tag-view-panel">
       <fieldset class="flex flex-col gap-2">
         <legend class="mb-1 pb-1 text-sm text-muted">{{ m.showOnly }}</legend>
         <div class="flex flex-wrap gap-2">
-          <button v-for="o in options" :key="o.id" type="button" :class="filterChip(view.only.includes(o.id))" :aria-pressed="view.only.includes(o.id)" @click="toggleOnly(o.id)">
+          <FilterChip v-for="o in options" :key="o.id" :on="view.only.includes(o.id)" @click="toggleOnly(o.id)">
             {{ o.label }}
-          </button>
+          </FilterChip>
         </div>
       </fieldset>
       <!-- Group by tag at the left like every checkbox (Account settings), Done at the right of the same line. -->
@@ -47,10 +47,11 @@
 <script setup lang="ts">
 // SPEC §2 Tags on every list: one Tags button at the right of a list's heading (the slot), opening Show only and
 // Group by tag; what's on stays in view as chips. Every list that carries tags uses this, so they all look alike.
+import FilterChip from '@/components/FilterChip.vue'
 import AppButton from '@/components/AppButton.vue'
 import { computed, nextTick, ref, useId, useTemplateRef } from 'vue'
 import AppIcon from '@/components/AppIcon.vue'
-import { checkbox, filterChip, rowToggle } from '@/ui/styles'
+import { checkbox, rowToggle } from '@/ui/styles'
 import { emptyTagView, NO_TAG, tagViewCount, type TagView } from '@/tags/listView'
 import { messages } from '@/messages'
 import type { TagRow } from '@/sync/types'
@@ -61,7 +62,7 @@ const m = messages.tagView
 
 const open = ref(false)
 const panelId = useId()
-const button = useTemplateRef<HTMLButtonElement>('button')
+const button = useTemplateRef<InstanceType<typeof AppButton>>('button')
 const count = computed(() => tagViewCount(props.view))
 const label = (id: string) => (id === NO_TAG ? m.noTag : `#${props.choices.tags.find((t) => t.id === id)?.name ?? ''}`)
 const options = computed(() => [...props.choices.tags.map((t) => ({ id: t.id, label: `#${t.name}` })), ...(props.choices.noTag ? [{ id: NO_TAG, label: m.noTag }] : [])])

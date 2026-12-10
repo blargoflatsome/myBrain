@@ -10,7 +10,7 @@
         <AppButton kind="secondary" @click="close">{{ closeLabel }}</AppButton>
       </div>
       <slot name="actions" />
-      <button v-if="deleteLabel" type="button" :class="deleteLink" @click="emit('delete')">{{ deleteLabel }}</button>
+      <AppButton v-if="deleteLabel" kind="delete" @click="emit('delete')">{{ deleteLabel }}</AppButton>
     </form>
     <CloseX @click="close" />
   </dialog>
@@ -23,7 +23,7 @@
 import AppButton from '@/components/AppButton.vue'
 import { nextTick, ref, watch } from 'vue'
 import CloseX from '@/components/CloseX.vue'
-import { deleteLink, dialogBox } from '@/ui/styles'
+import { dialogBox } from '@/ui/styles'
 
 const props = withDefaults(
   defineProps<{

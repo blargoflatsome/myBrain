@@ -16,15 +16,15 @@
 
       <!-- Narrow screens: a Topics button pinned under the header opens the list in a window. -->
       <div class="sticky top-[calc(3.5rem+env(safe-area-inset-top))] z-[5] -mx-5 border-b border-line bg-bg/90 px-5 py-2 backdrop-blur md:-mx-8 md:px-8 lg:hidden">
-        <button
-          type="button"
+        <AppButton
+          kind="bare"
           class="flex min-h-11 items-center gap-2 rounded-xl border border-line px-4 font-medium hover:bg-surface"
           aria-haspopup="dialog"
           data-testid="help-topics-button"
           @click="openTopics"
         >
           <AppIcon name="list" size="size-5" />{{ m.topicsLabel }}
-        </button>
+        </AppButton>
       </div>
 
       <!-- The section's scroll margin keeps its top clear of the pinned Topics bar on narrow screens (WCAG 2.4.11). -->
@@ -66,6 +66,7 @@
 // SPEC §5 Help: one short section per topic (a line on what it's for, a picture with what to tap, at most three
 // steps), written for short attention spans. The topic links stay in view: a side menu on wide screens (1024 px and
 // up), a pinned Topics button that opens them in a window on narrower ones.
+import AppButton from '@/components/AppButton.vue'
 import { nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef } from 'vue'
 import { useRoute } from 'vue-router'
 import { messages } from '@/messages'

@@ -7,15 +7,15 @@
             <div class="font-medium">{{ m.webPush }}</div>
             <p class="text-xs text-muted">{{ m.webPushHint }}</p>
           </div>
-          <button
-            type="button"
+          <AppButton
+            kind="bare"
             class="min-h-11 shrink-0 rounded-xl border px-3 text-sm"
             :class="pushOn ? 'choice-on border-accent bg-accent/10 font-semibold text-ink' : 'border-line'"
             :aria-pressed="pushOn"
             @click="togglePush"
           >
             {{ pushOn ? m.webPushOn : m.webPushOff }}
-          </button>
+          </AppButton>
         </div>
         <p v-if="pushError" class="text-sm text-danger" role="alert">{{ pushError }}</p>
       </div>
