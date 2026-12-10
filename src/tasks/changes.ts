@@ -1,8 +1,8 @@
 // The whole of a task change that involves sub-tasks (SPEC §5 Tasks, Sub-tasks; CODING_STANDARDS §3): rows in, rows to
-// save out. For the task actions and the assistant connector to share (not wired in yet), so completing, reopening, cancelling and deleting a
-// Parent Task carry its sub-tasks the same way from both. The database only refuses what must never be stored.
+// save out. The task actions and the assistant connector share it, so completing, reopening, cancelling, deleting and
+// re-prioritising a Parent Task carry its sub-tasks the same way from both. The database only refuses what must never be stored.
 import type { TaskRow } from '@/sync/types'
-import { cancelTask } from '@/tasks/rules'
+import { cancelTask, DEFAULT_PRIORITY, HIGH } from '@/tasks/rules'
 import { isSubTask, subtasksOf } from '@/tasks/subtasks'
 
 const reopened = (task: TaskRow): TaskRow => ({ ...task, status: 'open', completed_at: null, cleared_at: null, completed_with_parent: false })
@@ -45,4 +45,15 @@ export function cancelChange(task: TaskRow, tasks: readonly TaskRow[]): TaskRow[
 export function deleteIds(task: TaskRow, tasks: readonly TaskRow[]): string[] {
   if (isSubTask(task)) return [task.id]
   return [task.id, ...tasks.filter((t) => t.parent_id === task.id && !t.deleted_at).map((t) => t.id)]
+}
+
+/**
+ * A Parent Task's new priority, carried to its sub-tasks: a sub-task uses its parent's priority, kept on its own row
+ * where reminders read it, and loses its reminder when the parent is no longer High. Empty when the priority is
+ * unchanged or the task is a sub-task.
+ */
+export function priorityChange(before: TaskRow, after: TaskRow, tasks: readonly TaskRow[]): TaskRow[] {
+  if (isSubTask(after) || (before.priority ?? DEFAULT_PRIORITY) === (after.priority ?? DEFAULT_PRIORITY)) return []
+  const high = (after.priority ?? DEFAULT_PRIORITY) >= HIGH
+  return tasks.filter((t) => t.parent_id === after.id && !t.deleted_at).map((s) => ({ ...s, priority: after.priority, reminder_time: high ? s.reminder_time : null }))
 }

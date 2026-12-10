@@ -2,8 +2,8 @@
 import type { TaskRow } from '@/sync/types'
 import { removeWithUndo, type ActionContext } from '@/sync/actions'
 import { getRow } from '@/sync/db'
-import { DEFAULT_PRIORITY, HIGH } from '@/tasks/rules'
-import { cancelChange, completeChange, deleteIds, reopenChange } from '@/tasks/changes'
+import { DEFAULT_PRIORITY } from '@/tasks/rules'
+import { cancelChange, completeChange, deleteIds, priorityChange, reopenChange } from '@/tasks/changes'
 import { breakDown, type BreakDown } from '@/tasks/breakDown'
 import { movedSteps, newStepRow, openSubtasks, subtaskRefusal } from '@/tasks/subtasks'
 import { newTask, type TaskDraft } from '@/tasks/newTask'
@@ -37,13 +37,8 @@ export function taskActions({ ready }: ActionContext) {
     // Only words written in this save count, so crossing off or moving a task never brings back a tag I deleted.
     const rewritten = !before || before.title !== row.title || (before.notes ?? '') !== (row.notes ?? '')
     await saveWrittenTags(ready, 'task', saved.id, rewritten ? writtenTags(row.title, row.notes) : [], tags)
-    // SPEC §5 Tasks, Sub-tasks: a sub-task uses its Parent Task's priority (kept on its row, where reminders read it), and
-    // loses its reminder when the parent is no longer High.
-    if (before && !row.parent_id && (before.priority ?? DEFAULT_PRIORITY) !== (row.priority ?? DEFAULT_PRIORITY)) {
-      for (const step of (await ready().local.tasks.toArray()).filter((t) => t.parent_id === row.id && !t.deleted_at)) {
-        await e.save('tasks', { ...step, user_id: uid, priority: row.priority, reminder_time: (row.priority ?? DEFAULT_PRIORITY) >= HIGH ? step.reminder_time : null })
-      }
-    }
+    // SPEC §5 Tasks, Sub-tasks: a Parent Task's priority goes to its steps.
+    if (before) for (const step of priorityChange(before, row, await ready().local.tasks.toArray())) await e.save('tasks', { ...step, user_id: uid })
     // Crossed off just now (not a later edit of a task already done): celebrate it (SPEC §5 Celebrations).
     if (row.status === 'done' && before?.status !== 'done') achieved({ kind: 'task', task: row })
     return saved

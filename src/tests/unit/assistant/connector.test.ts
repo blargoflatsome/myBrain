@@ -563,6 +563,13 @@ describe('SPEC §10 Assistant connector: sub-tasks and routine editing', () => {
     expect(await callToolRaw(db(), 'update_item', { kind: 'task', id: ID.plain, position: 1 })).toEqual({ isError: true, text: messages.assistantTools.positionOfStep })
   })
 
+  it('update_item on a Parent Task’s priority carries it to its steps, which lose their reminders when it is no longer High', async () => {
+    tables.tasks!.find((t) => t.id === ID.s1)!.reminder_time = '09:00'
+    await callTool(db(), 'update_item', { kind: 'task', id: ID.project, priority: 'low' })
+    expect(saved('tasks', ID.s1)).toMatchObject({ priority: 1, reminder_time: null })
+    expect(saved('tasks', ID.s2)).toMatchObject({ priority: 1 })
+  })
+
   it('update_item on a task sets Include in Quests', async () => {
     await callTool(db(), 'update_item', { kind: 'task', id: ID.plain, includeInQuests: true })
     expect(saved('tasks', ID.plain)).toMatchObject({ include_in_quests: true })

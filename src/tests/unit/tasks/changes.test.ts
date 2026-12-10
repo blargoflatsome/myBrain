@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { TaskRow } from '@/sync/types'
-import { cancelChange, completeChange, deleteIds, reopenChange } from '@/tasks/changes'
+import { cancelChange, completeChange, deleteIds, priorityChange, reopenChange } from '@/tasks/changes'
 
 const NOW = new Date('2026-12-09T15:00:00Z')
 const task = (id: string, over: Partial<TaskRow> = {}): TaskRow => ({
@@ -79,5 +79,19 @@ describe('Spec §5 Sub-tasks, Deleting: a deleted Parent Task takes every step w
 
   it('a step is only itself', () => {
     expect(deleteIds(rows[1]!, rows)).toEqual(['a'])
+  })
+})
+
+describe('Spec §5 Sub-tasks: a sub-task uses its Parent Task priority, from the app or Claude', () => {
+  const rows = [task('P', { priority: 3 }), step('timed', { priority: 3, reminder_time: '09:00' }), step('gone', { priority: 3, deleted_at: '2026-12-08T10:00:00Z' })]
+
+  it('a new priority goes to every live step, and a step loses its reminder when the parent is no longer High', () => {
+    const saved = priorityChange(rows[0]!, { ...rows[0]!, priority: 1 }, rows)
+    expect(saved.map((r) => [r.id, r.priority, r.reminder_time])).toEqual([['timed', 1, null]])
+  })
+
+  it('an unchanged priority, or a sub-task, carries nothing', () => {
+    expect(priorityChange(rows[0]!, { ...rows[0]!, title: 'renamed' }, rows)).toEqual([])
+    expect(priorityChange(rows[1]!, { ...rows[1]!, priority: 1 }, rows)).toEqual([])
   })
 })

@@ -9,7 +9,7 @@ import type {
 } from '@/sync/types'
 import { messages } from '@/messages'
 import { byIdOrName, fit, PRIORITY, Refusal, reordered, saveTasks, shortTitle, tagWritten, type Change, type PriorityName } from '@/assistant/connector/capture'
-import { completeChange } from '@/tasks/changes'
+import { completeChange, priorityChange } from '@/tasks/changes'
 import { movedSteps, openSubtasks } from '@/tasks/subtasks'
 import { checkedReminder } from '@/tasks/newTask'
 import { dayStatus } from '@/habits/rules'
@@ -196,6 +196,7 @@ export async function updateItem(db: ConnectorDb, a: Asker, kind: ItemKind, id: 
         else rows.push(moved)
       }
     }
+    if (!step) rows.push(...priorityChange(before, rows[0]!, await db.rows<TaskRow>('tasks')))
     await saveTasks(db, rows)
     if (!step && (title !== undefined || changes.notes !== undefined)) await tagWritten(db, a, 'task', before.id, writtenTags(title ?? before.title, next.notes))
     return { answer: { changed: step ? 'sub_task' : kind, id: before.id, title: next.title }, summary: log.changed(step ? log.kinds.sub_task : label, shortTitle(next.title)) }
