@@ -20,7 +20,7 @@
 <script setup lang="ts" generic="T extends string | number">
 // wiki my-brain-ui, Forms: every short fixed choice (up to 10 options) is one row of chips, the chosen one tinted
 // with a check mark. Capture, the editors and Orphans all use this; nothing draws its own chips. `wide`: two or three
-// answers sharing the row (Yes / Maybe / No).
+// answers sharing the row (Yes / Maybe / No), tinted with no check mark.
 import { chip, choice } from '@/ui/styles'
 
 defineProps<{ label: string; options: readonly { value: T; label: string }[]; modelValue: T | null; testId?: string; wide?: boolean }>()
