@@ -14,6 +14,16 @@ _Avoid_: Inbox, capture queue
 A task at the High priority level. Saying "priority task" means the same thing.
 _Avoid_: Priority tab
 
+**Parent Task**:
+A task that has sub-tasks. It is the only one that shows up in the Quest draw for the whole job, and its sub-tasks sit one level under it.
+
+**Sub-task**:
+One step of a Parent Task, with a title, notes, a date and Include in Quests. It can't have sub-tasks of its own. Shown as a "step" in the app.
+_Avoid_: Checklist item, child task
+
+**Daily Quest**:
+The Dashboard widget with one quest picked for the day from the Random Quest pool.
+
 **Priority habit**:
 A habit marked Priority, such as taking medication.
 
