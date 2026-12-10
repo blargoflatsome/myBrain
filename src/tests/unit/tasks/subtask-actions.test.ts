@@ -45,6 +45,14 @@ describe('SPEC §5 Tasks, Sub-tasks: completing and deleting a Parent Task takes
     expect(await byTitle('Buy paint')).toMatchObject({ status: 'done' })
   })
 
+  it('completing a step from a row read before an edit was saved keeps the edit (the step page saves, then completes)', async () => {
+    const { brain, byTitle } = await parentWithSteps(['Buy paint'])
+    const before = await byTitle('Buy paint')
+    await brain.saveStep({ ...before, title: 'Buy blue paint' })
+    await brain.toggleTask(before)
+    expect(await byTitle('Buy blue paint')).toMatchObject({ status: 'done' })
+  })
+
   it('completing the last open step leaves its parent open', async () => {
     const { brain, parent, byTitle } = await parentWithSteps(['Only step'])
     await brain.toggleTask(await byTitle('Only step'))

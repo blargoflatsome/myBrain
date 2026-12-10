@@ -58,7 +58,9 @@ export function taskActions({ ready }: ActionContext) {
   /** Cross a task or sub-task off, or put it back: a Parent Task takes its open sub-tasks along (SPEC §5 Tasks, Sub-tasks). */
   async function toggleTask(task: TaskRow, now = new Date()) {
     const all = await readAll()
-    await saveAll(task.status === 'done' ? reopenChange(task, all) : completeChange(task, all, now))
+    // The row as saved now: the one a page or dialog holds may be older than an edit saved a moment ago.
+    const fresh = all.find((t) => t.id === task.id) ?? task
+    await saveAll(fresh.status === 'done' ? reopenChange(fresh, all) : completeChange(fresh, all, now))
   }
 
   /** Cancel a task; a Parent Task cancels its open sub-tasks too. */

@@ -9,7 +9,7 @@ import type {
 } from '@/sync/types'
 import { messages } from '@/messages'
 import { byIdOrName, fit, PRIORITY, Refusal, reordered, saveTasks, shortTitle, tagWritten, type Change, type PriorityName } from '@/assistant/connector/capture'
-import { completeChange, priorityChange } from '@/tasks/changes'
+import { completeChange, deleteIds, priorityChange } from '@/tasks/changes'
 import { movedSteps, openSubtasks } from '@/tasks/subtasks'
 import { checkedReminder } from '@/tasks/newTask'
 import { dayStatus } from '@/habits/rules'
@@ -335,6 +335,11 @@ export async function deleteItem(db: ConnectorDb, a: Asker, kind: ItemKind, id: 
     const logs = await db.rows<HabitLogRow>('habit_logs', { eq: { column: 'habit_id', value: row.id } })
     const steps = await db.rows<RoutineStepRow>('routine_steps', { eq: { column: 'habit_id', value: row.id } })
     gone = habitGone(row as unknown as HabitRow, logs, steps, a)
+  } else if (kind === 'task') {
+    // A Parent Task's sub-tasks go with it, as in the app (src/tasks/changes.ts).
+    const tasks = await db.rows<TaskRow>('tasks')
+    const ids = new Set(deleteIds(row as unknown as TaskRow, tasks))
+    gone = { tasks: tasks.filter((t) => ids.has(t.id)).map((t) => soft(t, a)) }
   } else if (kind === 'routine') {
     const runs = await db.rows<RoutineRunRow>('routine_runs', { eq: { column: 'routine_id', value: row.id } })
     gone = routineGone(row as unknown as RoutineRow, runs, a)

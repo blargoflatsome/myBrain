@@ -540,6 +540,13 @@ describe('SPEC §10 Assistant connector: sub-tasks and routine editing', () => {
     expect(reply).toEqual({ isError: true, text: messages.assistantTools.stepsFull })
   })
 
+  it('delete_item on a Parent Task deletes its steps too, done ones included, as the app does', async () => {
+    tables.tasks!.push(step('00000000-0000-4000-8000-0000000001b4', 'Old step', 3, { status: 'done' }))
+    await callTool(fakeDb(tables, [{ can_write: true, can_delete: true, ended: false }]), 'delete_item', { kind: 'task', id: ID.project })
+    expect(tables.tasks!.filter((t) => t.id === ID.project || t.parent_id === ID.project).map((t) => !!t.deleted_at)).toEqual([true, true, true, true, true])
+    expect(saved('tasks', ID.plain)).toMatchObject({ deleted_at: null })
+  })
+
   it('complete_task works on a step alone, and on a Parent Task it takes its open steps too', async () => {
     await callTool(db(), 'complete_task', { task: ID.s1 })
     expect(saved('tasks', ID.s1)).toMatchObject({ status: 'done', completed_with_parent: false })

@@ -135,6 +135,13 @@ test.describe('Spec §5 Sub-tasks: the sub-task’s page', () => {
     await page.getByTestId('step-reopen').click()
     await expect.poll(() => [written(S(1))?.status, written(P)?.status]).toEqual(['open', 'open'])
   })
+
+  test('a step cancelled with its parent has no Mark Incomplete (nothing could reopen it)', async ({ page }) => {
+    server.seed('tasks', [parent({ status: 'cancelled' }), step(1, 'Buy paint', { status: 'cancelled' })])
+    await open(page, `/steps/${S(1)}`)
+    await expect(page.getByTestId('step-save')).toBeVisible()
+    await expect(page.getByTestId('step-reopen')).toHaveCount(0)
+  })
 })
 
 test.describe('Spec §5 Sub-tasks: on the lists', () => {

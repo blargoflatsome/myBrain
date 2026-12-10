@@ -19,7 +19,7 @@
           <button type="button" :class="[primaryButton, 'flex-1']" data-testid="step-complete" @click="complete">{{ m.complete }}</button>
           <button type="button" :class="[secondaryButton, 'flex-1']" :disabled="!next" data-testid="step-next" @click="go(next)">{{ m.next }} ›</button>
         </template>
-        <button v-else type="button" :class="[secondaryButton, 'flex-1']" data-testid="step-reopen" @click="reopen">{{ m.markIncomplete }}</button>
+        <button v-else-if="step.status === 'done'" type="button" :class="[secondaryButton, 'flex-1']" data-testid="step-reopen" @click="reopen">{{ m.markIncomplete }}</button>
       </nav>
     </template>
   </main>
