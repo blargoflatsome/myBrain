@@ -1,4 +1,4 @@
-// The whole of a task change that involves sub-tasks (SPEC §5 Tasks, Sub-tasks; CODING_STANDARDS §3): rows in, rows to
+// The whole of a task change that involves sub-tasks (SPEC §5 Tasks, Sub-tasks; wiki my-brain-code): rows in, rows to
 // save out. The task actions and the assistant connector share it, so completing, reopening, cancelling, deleting and
 // re-prioritising a Parent Task carry its sub-tasks the same way from both. The database only refuses what must never be stored.
 import type { TaskRow } from '@/sync/types'

@@ -1,6 +1,6 @@
 // SPEC §7 Offline and sync: screens read the device's copy of my data. This is the one way pages read it, so every
 // read is empty while signed out, follows sign-in and data resets, and hides deleted rows unless asked
-// (CODING_STANDARDS §9). Pages never touch `brain.db` themselves (lint).
+// (wiki my-brain-database). Pages never touch `brain.db` themselves (lint).
 import { toValue, type MaybeRefOrGetter, type Ref, type WatchSource } from 'vue'
 import { useLiveQuery } from '@/composables/useLiveQuery'
 import { useBrainStore } from '@/stores/brain'

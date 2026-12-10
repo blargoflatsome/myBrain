@@ -7,7 +7,7 @@
 
 <script setup lang="ts">
 // SPEC §5 Formatted notes: task notes, Vault notes, quest details, priority task descriptions and event notes use the
-// journal's editor (smaller). The editor loads on first use, like the journal's (docs/CODING_STANDARDS.md §10).
+// journal's editor (smaller). The editor loads on first use, like the journal's (wiki my-brain-ui).
 import { defineAsyncComponent, ref } from 'vue'
 
 withDefaults(defineProps<{ modelValue: string; label: string; minHeight?: string; testId?: string }>(), { minHeight: '5rem', testId: undefined })

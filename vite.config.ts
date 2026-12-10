@@ -43,8 +43,8 @@ export default defineConfig({
         scope: '/',
         display: 'standalone',
         // SPEC §8 Browser colours: the calm palette's background (style.css --bg).
-        background_color: '#f6f4ef',
-        theme_color: '#f6f4ef',
+        background_color: '#14181d',
+        theme_color: '#14181d',
         icons: [
           { src: 'pwa-64x64.png', sizes: '64x64', type: 'image/png' },
           { src: 'pwa-192x192.png', sizes: '192x192', type: 'image/png' },

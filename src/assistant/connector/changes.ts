@@ -329,7 +329,7 @@ export async function updateItem(db: ConnectorDb, a: Asker, kind: ItemKind, id: 
 /** Delete one of my things by id: a soft delete, like the app's, taking along what the app's delete takes. */
 export async function deleteItem(db: ConnectorDb, a: Asker, kind: ItemKind, id: string): Promise<Change> {
   const row = await rowOf<{ id: string } & Record<string, unknown>>(db, kind, id)
-  // A habit's or routine's delete is worked out by its change module, as in the app (CODING_STANDARDS §3).
+  // A habit's or routine's delete is worked out by its change module, as in the app (wiki my-brain-code).
   let gone: Record<string, { id: string }[]> = { [TABLE[kind]]: [soft(row, a)] }
   if (kind === 'habit') {
     const logs = await db.rows<HabitLogRow>('habit_logs', { eq: { column: 'habit_id', value: row.id } })

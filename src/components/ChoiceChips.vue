@@ -18,7 +18,7 @@
 </template>
 
 <script setup lang="ts" generic="T extends string | number">
-// CODING_STANDARDS §6 Forms: every short fixed choice (up to 10 options) is one row of chips, the chosen one tinted
+// wiki my-brain-ui, Forms: every short fixed choice (up to 10 options) is one row of chips, the chosen one tinted
 // with a check mark. Capture, the editors and Orphans all use this; nothing draws its own chips.
 import { chip } from '@/ui/styles'
 

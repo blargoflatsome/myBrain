@@ -8,7 +8,7 @@ const NOW = new Date('2026-11-10T14:20:00Z')
 
 let server: FakeSupabase
 
-// Long things people type (CLAUDE.md): a long sentence and an unbroken pasted link.
+// Long things people type (wiki coding-tests): a long sentence and an unbroken pasted link.
 
 const LONG_LINE = 'Remember to call the insurance company about the claim from the car accident last spring before Friday'
 

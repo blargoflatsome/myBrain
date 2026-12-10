@@ -76,7 +76,6 @@ import { useOpenLinked } from '@/router/links'
 import { readTables } from '@/sync/db'
 import { useRows, useDeviceQuery, findRow } from '@/sync/useRows'
 import { computed, onMounted, ref, watch } from 'vue'
-import { isDark } from '@/ui/appearance'
 import { useRoute, useRouter } from 'vue-router'
 import FullCalendar from '@fullcalendar/vue3'
 import classicTheme from '@fullcalendar/vue3/themes/classic'
@@ -146,8 +145,6 @@ const myExceptions = useRows('availability_exceptions')
 const unavailable = computed(() => (view.value === 'dayGridMonth' ? [] : myUnavailable(myRules.value, myExceptions.value, range.value.from, range.value.to)))
 const shading = computed(() => unavailable.value.map((b) => ({ start: b.start, end: b.end, display: 'background', className: 'unavailable' })))
 
-// Dark or light like the rest of the app (SPEC §3 Appearance).
-const scheme = computed(() => (isDark.value ? 'dark' : 'light'))
 
 const options = computed<CalendarOptions>(() => ({
   plugins: [classicTheme, dayGridPlugin, timeGridPlugin, interactionPlugin],
@@ -159,7 +156,8 @@ const options = computed<CalendarOptions>(() => ({
   nowIndicator: true,
   dayMaxEvents: 3,
   scrollTime: '07:00:00',
-  colorScheme: scheme.value,
+  // Dark like the rest of the app (SPEC §3 Visual style).
+  colorScheme: 'dark',
   events: [...items.value, ...shading.value],
   // SPEC §5 Tasks, Sub-tasks: a scheduled sub-task shows its Parent Task's name beneath its title, in small text.
   eventContent: (arg: { event: { title: string; extendedProps: Record<string, unknown> } }) => {

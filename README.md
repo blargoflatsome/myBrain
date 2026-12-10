@@ -56,7 +56,7 @@ Everything below uses free tiers. You need Node 22+, Git, a GitHub account, a Su
 
    Other assistants (ChatGPT, Gemini) are registered the same way, each with its own redirect URI; add their sites to `src/assistant/knownSites.ts` so the consent page doesn't warn about them.
 
-Check it all with `npm run test:quick`. The spec in [docs/SPEC.md](docs/SPEC.md) explains every feature, and [CLAUDE.md](CLAUDE.md) is the rulebook if you build with Claude Code.
+Check it all with `npm run test:quick`. The spec in [docs/SPEC.md](docs/SPEC.md) explains every feature, and [CLAUDE.md](CLAUDE.md) points Claude Code to its rules.
 
 ## Testing
 ```bash

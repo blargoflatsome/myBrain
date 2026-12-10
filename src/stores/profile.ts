@@ -3,7 +3,6 @@ import { ref } from 'vue'
 import { useAuthStore } from '@/stores/auth'
 import { sessionAdapter } from '@/session/adapter'
 import { readJson, writeJson } from '@/ui/storage'
-import { parseAppearance, setAppearance } from '@/ui/appearance'
 import { useCelebrateStore } from '@/stores/celebrate'
 import { ServerError, type ServerReason } from '@/server/server'
 import { messages } from '@/messages'
@@ -15,8 +14,6 @@ export interface Profile {
   display_name: string | null
   avatar_url: string | null
   celebrations: string | null
-  /** SPEC §3 Appearance: system, light or dark. */
-  appearance: string | null
   timezone: string
   phone: string | null
   share_availability: boolean | null
@@ -52,11 +49,10 @@ export const useProfileStore = defineStore('profile', () => {
   let loadedFor: string | null = null
 
   /**
-   * Settings that change this device: applied the moment I choose them, and when my profile loads (SPEC §3
-   * Appearance, §5 Celebrations), so they follow me to every device. Only what's given is applied.
+   * Settings that change this device: applied the moment I choose them, and when my profile loads (SPEC §5
+   * Celebrations), so they follow me to every device. Only what's given is applied.
    */
   function apply(fields: Partial<Profile>) {
-    if (fields.appearance) setAppearance(parseAppearance(fields.appearance))
     if (fields.celebrations) useCelebrateStore().setSetting(fields.celebrations)
   }
 

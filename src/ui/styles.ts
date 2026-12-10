@@ -1,4 +1,4 @@
-// Shared Tailwind class lists, so every screen's controls look and behave the same (docs/CODING_STANDARDS.md).
+// Shared Tailwind class lists, so every screen's controls look and behave the same (wiki my-brain-ui).
 // Field borders get their contrast colour from style.css (WCAG 1.4.11), whatever border class is used here.
 
 /** A text box, list or date field inside a card or window. */

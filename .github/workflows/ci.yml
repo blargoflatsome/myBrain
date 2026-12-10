@@ -18,7 +18,7 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      # The migration check tells new migrations from main's (CODING_STANDARDS §9).
+      # The migration check tells new migrations from main's (wiki my-brain-database).
       - run: git fetch --no-tags --depth=1 origin main:refs/remotes/origin/main
       - run: npm run lint
       - run: npm run typecheck
