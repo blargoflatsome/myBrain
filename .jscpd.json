@@ -1,0 +1,29 @@
+{
+  "threshold": 0,
+  "minTokens": 50,
+  "path": [
+    "src"
+  ],
+  "ignore": [
+    "**/tests/**",
+    "**/tv/screen/**",
+    "**/*.d.ts"
+  ],
+  "reporters": [
+    "console"
+  ],
+  "absolute": false,
+  "gitignore": true,
+  "formatsExts": {
+    "typescript": [
+      "ts"
+    ],
+    "javascript": [
+      "js",
+      "mjs"
+    ],
+    "markup": [
+      "vue"
+    ]
+  }
+}

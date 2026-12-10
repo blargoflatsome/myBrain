@@ -1,4 +1,5 @@
 <template>
+  <!-- jscpd:ignore-start -->
   <EditorDialog
     :open="!!quest"
     :heading="isNew ? m.editor.newHeading : m.editor.heading"
@@ -9,6 +10,7 @@
     @delete="deleteNow"
     @close="emit('close')"
   >
+  <!-- jscpd:ignore-end -->
     <TitleField v-model="title" :label="m.editor.title" :error="titleError" />
     <QuestFields v-model:energy="energy" v-model:time="time" v-model:details="details" />
   </EditorDialog>

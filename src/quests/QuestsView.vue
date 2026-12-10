@@ -112,11 +112,11 @@
 </template>
 
 <script setup lang="ts">
+// SPEC §5 Random Quest: pick a project from the bucket list when bored, filtered by time and energy.
 import AppPage from '@/components/AppPage.vue'
 import FilterChip from '@/components/FilterChip.vue'
 import AppButton from '@/components/AppButton.vue'
 import { useOpenLinked } from '@/router/links'
-// SPEC §5 Random Quest: pick a project from the bucket list when bored, filtered by time and energy.
 import { useRows } from '@/sync/useRows'
 import AppIcon from '@/components/AppIcon.vue'
 import { computed, nextTick, ref } from 'vue'

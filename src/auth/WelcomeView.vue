@@ -18,12 +18,12 @@
 </template>
 
 <script setup lang="ts">
+// SPEC §5 Accounts and contact info: after the first sign-in, a short step for my phone number. Existing accounts see it once too.
 import AppPage from '@/components/AppPage.vue'
 import TextInput from '@/components/TextInput.vue'
 import AppButton from '@/components/AppButton.vue'
 import { notSaved, useProfileStore } from '@/stores/profile'
 import { safeNext } from '@/security/redirect'
-// SPEC §5 Accounts and contact info: after the first sign-in, a short step for my phone number. Existing accounts see it once too.
 import { ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { isPhone } from '@/events/contacts'

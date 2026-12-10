@@ -33,18 +33,3 @@
 import { RouterLink } from 'vue-router'
 import { messages } from '@/messages'
 </script>
-
-<style scoped>
-.legal h2 {
-  margin-top: 0.5rem;
-  font-size: 1.125rem;
-  font-weight: 600;
-}
-.legal ul {
-  list-style: disc;
-  padding-left: 1.25rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.375rem;
-}
-</style>
