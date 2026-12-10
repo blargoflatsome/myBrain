@@ -50,9 +50,10 @@ const SPINNER_AFTER_MS = 300
 const look = computed(() => buttonLooks[props.kind])
 // A bare button keeps only its caller's classes; every other kind centres its words and icon.
 const layout = computed(() => (props.kind === 'bare' ? '' : 'inline-flex items-center justify-center gap-1.5'))
-// The spinner sits over the words, so the button anchors it, unless the caller already positions it (the close ✕).
+// The spinner sits over the words, so every button anchors it (bare ones too), unless the caller already positions it
+// (the close ✕, the capture button).
 const attrs = useAttrs()
-const anchor = computed(() => (props.kind === 'bare' || /\b(absolute|fixed|sticky)\b/.test(normalizeClass(attrs.class)) ? '' : 'relative'))
+const anchor = computed(() => (/\b(absolute|fixed|sticky)\b/.test(normalizeClass(attrs.class)) ? '' : 'relative'))
 const el = ref<HTMLButtonElement | null>(null)
 const pending = ref(false)
 const late = ref(false)
