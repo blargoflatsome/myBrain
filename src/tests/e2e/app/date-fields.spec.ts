@@ -25,6 +25,18 @@ test.beforeEach(async ({ page }) => {
   await server.install(page)
 })
 
+test('Spec §5 Date fields: on a phone, an optional date has Clear (not every phone picker can empty it)', { tag: '@phone' }, async ({ page }, info) => {
+  test.skip(!isPhone(info), 'computers have Clear in the month grid')
+  server.seed('tasks', [{ id: 't1', title: 'pay rent', notes: null, due_date: DAY, priority: 1, status: 'open', source: 'manual', created_at: '2026-11-01T00:00:01Z' }])
+  await open(page, '/tasks')
+  await page.getByText('pay rent').click()
+  const dialog = page.getByRole('dialog', { name: msg.tasks.editor.heading })
+  await dialog.getByRole('button', { name: msg.dateInput.clearLabel(msg.capture.taskDateLabel) }).click()
+  await expect(dialog.getByLabel(msg.capture.taskDateLabel)).toHaveValue('')
+  await dialog.getByRole('button', { name: msg.capture.save }).click()
+  await expect.poll(() => lastWrite('tasks')?.due_date).toBeNull()
+})
+
 test.describe('Spec §5 Date fields: type or pick (on a computer)', () => {
   test.beforeEach(({}, info) => test.skip(isPhone(info), 'phones use their own date picker'))
 

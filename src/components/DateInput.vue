@@ -1,18 +1,21 @@
 <template>
   <div ref="root" class="relative flex flex-col gap-1">
     <label :for="id" :class="labelClass">{{ label }}</label>
-    <input
-      v-if="touch"
-      :id="id"
-      type="date"
-      :value="modelValue ?? ''"
-      :data-value="modelValue ?? ''"
-      :min="min"
-      :required="required"
-      :aria-label="ariaLabel"
-      :class="inputClass"
-      @input="emit('update:modelValue', ($event.target as HTMLInputElement).value)"
-    >
+    <!-- SPEC §5 Date fields: phone pickers don't all offer a way to empty the field, so an optional date has Clear. -->
+    <div v-if="touch" class="flex items-center gap-2">
+      <input
+        :id="id"
+        type="date"
+        :value="modelValue ?? ''"
+        :data-value="modelValue ?? ''"
+        :min="min"
+        :required="required"
+        :aria-label="ariaLabel"
+        :class="[inputClass, 'min-w-0 flex-1']"
+        @input="emit('update:modelValue', ($event.target as HTMLInputElement).value)"
+      >
+      <AppButton v-if="!required && modelValue" kind="small" class="min-h-11! shrink-0" :aria-label="m.clearLabel(ariaLabel ?? label)" data-testid="date-clear" @click="emit('update:modelValue', '')">{{ m.clear }}</AppButton>
+    </div>
     <template v-else>
       <input
         :id="id"
@@ -95,6 +98,7 @@
 // SPEC §5 Date fields, the partner of the time fields. On a computer: type a day ("tomorrow", "Fri", "Nov 20",
 // "11/20") or pick it from a month grid (an accessible combobox with a grid: arrows move by day and week, Page Up and
 // Page Down by month, Enter picks, Escape closes just the grid). On a phone or tablet: the device's own date picker.
+import AppButton from '@/components/AppButton.vue'
 import { FIELD_CHANGED } from '@/composables/useFieldError'
 import { computed, ref, useId, watch } from 'vue'
 import { useTypedField } from '@/composables/useTypedField'

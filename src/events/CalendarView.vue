@@ -236,8 +236,9 @@ function editItem(item: CalendarView) {
     editing.value = item.row
   }
 }
-async function saveTask(t: TaskRow, tags: string[]) {
+async function saveTask(t: TaskRow, tags: string[], steps: string[]) {
   await brain.saveTask(t, tags)
+  await brain.addSteps(t.id, steps)
   editingTask.value = null
 }
 // SPEC §2 Confirm before impact: a task asks first (no Undo line).

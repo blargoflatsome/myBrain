@@ -18,6 +18,8 @@ export interface FieldError {
   readonly message: string
   /** Refuse the save because of this field: show why, then move focus to the field. */
   refuse(message: string): Promise<void>
+  /** Show why without moving focus, for a save that runs by itself (the step page's autosave). */
+  show(message: string): void
   /** Take the message and the mark away. */
   clear(): void
   /** Set by `v-field-error`: the field to mark and focus. */
@@ -40,6 +42,9 @@ export function useFieldError(): FieldError {
       for (let d = el.closest('details'); d; d = d.parentElement?.closest('details') ?? null) d.open = true
       if (document.activeElement === el) announce(text)
       else el.focus()
+    },
+    show(text: string) {
+      message.value = text
     },
     clear() {
       message.value = ''

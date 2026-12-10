@@ -195,10 +195,10 @@ useOpenLinked('task', all, (task) => {
   edit(task)
 })
 let saving: Promise<void> = Promise.resolve()
-function saveEdit(t: TaskRow, tags: string[]) {
+function saveEdit(t: TaskRow, tags: string[], steps: string[]) {
   saving = (async () => {
-    if (isNew.value) await brain.addTask({ ...t, source: 'manual', tags })
-    else await brain.saveTask(t, tags)
+    const saved = isNew.value ? await brain.addTask({ ...t, source: 'manual', tags }) : await brain.saveTask(t, tags)
+    if (saved && steps.length) await brain.addSteps(saved.id, steps)
     editing.value = null
   })()
   return saving

@@ -4,22 +4,21 @@
     <template v-else-if="step && parent">
       <RouterLink :to="{ name: 'task', params: { id: parent.id } }" :class="backLink" data-testid="step-back">‹ {{ m.backToParent(parent.title) }}</RouterLink>
       <PageHeading :heading="m.stepHeading" />
-      <form class="flex flex-col gap-6" novalidate @submit.prevent="save">
+      <!-- SPEC §5 Tasks, Sub-tasks: the step saves itself a moment after I stop typing, like the journal. -->
+      <form class="flex flex-col gap-6" novalidate @submit.prevent="save()">
         <TitleField v-model="title" :label="messages.tasks.editor.title" :error="titleError" />
         <TaskFields v-model:due-date="dueDate" v-model:notes="notes" v-model:reminder-time="reminderTime" v-model:include-in-quests="includeInQuests" subtask :priority="parent.priority ?? 1" :reminder-error="reminderError" />
-        <div class="flex items-center gap-3">
-          <AppButton kind="primary" type="submit" data-testid="step-save">{{ m.saveStep }}</AppButton>
-          <span v-if="saved" class="text-sm text-muted" role="status">{{ m.saved }}</span>
-        </div>
+        <p class="min-h-5 text-sm text-muted" role="status" data-testid="step-saved">{{ saved ? m.saved : '' }}</p>
       </form>
-      <!-- SPEC §5 Tasks, Sub-tasks: Prev and Next step through the open steps and stop at the ends; Complete moves on. -->
-      <nav class="flex gap-2" :aria-label="m.stepNav" data-testid="step-nav">
+      <!-- SPEC §5 Tasks, Sub-tasks: Prev and Next step through the open steps and stop at the ends; Complete moves on.
+           Prev and Next take only their width, so Complete never wraps at 320 px. -->
+      <nav class="grid grid-cols-[auto_1fr_auto] gap-2 whitespace-nowrap" :aria-label="m.stepNav" data-testid="step-nav">
         <template v-if="step.status === 'open'">
-          <AppButton kind="secondary" class="flex-1" :disabled="!prev" data-testid="step-prev" @click="go(prev)">‹ {{ m.prev }}</AppButton>
-          <AppButton kind="primary" class="flex-1" data-testid="step-complete" @click="complete">{{ m.complete }}</AppButton>
-          <AppButton kind="secondary" class="flex-1" :disabled="!next" data-testid="step-next" @click="go(next)">{{ m.next }} ›</AppButton>
+          <AppButton kind="secondary" class="px-3!" :disabled="!prev" data-testid="step-prev" @click="go(prev)">‹ {{ m.prev }}</AppButton>
+          <AppButton kind="primary" data-testid="step-complete" @click="complete">{{ m.complete }}</AppButton>
+          <AppButton kind="secondary" class="px-3!" :disabled="!next" data-testid="step-next" @click="go(next)">{{ m.next }} ›</AppButton>
         </template>
-        <AppButton v-else-if="step.status === 'done'" kind="secondary" class="flex-1" data-testid="step-reopen" @click="reopen">{{ m.markIncomplete }}</AppButton>
+        <AppButton v-else-if="step.status === 'done'" kind="secondary" class="col-span-3" data-testid="step-reopen" @click="reopen">{{ m.markIncomplete }}</AppButton>
       </nav>
     </template>
   </main>
@@ -29,12 +28,13 @@
 // SPEC §5 Tasks, Sub-tasks: one step's page: a link back to its Parent Task, Title, Notes, date and (for a High parent
 // with a date) a reminder, then Prev, Complete and Next at the bottom. No priority, repeat, checklist, tags or Cancel.
 import AppButton from '@/components/AppButton.vue'
-import { computed, ref, watch } from 'vue'
+import { computed, onScopeDispose, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import PageHeading from '@/components/PageHeading.vue'
 import TitleField from '@/components/TitleField.vue'
 import TaskFields from '@/tasks/components/TaskFields.vue'
 import { useFieldError } from '@/composables/useFieldError'
+import { onPageHide } from '@/composables/usePageHide'
 import { useBrainStore } from '@/stores/brain'
 import { useRow, useRows } from '@/sync/useRows'
 import type { TaskRow } from '@/sync/types'
@@ -88,21 +88,27 @@ watch(
   { immediate: true },
 )
 
-/** Checks the form and saves the step; false when Save was refused (the reason shows beside its field). */
-async function save(): Promise<boolean> {
+/**
+ * Checks the form and saves the step; false when it was refused (the reason shows beside its field). The autosave is
+ * `quiet`: it says why without moving focus, since I may be typing somewhere else.
+ */
+async function save({ quiet = false } = {}): Promise<boolean> {
+  clearTimeout(timer)
   const t = step.value
   if (!t || !parent.value) return false
   titleError.clear()
   reminderError.clear()
   if (!title.value.trim()) {
-    await titleError.refuse(messages.forms.titleNeeded)
+    if (quiet) titleError.show(messages.forms.titleNeeded)
+    else await titleError.refuse(messages.forms.titleNeeded)
     return false
   }
   const due_date = dueDate.value || null
   // A step's reminder follows its Parent Task's priority: High and dated, like a task (SPEC §5 High-priority tasks).
   const reminder_time = checkedReminder({ priority: parent.value.priority, due_date, reminder_time: reminderTime.value }, t)
   if (reminder_time === 'past') {
-    await reminderError.refuse(messages.tasks.reminderPast)
+    if (quiet) reminderError.show(messages.tasks.reminderPast)
+    else await reminderError.refuse(messages.tasks.reminderPast)
     return false
   }
   await brain.saveStep({ ...t, title: title.value.trim(), notes: storedNotes(notes.value), due_date, reminder_time, include_in_quests: includeInQuests.value })
@@ -115,6 +121,22 @@ const dirty = computed(() => {
   const t = step.value
   return !!t && (title.value !== t.title || (storedNotes(notes.value) ?? '') !== (t.notes ?? '') || dueDate.value !== (t.due_date ?? '') || reminderTime.value !== (t.reminder_time?.slice(0, 5) ?? '') || includeInQuests.value !== (t.include_in_quests === true))
 })
+
+// SPEC §5 Tasks, Sub-tasks: saved 0.8 s after the last change, like the journal, and straight away when I leave.
+let timer: ReturnType<typeof setTimeout> | undefined
+watch(dirty, (changed) => {
+  if (changed) saved.value = false
+})
+watch([title, notes, dueDate, reminderTime, includeInQuests], () => {
+  clearTimeout(timer)
+  if (dirty.value) timer = setTimeout(() => void save({ quiet: true }), 800)
+})
+const saveNow = () => {
+  if (dirty.value) void save({ quiet: true })
+}
+onPageHide(saveNow)
+onScopeDispose(saveNow)
+
 async function go(to: TaskRow | null) {
   if (!to || (dirty.value && !(await save()))) return
   await router.push({ name: 'subtask', params: { id: to.id } })

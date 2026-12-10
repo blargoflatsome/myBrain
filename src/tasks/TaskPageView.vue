@@ -153,8 +153,9 @@ async function moveByKey(event: KeyboardEvent, i: number) {
 
 // ---------- The task itself ----------
 const editing = ref<TaskRow | null>(null)
-async function save(t: TaskRow, tags: string[]) {
+async function save(t: TaskRow, tags: string[], steps: string[]) {
   await brain.saveTask(t, tags)
+  await brain.addSteps(t.id, steps)
   editing.value = null
 }
 const confirmDelete = ref<InstanceType<typeof ConfirmTaskDelete> | null>(null)

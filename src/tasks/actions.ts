@@ -94,6 +94,11 @@ export function taskActions({ ready }: ActionContext) {
     return ready().engine.save('tasks', row)
   }
 
+  /** Add the steps typed in the task editor, in order, after the task is saved; stops at the limit (SPEC §5 Tasks, Sub-tasks). */
+  async function addSteps(parentId: string, titles: readonly string[]) {
+    for (const title of titles) if ((await addStep(parentId, title)) === 'full') return
+  }
+
   /** Save a sub-task's own fields (title, notes, date, reminder); it takes no tags (SPEC §5 Tasks, Sub-tasks). */
   const saveStep = (row: TaskRow) => ready().engine.save('tasks', { ...row, user_id: ready().uid })
 
@@ -121,5 +126,5 @@ export function taskActions({ ready }: ActionContext) {
     return plan.steps.length
   }
 
-  return { addTask, saveTask, completeTask, deleteTask, toggleTask, cancelTaskWithSteps, addStep, saveStep, moveStep, deleteStep, breakItDown }
+  return { addTask, saveTask, completeTask, deleteTask, toggleTask, cancelTaskWithSteps, addStep, addSteps, saveStep, moveStep, deleteStep, breakItDown }
 }
