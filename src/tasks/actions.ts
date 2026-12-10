@@ -9,8 +9,7 @@ import { movedSteps, newStepRow, openSubtasks, subtaskRefusal } from '@/tasks/su
 import { newTask, type TaskDraft } from '@/tasks/newTask'
 import { achieved } from '@/celebrate/bus'
 import { saveWrittenTags } from '@/tags/actions'
-import { hashTagsIn, withoutHashTags, writtenTags } from '@/tags/rules'
-import { plainText } from '@/journal/body'
+import { withoutHashTags, writtenTags } from '@/tags/rules'
 
 export { checkedReminder, type TaskDraft } from '@/tasks/newTask'
 
@@ -48,24 +47,6 @@ export function taskActions({ ready }: ActionContext) {
     // Crossed off just now (not a later edit of a task already done): celebrate it (SPEC §5 Celebrations).
     if (row.status === 'done' && before?.status !== 'done') achieved({ kind: 'task', task: row })
     return saved
-  }
-
-  /**
-   * Change only a task's notes: ticking or adding a step (SPEC §5 Tasks, Steps); no Undo, ticking again undoes it.
-   * `change` is applied to the notes as saved now, so a tick made a moment ago is never written over.
-   */
-  async function saveTaskNotes(id: string, change: (notes: string) => string) {
-    let before = ''
-    let after = ''
-    await ready().engine.patch('tasks', id, (fresh) => {
-      before = fresh.notes ?? ''
-      after = change(before)
-      return after === before ? null : { notes: after }
-    })
-    // A #word in a step added here becomes a tag, like one written in the editor (SPEC §5 #tags as I write).
-    const had = new Set(hashTagsIn(plainText(before)).map((n) => n.toLowerCase()))
-    const written = hashTagsIn(plainText(after)).filter((n) => !had.has(n.toLowerCase()))
-    await saveWrittenTags(ready, 'task', id, written)
   }
 
   /** Every task of mine that isn't deleted, as the rules need them. */
@@ -143,5 +124,5 @@ export function taskActions({ ready }: ActionContext) {
     return plan.steps.length
   }
 
-  return { addTask, saveTask, saveTaskNotes, completeTask, deleteTask, toggleTask, cancelTaskWithSteps, addStep, saveStep, moveStep, deleteStep, breakItDown }
+  return { addTask, saveTask, completeTask, deleteTask, toggleTask, cancelTaskWithSteps, addStep, saveStep, moveStep, deleteStep, breakItDown }
 }

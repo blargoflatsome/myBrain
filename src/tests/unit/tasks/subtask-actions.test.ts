@@ -85,3 +85,25 @@ describe('SPEC §5 Tasks, Sub-tasks: Break it down', () => {
     expect(await brain.breakItDown(task.id)).toBe('has_steps')
   })
 })
+
+describe('SPEC §5 Tasks, Sub-tasks, Nobody loses a task: a routine Break it down once made stays a routine', () => {
+  it('saving, running or completing around the old link changes no task or routine, and Break it down on the task leaves the routine alone', async () => {
+    const brain = useBrainStore()
+    brain.start(uid, new FakeRemote())
+    const task = (await brain.addTask({ title: 'Paint the room', notes: checklist('Buy paint', 'Roll walls'), source: 'manual' }))!
+    const routine = { ...brain.newRoutine(), title: 'Paint the room', task_id: task.id }
+    await brain.saveRoutine(routine, [{ title: 'Buy paint' }, { title: 'Roll walls' }])
+    const routineBefore = await brain.db!.routines.get(routine.id)
+    const stepsBefore = live(await brain.db!.routine_steps.toArray()).map((s) => s.title).sort()
+
+    expect(await brain.breakItDown(task.id)).toBe(2)
+    await brain.toggleTask((await brain.db!.tasks.get(task.id))!)
+    await brain.saveRoutine(routineBefore!, stepsBefore.map((title) => ({ title })))
+
+    const routineAfter = await brain.db!.routines.get(routine.id)
+    expect(routineAfter).toMatchObject({ title: 'Paint the room', task_id: task.id, deleted_at: null })
+    expect(live(await brain.db!.routine_steps.toArray()).map((s) => s.title).sort()).toEqual(stepsBefore)
+    // The task and its two new steps are all still there.
+    expect(live(await brain.db!.tasks.toArray())).toHaveLength(3)
+  })
+})

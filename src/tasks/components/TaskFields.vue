@@ -2,11 +2,7 @@
   <!-- SPEC §5 Forms: a task's date, notes and priority, the same in Capture and the task editor. -->
   <DateInput :model-value="dueDate" :label="m.taskDateLabel" :hint="m.taskDateHint" :input-class="fieldClass" @update:model-value="emit('update:dueDate', $event)" />
   <div class="flex flex-col gap-2">
-    <NotesEditor ref="notesEditor" :model-value="notes" :label="m.notesLabel" :test-id="notesTestId" @update:model-value="emit('update:notes', $event)" />
-    <!-- SPEC §5 Tasks, Steps: a checklist at the end of the notes, with the cursor on its first line. -->
-    <button v-if="!hasSteps && !subtask" type="button" :class="[rowAction, 'self-start']" data-testid="add-steps" @click="addSteps">
-      <AppIcon name="checklist" />{{ t.steps.addSteps }}
-    </button>
+    <NotesEditor :model-value="notes" :label="m.notesLabel" :test-id="notesTestId" @update:model-value="emit('update:notes', $event)" />
   </div>
   <!-- SPEC §5 Tasks, Sub-tasks: a sub-task has no priority of its own; `priority` is its Parent Task's, which decides its reminder. -->
   <PriorityPicker v-if="!subtask" :model-value="priority" @update:model-value="emit('update:priority', $event)" />
@@ -28,25 +24,13 @@ import { vFieldError, type FieldError as FieldErrorState } from '@/composables/u
 import PriorityPicker from '@/tasks/components/PriorityPicker.vue'
 import { HIGH } from '@/tasks/rules'
 import { messages } from '@/messages'
-import { field, rowAction } from '@/ui/styles'
-import AppIcon from '@/components/AppIcon.vue'
-import { computed, nextTick, ref } from 'vue'
-import { addStep, stepCount } from '@/tasks/steps'
+import { field } from '@/ui/styles'
 
-const props = withDefaults(
+withDefaults(
   defineProps<{ dueDate: string; notes: string; priority: number; reminderTime?: string; reminderError: FieldErrorState; fieldClass?: string; notesTestId?: string; subtask?: boolean }>(),
   { reminderTime: '', fieldClass: field, notesTestId: 'task-notes', subtask: false },
 )
 const emit = defineEmits<{ 'update:dueDate': [value: string]; 'update:notes': [value: string]; 'update:priority': [value: number]; 'update:reminderTime': [value: string] }>()
 const m = messages.capture
 const t = messages.tasks
-const hasSteps = computed(() => !!stepCount(props.notes))
-const notesEditor = ref<{ focusEnd: () => void } | null>(null)
-async function addSteps() {
-  emit('update:notes', addStep(props.notes, ''))
-  // The editor takes the new notes on the next update; then the cursor goes to the new step.
-  await nextTick()
-  await nextTick()
-  notesEditor.value?.focusEnd()
-}
 </script>

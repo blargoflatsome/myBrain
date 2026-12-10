@@ -320,7 +320,7 @@ export interface RoutineRow extends BaseRow {
   /** 0 = Sunday ... 6 = Saturday; null = run anytime (no schedule, no reminder). */
   weekdays: number[] | null
   start_date: string
-  /** The task Break it down made this routine from (SPEC §5 Tasks); the two link to each other. */
+  /** Not read or written since 2026-12-09 (SPEC §4 routines); a later cleanup drops the column. */
   task_id?: string | null
   /** Written when it's deleted, so it keeps counting toward Routine streak (SPEC §4 Keeping the database small). */
   best_streak?: number | null

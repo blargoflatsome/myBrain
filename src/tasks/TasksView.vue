@@ -56,7 +56,7 @@
         <ul class="flex flex-col gap-2">
           <template v-for="e in undoable.placed(section.items, sectionList(section.key))" :key="e.key">
             <UndoLine v-if="e.line" :line="e.line" @undo="(el) => undoable.run(e.line!, el)" />
-            <TaskItem v-else :task="e.row" :today="today" :routine="routineFor(e.row)" :progress="progressOf(e.row)" :parent-title="parentTitleOf(e.row)" v-on="rowEvents(e.row)" />
+            <TaskItem v-else :task="e.row" :today="today" :progress="progressOf(e.row)" :parent-title="parentTitleOf(e.row)" v-on="rowEvents(e.row)" />
           </template>
         </ul>
       </template>
@@ -65,7 +65,7 @@
     <ul v-if="rest.length" class="flex flex-col gap-2">
       <template v-for="e in undoable.placed(rest, listKey)" :key="e.key">
         <UndoLine v-if="e.line" :line="e.line" @undo="(el) => undoable.run(e.line!, el)" />
-        <TaskItem v-else :task="e.row" :today="today" :routine="routineFor(e.row)" :progress="progressOf(e.row)" :parent-title="parentTitleOf(e.row)" v-on="rowEvents(e.row)" />
+        <TaskItem v-else :task="e.row" :today="today" :progress="progressOf(e.row)" :parent-title="parentTitleOf(e.row)" v-on="rowEvents(e.row)" />
       </template>
     </ul>
 
@@ -215,9 +215,7 @@ async function move(t: TaskRow, dueDate: string | null) {
   undoable.offer(dueDate ? messages.undo.movedTomorrow(t.title) : messages.undo.movedUndated(t.title), () => brain.saveTask(t), place)
 }
 
-// ---------- Sub-tasks, Steps and Break it down (SPEC §5 Tasks) ----------
-const routines = useRows('routines')
-const routineFor = (t: TaskRow) => routines.value.find((r) => r.task_id === t.id) ?? null
+// ---------- Sub-tasks and Break it down (SPEC §5 Tasks) ----------
 const progressOf = (t: TaskRow) => (t.parent_id ? null : stepProgress(t.id, all.value))
 const parentTitleOf = (t: TaskRow) => parentOf(t, all.value)?.title ?? null
 const confirmComplete = ref<InstanceType<typeof ConfirmCompleteParent> | null>(null)
@@ -237,7 +235,6 @@ function rowEvents(t: TaskRow) {
     cancel: () => brain.cancelTaskWithSteps(t),
     tomorrow: () => move(t, addDays(today.value, 1)),
     undated: () => move(t, null),
-    steps: (change: (notes: string) => string) => brain.saveTaskNotes(t.id, change),
     breakdown: () => confirmBreak.value?.ask(t.id),
   }
 }
