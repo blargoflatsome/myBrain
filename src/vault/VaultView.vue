@@ -137,11 +137,11 @@
 </template>
 
 <script setup lang="ts">
+// SPEC §5 The Vault: my buckets; inside one, its items with a quick add box, check-off, ratings and links.
 import AppPage from '@/components/AppPage.vue'
 import TextInput from '@/components/TextInput.vue'
 import AppButton from '@/components/AppButton.vue'
 import { useOpenLinked } from '@/router/links'
-// SPEC §5 The Vault: my buckets; inside one, its items with a quick add box, check-off, ratings and links.
 import { useRows } from '@/sync/useRows'
 import AppIcon from '@/components/AppIcon.vue'
 import { computed, onMounted, ref, watch } from 'vue'

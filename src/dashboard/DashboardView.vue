@@ -128,11 +128,11 @@
 </template>
 
 <script setup lang="ts">
+// SPEC §5 Dashboard: its parts (widgets) in my order: days since your worst day, Post Its, Up next, yesterday,
+// Important, favorite buckets and Trophies. Updates live.
 import AppPage from '@/components/AppPage.vue'
 import AppButton from '@/components/AppButton.vue'
 import { linkTo } from '@/router/links'
-// SPEC §5 Dashboard: its parts (widgets) in my order: days since your worst day, Post Its, Up next, yesterday,
-// Important, favorite buckets and Trophies. Updates live.
 import { readDayData } from '@/journal/dayData'
 import { readRows, useDeviceQuery } from '@/sync/useRows'
 import { readTables } from '@/sync/db'

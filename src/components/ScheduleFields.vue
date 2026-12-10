@@ -20,10 +20,12 @@ import DateInput from '@/components/DateInput.vue'
 import { messages } from '@/messages'
 
 defineProps<{ minStart: string; surface: FieldSurface }>()
+// jscpd:ignore-start
 const weekInterval = defineModel<number>('weekInterval', { required: true })
 const monthly = defineModel<boolean>('monthly', { required: true })
 const weekdays = defineModel<number[]>('weekdays', { required: true })
 const startDate = defineModel<string>('startDate', { required: true })
+// jscpd:ignore-end
 const m = messages.howOften
 const uid = useId()
 </script>

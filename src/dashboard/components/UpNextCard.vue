@@ -44,10 +44,10 @@
 </template>
 
 <script setup lang="ts">
-import AppButton from '@/components/AppButton.vue'
-import { linkTo } from '@/router/links'
 // SPEC §5 Dashboard Up next: the first thing worth doing now (see upNext.ts for the order). The main button does it
 // here where it can, otherwise opens the right page; the carousel's arrows, dots, swipes and keys step through the rest.
+import AppButton from '@/components/AppButton.vue'
+import { linkTo } from '@/router/links'
 import { readDayData } from '@/journal/dayData'
 import { useDeviceQuery, findRow } from '@/sync/useRows'
 import { computed, ref, watch } from 'vue'
