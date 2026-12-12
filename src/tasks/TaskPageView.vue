@@ -26,7 +26,8 @@
               @keydown="moveByKey($event, i)"
               @click="moving = moving === s.id ? null : s.id"
             />
-            <RouterLink :to="{ name: 'subtask', params: { id: s.id } }" class="flex min-h-11 min-w-0 flex-1 items-center text-base [overflow-wrap:anywhere]" :aria-label="m.openLabel(s.title)" data-testid="step-title">{{ s.title }}</RouterLink>
+            <CheckCircle :on="false" :label="messages.tasks.crossOff(s.title)" data-testid="step-toggle" @click="brain.toggleTask(s)" />
+            <RouterLink :to="{ name: 'subtask', params: { id: s.id } }" class="flex min-h-11 min-w-0 flex-1 items-center pl-1.5 text-base [overflow-wrap:anywhere]" :aria-label="m.openLabel(s.title)" data-testid="step-title">{{ s.title }}</RouterLink>
             <RowDelete :label="m.deleteLabel(s.title)" @click="askDeleteStep(s)" />
             <div v-if="moving === s.id" class="flex w-full gap-2 pl-12" role="group" :aria-label="m.moveGroup(s.title)">
               <AppButton kind="small" class="flex-1" :disabled="i === 0" :data-move="s.id" :data-step="-1" @click="moveByButton(i, -1)">↑ {{ messages.moveUp }}</AppButton>
@@ -37,7 +38,8 @@
         <!-- Completed steps are crossed out at the bottom, in the order they were completed. -->
         <ul v-if="done.length" class="flex flex-col gap-2" data-testid="done-steps">
           <li v-for="s in done" :key="s.id" class="flex items-center gap-1.5 rounded-2xl border border-line bg-surface p-1.5" data-testid="step-row">
-            <RouterLink :to="{ name: 'subtask', params: { id: s.id } }" class="flex min-h-11 min-w-0 flex-1 items-center pl-3 text-base text-muted line-through [overflow-wrap:anywhere]" :aria-label="m.openLabel(s.title)" data-testid="step-title">{{ s.title }}</RouterLink>
+            <CheckCircle on :label="messages.tasks.uncross(s.title)" data-testid="step-toggle" @click="brain.toggleTask(s)" />
+            <RouterLink :to="{ name: 'subtask', params: { id: s.id } }" class="flex min-h-11 min-w-0 flex-1 items-center pl-1.5 text-base text-muted line-through [overflow-wrap:anywhere]" :aria-label="m.openLabel(s.title)" data-testid="step-title">{{ s.title }}</RouterLink>
             <RowDelete :label="m.deleteLabel(s.title)" @click="askDeleteStep(s)" />
           </li>
         </ul>
@@ -70,11 +72,13 @@
 
 <script setup lang="ts">
 // SPEC §5 Tasks, Sub-tasks: a Parent Task's page: its steps by title, in my order (drag, or Move up / Move down),
-// completed ones crossed out at the bottom, Add a step, and the task's own Edit, Complete and Delete.
+// completed ones crossed out at the bottom, each with a check circle to cross it off or back on (a step crossed back
+// on reopens its done Parent Task, like Mark Incomplete), Add a step, and the task's own Edit, Complete and Delete.
 import AppPage from '@/components/AppPage.vue'
 import DragHandle from '@/components/DragHandle.vue'
 import TextInput from '@/components/TextInput.vue'
 import AppButton from '@/components/AppButton.vue'
+import CheckCircle from '@/components/CheckCircle.vue'
 import { computed, nextTick, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import PageHeading from '@/components/PageHeading.vue'

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { TaskRow } from '@/sync/types'
-import { MAX_SUBTASKS, allStepsDone, hasRoomForStep, movedSteps, neighbourStep, newStepRow, openSubtasks, parentTitle, stepAfterComplete, stepProgress, subtaskCount, subtaskRefusal, subtasksOf } from '@/tasks/subtasks'
+import { MAX_SUBTASKS, allStepsDone, hasRoomForStep, movedSteps, neighbourStep, newStepRow, openSubtasks, parentTitle, stepProgress, subtaskCount, subtaskRefusal, subtasksOf } from '@/tasks/subtasks'
 import { undatedTasks } from '@/tasks/rules'
 
 const ME = 'me'
@@ -112,21 +112,6 @@ describe('Spec §5 Sub-tasks: at most 20 sub-tasks, one level deep, under a task
 describe('Spec §5 Sub-tasks, On the lists: an undated sub-task shows only inside its Parent Task', () => {
   it('Undated lists standalone tasks and Parent Tasks, never their undated steps', () => {
     expect(ids(undatedTasks([task('P'), step('a'), task('alone')]))).toEqual(['P', 'alone'])
-  })
-})
-
-describe('Spec §5 Sub-tasks: Complete goes to the next open sub-task, or back to the Parent Task when none is left', () => {
-  const open = [step('a', { sort_order: 0 }), step('b', { sort_order: 1 }), step('c', { sort_order: 2 })]
-  it.each([
-    ['a', 'b'],
-    ['b', 'c'],
-    // The last open one in order, with earlier ones still open: the first of those, so nothing is left behind.
-    ['c', 'a'],
-  ])('completing %s goes to %s', (from, to) => {
-    expect(stepAfterComplete(open, from)?.id).toBe(to)
-  })
-  it('the only open sub-task goes back to the Parent Task (null)', () => {
-    expect(stepAfterComplete([open[0]!], 'a')).toBeNull()
   })
 })
 

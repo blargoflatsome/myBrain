@@ -52,11 +52,18 @@ test.describe('Spec §5 Sub-tasks: steps typed in the task editor', () => {
 })
 
 test.describe('Spec §5 Sub-tasks: the Parent Task’s page', () => {
-  test('lists steps in my order with the completed ones crossed out at the bottom; Move down and Add a step (Enter) save', async ({ page }) => {
+  test('lists steps in my order with the completed ones crossed out at the bottom; the circle crosses a step off and back; Move down and Add a step (Enter) save', async ({ page }) => {
     server.seed('tasks', [parent(), step(1, 'Buy paint'), step(2, 'Tape the edges'), doneStep(3, 'Move the couch', '2026-11-09T12:00:00Z')])
     await open(page, `/tasks/${P}`)
     await expect(page.getByTestId('step-title')).toHaveText(['Buy paint', 'Tape the edges', 'Move the couch'])
     await expect(page.getByTestId('done-steps').getByTestId('step-title')).toHaveCSS('text-decoration-line', 'line-through')
+
+    await page.getByRole('button', { name: msg.tasks.crossOff('Buy paint') }).click()
+    await expect(page.getByTestId('done-steps').getByTestId('step-title')).toHaveText(['Move the couch', 'Buy paint'])
+    await expect.poll(() => written(S(1))?.status).toBe('done')
+    await page.getByRole('button', { name: msg.tasks.uncross('Buy paint') }).click()
+    await expect(page.getByTestId('open-steps').getByTestId('step-title')).toHaveText(['Buy paint', 'Tape the edges'])
+    await expect.poll(() => written(S(1))?.status).toBe('open')
 
     await page.getByRole('button', { name: msg.tasks.subtasks.drag('Buy paint') }).click()
     await page.getByRole('button', { name: new RegExp(msg.moveDown) }).click()
@@ -117,7 +124,7 @@ test.describe('Spec §5 Sub-tasks: the Parent Task’s page', () => {
 })
 
 test.describe('Spec §5 Sub-tasks: the sub-task’s page', () => {
-  test('Prev and Next step through the open steps and stop at the ends; Complete goes to the next open one, then back to the parent', async ({ page }) => {
+  test('Prev and Next step through the open steps and stop at the ends; Complete goes back to the parent', async ({ page }) => {
     server.seed('tasks', [parent(), step(1, 'First'), step(2, 'Second'), doneStep(3, 'Skipped over', '2026-11-09T12:00:00Z'), step(4, 'Last')])
     await open(page, `/steps/${S(1)}`)
     await expect(page.getByTestId('step-back')).toContainText('Paint the room')
@@ -131,11 +138,8 @@ test.describe('Spec §5 Sub-tasks: the sub-task’s page', () => {
     await page.getByTestId('step-prev').click()
     await page.getByTestId('step-prev').click()
     await page.getByTestId('step-complete').click()
-    await expect(page.getByLabel(msg.tasks.editor.title)).toHaveValue('Second')
-    await expect.poll(() => written(S(1))).toMatchObject({ status: 'done', completed_with_parent: false })
-    await page.getByTestId('step-complete').click()
-    await page.getByTestId('step-complete').click()
     await expect(page).toHaveURL(new RegExp(`/tasks/${P}$`))
+    await expect.poll(() => written(S(1))).toMatchObject({ status: 'done', completed_with_parent: false })
   })
 
   test('has no priority, repeat or Cancel; the reminder shows only for a High parent with a date', async ({ page }) => {

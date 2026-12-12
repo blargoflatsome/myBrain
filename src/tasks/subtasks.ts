@@ -83,16 +83,6 @@ export const hasRoomForStep = (parentId: string, tasks: readonly TaskRow[]): boo
 export const parentOf = (task: TaskRow, tasks: readonly TaskRow[]): TaskRow | null =>
   task.parent_id ? (tasks.find((t) => t.id === task.parent_id && live(t)) ?? null) : null
 
-/**
- * Where "Complete" takes me from a sub-task: the next open one after it, else the first open one before it (none
- * wrapping past the end is a gap in the spec, DECISIONS 2026-12-09), else null for the Parent Task. `openSteps` is
- * taken before the step was completed.
- */
-export function stepAfterComplete(openSteps: readonly TaskRow[], id: string): TaskRow | null {
-  const at = openSteps.findIndex((t) => t.id === id)
-  if (at < 0) return null
-  return openSteps[at + 1] ?? openSteps.slice(0, at)[0] ?? null
-}
 
 /** A new open sub-task at the end of the Parent Task's order (a sub-task uses its parent's priority). */
 export function newStepRow(parent: TaskRow, title: string, tasks: readonly TaskRow[], now: Date = new Date()): TaskRow | null {
