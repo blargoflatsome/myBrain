@@ -26,7 +26,7 @@
               @keydown="moveByKey($event, i)"
               @click="moving = moving === s.id ? null : s.id"
             />
-            <CheckCircle :on="false" :label="messages.tasks.crossOff(s.title)" data-testid="step-toggle" @click="brain.toggleTask(s)" />
+            <CheckCircle :on="false" :label="messages.tasks.crossOff(s.title)" :data-step-toggle="s.id" data-testid="step-toggle" @click="toggleStep(s)" />
             <RouterLink :to="{ name: 'subtask', params: { id: s.id } }" class="flex min-h-11 min-w-0 flex-1 items-center pl-1.5 text-base [overflow-wrap:anywhere]" :aria-label="m.openLabel(s.title)" data-testid="step-title">{{ s.title }}</RouterLink>
             <RowDelete :label="m.deleteLabel(s.title)" @click="askDeleteStep(s)" />
             <div v-if="moving === s.id" class="flex w-full gap-2 pl-12" role="group" :aria-label="m.moveGroup(s.title)">
@@ -38,7 +38,7 @@
         <!-- Completed steps are crossed out at the bottom, in the order they were completed. -->
         <ul v-if="done.length" class="flex flex-col gap-2" data-testid="done-steps">
           <li v-for="s in done" :key="s.id" class="flex items-center gap-1.5 rounded-2xl border border-line bg-surface p-1.5" data-testid="step-row">
-            <CheckCircle on :label="messages.tasks.uncross(s.title)" data-testid="step-toggle" @click="brain.toggleTask(s)" />
+            <CheckCircle on :label="messages.tasks.uncross(s.title)" :data-step-toggle="s.id" data-testid="step-toggle" @click="toggleStep(s)" />
             <RouterLink :to="{ name: 'subtask', params: { id: s.id } }" class="flex min-h-11 min-w-0 flex-1 items-center pl-1.5 text-base text-muted line-through [overflow-wrap:anywhere]" :aria-label="m.openLabel(s.title)" data-testid="step-title">{{ s.title }}</RouterLink>
             <RowDelete :label="m.deleteLabel(s.title)" @click="askDeleteStep(s)" />
           </li>
@@ -115,6 +115,19 @@ const done = computed(() => steps.value.filter((s) => s.status === 'done'))
 const progress = computed(() => (task.value ? stepProgress(task.value.id, all.value) : null))
 const allDone = computed(() => !!task.value && allStepsDone(task.value.id, all.value))
 const full = computed(() => !!task.value && !hasRoomForStep(task.value.id, all.value))
+
+// ---------- Ticking a step off or back on ----------
+// The row moves between the open and done lists, so its circle is a new button: focus follows it there.
+const refocus = ref<string | null>(null)
+function toggleStep(s: TaskRow) {
+  refocus.value = s.id
+  void brain.toggleTask(s)
+}
+watch([open, done], () => {
+  if (!refocus.value) return
+  document.querySelector<HTMLButtonElement>(`[data-step-toggle="${refocus.value}"]`)?.focus()
+  refocus.value = null
+}, { flush: 'post' })
 
 // ---------- Add a step ----------
 const newStep = ref('')
