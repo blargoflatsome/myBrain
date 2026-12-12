@@ -10,7 +10,7 @@
         <TaskFields v-model:due-date="dueDate" v-model:notes="notes" v-model:reminder-time="reminderTime" v-model:include-in-quests="includeInQuests" subtask :priority="parent.priority ?? 1" :reminder-error="reminderError" />
         <p class="min-h-5 text-sm text-muted" role="status" data-testid="step-saved">{{ saved ? m.saved : '' }}</p>
       </form>
-      <!-- SPEC §5 Tasks, Sub-tasks: Prev and Next step through the open steps and stop at the ends; Complete moves on.
+      <!-- SPEC §5 Tasks, Sub-tasks: Prev and Next step through the open steps and stop at the ends; Complete goes back to the Parent Task.
            Prev and Next take only their width, so Complete never wraps at 320 px. -->
       <nav class="grid grid-cols-[auto_1fr_auto] gap-2 whitespace-nowrap" :aria-label="m.stepNav" data-testid="step-nav">
         <template v-if="step.status === 'open'">
@@ -40,7 +40,7 @@ import { useBrainStore } from '@/stores/brain'
 import { useRow, useRows } from '@/sync/useRows'
 import type { TaskRow } from '@/sync/types'
 import { checkedReminder } from '@/tasks/actions'
-import { neighbourStep, openSubtasks, parentOf, stepAfterComplete } from '@/tasks/subtasks'
+import { neighbourStep, openSubtasks, parentOf } from '@/tasks/subtasks'
 import { storedNotes } from '@/journal/body'
 import { messages } from '@/messages'
 
@@ -146,10 +146,8 @@ async function complete() {
   const t = step.value
   if (!t || !parent.value) return
   if (dirty.value && !(await save())) return
-  // Where to go is worked out before it is crossed off.
-  const after = stepAfterComplete(openSteps.value, t.id)
   await brain.toggleTask(t)
-  await router.push(after ? { name: 'subtask', params: { id: after.id } } : { name: 'task', params: { id: parent.value.id } })
+  await router.push({ name: 'task', params: { id: parent.value.id } })
 }
 // Mark Incomplete: the step is open again, and so is its Parent Task if it was done.
 const reopen = () => (step.value ? brain.toggleTask(step.value) : undefined)

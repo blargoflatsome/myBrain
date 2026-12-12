@@ -776,3 +776,10 @@ Last of the shared-components steps (each its own PR). `npm run lint` now runs `
 - **knip:** the button, field and window looks nothing outside `src/ui/styles.ts` uses any more (each component reads its look through `buttonLooks`, `fieldLooks` or `dialogLooks`) are no longer exported, and lint's import bans list only what is still exported. knip's other findings, unrelated to this work, are left for later.
 - **Look changes:** none. No Help picture changed.
 - **Claude's calls:** the page script comments that earlier steps had pushed under the new imports moved back to the top of each script (wiki rule: a script opens with its comment).
+
+## 2026-12-12: Steps tick off on the Parent Task's page; Complete goes back (user)
+User: "Complete a subtask should take you back to parent" and "Subtasks from the Parent task should be able to be completed by checking them off".
+- **Complete on a sub-task's page** now always returns to the Parent Task, replacing 2026-12-09's "go on to the next open step" (Claude's call then). Prev and Next still step through the open steps. `stepAfterComplete` and its unit test are gone.
+- **Check circles on the Parent Task's step rows:** the shared `CheckCircle` before each title. Ticking an open step does what Complete does (`toggleTask`; never completes the parent, which still asks). Un-ticking a done step does what Mark Incomplete does, so a done parent reopens with just that step open.
+- **Claude's calls:** the circle sits between the drag handle and the title (handle stays first, as on Routines); no celebration draw-in on the circle (the row moves straight to the done list).
+- **Help:** the Tasks topic gains one sentence; its picture shows the Tasks list, not this page, so no retake.
