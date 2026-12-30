@@ -2,7 +2,7 @@
   <main class="legal mx-auto flex w-full max-w-2xl flex-col gap-8 px-5 pt-8 md:px-8 pb-16">
     <RouterLink to="/" class="text-sm text-muted underline">← {{ messages.legal.back }}</RouterLink>
     <h1 class="text-2xl font-bold">Privacy policy</h1>
-    <p class="text-sm text-muted">Draft · last updated December 2, 2026</p>
+    <p class="text-sm text-muted">Draft · last updated December 30, 2026</p>
 
     <p>My Brain is a small personal productivity app. This page explains, in plain words, what it keeps about you and who can see it.</p>
 
@@ -24,7 +24,7 @@
 
     <h2>Who can see it</h2>
     <ul>
-      <li>Your data is yours. Other users can't see your tasks, journal, habits, routines, reminders or events, or any Vault list you haven't chosen to show or share. People you share a list with can see and change it, and see who added each item if you're connected to them.</li>
+      <li>Your data is yours. Other users can't see your tasks, journal, habits, routines, reminders or events, or any Vault list you haven't chosen to show or share. People you share a list with can see and change it, and see who added each item if you're connected to them. Everyone sharing a list can read the comments on its items, with the name of whoever wrote or liked each one, connected or not.</li>
       <li>If you lock your journal, your writing is encrypted on your device before it's uploaded, so nobody else can read it, including whoever runs My Brain. Only the word count and whether you wrote anything stay readable, for streaks, trophies and reminders. If you lose your passphrase and your recovery key, your writing can't be recovered. The lock can't protect against a harmful update to the app itself, someone using your device while it's unlocked, or the word count, the yes/no answer and which days you marked Important, which stay readable.</li>
       <li>Your connections can see your profile: your name, your Google picture and the trophies you have earned, and any Vault list you turned on Show on my profile (they can look, not change it). Trophies never name a habit.</li>
       <li>Everyone using My Brain can see your Cheers posts for 48 hours, without your name or picture, even your connections. Nobody can see who reacted to a post or whose posts were hidden, and only you can see how many reactions your posts got.</li>

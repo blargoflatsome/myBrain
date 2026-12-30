@@ -11,6 +11,8 @@ export const SYNC_TABLES = [
   'vault_items',
   'vault_shares',
   'vault_stars',
+  'vault_comments',
+  'vault_comment_likes',
   'quests',
   'inbox',
   'habits',
@@ -162,6 +164,27 @@ export interface VaultStarRow extends BaseRow {
   /** Older rows have no value: a row used to mean a star. */
   starred?: boolean
   is_default?: boolean
+}
+
+/** A comment on an item in a shared bucket (SPEC §5 The Vault, Comments). user_id is its author. */
+export interface VaultCommentRow extends BaseRow {
+  item_id: string
+  /** The item's bucket; the server keeps it in step when the item moves. */
+  bucket_id: string
+  /** The comment this replies to (one level only); null for a comment of its own. */
+  parent_id: string | null
+  body: string
+  /** Set by the server, so everyone in the bucket sees who said it. */
+  author_name?: string | null
+  edited_at?: string | null
+}
+
+/** Someone's like on a comment (SPEC §5 The Vault, Comments). */
+export interface VaultCommentLikeRow extends BaseRow {
+  comment_id: string
+  bucket_id: string
+  /** Set by the server. */
+  liker_name?: string | null
 }
 
 export type EventRepeat = 'never' | 'daily' | 'weekdays' | 'weekly' | 'biweekly' | 'monthly' | 'yearly'
@@ -425,6 +448,8 @@ export interface RowTypes {
   vault_items: VaultItemRow
   vault_shares: VaultShareRow
   vault_stars: VaultStarRow
+  vault_comments: VaultCommentRow
+  vault_comment_likes: VaultCommentLikeRow
   quests: QuestRow
   inbox: InboxRow
   habits: HabitRow

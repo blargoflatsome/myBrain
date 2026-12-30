@@ -783,3 +783,11 @@ User: "Complete a subtask should take you back to parent" and "Subtasks from the
 - **Check circles on the Parent Task's step rows:** the shared `CheckCircle` before each title. Ticking an open step does what Complete does (`toggleTask`; never completes the parent, which still asks). Un-ticking a done step does what Mark Incomplete does, so a done parent reopens with just that step open.
 - **Claude's calls:** the circle sits between the drag handle and the title (handle stays first, as on Routines); no celebration draw-in on the circle (the row moves straight to the done list).
 - **Help:** the Tasks topic gains one sentence; its picture shows the Tasks list, not this page, so no retake.
+
+## 2026-12-30: Comments on shared Vault items (user)
+User: comment on items in shared buckets, clear who said what, bell alerts for new comments and replies, newest first by default or oldest first, and likes to acknowledge a comment. The proposal was accepted with one change: "Add phone push".
+- **Names for everyone in the bucket:** the author's name is kept on the comment (set by the server), so people who aren't connected can tell who said what, also offline. A later name change shows on new comments only.
+- **Threads:** one level of replies, no foreign key to the parent, so replies outlive a deleted comment.
+- **Emptied, not removed:** deleting my data or account blanks my comments and marks them deleted, since a row removed outright would stay on other people's devices. The nightly tidy removes them after 90 days.
+- **Pushes** go out with the connection pushes job, so quiet hours and "already seen" work the same.
+- **Claude's calls:** times as elsewhere in the app ("8:30 am") rather than "2h ago"; Ctrl or Cmd + Enter sends and Enter starts a new line; the button sits under the item's text, so titles keep their width on a phone. **Google pictures instead of initials (user, after trying it):** mine and my connections' only, since a picture isn't shown to people who aren't connected; others get the person icon. **Comments in the item's edit window too (user):** a Comments fold-out at the very bottom, closed at first; below Save, because comments are sent straight away.

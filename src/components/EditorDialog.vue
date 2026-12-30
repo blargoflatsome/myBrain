@@ -12,6 +12,8 @@
       <slot name="actions" />
       <AppButton v-if="deleteLabel" kind="delete" @click="emit('delete')">{{ deleteLabel }}</AppButton>
     </form>
+    <!-- Below the form: what isn't part of Save (an item's comments). -->
+    <div v-if="open && $slots.after" class="px-5 pb-5"><slot name="after" /></div>
     <CloseX @click="close" />
   </AppDialog>
 </template>

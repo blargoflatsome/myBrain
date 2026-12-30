@@ -468,6 +468,35 @@ test.describe('Spec §2 WCAG 2.2 AA: by hand checks made automatic', () => {
     }
   })
 
+  test('SPEC §5 Comments: the comments window passes axe and fits long text at 320 px, with its writing box in view', async ({ page }) => {
+    const [ME, FRIEND_ID] = ['11111111-1111-4111-8111-111111111111', '22222222-2222-4222-8222-222222222222']
+    server.seed('vault_shares', [{ id: 's-c', bucket_id: 'b1', member: FRIEND_ID }])
+    server.seed('vault_items', [{ id: 'v-talk', bucket_id: 'b1', title: LONG_LINE, notes: PARAGRAPH, checked: false }])
+    server.seed('vault_comments', [
+      ...Array.from({ length: 8 }, (_, i) => ({ id: `c-${i}`, user_id: FRIEND_ID, item_id: 'v-talk', bucket_id: 'b1', parent_id: null, body: i ? PARAGRAPH : LONG_WORD, author_name: LONG_LINE })),
+      { id: 'c-reply', user_id: ME, item_id: 'v-talk', bucket_id: 'b1', parent_id: 'c-0', body: LONG_WORD },
+    ])
+    server.seed('vault_comment_likes', [{ id: 'l-c', user_id: FRIEND_ID, comment_id: 'c-reply', bucket_id: 'b1', liker_name: LONG_WORD }])
+    await page.setViewportSize({ width: 320, height: 640 })
+    await page.goto('/vault?bucket=b1&item=v-talk&comment=c-0')
+    const talk = page.getByTestId('vault-comments')
+    await expect(talk.getByTestId('vault-comment')).toHaveCount(9)
+    await expect(talk.getByRole('textbox')).toBeInViewport({ ratio: 1 })
+    const wide = await talk.evaluate((d) => [d, ...d.querySelectorAll('*')].filter((el) => !el.classList.contains('sr-only') && el.getBoundingClientRect().right > d.getBoundingClientRect().right + 1).length)
+    expect(wide).toBe(0)
+    expect(await talk.getByTestId('comments-scroll').evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0)
+    const { violations } = await new AxeBuilder({ page }).include('[data-testid="vault-comments"]').withTags(WCAG_AA).analyze()
+    expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(', ')}`)).toEqual([])
+    // The same conversation inside the item's edit window.
+    await page.goto('/vault?bucket=b1&item=v-talk')
+    const fold = page.getByTestId('vault-item-talk')
+    await fold.getByTestId('fold-header').click()
+    await expect(fold.getByTestId('vault-comment')).toHaveCount(9)
+    await expect(fold.getByRole('textbox')).toBeInViewport({ ratio: 1 })
+    expect(await fold.evaluate((d) => [...d.querySelectorAll('*')].filter((el) => !el.classList.contains('sr-only') && el.getBoundingClientRect().right > d.getBoundingClientRect().right + 1).length)).toBe(0)
+    expect((await new AxeBuilder({ page }).include('[data-testid="vault-item-talk"]').withTags(WCAG_AA).analyze()).violations).toEqual([])
+  })
+
   test('each page has its own title (2.4.2)', async ({ page }) => {
     await page.goto('/journal')
     await expect(page).toHaveTitle('Journal · My Brain')

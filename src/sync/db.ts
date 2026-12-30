@@ -32,6 +32,8 @@ export class LocalDb extends Dexie {
   vault_items!: Table<RowTypes['vault_items'], string>
   vault_shares!: Table<RowTypes['vault_shares'], string>
   vault_stars!: Table<RowTypes['vault_stars'], string>
+  vault_comments!: Table<RowTypes['vault_comments'], string>
+  vault_comment_likes!: Table<RowTypes['vault_comment_likes'], string>
   quests!: Table<RowTypes['quests'], string>
   inbox!: Table<RowTypes['inbox'], string>
   habits!: Table<RowTypes['habits'], string>
@@ -176,6 +178,11 @@ export class LocalDb extends Dexie {
     this.version(20).stores({ lifetime_tally: 'id, updated_at' })
     // Sub-tasks (SPEC §5 Tasks) and the Daily Quest pick (SPEC §5 Dashboard).
     this.version(21).stores({ tasks: 'id, updated_at, due_date, status, parent_id', daily_quests: 'id, updated_at, date' })
+    // Comments on items in shared buckets, and their likes (SPEC §5 The Vault, Comments).
+    this.version(22).stores({
+      vault_comments: 'id, updated_at, item_id, bucket_id',
+      vault_comment_likes: 'id, updated_at, comment_id, bucket_id',
+    })
   }
 
   rows<T extends SyncTable>(table: T): Table<RowTypes[T], string> {

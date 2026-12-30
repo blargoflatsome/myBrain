@@ -36,6 +36,10 @@ The full-screen reminder for a High task or priority habit, which stays up until
 A named list in The Vault that holds items to remember.
 _Avoid_: List, time bucket
 
+**Comment**:
+Something a person says about an item in a shared bucket. A **reply** is a comment that answers another one.
+_Avoid_: Note (an item's own notes), message
+
 **Time needed**:
 How long a quest takes: 30 min, 2 hours, Half a day or A full day.
 _Avoid_: Time bucket

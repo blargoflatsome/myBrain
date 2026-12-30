@@ -99,6 +99,19 @@
                 class="self-start text-sm text-accent underline"
                 :aria-label="`${linkTarget(i.link).kind === 'map' ? m.openMap : m.openLink}: ${linkLabel(i.link)}`"
               ><AppIcon :name="linkTarget(i.link).kind === 'map' ? 'pin' : 'link'" class="mr-1" />{{ linkLabel(i.link) }}</a>
+              <!-- SPEC §5 The Vault, Comments: on every item of a shared bucket, and wherever there are some already. -->
+              <AppButton
+                v-if="hasTalk(i)"
+                kind="small"
+                class="self-start"
+                :aria-label="m.comments.open(i.title, talk(i.id).count, talk(i.id).isNew)"
+                data-testid="vault-item-comments"
+                @click="openComments(i)"
+              >
+                <AppIcon name="comment" size="size-4" />
+                <span>{{ talk(i.id).count || m.comments.add }}</span>
+                <span v-if="talk(i.id).isNew" class="rounded-full bg-accent px-2 text-xs font-semibold text-accent-ink">{{ m.comments.new }}</span>
+              </AppButton>
             </div>
             <RowDelete class="-my-1 -mr-1" :label="m.deleteItem(i.title)" @click="askDelete(i)" />
           </li>
@@ -111,7 +124,8 @@
       <UndoLine v-for="l in undoable.ownLines(bucket.id)" :key="l.key" :line="l" tag="p" @undo="(el) => undoable.run(l, el)" />
     </template>
 
-    <VaultItemEditor :item="editing" :buckets="buckets" @save="saveItem" @delete="deleteItem" @close="closeEditor" />
+    <VaultItemEditor :item="editing" :buckets="buckets" :talk="editing && hasTalk(editing) ? talk(editing.id) : null" @save="saveItem" @delete="deleteItem" @close="closeEditor" />
+    <VaultComments :item="commenting" :linked="linkedComment" @close="commenting = null" />
     <BucketEditor
       :bucket="editingBucket"
       :item-count="editingBucket ? countIn(editingBucket) : 0"
@@ -147,6 +161,9 @@ import AppIcon from '@/components/AppIcon.vue'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import VaultItemEditor from '@/vault/components/VaultItemEditor.vue'
+import VaultComments from '@/vault/components/VaultComments.vue'
+import { unseenAlerts } from '@/vault/comments'
+import { useAlerts } from '@/notifications/useAlerts'
 import BucketEditor from '@/vault/components/BucketEditor.vue'
 import DefaultBucketCheck from '@/vault/components/DefaultBucketCheck.vue'
 import { useBrainStore } from '@/stores/brain'
@@ -291,6 +308,8 @@ async function addItem() {
 const editing = ref<VaultItemRow | null>(null)
 // Opened from a link (search): open the item, staying in its bucket.
 useOpenLinked('vault_item', items, (i) => {
+  // An alert's link names a comment: its item's comments open, not its editor.
+  if (typeof route.query.comment === 'string') return openComments(i, route.query.comment)
   if (!editing.value) editing.value = i
 }, (query) => ({ bucket: query.bucket }))
 async function closeEditor() {
@@ -301,6 +320,28 @@ async function saveItem(i: VaultItemRow) {
   await brain.saveVaultItem(i)
   await closeEditor()
 }
+// ---------- Comments (SPEC §5 The Vault, Comments) ----------
+const isShared = computed(() => !!bucket.value && (!ownsBucket(bucket.value, me.value) || membersOf(shares.value, bucket.value.id).length > 0))
+const comments = useRows('vault_comments')
+const { alerts } = useAlerts()
+const talks = computed(() => {
+  const unseen = new Set(unseenAlerts(alerts.value, comments.value).map((n) => n.item_id))
+  const byItem = new Map<string, { count: number; isNew: boolean }>()
+  for (const c of comments.value) {
+    const t = byItem.get(c.item_id)
+    byItem.set(c.item_id, { count: (t?.count ?? 0) + 1, isNew: !!t?.isNew || unseen.has(c.id) })
+  }
+  return byItem
+})
+const talk = (itemId: string) => talks.value.get(itemId) ?? { count: 0, isNew: false }
+const hasTalk = (i: VaultItemRow) => isShared.value || talk(i.id).count > 0
+const commenting = ref<VaultItemRow | null>(null)
+const linkedComment = ref<string | null>(null)
+function openComments(i: VaultItemRow, comment: string | null = null) {
+  linkedComment.value = comment
+  commenting.value = i
+}
+
 // One item, or the checked ones, go straight away with Undo in place (SPEC §2); each bucket keeps its own lines.
 const undoable = useUndoInPlace()
 const placeOf = (i: VaultItemRow) => ({ row: { id: i.id, in: shownItems.value }, list: bucket.value?.id })

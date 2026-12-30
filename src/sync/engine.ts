@@ -28,7 +28,7 @@ const KEEP_DELETED_MS = 30 * 86_400_000
  * Tables whose deleted rows nothing reads. Others stay: trophies and Dashboard stats count deleted tasks, habits,
  * events, Vault items and quests ("events I deleted", "tasks created").
  */
-const PURGEABLE = ['notifications', 'habit_logs', 'item_tags', 'post_its', 'inbox', 'people', 'quest_logs'] as const satisfies readonly SyncTable[]
+const PURGEABLE = ['notifications', 'habit_logs', 'item_tags', 'post_its', 'inbox', 'people', 'quest_logs', 'vault_comments', 'vault_comment_likes'] as const satisfies readonly SyncTable[]
 /**
  * A device that hasn't pulled for this long downloads everything again, so it can't keep rows the server has removed
  * (SPEC §4 Keeping the database small: the server removes deleted rows after 90 days).

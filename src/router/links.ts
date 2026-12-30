@@ -1,6 +1,7 @@
 // Links that open one item (SPEC §5 Global search, alerts, Up next, the Dashboard): built here, and read here by the
 // page that opens them. Links built by the server (alerts and pushes, in SQL) use the same formats:
-// /calendar?event=<id>, /calendar?date=<day>, /vault?bucket=<id>.
+// /calendar?event=<id>, /calendar?date=<day>, /vault?bucket=<id>,
+// /vault?bucket=<id>&item=<id>&comment=<id> (opens the item's comments at that one).
 import { watch, type Ref } from 'vue'
 import { useRoute, useRouter, type LocationQuery, type RouteLocationRaw } from 'vue-router'
 

@@ -98,6 +98,21 @@ try {
   check(!editErr && edited?.title === 'Oat milk' && edited?.added_by === alice.id, 'A member edits and checks off an item; who added it stays', editErr?.message)
   const people = await rpc(bob, 'vault_people')
   check(people.some((x) => x.bucket_id === bucketId && x.is_owner && x.display_name === A.name), 'The member sees who shared it')
+  // Comments (SPEC §5 The Vault, Comments), uploaded the way the app does: Bob comments, edits and is liked and answered.
+  const talk = { id: crypto.randomUUID(), user_id: bob.id, item_id: milk, bucket_id: bucketId, parent_id: null, body: 'Two litres?', deleted_at: null }
+  const { data: said, error: sayErr } = await bob.c.from('vault_comments').upsert(talk).select().single()
+  check(!sayErr && !!said?.author_name, 'A member comments on an item, with their name on it', sayErr?.message)
+  const { data: fixed, error: fixErr } = await bob.c.from('vault_comments').upsert({ ...talk, body: 'Three litres?' }).select().single()
+  check(!fixErr && fixed?.body === 'Three litres?' && !!fixed?.edited_at, 'They edit it, and it says edited', fixErr?.message)
+  const like = { id: crypto.randomUUID(), user_id: alice.id, comment_id: talk.id, bucket_id: bucketId, deleted_at: null }
+  const { error: likeErr } = await alice.c.from('vault_comment_likes').upsert(like).select().single()
+  const { data: unliked, error: unlikeErr } = await alice.c.from('vault_comment_likes').upsert({ ...like, deleted_at: new Date().toISOString() }).select().single()
+  check(!likeErr && !unlikeErr && !!unliked?.deleted_at, 'The owner likes it, and takes the like back', (likeErr ?? unlikeErr)?.message)
+  const { data: answer, error: answerErr } = await alice.c.from('vault_comments').upsert({ ...talk, id: crypto.randomUUID(), user_id: alice.id, parent_id: talk.id, body: 'Two is fine' }).select().single()
+  const { data: heard } = await bob.c.from('notifications').select('id').eq('kind', 'vault_reply').eq('item_id', answer?.id ?? talk.id)
+  check(!answerErr && heard?.length === 1, 'The owner replies, and the member gets an alert', answerErr?.message)
+  const { error: takeErr } = await alice.c.from('vault_comments').upsert({ ...talk, user_id: alice.id, body: 'Not mine' }).select().single()
+  check(!!takeErr, "Nobody can change someone else's comment")
   await rpc(bob, 'leave_vault_bucket', { bucket: bucketId })
   const { data: gone } = await bob.c.from('vault_buckets').select('id').eq('id', bucketId)
   check((gone ?? []).length === 0, 'Leaving takes the bucket away')

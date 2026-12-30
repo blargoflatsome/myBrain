@@ -16,6 +16,8 @@ export class FakeRemote implements Remote {
     vault_buckets: new Map(),
     vault_shares: new Map(),
     vault_stars: new Map(),
+    vault_comments: new Map(),
+    vault_comment_likes: new Map(),
     vault_items: new Map(),
     quests: new Map(),
     quest_logs: new Map(),
