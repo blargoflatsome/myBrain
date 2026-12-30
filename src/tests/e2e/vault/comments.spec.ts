@@ -85,6 +85,19 @@ test('the bell alert opens its comment and counts as seen; I reply, like, edit a
   await expect(mine).toHaveCount(1)
 })
 
+test('deleting the last reply under a deleted comment still leaves its Undo', async ({ page }) => {
+  server.seed('vault_comments', [
+    { id: 'c-gone', user_id: MEGAN, item_id: 'v-1', bucket_id: 'b-web', parent_id: null, author_name: 'Megan', body: 'Never mind', created_at: '2026-11-06T07:00:00Z', deleted_at: '2026-11-06T08:00:00Z' },
+    { id: 'c-mine', user_id: ME, item_id: 'v-1', bucket_id: 'b-web', parent_id: 'c-gone', body: 'I liked it', created_at: '2026-11-06T07:30:00Z' },
+  ])
+  await page.goto(`/vault?bucket=b-web&item=v-1&comment=c-mine`)
+  await talk(page).getByRole('button', { name: m.deleteThis('I liked it') }).click()
+  await expect(talk(page).getByTestId('undo-button')).toBeFocused()
+  await page.keyboard.press('Enter')
+  await expect(page.locator('#comment-c-mine')).toBeVisible()
+  await expect(talk(page).getByTestId('undo-button')).toHaveCount(0)
+})
+
 test('the item editor has its comments in a fold-out at the bottom, seen only once opened, apart from Save', async ({ page }) => {
   await page.goto('/vault?bucket=b-web')
   await page.getByRole('button', { name: msg.vault.open('New header'), exact: true }).click()

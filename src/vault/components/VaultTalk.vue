@@ -96,11 +96,13 @@ function setSort(s: CommentSort) {
   sort.value = s
   writeKey(SORT_KEY, s === 'oldest' ? s : null)
 }
-const threads = computed(() => commentThreads(rows.value.filter((r) => r.item_id === itemId.value), sort.value))
+const undoable = useUndoInPlace()
+// A reply's Undo line stands in its thread, so that thread stays even when nothing else is left in it.
+const undoThreads = computed(() => undoable.lines.value.filter((l) => l.list !== 'main').map((l) => l.list))
+const threads = computed(() => commentThreads(rows.value.filter((r) => r.item_id === itemId.value), sort.value, undoThreads.value))
 
 // ---------- What's new ----------
 const fresh = reactive(new Set<string>())
-const undoable = useUndoInPlace()
 // Reading them here counts their alerts as seen, also ones that arrive while they're open.
 watch(
   () => unseenAlerts(alerts.value, rows.value),

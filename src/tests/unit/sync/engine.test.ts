@@ -297,13 +297,32 @@ describe('Spec §7: small online/offline/syncing indicator', () => {
   })
 
   it('reports an error and keeps going when the server refuses one change', async () => {
-    remote.rejectNext = 'violates row-level security policy'
+    remote.refuse.add('bad')
     await engine.save('tasks', task('bad', 'x'))
     await engine.save('tasks', task('good', 'y'))
     await engine.flush()
     expect(remote.tables.tasks.has('good')).toBe(true)
     expect(engine.getStatus().state).toBe('error')
-    expect((await db.outbox.toArray())[0]?.error).toMatch(/row-level security/)
+    expect((await db.outbox.toArray())[0]?.error).toMatch(/refused bad/)
+  })
+
+  it('SPEC §5 Comments: a reply that goes up before the comment it answers is sent again once that comment is there', async () => {
+    const comment = (id: string, parent_id: string | null) => ({ id, user_id: 'u', item_id: 'i1', bucket_id: 'b1', parent_id, body: id, deleted_at: null })
+    remote.online = false
+    await engine.save('vault_comments', comment('c1', null))
+    await engine.save('vault_comments', comment('r1', 'c1'))
+    await engine.patch('vault_comments', 'c1', () => ({ body: 'edited', edited_at: '2026-12-30T10:00:00Z' }))
+    // The server refuses a reply while its comment isn't there (vault_comment_rules).
+    const upsert = remote.upsert.bind(remote)
+    remote.upsert = async (table, row) => {
+      const parent = (row as { parent_id?: string | null }).parent_id
+      if (parent && !remote.tables.vault_comments.has(parent)) throw new Error('Replies answer a comment on the same item')
+      return upsert(table, row)
+    }
+    remote.online = true
+    await engine.flush()
+    expect([...remote.tables.vault_comments.keys()].sort()).toEqual(['c1', 'r1'])
+    expect(engine.getStatus()).toEqual({ state: 'synced', pending: 0 })
   })
 })
 

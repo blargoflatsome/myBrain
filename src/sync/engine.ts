@@ -43,6 +43,9 @@ const KEEP_DAILY_QUEST_DAYS = 7
 export class SyncEngine {
   private flushing: Promise<void> | null = null
   private flushAgain = false
+  /** Queue entries the server refused in the running upload pass, and whether anything has uploaded since. */
+  private readonly refusedNow = new Set<number>()
+  private sentSinceRefusal = false
   private status: SyncStatus = { state: 'synced', pending: 0 }
   /** A running full download: other pulls wait for it instead of starting their own. */
   private fullPull: Promise<void> | null = null
@@ -151,9 +154,14 @@ export class SyncEngine {
       await this.setState('offline')
       return
     }
+    this.refusedNow.clear()
+    this.sentSinceRefusal = false
     for (;;) {
       const batch = await this.nextBatch()
-      if (!batch.length) break
+      if (!batch.length) {
+        if (!(await this.retryRefused())) break
+        continue
+      }
       await this.setState('syncing')
       try {
         if (batch.length === 1) await this.uploaded(batch, [await this.remote.upsert(batch[0]!.table, batch[0]!.row)])
@@ -168,7 +176,7 @@ export class SyncEngine {
           if (!(await this.uploadEach(batch))) return
           continue
         }
-        await this.db.outbox.update(batch[0]!.seq!, { error: err instanceof Error ? err.message : String(err) })
+        await this.markRefused(batch[0]!, err)
       }
     }
     const refused = await this.db.outbox.filter((e) => !!e.error).count()
@@ -185,14 +193,35 @@ export class SyncEngine {
           await this.setState('offline')
           return false
         }
-        await this.db.outbox.update(entry.seq!, { error: err instanceof Error ? err.message : String(err) })
+        await this.markRefused(entry, err)
       }
     }
     return true
   }
 
+  private async markRefused(entry: OutboxEntry, err: unknown) {
+    this.refusedNow.add(entry.seq!)
+    await this.db.outbox.update(entry.seq!, { error: err instanceof Error ? err.message : String(err) })
+  }
+
+  /**
+   * A row can go up before one it needs: a comment edited after I replied to it goes after the reply, since only its
+   * latest copy is sent. So when something uploaded after a refusal, the rows refused in this pass are tried again.
+   * Each new try needs an upload to have worked, so this ends. Returns whether there's anything to try.
+   */
+  private async retryRefused(): Promise<boolean> {
+    if (!this.refusedNow.size || !this.sentSinceRefusal) return false
+    await this.db.outbox.where('seq').anyOf([...this.refusedNow]).modify((e) => {
+      delete e.error
+    })
+    this.refusedNow.clear()
+    this.sentSinceRefusal = false
+    return true
+  }
+
   /** The server has these: drop them from the queue and keep the server's copy, unless a newer change is queued. */
   private async uploaded(entries: OutboxEntry[], stored: SyncRow[]) {
+    this.sentSinceRefusal = this.refusedNow.size > 0
     const table = entries[0]!.table
     const byId = new Map(stored.map((r) => [r.id, r]))
     await this.db.transaction('rw', [this.db.rows(table), this.db.outbox], async () => {
