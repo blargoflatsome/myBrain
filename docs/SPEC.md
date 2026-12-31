@@ -507,6 +507,7 @@ So the free plan (a 500 MB database) lasts: things that were deleted or finished
 - Standard calendar view (month, week, day) similar to Outlook, with reminders and notifications. It **opens on the month view** on every screen size. The Calendar page in the menu showing:
   - tasks with a due date, as all-day items with their priority colour,
   - my own events.
+- **Days with more than fits (2026-12-31, user):** a day shows its first 3 items, then "+2 more". That button fills all the space left in its day, not only its words. The popup it opens lists the whole day, and items look the same there as on the calendar: priority mark and colour, done ones crossed off.
 - **Tapping an item never leaves the calendar:** a task or event of mine opens read-only in a window over the calendar (what it is, when, how it repeats, priority or reminder, notes), with **Edit**, which opens its editor, still over the calendar. An event I was invited to opens its invitation window as before.
 - Events: tap a day or time, or "+ New event", to add one with a title, start and end (or all day), optional notes, repeat (never, daily, weekdays, weekly, every 2 weeks, monthly, yearly), and an optional reminder (at the start, or 5, 10, 15 or 30 minutes, 1 hour, or 1 day before). Events can be edited and deleted: straight away with Undo, or after a confirmation when anyone is invited (§2); deleting a repeating event deletes the whole series. Event reminders are sent like other reminders (Web Push, respecting quiet hours) and open the calendar on that day.
 

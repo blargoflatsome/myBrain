@@ -156,6 +156,9 @@ const options = computed<CalendarOptions>(() => ({
   firstDay: 0,
   nowIndicator: true,
   dayMaxEvents: 3,
+  // "+2 more" fills the rest of its day, and its popup, which FullCalendar draws outside .cal-wrap, looks like the calendar.
+  rowMoreLinkClass: 'cal-more',
+  popoverClass: 'cal-wrap',
   scrollTime: '07:00:00',
   // Dark like the rest of the app (SPEC §3 Visual style).
   colorScheme: 'dark',
