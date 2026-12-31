@@ -1,10 +1,10 @@
 <template>
-  <!-- SPEC §5 Tasks, Sub-tasks, Break it down: "Turn N checklist items into steps?" before the checklist goes. -->
   <ConfirmDialog ref="dialog" :heading="m.heading(count)" :body="m.body" :confirm-label="m.confirm" :keep-label="m.keep" @confirm="confirm" />
   <p v-if="problem" role="alert" class="text-sm text-carried" data-testid="break-down-problem">{{ problem }}</p>
 </template>
 
 <script setup lang="ts">
+// SPEC §5 Tasks, Sub-tasks, Break it down: "Turn N checklist items into steps?" before the checklist goes.
 import { ref } from 'vue'
 import ConfirmDialog from '@/components/ConfirmDialog.vue'
 import { messages } from '@/messages'

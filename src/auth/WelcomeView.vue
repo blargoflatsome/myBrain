@@ -4,7 +4,7 @@
       <h1 class="text-2xl font-bold">{{ m.heading }}</h1>
       <p class="text-muted">{{ m.body }}</p>
     </div>
-    <form class="flex flex-col gap-4" @submit.prevent="save">
+    <form class="flex flex-col gap-4" novalidate @submit.prevent="save">
       <label :class="fieldLabel">
         {{ m.phone }}
         <TextInput v-model="phone" v-field-error="phoneError" surface="page" type="tel" autocomplete="tel" @input="error = ''" />

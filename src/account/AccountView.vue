@@ -16,7 +16,7 @@
 
     <AccountGroup id="profile" :title="m.settingsHeading" :summary="g.profile">
       <section data-testid="profile-settings" :aria-label="m.settingsHeading">
-        <form v-if="loaded" class="flex flex-col gap-4" @submit.prevent="save">
+        <form v-if="loaded" class="flex flex-col gap-4" novalidate @submit.prevent="save">
           <label :class="[fieldLabel, 'sm:max-w-sm']">
             {{ m.displayName }}
             <TextInput v-model="displayName" maxlength="120" />

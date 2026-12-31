@@ -1,5 +1,5 @@
 <template>
-  <form class="flex flex-col gap-8" @submit.prevent="save">
+  <form class="flex flex-col gap-8" novalidate @submit.prevent="save">
     <h1 class="text-2xl font-bold">{{ m.typeHeading }}</h1>
     <div v-if="notice" class="flex items-center gap-2 rounded-xl bg-surface p-3 text-ink">
       <p class="min-w-0 flex-1 [overflow-wrap:anywhere]" role="status" data-testid="capture-notice">{{ notice }}</p>
@@ -212,9 +212,9 @@ async function hear(heard: string) {
   // The parser brings the date library, so it loads only once something has been heard (wiki my-brain-ui).
   const command = speaksEnglish()
     ? (await import('@/voice/parse')).parseVoice(heard, {
-        today: todayIn(deviceTimeZone()),
-        buckets: buckets.value.map((b) => ({ id: b.id, name: b.name, mine: ownsBucket(b, brain.userId ?? '') })),
-      })
+      today: todayIn(deviceTimeZone()),
+      buckets: buckets.value.map((b) => ({ id: b.id, name: b.name, mine: ownsBucket(b, brain.userId ?? '') })),
+    })
     : null
   if (!command) {
     title.value = title.value ? `${title.value} ${heard}` : heard

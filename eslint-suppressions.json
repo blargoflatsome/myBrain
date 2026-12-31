@@ -1,0 +1,377 @@
+{
+  "src/account/export.ts": {
+    "mentok/exported-doc": {
+      "count": 2
+    }
+  },
+  "src/assistant/assistants.ts": {
+    "mentok/exported-doc": {
+      "count": 2
+    }
+  },
+  "src/assistant/connector/capture.ts": {
+    "mentok/exported-doc": {
+      "count": 8
+    }
+  },
+  "src/assistant/connector/db.ts": {
+    "mentok/exported-doc": {
+      "count": 1
+    }
+  },
+  "src/assistant/connector/http.ts": {
+    "mentok/exported-doc": {
+      "count": 1
+    }
+  },
+  "src/assistant/connector/reading.ts": {
+    "mentok/exported-doc": {
+      "count": 5
+    }
+  },
+  "src/assistant/connector/server.ts": {
+    "mentok/exported-doc": {
+      "count": 1
+    }
+  },
+  "src/auth/devSignIn.ts": {
+    "mentok/exported-doc": {
+      "count": 1
+    }
+  },
+  "src/auth/googleSignIn.ts": {
+    "mentok/exported-doc": {
+      "count": 1
+    }
+  },
+  "src/breathe/actions.ts": {
+    "mentok/exported-doc": {
+      "count": 1
+    }
+  },
+  "src/breathe/breathe.ts": {
+    "mentok/exported-doc": {
+      "count": 4
+    }
+  },
+  "src/capture/actions.ts": {
+    "mentok/exported-doc": {
+      "count": 1
+    }
+  },
+  "src/capture/capture.ts": {
+    "mentok/exported-doc": {
+      "count": 1
+    }
+  },
+  "src/capture/useCaptureDraft.ts": {
+    "mentok/exported-doc": {
+      "count": 1
+    }
+  },
+  "src/cheers/cheers.ts": {
+    "mentok/exported-doc": {
+      "count": 6
+    }
+  },
+  "src/composables/useFieldError.ts": {
+    "mentok/exported-doc": {
+      "count": 1
+    }
+  },
+  "src/composables/usePagination.ts": {
+    "mentok/exported-doc": {
+      "count": 1
+    }
+  },
+  "src/composables/useTypedField.ts": {
+    "mentok/exported-doc": {
+      "count": 1
+    }
+  },
+  "src/composables/useUndoInPlace.ts": {
+    "mentok/exported-doc": {
+      "count": 1
+    }
+  },
+  "src/composables/useWakeLock.ts": {
+    "mentok/exported-doc": {
+      "count": 1
+    }
+  },
+  "src/connections/actions.ts": {
+    "mentok/exported-doc": {
+      "count": 1
+    }
+  },
+  "src/connections/connections.ts": {
+    "mentok/exported-doc": {
+      "count": 17
+    }
+  },
+  "src/dashboard/widgets.ts": {
+    "mentok/exported-doc": {
+      "count": 2
+    }
+  },
+  "src/events/actions.ts": {
+    "mentok/exported-doc": {
+      "count": 1
+    }
+  },
+  "src/events/availabilityActions.ts": {
+    "mentok/exported-doc": {
+      "count": 1
+    }
+  },
+  "src/events/contacts.ts": {
+    "mentok/exported-doc": {
+      "count": 1
+    }
+  },
+  "src/events/ics.ts": {
+    "mentok/exported-doc": {
+      "count": 1
+    }
+  },
+  "src/events/peopleActions.ts": {
+    "mentok/exported-doc": {
+      "count": 1
+    }
+  },
+  "src/events/sharing.ts": {
+    "mentok/exported-doc": {
+      "count": 7
+    }
+  },
+  "src/events/startWith.ts": {
+    "mentok/exported-doc": {
+      "count": 2
+    }
+  },
+  "src/events/useScheduling.ts": {
+    "mentok/exported-doc": {
+      "count": 1
+    }
+  },
+  "src/focus/actions.ts": {
+    "mentok/exported-doc": {
+      "count": 1
+    }
+  },
+  "src/focus/dotGlow.ts": {
+    "mentok/exported-doc": {
+      "count": 1
+    }
+  },
+  "src/focus/room.ts": {
+    "mentok/exported-doc": {
+      "count": 1
+    }
+  },
+  "src/focus/roomCheckIns.ts": {
+    "mentok/exported-doc": {
+      "count": 1
+    }
+  },
+  "src/focus/timer.ts": {
+    "mentok/exported-doc": {
+      "count": 4
+    }
+  },
+  "src/habits/actions.ts": {
+    "mentok/exported-doc": {
+      "count": 1
+    }
+  },
+  "src/habits/rules.ts": {
+    "mentok/exported-doc": {
+      "count": 3
+    }
+  },
+  "src/journal/actions.ts": {
+    "mentok/exported-doc": {
+      "count": 1
+    }
+  },
+  "src/journal/lockActions.ts": {
+    "mentok/exported-doc": {
+      "count": 1
+    }
+  },
+  "src/journal/stats.ts": {
+    "mentok/exported-doc": {
+      "count": 2
+    }
+  },
+  "src/journal/useJournalLock.ts": {
+    "mentok/exported-doc": {
+      "count": 1
+    }
+  },
+  "src/notifications/actions.ts": {
+    "mentok/exported-doc": {
+      "count": 1
+    }
+  },
+  "src/notifications/pushEndpoints.ts": {
+    "mentok/exported-doc": {
+      "count": 1
+    }
+  },
+  "src/notifications/useAlerts.ts": {
+    "mentok/exported-doc": {
+      "count": 1
+    }
+  },
+  "src/postits/actions.ts": {
+    "mentok/exported-doc": {
+      "count": 1
+    }
+  },
+  "src/quests/actions.ts": {
+    "mentok/exported-doc": {
+      "count": 1
+    }
+  },
+  "src/quests/picker.ts": {
+    "mentok/exported-doc": {
+      "count": 1
+    }
+  },
+  "src/reminders/actions.ts": {
+    "mentok/exported-doc": {
+      "count": 1
+    }
+  },
+  "src/reminders/priority.ts": {
+    "mentok/exported-doc": {
+      "count": 2
+    }
+  },
+  "src/router/returnTo.ts": {
+    "mentok/exported-doc": {
+      "count": 2
+    }
+  },
+  "src/routines/actions.ts": {
+    "mentok/exported-doc": {
+      "count": 1
+    }
+  },
+  "src/routines/listing.ts": {
+    "mentok/exported-doc": {
+      "count": 2
+    }
+  },
+  "src/routines/rules.ts": {
+    "mentok/exported-doc": {
+      "count": 3
+    }
+  },
+  "src/routines/useRoutineRun.ts": {
+    "mentok/exported-doc": {
+      "count": 1
+    }
+  },
+  "src/search/search.ts": {
+    "mentok/exported-doc": {
+      "count": 1
+    }
+  },
+  "src/seo/canonical.ts": {
+    "mentok/exported-doc": {
+      "count": 1
+    }
+  },
+  "src/sync/supabaseRemote.ts": {
+    "mentok/exported-doc": {
+      "count": 1
+    }
+  },
+  "src/tags/actions.ts": {
+    "mentok/exported-doc": {
+      "count": 1
+    }
+  },
+  "src/tags/listView.ts": {
+    "mentok/exported-doc": {
+      "count": 1
+    }
+  },
+  "src/tasks/actions.ts": {
+    "mentok/exported-doc": {
+      "count": 1
+    }
+  },
+  "src/tasks/rules.ts": {
+    "mentok/exported-doc": {
+      "count": 2
+    }
+  },
+  "src/tasks/subtasks.ts": {
+    "mentok/exported-doc": {
+      "count": 1
+    }
+  },
+  "src/time/days.ts": {
+    "mentok/exported-doc": {
+      "count": 1
+    }
+  },
+  "src/trophies/actions.ts": {
+    "mentok/exported-doc": {
+      "count": 1
+    }
+  },
+  "src/trophies/keeper.ts": {
+    "mentok/exported-doc": {
+      "count": 1
+    }
+  },
+  "src/tv/devices.ts": {
+    "mentok/exported-doc": {
+      "count": 1
+    }
+  },
+  "src/tv/screen/focus.ts": {
+    "mentok/exported-doc": {
+      "count": 1
+    }
+  },
+  "src/tv/screen/pairing.ts": {
+    "mentok/exported-doc": {
+      "count": 2
+    }
+  },
+  "src/ui/device.ts": {
+    "mentok/exported-doc": {
+      "count": 1
+    }
+  },
+  "src/vault/actions.ts": {
+    "mentok/exported-doc": {
+      "count": 1
+    }
+  },
+  "src/vault/commentActions.ts": {
+    "mentok/exported-doc": {
+      "count": 1
+    }
+  },
+  "src/vault/rules.ts": {
+    "mentok/exported-doc": {
+      "count": 2
+    }
+  },
+  "src/vault/sharing.ts": {
+    "mentok/exported-doc": {
+      "count": 1
+    }
+  },
+  "src/vault/useVaultPeople.ts": {
+    "mentok/exported-doc": {
+      "count": 1
+    }
+  }
+}

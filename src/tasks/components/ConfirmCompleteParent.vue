@@ -1,9 +1,9 @@
 <template>
-  <!-- SPEC §5 Tasks, Sub-tasks: completing a Parent Task with open steps completes them too, so it asks first. -->
   <ConfirmDialog ref="dialog" :heading="m.heading(open)" :body="m.body" :confirm-label="m.confirm" :keep-label="m.keep" @confirm="confirm" />
 </template>
 
 <script setup lang="ts">
+// SPEC §5 Tasks, Sub-tasks: completing a Parent Task with open steps completes them too, so it asks first.
 import { ref } from 'vue'
 import ConfirmDialog from '@/components/ConfirmDialog.vue'
 import { messages } from '@/messages'

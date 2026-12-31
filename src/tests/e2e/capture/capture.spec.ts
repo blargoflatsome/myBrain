@@ -176,7 +176,7 @@ test.describe('Spec §5 Quick capture: Quest form', () => {
     await expect(page.getByText(msg.forms.moreOptions)).toHaveCount(0)
     await expect(page.getByRole('textbox', { name: msg.capture.detailsLabel })).toBeVisible()
     await expect(page.getByRole('group', { name: msg.quests.editor.energy }).getByRole('button', { name: msg.quests.energy.ugh })).toHaveAttribute('aria-pressed', 'true')
-    await expect(page.getByRole('group', { name: msg.quests.editor.time }).getByRole('button', { name: msg.quests.time["30m"] })).toHaveAttribute('aria-pressed', 'true')
+    await expect(page.getByRole('group', { name: msg.quests.editor.time }).getByRole('button', { name: msg.quests.time['30m'] })).toHaveAttribute('aria-pressed', 'true')
     await titleBox(page).fill('build a birdhouse')
     await save(page).click()
     await expect(page.getByTestId('capture-notice')).toHaveText(msg.capture.saved.quest)

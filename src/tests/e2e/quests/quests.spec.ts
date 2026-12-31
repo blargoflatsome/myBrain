@@ -49,7 +49,7 @@ test.describe('Spec §5 Random Quest', () => {
     ])
     await openQuests(page, 'Sort the sock drawer')
     await page.getByRole('group', { name: "How's your energy?" }).getByRole('button', { name: msg.quests.energy.ugh }).click()
-    await page.getByRole('group', { name: msg.quests.timeLabel }).getByRole('button', { name: msg.quests.time["30m"] }).click()
+    await page.getByRole('group', { name: msg.quests.timeLabel }).getByRole('button', { name: msg.quests.time['30m'] }).click()
     for (let i = 0; i < 3; i++) {
       await page.getByRole('button', { name: /Pick a quest for me/ }).click()
       await expect(result(page).getByRole('heading')).toHaveText('Sort the sock drawer')
@@ -101,7 +101,7 @@ test.describe('Spec §5 Random Quest', () => {
     await dialog.getByRole('group', { name: msg.quests.editor.energy }).getByRole('button', { name: msg.quests.energy.ugh }).click()
     await dialog.getByRole('group', { name: msg.quests.editor.time }).getByRole('button', { name: msg.quests.time['2h'] }).click()
     await dialog.getByRole('button', { name: msg.capture.save }).click()
-    await expect(page.getByRole('button', { name: /^Visit the planetarium/ })).toContainText(msg.quests.time["2h"])
+    await expect(page.getByRole('button', { name: /^Visit the planetarium/ })).toContainText(msg.quests.time['2h'])
     await expect.poll(() => server.written('quests').at(-1)).toMatchObject({ energy_level: 'ugh', time_bucket: '2h' })
 
     await page.getByRole('button', { name: /^Visit the planetarium/ }).click()

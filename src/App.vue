@@ -81,6 +81,8 @@
 </template>
 
 <script setup lang="ts">
+// SPEC §2 Navigation: the frame around every page (header, menu, tabs, footer) and what opens over any page: Capture,
+// Search, the Focus timer, Breathe and priority reminders.
 import MoreNavLinks from '@/components/MoreNavLinks.vue'
 import AppButton from '@/components/AppButton.vue'
 import { useRows } from '@/sync/useRows'
