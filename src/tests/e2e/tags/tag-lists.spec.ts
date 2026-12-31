@@ -3,9 +3,9 @@ import { FakeSupabase } from '../support/fakeSupabase'
 import { openAt } from '../support/nav'
 // Wording comes from the messages file, so changing a message never breaks a test.
 import { messages as msg } from '../../../messages'
-import { habitRow } from '../../support/rows'
+import { habitRow, questRow } from '../../support/rows'
 
-// SPEC §2 Tags on every list: one Tags button (Show only, Group by tag) on Tasks, Habits, Routines and the Vault.
+// SPEC §2 Tags on every list: one Tags button (Show only, Group by tag) on Tasks, Habits, Routines, Quests and the Vault.
 test.use({ timezoneId: 'America/New_York', locale: 'en-US' })
 const NOW = new Date('2026-11-10T14:00:00Z') // a Tuesday
 const m = msg.tagView
@@ -105,4 +105,35 @@ test('a bucket takes tags in Bucket settings, and the Vault page groups buckets 
   await page.getByTestId('tag-view').click()
   await page.getByTestId('tag-view-group').check()
   await expect(page.locator('[data-testid^="tag-group-"]').filter({ hasText: 'Books to read' }).getByRole('heading')).toHaveText(m.heading('#reading', 1))
+})
+
+test('Quests: tagged in the editor, shown by tag across pages, and grouped with Undo in reach (SPEC §5 Random Quest, Tags)', async ({ page }) => {
+  // Eleven quests, so the last one (by title) is on page 2 until the list is narrowed to its tag.
+  server.seed('quests', [...'ABCDEFGHIJ'].map((c, i) => questRow({ id: `q${i}`, title: `${c} quest` })).concat(questRow({ id: 'q-z', title: 'Zip line' })))
+  server.seed('tags', [{ id: 'tag-fun', name: 'fun' }])
+  server.seed('item_tags', [{ id: 'l1', tag_id: 'tag-fun', item_type: 'quest', item_id: 'q-z' }])
+  await open(page, '/quests')
+  const quests = page.getByTestId('quest-title').filter({ visible: true })
+  await expect(quests).toHaveCount(10)
+  await page.getByTestId('tag-view').click()
+  await page.getByTestId('tag-view-panel').getByRole('button', { name: '#fun' }).click()
+  await expect(quests).toHaveText(['Zip line'])
+  await page.getByTestId('tag-view-chips').getByRole('button', { name: m.clear }).click()
+
+  await quests.first().click()
+  const editor = page.getByRole('dialog', { name: msg.quests.editor.heading })
+  await editor.getByRole('combobox', { name: msg.tags.add }).fill('garden')
+  await editor.getByRole('combobox', { name: msg.tags.add }).press('Enter')
+  await editor.getByRole('button', { name: msg.quests.editor.save }).click()
+  await expect.poll(() => server.written('item_tags').at(-1)).toMatchObject({ item_type: 'quest', item_id: 'q0' })
+
+  await page.getByTestId('tag-view-group').check()
+  await expect(page.getByRole('button', { name: m.heading('#garden', 1) })).toBeVisible()
+  await expect(page.getByTestId('tag-group-none').getByTestId('quest-title')).toHaveCount(9)
+  // Deleting a tag's only quest takes its section away; its Undo still shows and brings both back.
+  const fun = page.getByTestId('tag-group-tag-fun')
+  await fun.getByRole('button', { name: msg.quests.deleteLabel('Zip line') }).click()
+  await expect(fun).toHaveCount(0)
+  await page.getByTestId('undo-line').getByRole('button').click()
+  await expect(fun.getByTestId('quest-title')).toHaveText(['Zip line'])
 })

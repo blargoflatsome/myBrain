@@ -81,29 +81,37 @@
     </section>
 
     <section class="flex flex-col gap-3">
-      <h2 class="text-lg font-semibold">{{ m.allHeading }}</h2>
+      <!-- SPEC §2 Tags on every list: the Tags button sits at the right of the list's heading. -->
+      <TagListBar :choices="tagChoices" :view="tagView" @update:view="setTagView">
+        <h2 class="text-lg font-semibold">{{ m.allHeading }}</h2>
+      </TagListBar>
       <p v-if="!open.length" class="text-muted">{{ m.empty }}</p>
-      <ul v-if="allShown.length" class="divide-y divide-line rounded-2xl border border-line bg-surface" data-testid="quest-list">
-        <template v-for="{ key, row: q, line } in allShown" :key="key">
-          <UndoLine v-if="line" :line="line" in-box @undo="(el) => undoable.run(line, el)" />
-          <li v-else-if="q" class="flex items-center gap-1 pr-1" data-testid="quest-row">
-            <!-- The title gets the full width, with its chips on a line under it, so a long title never squeezes. -->
-            <AppButton kind="bare" class="flex min-h-14 min-w-0 flex-1 flex-col items-start gap-1 px-3 py-2 text-left hover:bg-bg" @click="edit(q)">
-              <span class="max-w-full break-words" data-testid="quest-title">{{ q.title }}</span>
-              <span class="flex flex-wrap gap-1.5 text-xs">
-                <span v-if="q.energy_level" :class="tag">{{ m.energy[q.energy_level] }}</span>
-                <span v-if="q.time_bucket" :class="tag">{{ m.time[q.time_bucket] }}</span>
-                <span v-if="doneCounts.get(q.id)" :class="tag" data-testid="quest-done-count">{{ m.doneCount(doneCounts.get(q.id)!) }}</span>
-              </span>
-            </AppButton>
-            <AppButton kind="small" class="shrink-0" :aria-label="m.pickThisLabel(q.title)" @click="pickThis(q)">
-              {{ m.pickThis }}
-            </AppButton>
-            <RowDelete :label="m.deleteLabel(q.title)" @click="remove(q)" />
-          </li>
+      <UndoLine v-for="l in undoable.ownLines('all')" :key="l.key" :line="l" tag="p" @undo="(el) => undoable.run(l, el)" />
+      <TagSections :sections="sections" :folded="folded" @fold="toggleFold">
+        <template #default="{ section }">
+          <ul v-if="shownIn(section).length" class="divide-y divide-line rounded-2xl border border-line bg-surface" data-testid="quest-list">
+            <template v-for="{ key, row: q, line } in shownIn(section)" :key="key">
+              <UndoLine v-if="line" :line="line" in-box @undo="(el) => undoable.run(line, el)" />
+              <li v-else-if="q" class="flex items-center gap-1 pr-1" data-testid="quest-row">
+                <!-- The title gets the full width, with its chips on a line under it, so a long title never squeezes. -->
+                <AppButton kind="bare" class="flex min-h-14 min-w-0 flex-1 flex-col items-start gap-1 px-3 py-2 text-left hover:bg-bg" @click="edit(q)">
+                  <span class="max-w-full break-words" data-testid="quest-title">{{ q.title }}</span>
+                  <span class="flex flex-wrap gap-1.5 text-xs">
+                    <span v-if="q.energy_level" :class="tag">{{ m.energy[q.energy_level] }}</span>
+                    <span v-if="q.time_bucket" :class="tag">{{ m.time[q.time_bucket] }}</span>
+                    <span v-if="doneCounts.get(q.id)" :class="tag" data-testid="quest-done-count">{{ m.doneCount(doneCounts.get(q.id)!) }}</span>
+                  </span>
+                </AppButton>
+                <AppButton kind="small" class="shrink-0" :aria-label="m.pickThisLabel(q.title)" @click="pickThis(q)">
+                  {{ m.pickThis }}
+                </AppButton>
+                <RowDelete :label="m.deleteLabel(q.title)" @click="remove(q)" />
+              </li>
+            </template>
+          </ul>
         </template>
-      </ul>
-      <PageControls v-model:page="page" :page-count="pageCount" :label="m.allHeading" />
+      </TagSections>
+      <PageControls v-if="!tagView.grouped" v-model:page="page" :page-count="pageCount" :label="m.allHeading" />
     </section>
 
     <ConfirmCompleteParent ref="confirmComplete" @confirm="(t) => finishTask(t.id)" />
@@ -139,6 +147,10 @@ import { messages } from '@/messages'
 import type { EnergyLevel,  QuestRow, TaskRow, TimeBucket } from '@/sync/types'
 import PageControls from '@/components/PageControls.vue'
 import { usePagination } from '@/composables/usePagination'
+import TagListBar from '@/tags/components/TagListBar.vue'
+import TagSections from '@/tags/components/TagSections.vue'
+import type { TagSection } from '@/tags/listView'
+import { useTagList } from '@/tags/useTagList'
 
 const QUESTS_PER_PAGE = 10
 const brain = useBrainStore()
@@ -148,7 +160,10 @@ const all = useRows('quests')
 const live = computed(() => all.value.filter((q) => !q.deleted_at))
 // Easiest first, 10 at a time (SPEC §5 Random Quest).
 const open = computed(() => live.value.filter((q) => q.status === 'open').sort(byEffort))
-const { page, pageCount, pageItems } = usePagination(open, QUESTS_PER_PAGE)
+// SPEC §5 Random Quest, Tags: Show only and Group by tag. Grouped, the sections fold instead of coming in pages, so
+// each heading's count is what's under it.
+const { choices: tagChoices, view: tagView, setView: setTagView, shown, sections, folded, toggleFold, sectionOf } = useTagList('quests', 'quest', open, (q) => q.id)
+const { page, pageCount, pageItems } = usePagination(shown, QUESTS_PER_PAGE)
 const inProgress = computed(() => live.value.filter((q) => q.status === 'accepted'))
 
 const energy = ref<EnergyLevel | null>(null)
@@ -220,7 +235,16 @@ async function pickThis(q: QuestRow) {
 // Done and delete happen straight away, with Undo in place (SPEC §2).
 const undoable = useUndoInPlace()
 const inProgressShown = computed(() => undoable.placed(inProgress.value, 'progress'))
-const allShown = computed(() => undoable.placed(pageItems.value, 'all'))
+/** A section's rows on screen: the whole list a page at a time, or everything under a tag. */
+const rowsIn = (s: TagSection<QuestRow>) => (tagView.value.grouped ? s.items : pageItems.value)
+const listOf = (s: TagSection<QuestRow>) => (tagView.value.grouped ? `all:${s.key}` : 'all')
+const shownIn = (s: TagSection<QuestRow>) => undoable.placed(rowsIn(s), listOf(s))
+/** Where a quest is shown right now, so its Undo line takes its place. A tag's last quest takes its section along, so its Undo is a line of its own. */
+function placeOf(q: QuestRow) {
+  const section = sectionOf(q.id)
+  if (!section || (tagView.value.grouped && section.items.length === 1)) return { list: 'all' }
+  return { row: { id: q.id, in: rowsIn(section) }, list: listOf(section) }
+}
 /** Done from the picked quest ('result', a line of its own) or from its In progress row. */
 async function finish(q: QuestRow, from: 'result' | 'progress') {
   const before = { ...q }
@@ -251,13 +275,13 @@ if (route.query.new) {
 }
 // Opened from a link (search): open its editor.
 useOpenLinked('quest', all, edit)
-async function saveEdit(q: QuestRow) {
-  if (isNew.value) await brain.addQuest(q)
-  else await brain.saveQuest(q)
+async function saveEdit(q: QuestRow, tags: string[]) {
+  if (isNew.value) await brain.addQuest({ ...q, tags })
+  else await brain.saveQuest(q, tags)
   editing.value = null
 }
 async function remove(q: QuestRow) {
-  const place = { row: { id: q.id, in: pageItems.value }, list: 'all' }
+  const place = placeOf(q)
   const putBack = await brain.deleteQuest(q.id)
   if (currentId.value === q.id) currentId.value = null
   if (editing.value?.id === q.id) editing.value = null

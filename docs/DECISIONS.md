@@ -909,6 +909,14 @@ Megan: the connector cut notes at 300 characters, so an assistant couldn't read 
 - **Post Its still lose their formatting when an assistant changes their text:** the server has no browser to clean HTML with, so only words are kept (2026-12-02). The tool says so.
 - **Not for routines and their steps:** they hold no notes, and `list_routines` shows all of them.
 
+## 2026-12-31: Quests take tags (Megan; OK'd by Jordan)
+- **Same as everywhere else:** the shared tags field, `#words`, the Tags button, the Tags page counts and Search, so quests can be found and grouped like tasks, habits, routines and buckets.
+- **The random pick is unchanged:** it still goes by energy and time only.
+- **Grouped, the list doesn't come in pages** (Claude's call): a page cut through tag sections would make a heading's count disagree with what's under it. The sections fold instead. Show only is applied before the pages are cut.
+- **Old titles with a `#word`:** quests kept them as typed until now. The next save in the editor takes the word out and makes it a tag, even when nothing else changed, so it isn't lost.
+- **Capture:** `#words` work there for quests, with the same suggestions as tasks and habits. A tags field in Capture is separate work.
+- **Migration `20261231010000_quest_tags`:** only adds `quest` to the kinds a tag link may name. Until it's on a database, saving a quest's tag there is refused.
+
 ## 2026-12-31: Hide completed tasks and checked Vault items (Megan; tasks OK'd by Jordan, Vault items for him to confirm at merge)
 - **Two settings, off to start:** some people want one and not the other, and nobody's lists change unless they ask.
 - **Per person and per device, in the browser's storage, not `profiles`:** done and checked are already stored; only how a list looks is new, so it needs no migration. A bucket's sort and the Tags button's choices are kept the same way. The cost: it's set once on each device, and signing out forgets it. Moving it to the profile later would be a column and a read at sign-in.

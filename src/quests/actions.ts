@@ -7,6 +7,8 @@ import { clipTitle } from '@/lib/titles'
 import { DEFAULT_QUEST_ENERGY, DEFAULT_QUEST_TIME, newQuest, type QuestDraft } from '@/quests/newQuest'
 import { deviceTimeZone, todayIn } from '@/time/days'
 import { achieved } from '@/celebrate/bus'
+import { saveWrittenTags } from '@/tags/actions'
+import { withoutHashTags, writtenTags } from '@/tags/rules'
 import { dailyQuestId, pickDaily } from '@/quests/daily'
 
 export { DEFAULT_QUEST_ENERGY, DEFAULT_QUEST_TIME, type QuestDraft } from '@/quests/newQuest'
@@ -21,13 +23,23 @@ export function questActions({ ready }: ActionContext) {
   async function addQuest(draft: QuestDraft, now = new Date()) {
     const { engine: e, uid } = ready()
     const row = newQuest(draft, uid, now)
-    return row ? e.save('quests', row) : null
+    if (!row) return null
+    const saved = await e.save('quests', row)
+    await saveWrittenTags(ready, 'quest', saved.id, writtenTags(draft.title, draft.details), draft.tags)
+    return saved
   }
 
-  /** Save a quest as edited. */
-  async function saveQuest(row: QuestRow) {
-    const { engine: e, uid } = ready()
-    return e.save('quests', { ...row, title: clipTitle(row.title), user_id: uid })
+  /** Save a quest as edited. With `tags`, those too. */
+  async function saveQuest(row: QuestRow, tags?: string[]) {
+    const { engine: e, uid, local } = ready()
+    const before = await local.quests.get(row.id)
+    const title = clipTitle(withoutHashTags(row.title))
+    const saved = await e.save('quests', { ...row, title, user_id: uid })
+    // Only words written in this save count, so it never brings back a tag I deleted. A title that still held a #word
+    // (saved before quests took tags) counts too: the word leaves the title now, so it has to become a tag.
+    const rewritten = !before || before.title !== row.title || row.title !== title || (before.details ?? '') !== (row.details ?? '')
+    await saveWrittenTags(ready, 'quest', saved.id, rewritten ? writtenTags(row.title, row.details) : [], tags)
+    return saved
   }
 
   /** Change the quest as it is now on this device (not a copy a screen kept), if it's still there. */

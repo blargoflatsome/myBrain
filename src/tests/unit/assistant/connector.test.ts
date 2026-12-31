@@ -305,6 +305,12 @@ describe('SPEC §10 Assistant connector: capture tools', () => {
     expect(saved('quests', reply.id)).toMatchObject({ title: 'Build a birdhouse', energy_level: 'ugh', time_bucket: '30m', status: 'open', times_picked: 0 })
   })
 
+  it('add_quest makes #words in the title and details tags on the quest', async () => {
+    const reply = await callTool(db(), 'add_quest', { title: 'Build a birdhouse #garden', details: 'Scrap #wood' })
+    expect(saved('quests', reply.id)).toMatchObject({ title: 'Build a birdhouse', details: 'Scrap #wood' })
+    expect(tables.item_tags).toEqual(['garden', 'wood'].map((name) => expect.objectContaining({ tag_id: tagIdFor(ME, name), item_type: 'quest', item_id: reply.id })))
+  })
+
   it('add_post_it goes in front of the other Post Its, yellow unless told otherwise', async () => {
     const reply = await callTool(db(), 'add_post_it', { text: LONG })
     expect(saved('post_its', reply.id)).toMatchObject({ color: 'yellow', position: -1, body: `<p>${LONG}</p>` })
@@ -444,6 +450,12 @@ describe('SPEC §10 Assistant connector: updating tools', () => {
     await callTool(db(), 'update_item', { kind: 'task', id: ID.task, title: `Dentist #health\n${LONG}` })
     expect(saved('tasks', ID.task)).toMatchObject({ title: 'Dentist', notes: LONG })
     expect(tables.item_tags).toEqual([expect.objectContaining({ item_id: ID.task, tag_id: tagIdFor(ME, 'health') })])
+  })
+
+  it('update_item makes #words in a quest’s new title tags on it', async () => {
+    await callTool(db(), 'update_item', { kind: 'quest', id: ID.quest, title: 'Paint the fence #garden' })
+    expect(saved('quests', ID.quest)).toMatchObject({ title: 'Paint the fence' })
+    expect(tables.item_tags).toEqual([expect.objectContaining({ item_type: 'quest', item_id: ID.quest, tag_id: tagIdFor(ME, 'garden') })])
   })
 
   it.each([

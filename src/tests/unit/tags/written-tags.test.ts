@@ -68,6 +68,25 @@ describe('SPEC §5 Global search and tags, #tags as I write', () => {
     expect(await tagNames('routine', routine.id)).toEqual(['home'])
   })
 
+  it('a quest: #words in its title leave it and become tags, and ones in its details stay and become tags (SPEC §5 Random Quest, Tags)', async () => {
+    const brain = useBrainStore()
+    const quest = (await brain.addQuest({ title: 'Build a birdhouse #garden', details: '<p>ask the #neighbours</p>' }, NOW))!
+    expect(quest).toMatchObject({ title: 'Build a birdhouse', details: '<p>ask the #neighbours</p>' })
+    expect(await tagNames('quest', quest.id)).toEqual(['garden', 'neighbours'])
+    // A tag taken off in the editor stays off, though the details still say #neighbours.
+    await brain.saveQuest(quest, ['garden'])
+    expect(await tagNames('quest', quest.id)).toEqual(['garden'])
+  })
+
+  it('a quest named with a #word before quests took tags: the word becomes a tag when it leaves the title, never lost', async () => {
+    const brain = useBrainStore()
+    const quest = (await brain.addQuest({ title: 'Paint' }, NOW))!
+    await brain.db!.quests.put({ ...quest, title: 'Paint #art' })
+    await brain.saveQuest({ ...quest, title: 'Paint #art' }, [])
+    expect((await brain.db!.quests.get(quest.id))!.title).toBe('Paint')
+    expect(await tagNames('quest', quest.id)).toEqual(['art'])
+  })
+
   it('a habit takes #tags from its notes, when added and when its notes are edited (SPEC §5 Habits notes)', async () => {
     const brain = useBrainStore()
     const habit = (await brain.addHabit({ title: 'Stretch', notes: '<p>after #work</p>' }, NOW))!

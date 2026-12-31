@@ -237,7 +237,7 @@ export function createConnector(db: ConnectorDb, asker: () => Asker, permissions
 
   tool('add_quest', {
     title: 'Add a quest',
-    description: 'Adds a quest: a project or idea for when the user is bored. Energy: ugh (a chore), fun, needs_setup or medicated (only when medicated). Time: 30m, 2h, half_day or full_day. Ugh and 30m when left out.',
+    description: 'Adds a quest: a project or idea for when the user is bored. Energy: ugh (a chore), fun, needs_setup or medicated (only when medicated). Time: 30m, 2h, half_day or full_day. Ugh and 30m when left out. #words in the title or details become tags.',
     inputSchema: {
       title,
       details: notes,
@@ -283,7 +283,7 @@ export function createConnector(db: ConnectorDb, asker: () => Asker, permissions
       'vault_item: title, notes, rating (null: none), link (null: none), important, checked (checklist buckets).',
       'quest: title, notes (its details), energy, time. post_it: title (its text), color. orphan: title (its text).',
       'notes replace all the notes there: read them in full with get_item first, change only what the user asked for, and send the whole back in the same format (HTML stays HTML), or the rest is lost. A post_it keeps only its words, not its formatting, when its text changes.',
-      '#words in a new title or notes become tags on a task, habit or routine.',
+      '#words in a new title or notes become tags on a task, habit, routine or quest.',
     ].join(' '),
     inputSchema: {
       kind: z.enum(ITEM_KINDS),

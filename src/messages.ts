@@ -1631,12 +1631,13 @@ export const messages = {
   tagsPage: {
     heading: 'Tags',
     intro: 'Tap a tag to rename or merge it, or to see everything on it.',
-    empty: "Past you hasn't made any tags yet. Add them on tasks, habits, routines and Vault buckets.",
-    counts: (c: { task: number; habit: number; routine: number; vault_bucket: number }) => {
+    empty: "Past you hasn't made any tags yet. Add them on tasks, habits, routines, quests and Vault buckets.",
+    counts: (c: { task: number; habit: number; routine: number; quest: number; vault_bucket: number }) => {
       const parts = [
         c.task && `${c.task} ${c.task === 1 ? 'task' : 'tasks'}`,
         c.habit && `${c.habit} ${c.habit === 1 ? 'habit' : 'habits'}`,
         c.routine && `${c.routine} ${c.routine === 1 ? 'routine' : 'routines'}`,
+        c.quest && `${c.quest} ${c.quest === 1 ? 'quest' : 'quests'}`,
         c.vault_bucket && `${c.vault_bucket} ${c.vault_bucket === 1 ? 'bucket' : 'buckets'}`,
       ].filter(Boolean)
       return parts.length ? parts.join(' · ') : 'Not on anything'

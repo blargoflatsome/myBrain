@@ -348,13 +348,14 @@ export async function updateItem(db: ConnectorDb, a: Asker, kind: ItemKind, id: 
     checkNotes(notes)
     const next: QuestRow = {
       ...before,
-      title: title ?? before.title,
+      title: title !== undefined ? withoutHashTags(title) : before.title,
       details: notes?.trim() || null,
       energy_level: changes.energy ?? before.energy_level,
       time_bucket: changes.time ?? before.time_bucket,
     }
     if (!next.title) throw new Refusal(m.empty)
     await db.save('quests', [next])
+    if (title !== undefined || changes.notes !== undefined) await tagWritten(db, a, 'quest', before.id, writtenTags(title ?? before.title, next.details))
     return { answer: { changed: kind, id: before.id, title: next.title }, summary: log.changed(label, shortTitle(next.title)) }
   }
 
