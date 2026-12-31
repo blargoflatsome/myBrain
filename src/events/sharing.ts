@@ -66,10 +66,11 @@ export interface GuestInvite {
   end_date: string
   end_time: string | null
   repeat: EventRow['repeat']
+  repeat_until?: string | null
   timezone: string
   response: InviteResponse
   cancelled: boolean
-  /** The event ended over 30 days ago (or a year after the last answer, for a repeating event): read-only. */
+  /** The event ended over 30 days ago (a repeating event: after its last date, or a year after the last answer when it has none): read-only. */
   passed?: boolean
 }
 export async function guestInvite(invite: string, token: string): Promise<GuestInvite | null> {

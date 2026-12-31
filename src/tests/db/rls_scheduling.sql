@@ -48,6 +48,14 @@ begin
   select count(*) into n from public.free_busy(array[bob]) where kind = 'event' and start_date = '2026-12-02';
   if n <> 1 then raise exception 'FAIL: Spec §10 Scheduler: an all-day event shown as Busy is busy'; end if;
 
+  -- A series that ends says when, so others see me free after it.
+  execute 'reset role';
+  insert into public.events (user_id, title, start_date, start_time, end_date, end_time, repeat, repeat_until) values
+    (bob, 'Class', '2026-12-08', '10:00', '2026-12-08', '11:00', 'weekly', '2026-12-15');
+  execute 'set local role authenticated';
+  select count(*) into n from public.free_busy(array[bob]) where kind = 'event' and start_date = '2026-12-08' and repeat_until = '2026-12-15';
+  if n <> 1 then raise exception 'FAIL: Spec §5 Calendar, Dragging: free or busy says when a series ends'; end if;
+
   -- The host marks someone optional; nobody else can.
   perform public.set_invite_optional('bbbbbbbb-0000-4000-8000-000000000001', true);
   select count(*) into n from public.event_people('aaaaaaaa-0000-4000-8000-000000000004') where optional and user_id = bob;

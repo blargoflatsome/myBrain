@@ -5,6 +5,7 @@ import { messages } from '@/messages'
 import { formatTime } from '@/time/parse'
 import type { EventRow } from '@/sync/types'
 import type { NewInvite, Recipient, ShareTarget } from '@/events/sharing'
+import { dayLabel } from '@/ui/dates'
 
 const g = messages.guestMessages
 
@@ -20,6 +21,13 @@ export function whenParts(e: When): { date: string; time: string | null } {
   const [y, m, d] = e.start_date.split('-').map(Number)
   const date = new Date(Date.UTC(y!, m! - 1, d!)).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'UTC' })
   return { date, time: e.start_time ? formatTime(e.start_time, true) : null }
+}
+
+/** How an event repeats, e.g. "Every week, until Mon, Nov 16"; empty when it doesn't. */
+export function repeatText(e: Pick<EventRow, 'repeat' | 'repeat_until'>): string {
+  if (e.repeat === 'never') return ''
+  const repeats = messages.calendar.repeat[e.repeat]
+  return e.repeat_until ? messages.calendar.repeatUntil(repeats, dayLabel(e.repeat_until)) : repeats
 }
 
 /** When an event is, in words, e.g. "Friday, November 20 at 7:00 pm". */

@@ -45,6 +45,16 @@ begin
   end;
   select g.passed into passed from public.guest_invite(c.invite_id, c.token) g;
   if passed then raise exception 'FAIL: Spec §10: an upcoming event''s link still works'; end if;
+  -- A repeating event: 30 days after its last date, and the guest is told that date.
+  update public.events set repeat = 'weekly', repeat_until = current_date - 31 where id = old;
+  select g.passed into passed from public.guest_invite(o.invite_id, o.token) g where g.repeat_until = current_date - 31;
+  if passed is distinct from true then raise exception 'FAIL: Spec §10: a guest link says a series has passed 30 days after its last date'; end if;
+  update public.events set repeat_until = current_date - 29 where id = old;
+  select g.passed into passed from public.guest_invite(o.invite_id, o.token) g;
+  if passed then raise exception 'FAIL: Spec §10: a guest link works until 30 days after a series'' last date'; end if;
+  update public.events set repeat_until = null where id = old;
+  select g.passed into passed from public.guest_invite(o.invite_id, o.token) g;
+  if passed then raise exception 'FAIL: Spec §10: with no last date, a link works for a year after the last answer'; end if;
 
   -- Carol's account has the invited email: it moves into her account.
   execute 'set local role authenticated';

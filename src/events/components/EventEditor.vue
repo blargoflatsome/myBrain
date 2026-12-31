@@ -109,7 +109,7 @@ import FindATime from '@/events/components/FindATime.vue'
 import ChoiceChips from '@/components/ChoiceChips.vue'
 import { useScheduling, type SchedulingPerson } from '@/events/useScheduling'
 import type { EventPerson, PersonToInvite } from '@/events/sharing'
-import { eventProblem, nextWholeHour, REMINDERS, REPEATS } from '@/events/rules'
+import { eventProblem, movedUntil, nextWholeHour, REMINDERS, REPEATS } from '@/events/rules'
 import { messages } from '@/messages'
 import type { EventRepeat, EventRow } from '@/sync/types'
 import ConfirmDialog from '@/components/ConfirmDialog.vue'
@@ -222,6 +222,7 @@ const draft = computed<EventRow | null>(() =>
       start_time: allDay.value ? null : startTime.value,
       end_time: allDay.value ? null : endTime.value,
       repeat: repeat.value,
+      repeat_until: repeat.value === 'never' ? null : movedUntil(props.event, startDate.value),
       reminder_minutes: reminder.value,
       show_guests: showGuests.value,
       show_as: showAs.value,

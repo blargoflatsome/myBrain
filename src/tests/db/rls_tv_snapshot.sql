@@ -26,6 +26,10 @@ begin
   insert into public.events (user_id, title, notes, start_date, end_date, start_time, end_time, repeat) values
     (alice, 'Gym', 'secret event notes', '2026-11-26', '2026-11-26', '09:00', '10:00', 'never'),
     (bob,   'Bob''s party', null, '2026-11-26', '2026-11-26', '20:00', '22:00', 'never');
+  -- A series that ended before the shown weeks isn't sent; one ending in them says when.
+  insert into public.events (user_id, title, start_date, end_date, repeat, repeat_until) values
+    (alice, 'Ended class', '2026-09-01', '2026-09-01', 'weekly', '2026-10-20'),
+    (alice, 'Ending class', '2026-09-01', '2026-09-01', 'weekly', '2026-11-10');
   insert into public.inbox (user_id, body) values (alice, 'secret orphan'), (alice, 'another');
   insert into public.journal_entries (user_id, date, body, has_writing, word_count) values (alice, today, '<p>secret journal</p>', true, 2);
   insert into public.habits (user_id, title, start_date) values (alice, 'Stretch', '2026-11-01');
@@ -40,8 +44,8 @@ begin
      or not (snap->'tasks') @> '[{"title": "In the month"}, {"title": "Carried over"}, {"title": "Due today"}, {"title": "Due by tomorrow", "due_by": "2026-11-27"}]' then
     raise exception 'FAIL: Spec §9: the TV gets my tasks in the shown weeks and carried-over ones, nobody else''s';
   end if;
-  if jsonb_array_length(snap->'events') <> 1 or snap->'events'->0->>'title' <> 'Gym' then
-    raise exception 'FAIL: Spec §9: the TV gets my events, not other people''s I wasn''t invited to';
+  if jsonb_array_length(snap->'events') <> 2 or not (snap->'events') @> '[{"title": "Gym"}, {"title": "Ending class", "repeat_until": "2026-11-10"}]' then
+    raise exception 'FAIL: Spec §9: the TV gets my events, not other people''s I wasn''t invited to, nor a series that has ended';
   end if;
   if snap::text like '%secret%' then
     raise exception 'FAIL: Spec §9: the TV never reads notes, Orphans'' text or journal writing';

@@ -942,3 +942,11 @@ Megan: the connector cut notes at 300 characters, so an assistant couldn't read 
 - **A task can't be dropped on a past day** (Claude's call): it would be carried over at once.
 - **Press and hold for half a second on touch** (Claude's call), so a swipe that starts on an item still scrolls.
 - **No stretching an event to change its length:** not asked for.
+
+## 2026-12-31: Dragging a repeating event moves it and the ones after it (Megan)
+- **Two series, not one with exceptions:** the old one ends the day before the dragged one and a new one starts from there, as Google Calendar does. It needs one new date on events, `repeat_until`; moving just one of a series would need a list of exceptions, and wasn't asked for.
+- **`repeat_until` is empty on every existing event,** which means it goes on, so nothing changes until I drag one. `due_reminders`, `free_busy` and `tv_snapshot` stop at it.
+- **The new series is saved before the old one ends,** so being cut off halfway shows some days twice instead of losing them.
+- **With guests, it stays on Edit:** their answers belong to the old series, so the new one would have to invite them again. For Megan and Jordan to decide.
+- **Guests hear about the end too (Megan):** `guest_invite` sends `repeat_until`, so the guest page says how often the event repeats and until when (it said nothing about repeating before), the calendar file stops with `UNTIL`, and the link expires 30 days after the last date, as SPEC §10 already said. `UNTIL` is the end of that day, because a clock change can move the last one by an hour.
+- **No "ends on" field in the event form:** not asked for yet; the column is ready for it.

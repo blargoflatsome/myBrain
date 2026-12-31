@@ -7,6 +7,7 @@
       <div class="flex flex-col gap-1">
         <h1 class="text-3xl font-bold" :class="data.cancelled ? 'line-through' : ''">{{ data.title }}</h1>
         <p class="text-lg" data-testid="guest-when">{{ whenText(data) }}</p>
+        <p v-if="repeatText(data)" class="text-muted" data-testid="guest-repeats">{{ repeatText(data) }}</p>
         <RichNotes :value="data.notes" class="text-muted" />
       </div>
 
@@ -78,7 +79,7 @@ import { rememberReturn } from '@/router/returnTo'
 import { claimGuestInvite, guestClaimStatus, guestConnectOffer, guestConnectWithHost, type ClaimStatus } from '@/connections/connections'
 import { useAuthStore } from '@/stores/auth'
 import { guestInvite, guestMessage, guestOptOut, guestRespond, type GuestInvite } from '@/events/sharing'
-import { whenText } from '@/events/guestMessages'
+import { repeatText, whenText } from '@/events/guestMessages'
 import { downloadIcs } from '@/events/ics'
 import { messages } from '@/messages'
 import { sayWhy } from '@/server/server'
@@ -182,6 +183,6 @@ async function stop() {
 function addToCalendar() {
   const d = data.value
   if (!d) return
-  downloadIcs({ uid: invite.value, title: d.title, notes: d.notes, start_date: d.start_date, start_time: d.start_time, end_date: d.end_date, end_time: d.end_time, repeat: d.repeat, timezone: d.timezone, organizer: d.host_name })
+  downloadIcs({ uid: invite.value, title: d.title, notes: d.notes, start_date: d.start_date, start_time: d.start_time, end_date: d.end_date, end_time: d.end_time, repeat: d.repeat, repeat_until: d.repeat_until, timezone: d.timezone, organizer: d.host_name })
 }
 </script>

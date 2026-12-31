@@ -5,7 +5,8 @@ Current state only. Update at the end of every session; move merged work to [doc
 - Branch `claude/contributor-merges`: Serendipisea may merge their own PRs and push their migrations (DECISIONS 2026-12-31).
 - Branch `quest-tags`: quests take tags, with the Tags button on the Quests page (DECISIONS 2026-12-31). Migration `20261231010000_quest_tags` is on dev and prod.
 - Branch `hide-completed`: Hide completed tasks and Hide checked Vault items in Account Settings, per person and per device, no migration (DECISIONS 2026-12-31).
-- Branch `calendar-drag`: drag a task or one-time event to another day or time on the calendar, with Undo, no migration (DECISIONS 2026-12-31). Next, its own branch: dragging a repeating event moves it and the ones after it, which needs an end date on repeats.
+- Branch `calendar-drag`: drag a task or one-time event to another day or time on the calendar, with Undo, no migration (DECISIONS 2026-12-31).
+- Branch `repeat-until`: dragging a repeating event moves it and the ones after it (DECISIONS 2026-12-31). **Before merging:** migrations `20261231020000_event_repeat_until` and `20261231030000_guest_series_end` to prod (they're on dev).
 - Branch `trophy-on-cheers`: opening Cheers from a trophy's offer shows the trophy's name, level and what it was for (DECISIONS 2026-12-31).
 - Branch `mcp-full-notes`: the connector's `get_item` gives one item's whole notes with their formatting (DECISIONS 2026-12-31).
 - Branch `mcp-tools-alphabetical`: the connector lists its tools A to Z by name (DECISIONS 2026-12-31).

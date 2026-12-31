@@ -1725,7 +1725,8 @@ export const messages = {
     },
     /** SPEC §5 Calendar, Dragging: why a dropped item went back, and the question when people are invited. */
     move: {
-      repeats: 'That event repeats, so it can’t be dragged. Tap it, then Edit.',
+      repeatsWithGuests: 'That event repeats and has guests, so it can’t be dragged. Tap it, then Edit.',
+      weekend: 'That event repeats on weekdays, so it can’t move to a weekend.',
       past: 'A task can’t move to a day that’s gone.',
       reminderPast: 'Its reminder time has already gone that day.',
       gone: 'That can’t be moved any more.',
@@ -1736,11 +1737,17 @@ export const messages = {
         confirm: 'Move it',
         keep: 'Leave it',
       },
+      series: {
+        body: 'This event repeats. This one and all the ones after it will move. Earlier ones stay where they are.',
+        bodyFirst: 'This event repeats. All of them will move.',
+        confirm: 'Move them',
+      },
     },
     today: 'Today',
     previous: 'Previous',
     next: 'Next',
     repeat: { never: "Doesn't repeat", daily: 'Every day', weekdays: 'Weekdays (Mon–Fri)', weekly: 'Every week', biweekly: 'Every 2 weeks', monthly: 'Every month', yearly: 'Every year' },
+    repeatUntil: (repeats: string, last: string) => `${repeats}, until ${last}`,
     reminder: (minutes: number | null) =>
       minutes === null
         ? 'No reminder'

@@ -12,6 +12,8 @@ export interface IcsEvent {
   end_date: string
   end_time: string | null
   repeat: EventRepeat
+  /** The last day a repeating event may start on. */
+  repeat_until?: string | null
   timezone: string
   organizer?: string | null
 }
@@ -46,6 +48,8 @@ function fold(line: string) {
 
 export function icsFile(e: IcsEvent, now: Date = new Date()): string {
   const timed = !!(e.start_time && e.end_time)
+  // To the very end of the last day, because a clock change can move the last one by an hour.
+  const until = !e.repeat_until ? '' : `;UNTIL=${timed ? utc(zonedTime(addDays(e.repeat_until, 1), '00:00', e.timezone) - 1000) : day(e.repeat_until)}`
   const lines = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
@@ -60,7 +64,7 @@ export function icsFile(e: IcsEvent, now: Date = new Date()): string {
     `SUMMARY:${escapeText(e.title)}`,
     ...(e.notes ? [`DESCRIPTION:${escapeText(textLines(e.notes))}`] : []),
     ...(e.organizer ? [`ORGANIZER;CN=${paramText(e.organizer)}:invalid:nomail`] : []),
-    ...(RULES[e.repeat] ? [`RRULE:${RULES[e.repeat]}`] : []),
+    ...(RULES[e.repeat] ? [`RRULE:${RULES[e.repeat]}${until}`] : []),
     'END:VEVENT',
     'END:VCALENDAR',
   ]

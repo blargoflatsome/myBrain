@@ -12,8 +12,9 @@ const day = (date: string) => Number(date.slice(8, 10))
 const month = (date: string) => Number(date.slice(5, 7))
 
 /** Whether an event happens on a date. Monthly events skip months without that day (same rule as the server). */
-export function occursOn(event: Pick<EventRow, 'start_date' | 'repeat'>, date: string): boolean {
+export function occursOn(event: Pick<EventRow, 'start_date' | 'repeat' | 'repeat_until'>, date: string): boolean {
   if (date < event.start_date) return false
+  if (event.repeat !== 'never' && event.repeat_until && date > event.repeat_until) return false
   switch (event.repeat) {
     case 'never':
       return date === event.start_date
@@ -113,7 +114,6 @@ export function calendarItems(
       ...(place === 'pending' ? ['cal-pending'] : []),
       ...(place === 'maybe' ? ['cal-maybe'] : []),
     ].join(' ')
-    // A repeating one can be picked up too, so dropping it says why it can't move (useCalendarDrag).
     const startEditable = place === 'mine' && !e.cancelled_at
     const length = daysBetween(e.start_date, e.end_date)
     for (const d of occurrences(e, from, to)) {
@@ -156,6 +156,27 @@ export function movedEvent(event: EventRow, date: string, time: string | null): 
   const end = minutesOf(time) + days * 1440 + minutesOf(event.end_time) - minutesOf(event.start_time)
   const two = (n: number) => String(n).padStart(2, '0')
   return { ...sameTimes, start_time: time, end_date: addDays(date, Math.floor(end / 1440)), end_time: `${two(Math.floor((end % 1440) / 60))}:${two(end % 60)}` }
+}
+
+/** When a repeating event ends once it starts on another day: its end moves along by as many days. */
+export function movedUntil(event: Pick<EventRow, 'start_date' | 'repeat_until'>, start: string): string | null {
+  return event.repeat_until ? addDays(event.repeat_until, daysBetween(event.start_date, start)) : null
+}
+
+/**
+ * Move one of a repeating event's days, and every one after it (SPEC §5 Calendar, Dragging): `ends` is the series up to
+ * the day before `day`, and `next` a new one from where it lands. With none before `day`, `ends` is null and `next` is
+ * the same event, moved.
+ */
+export function movedSeries(event: EventRow, day: string, to: { date: string; time: string | null }, newId: string): { ends: EventRow | null; next: EventRow } {
+  const length = daysBetween(event.start_date, event.end_date)
+  const next = {
+    ...movedEvent({ ...event, start_date: day, end_date: addDays(day, length) }, to.date, to.time),
+    repeat_until: event.repeat_until ? addDays(event.repeat_until, daysBetween(day, to.date)) : null,
+  }
+  const last = addDays(day, -1)
+  if (!occurrences(event, event.start_date, last).some((d) => d < day)) return { ends: null, next }
+  return { ends: { ...event, repeat_until: last }, next: { ...next, id: newId, created_at: undefined, updated_at: undefined } }
 }
 
 /** The next whole hour from now ("14:00" at 1:20 pm), for a new event's start; 23:00 at the latest. */
