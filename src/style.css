@@ -298,6 +298,7 @@ dialog::backdrop {
 
 /* Calendar (SPEC §5 Calendar): FullCalendar's classic theme, in the app's colours. */
 .cal-wrap,
+.cal-wrap[data-color-scheme],
 .cal-wrap [data-color-scheme] {
   --fc-classic-primary: var(--accent);
   --fc-classic-primary-foreground: var(--accent-ink);
@@ -359,6 +360,12 @@ dialog::backdrop {
 .cal-wrap .cal-task,
 .cal-wrap .cal-priority {
   min-height: 24px;
+}
+/* "+2 more" takes all the space left in its day, so it's easy to hit (SPEC §5 Calendar). */
+.cal-wrap .cal-more {
+  flex-grow: 1;
+  align-self: stretch;
+  width: auto;
 }
 .cal-wrap .cal-pending {
   --fc-classic-event: transparent;

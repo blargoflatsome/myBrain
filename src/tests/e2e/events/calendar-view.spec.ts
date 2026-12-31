@@ -58,3 +58,14 @@ test.describe('Spec §5 Calendar: month first, read-only window with Edit', { ta
     await expect(page.getByRole('dialog', { name: msg.calendar.editor.heading })).toBeVisible()
   })
 })
+
+test('Spec §5 Calendar: "+2 more" opens from anywhere in the space left in its day, and done tasks are crossed off in its popup', { tag: '@phone' }, async ({ page }) => {
+  server.seed('tasks', [1, 2, 3, 4, 5].map((n) => ({ id: `t${n}`, title: `Task ${n}`, due_date: '2026-11-12', priority: 1, status: n === 5 ? 'done' : 'open', completed_at: n === 5 ? '2026-11-09T15:00:00Z' : null, source: 'manual', created_at: `2026-11-01T00:00:0${n}Z` })))
+  await open(page, '/calendar')
+  const day = page.getByRole('cell').filter({ hasText: '+2' })
+  const box = (await day.boundingBox())!
+  await day.click({ position: { x: box.width - 8, y: box.height - 8 } })
+  const popup = page.getByRole('dialog', { name: 'November 12, 2026' })
+  await expect(popup.locator('.cal-task').filter({ hasText: 'Task 5' })).toHaveCSS('text-decoration-line', 'line-through')
+  await expect(popup.locator('.cal-task').filter({ hasText: 'Task 1' })).toHaveCSS('text-decoration-line', 'none')
+})

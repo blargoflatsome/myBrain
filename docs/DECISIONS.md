@@ -890,3 +890,8 @@ User: the tests take too long, and some may check things that don't matter. All 
 - **Accepted risk:** a look can change by accident, and a rule that works can come unwired from its screen where only the unit test is left (such as carry-over after days closed, or the empty and paged Contacts window).
 - **CI:** desktop and iPhone each run on two machines. The `e2e (...)` checks main requires keep their names and pass only when every browser job passed, so no repository setting changes.
 - **Not done:** more workers on the PC. 14 instead of 10 took 131 s against 146 to 168 s, and loads the PC more.
+
+## 2026-12-31: The calendar's "+2 more" (Megan; OK'd by Jordan)
+Megan: only the words could be clicked, and done tasks weren't crossed off in the popup.
+- **One cause for the popup:** FullCalendar draws it outside `.cal-wrap`, so none of the calendar's styles reached it (priority colours, dashed invitations and cancelled events were missing too). It now carries the `cal-wrap` class itself, instead of getting copies of the rules.
+- **Not in this change:** a setting to hide done tasks, so they stop taking one of a day's 3 places.
