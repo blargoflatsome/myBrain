@@ -16,12 +16,29 @@ export function priorityKey(level: number | undefined): PriorityKey {
   return PRIORITIES.find((p) => p.level === level)?.key ?? 'low'
 }
 
+/** The most a blocked task's reason holds, the same as the database's limit. */
+export const BLOCKED_REASON_MAX = 500
+
+/** Whether a task is blocked itself (SPEC §5 Tasks, Blocked). One that's done or cancelled never is. */
+export const isBlocked = (task: TaskRow): boolean => task.status === 'open' && !!task.blocked_at
+
+/** The tasks without the paused ones: the blocked, and the open steps of a blocked Parent Task (SPEC §5 Tasks, Blocked). */
+export function unpaused(tasks: TaskRow[]): TaskRow[] {
+  const blocked = new Set(tasks.filter((t) => !t.deleted_at && isBlocked(t)).map((t) => t.id))
+  return tasks.filter((t) => !isBlocked(t) && !(t.status === 'open' && t.parent_id && blocked.has(t.parent_id)))
+}
+
+/** The Blocked tab: every task and step blocked itself, the longest blocked first. */
+export function blockedTasks(tasks: TaskRow[]): TaskRow[] {
+  return tasks.filter((t) => !t.deleted_at && isBlocked(t)).sort((a, b) => a.blocked_at!.localeCompare(b.blocked_at!))
+}
+
 /**
  * How many times an open task has carried over: whole days past its due date, counted from today's date
- * (not from a counter that only runs while the app is open). Undated, done and cancelled tasks never carry over.
+ * (not from a counter that only runs while the app is open). Undated, blocked, done and cancelled tasks never carry over.
  */
 export function carryOverCount(task: TaskRow, today: string): number {
-  if (task.status !== 'open' || !task.due_date) return 0
+  if (task.status !== 'open' || !task.due_date || isBlocked(task)) return 0
   return Math.max(0, daysBetween(task.due_date, today))
 }
 
@@ -63,10 +80,10 @@ function doneDay(task: TaskRow, timeZone: string): string | null {
 /**
  * The list for a day. Today's list also holds every open task carried over from earlier days or near its deadline, and a
  * carried-over task crossed off today stays on today. Open tasks come first by priority, then crossed-off
- * ones. Past days show only what was finished then. Deleted and cancelled tasks are hidden.
+ * ones. Past days show only what was finished then. Deleted, cancelled and paused tasks are hidden.
  */
 export function tasksForDay(tasks: TaskRow[], day: string, today: string, timeZone = 'UTC'): TaskRow[] {
-  const visible = tasks.filter((t) => !t.deleted_at && t.status !== 'cancelled')
+  const visible = unpaused(tasks).filter((t) => !t.deleted_at && t.status !== 'cancelled')
   const open = visible.filter(
     (t) => t.status === 'open' && ((t.due_date === day && day >= today) || (day === today && ((!!t.due_date && t.due_date < today) || deadlineNear(t, today)))),
   )
@@ -86,11 +103,11 @@ export function clearDone(list: TaskRow[], now: Date = new Date()): TaskRow[] {
 
 /**
  * The Undated list: tasks with no due date. They never carry over. An undated sub-task shows only inside its Parent Task,
- * and one whose deadline has brought it to Today shows there instead.
+ * and one whose deadline has brought it to Today shows there instead. Paused ones are in the Blocked tab.
  */
 export function undatedTasks(tasks: TaskRow[], today: string, timeZone = 'UTC'): TaskRow[] {
   const onADay = (t: TaskRow) => (t.status === 'open' ? deadlineNear(t, today) : doneDay(t, timeZone) !== null)
-  const visible = tasks.filter((t) => !t.deleted_at && !t.parent_id && t.status !== 'cancelled' && !t.due_date && !(t.status === 'done' && t.cleared_at) && !onADay(t))
+  const visible = unpaused(tasks).filter((t) => !t.deleted_at && !t.parent_id && t.status !== 'cancelled' && !t.due_date && !(t.status === 'done' && t.cleared_at) && !onADay(t))
   return [...visible.filter((t) => t.status === 'open').sort(byPriorityThenAge), ...visible.filter((t) => t.status === 'done')]
 }
 
@@ -102,7 +119,7 @@ export function toggleDone(task: TaskRow, now: Date = new Date()): TaskRow {
 }
 
 export function cancelTask(task: TaskRow): TaskRow {
-  return { ...task, status: 'cancelled' }
+  return { ...task, status: 'cancelled', blocked_at: null, blocked_reason: null }
 }
 
 /**

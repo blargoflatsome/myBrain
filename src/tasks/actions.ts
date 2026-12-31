@@ -3,11 +3,12 @@ import type { TaskRow } from '@/sync/types'
 import { removeWithUndo, type ActionContext } from '@/sync/actions'
 import { getRow } from '@/sync/db'
 import { DEFAULT_PRIORITY } from '@/tasks/rules'
-import { cancelChange, completeChange, deleteIds, priorityChange, reopenChange } from '@/tasks/changes'
+import { blockChange, cancelChange, completeChange, deleteIds, priorityChange, reopenChange, unblockChange } from '@/tasks/changes'
 import { breakDown, type BreakDown } from '@/tasks/breakDown'
 import { movedSteps, newStepRow, openSubtasks, subtaskRefusal } from '@/tasks/subtasks'
 import { newTask, type TaskDraft } from '@/tasks/newTask'
-import { quietDeadline } from '@/reminders/priority'
+import { cancelState, quietDeadline } from '@/reminders/priority'
+import { deviceTimeZone } from '@/time/days'
 import { achieved } from '@/celebrate/bus'
 import { saveWrittenTags } from '@/tags/actions'
 import { withoutHashTags, writtenTags } from '@/tags/rules'
@@ -64,9 +65,43 @@ export function taskActions({ ready }: ActionContext) {
     await saveAll(fresh.status === 'done' ? reopenChange(fresh, all) : completeChange(fresh, all, now))
   }
 
+  /** Undo of crossing a task off: reopens it only if it's still done, so a late Undo never crosses it off again. */
+  async function reopenTask(id: string) {
+    const all = await readAll()
+    const task = all.find((t) => t.id === id)
+    if (task) await saveAll(reopenChange(task, all))
+  }
+
   /** Cancel a task; a Parent Task cancels its open sub-tasks too. */
   async function cancelTaskWithSteps(task: TaskRow) {
     await saveAll(cancelChange(task, await readAll()))
+  }
+
+  /** Mark a task or step blocked, or change why (SPEC §5 Tasks, Blocked). */
+  async function blockTask(id: string, reason: string, now = new Date()) {
+    const task = await getRow(ready().local, 'tasks', id)
+    const blocked = task && blockChange(task, reason, now)
+    if (blocked) await ready().engine.save('tasks', { ...quietDeadline(task, blocked, now), user_id: ready().uid })
+  }
+
+  /** Unblock a task or step (SPEC §5 Tasks, Blocked). Returns its Undo, which puts back every row it changed. */
+  async function unblockTask(id: string, now = new Date()) {
+    const { engine: e, uid, local } = ready()
+    const all = await readAll()
+    const task = all.find((t) => t.id === id)
+    const { rows, quiet } = task ? unblockChange(task, all, now, deviceTimeZone()) : { rows: [], quiet: [] }
+    // The reminders first, so none shows in the moment before they're quiet.
+    for (const item of quiet) {
+      const existing = (await local.reminder_state.where('item_id').equals(item.id).toArray()).find((s) => s.date === item.date && !s.deleted_at)
+      await e.save('reminder_state', cancelState(item, existing, uid, now))
+    }
+    for (const row of rows) await e.save('tasks', { ...row, user_id: uid })
+    return async () => {
+      for (const row of rows) {
+        const { due_date, blocked_at = null, blocked_reason = null } = all.find((t) => t.id === row.id)!
+        await e.patch('tasks', row.id, () => ({ due_date, blocked_at, blocked_reason }))
+      }
+    }
   }
 
   /** Delete a task and, for a Parent Task, its sub-tasks. Returns its Undo, which brings them all back (SPEC §2). */
@@ -127,5 +162,5 @@ export function taskActions({ ready }: ActionContext) {
     return plan.steps.length
   }
 
-  return { addTask, saveTask, completeTask, deleteTask, toggleTask, cancelTaskWithSteps, addStep, addSteps, saveStep, moveStep, deleteStep, breakItDown }
+  return { addTask, saveTask, completeTask, deleteTask, toggleTask, reopenTask, cancelTaskWithSteps, blockTask, unblockTask, addStep, addSteps, saveStep, moveStep, deleteStep, breakItDown }
 }

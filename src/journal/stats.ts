@@ -2,7 +2,7 @@
 import type { HabitLogRow, HabitPauseRow, HabitRow, JournalEntryRow, JournalStats, QuestLogRow, QuestRow, RoutineRow, RoutineRunRow, RoutineStepLogRow, RoutineStepRow, TaskRow } from '@/sync/types'
 import { dayStatus, isScheduled as habitScheduled, streaks } from '@/habits/rules'
 import { activeSteps, isAnytime, isScheduled as routineScheduled, runsOn, stepsForDay } from '@/routines/rules'
-import { deadlineNear } from '@/tasks/rules'
+import { deadlineNear, unpaused } from '@/tasks/rules'
 import { addDays, dayOf, zonedTime } from '@/time/days'
 import { live } from '@/sync/live'
 
@@ -44,7 +44,8 @@ export const STREAK_MIN = 2
  */
 export function dayStats(data: DayData, date: string, now: Date, timeZone: string): JournalStats {
   // Tasks: due that day, plus any finished that day; done = finished on that day.
-  const tasks = live(data.tasks).filter((t) => t.status !== 'cancelled')
+  // A paused task wasn't asked of me that day (SPEC §5 Tasks, Blocked).
+  const tasks = live(unpaused(data.tasks)).filter((t) => t.status !== 'cancelled')
   const doneDay = (t: TaskRow) => {
     if (t.status !== 'done' || !t.completed_at) return null
     const d = dayOf(t.completed_at, timeZone)

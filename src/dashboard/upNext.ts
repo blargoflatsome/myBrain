@@ -7,7 +7,7 @@ import { dayStatus, deadline, isScheduled as habitScheduled, streaks } from '@/h
 import { finishedOn, isAnytime, isScheduled as routineScheduled, runsOn } from '@/routines/rules'
 import { remindsOn } from '@/reminders/priority'
 import { myPlace, occursOn } from '@/events/rules'
-import { carryOverCount, tasksForDay } from '@/tasks/rules'
+import { carryOverCount, tasksForDay, unpaused } from '@/tasks/rules'
 import { parentTitle } from '@/tasks/subtasks'
 import { wroteIn } from '@/journal/body'
 import { addDays, todayIn, zonedTime } from '@/time/days'
@@ -72,9 +72,10 @@ export function upNextFrom(data: UpNextFacts, now: Date, timeZone: string, journ
   const at = now.getTime()
   const pauses = live(data.habitPauses ?? [])
   const out: Suggestion[] = []
+  const tasks = unpaused(data.tasks as TaskRow[])
   // SPEC §5 Tasks, Sub-tasks: a scheduled sub-task shows its Parent Task's name beneath its title.
   const parentOfRow = (t: TaskRow) => {
-    const parent = parentTitle(t, data.tasks as TaskRow[])
+    const parent = parentTitle(t, tasks)
     return parent ? { parent } : {}
   }
 
@@ -87,11 +88,11 @@ export function upNextFrom(data: UpNextFacts, now: Date, timeZone: string, journ
     priority.push({ when: h.notify_time ? zonedTime(today, h.notify_time, timeZone) : deadline(h, today, timeZone), anytime: !h.notify_time, s: { key: `habit:${h.id}`, kind: 'priority_habit', id: h.id, title: h.title } })
   }
   const reminded = new Set<string>()
-  for (const t of (data.tasks as TaskRow[]).filter((t) => remindsOn(t, today))) {
+  for (const t of tasks.filter((t) => remindsOn(t, today))) {
     reminded.add(t.id)
     priority.push({ when: zonedTime(today, t.reminder_time, timeZone), s: { key: `task:${t.id}`, kind: 'priority_task', id: t.id, title: t.title, date: today, ...parentOfRow(t) } })
   }
-  for (const t of (data.tasks as TaskRow[]).filter((t) => !t.deleted_at && t.status === 'open' && t.due_by === today && !reminded.has(t.id))) {
+  for (const t of tasks.filter((t) => !t.deleted_at && t.status === 'open' && t.due_by === today && !reminded.has(t.id))) {
     reminded.add(t.id)
     priority.push({ when: zonedTime(addDays(today, 1), '00:00', timeZone), anytime: true, s: { key: `task:${t.id}`, kind: 'priority_task', id: t.id, title: t.title, date: today, ...parentOfRow(t) } })
   }
@@ -128,7 +129,7 @@ export function upNextFrom(data: UpNextFacts, now: Date, timeZone: string, journ
   out.push(...events.map(({ e }) => ({ key: `event:${e.id}`, kind: 'event' as const, id: e.id, title: e.title, date: today, time: e.start_time!.slice(0, 5) })))
 
   // 5 and 6. Today's open tasks in the Tasks page order; ones carried over 3+ times first, asking "Still want this?".
-  const open = tasksForDay(data.tasks as TaskRow[], today, today, timeZone).filter((t) => t.status === 'open' && !reminded.has(t.id))
+  const open = tasksForDay(tasks, today, today, timeZone).filter((t) => t.status === 'open' && !reminded.has(t.id))
   const stuck = open.filter((t) => carryOverCount(t, today) >= STUCK_TIMES)
   out.push(...stuck.map((t) => ({ key: `task:${t.id}`, kind: 'stuck_task' as const, id: t.id, title: t.title, times: carryOverCount(t, today), ...parentOfRow(t) })))
   out.push(...open.filter((t) => !stuck.includes(t)).map((t) => ({ key: `task:${t.id}`, kind: 'task' as const, id: t.id, title: t.title, ...parentOfRow(t) })))

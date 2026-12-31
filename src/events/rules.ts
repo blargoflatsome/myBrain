@@ -1,4 +1,5 @@
 // Event rules (SPEC §5 Calendar and reminders): repeats, occurrences in a date range, and what the calendar shows.
+import { unpaused } from '@/tasks/rules'
 import { parentTitle } from '@/tasks/subtasks'
 import type { EventInviteRow, EventRepeat, EventRow, InviteResponse, TaskRow } from '@/sync/types'
 import { addDays, clockIn, daysBetween, deviceTimeZone, weekdayOf } from '@/time/days'
@@ -85,7 +86,7 @@ export function calendarItems(
   to: string,
 ): CalendarItem[] {
   const items: CalendarItem[] = []
-  for (const t of data.tasks) {
+  for (const t of unpaused(data.tasks)) {
     if (t.deleted_at || t.status === 'cancelled' || !t.due_date || t.due_date < from || t.due_date > to) continue
     const priority = ['low', 'low', 'medium', 'high'][t.priority ?? 1] ?? 'low'
     items.push({

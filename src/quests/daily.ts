@@ -2,6 +2,7 @@
 import type { DailyQuestRow, QuestRow, TaskRow } from '@/sync/types'
 import { pickFromDraw, tasksInDraw } from '@/quests/picker'
 import { fixedId } from '@/sync/ids'
+import { unpaused } from '@/tasks/rules'
 import { todayIn } from '@/time/days'
 
 /** The day's row has the same id on every device, so two devices making it write one row instead of two (SPEC §7). */
@@ -26,10 +27,13 @@ export type DailyShown =
   | { state: 'open'; kind: 'task' | 'sub_task'; task: TaskRow; parentTitle: string | null }
   /** Completed or deleted since it was picked (on another device, or by the Done here). */
   | { state: 'done'; title: string | null }
+  /** A task blocked since it was picked (SPEC §5 Tasks, Blocked). */
+  | { state: 'blocked'; title: string }
 
 /**
  * What the widget shows for the day's pick. A quest is done once it was completed that day (it goes back in the list,
- * so its status can't say), or is deleted; a task or sub-task once it isn't open any more or is deleted.
+ * so its status can't say), or is deleted; a task or sub-task once it isn't open any more or is deleted. One that was
+ * blocked since says so (SPEC §5 Tasks, Blocked).
  */
 export function dailyShown(row: DailyQuestRow, quests: QuestRow[], tasks: TaskRow[], timeZone: string): DailyShown {
   if (row.kind === 'quest') {
@@ -40,6 +44,7 @@ export function dailyShown(row: DailyQuestRow, quests: QuestRow[], tasks: TaskRo
   }
   const task = tasks.find((t) => t.id === row.item_id)
   if (!task || task.deleted_at || task.status !== 'open') return { state: 'done', title: task?.title ?? null }
+  if (!unpaused(tasks).includes(task)) return { state: 'blocked', title: task.title }
   const parent = task.parent_id ? tasks.find((t) => t.id === task.parent_id) : null
   return { state: 'open', kind: task.parent_id ? 'sub_task' : 'task', task, parentTitle: parent?.title ?? task.parent_title ?? null }
 }

@@ -3,6 +3,7 @@
 import type { JournalEntryRow, JournalStats, TaskRow, VaultBucketRow } from '@/sync/types'
 import { addDays, daysBetween } from '@/time/days'
 import { live } from '@/sync/live'
+import { unpaused } from '@/tasks/rules'
 import { wroteIn } from '@/journal/body'
 
 // ---------- Journal ----------
@@ -82,7 +83,7 @@ export function yesterdaySummary(stats: JournalStats): YesterdaySummary {
 /** Yesterday's leftovers (SPEC §5 Dashboard): tasks due yesterday that are still open, in the Tasks page order. */
 export function yesterdayLeftovers(tasks: TaskRow[], today: string): TaskRow[] {
   const yesterday = addDays(today, -1)
-  return live(tasks)
+  return live(unpaused(tasks))
     .filter((t) => t.status === 'open' && t.due_date === yesterday)
     .sort((a, b) => (b.priority ?? 1) - (a.priority ?? 1) || (a.created_at ?? '').localeCompare(b.created_at ?? ''))
 }

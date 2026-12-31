@@ -70,6 +70,10 @@ export interface TaskRow extends BaseRow {
   due_by_warn_days?: number | null
   /** When the deadline or its bell was last changed: alerts whose moment had already gone by then never ring. */
   due_by_set_at?: string | null
+  /** When it was blocked (SPEC §5 Tasks, Blocked); null when it isn't. Kept while it's done, so reopening brings it back blocked. Read it through `isBlocked` and `unpaused`. */
+  blocked_at?: string | null
+  /** What a blocked task is waiting on, in my words. */
+  blocked_reason?: string | null
   /**
    * The Parent Task this is a sub-task of (SPEC §5 Tasks, Sub-tasks); null for a standalone task or a Parent Task.
    * One level only: a sub-task never has sub-tasks (`src/tasks/subtasks.ts` and a database rule).

@@ -4,14 +4,15 @@
 import type { ConnectorDb } from '@/assistant/connector/db'
 import type { Asker } from '@/assistant/connector/reading'
 import type {
-  HabitLogRow, HabitPauseRow, HabitRow, InboxRow, PostItColor, PostItRow, QuestRow, RoutineRow, RoutineRunRow, RoutineStepRow,
+  HabitLogRow, HabitPauseRow, HabitRow, InboxRow, PostItColor, PostItRow, QuestRow, ReminderStateRow, RoutineRow, RoutineRunRow, RoutineStepRow,
   TaskRow, VaultItemRow, EnergyLevel, TimeBucket,
 } from '@/sync/types'
 import { messages } from '@/messages'
 import { byIdOrName, fit, PRIORITY, Refusal, reordered, saveTasks, shortTitle, tagWritten, type Change, type PriorityName } from '@/assistant/connector/capture'
-import { completeChange, deleteIds, priorityChange } from '@/tasks/changes'
+import { blockChange, completeChange, deleteIds, priorityChange, unblockChange } from '@/tasks/changes'
+import { isBlocked } from '@/tasks/rules'
 import { movedSteps, openSubtasks } from '@/tasks/subtasks'
-import { quietDeadline } from '@/reminders/priority'
+import { cancelState, quietDeadline } from '@/reminders/priority'
 import { checkedReminder, deadlineFields } from '@/tasks/newTask'
 import { dayStatus } from '@/habits/rules'
 import { edited, habitGone, toggled, type HabitLogChange, type Moment } from '@/habits/changes'
@@ -116,6 +117,9 @@ export interface ItemChanges {
   priority?: PriorityName
   reminderTime?: string | null
   includeInQuests?: boolean
+  /** Paused until it's false again (SPEC §5 Tasks, Blocked), with what it's waiting on. */
+  blocked?: boolean
+  blockedReason?: string
   dueBy?: string | null
   remindDaysBefore?: number
   /** A step's place among its task's open steps, or a routine step's place in its routine (1 = first). */
@@ -139,7 +143,7 @@ export interface ItemChanges {
 }
 
 const FIELDS: Record<ItemKind, (keyof ItemChanges)[]> = {
-  task: ['title', 'notes', 'date', 'priority', 'reminderTime', 'dueBy', 'remindDaysBefore', 'includeInQuests', 'position'],
+  task: ['title', 'notes', 'date', 'priority', 'reminderTime', 'dueBy', 'remindDaysBefore', 'includeInQuests', 'blocked', 'blockedReason', 'position'],
   habit: ['title', 'notes', 'reminderTime', 'highPriority'],
   routine: ['title', 'weekdays', 'everyTwoWeeks', 'monthly', 'startDate', 'reminderTime'],
   routine_step: ['title', 'position', 'habit'],
@@ -157,6 +161,21 @@ function retitled(changes: ItemChanges, notesBefore: string | null | undefined):
 
 function checkNotes(notes: string | null | undefined) {
   if ((notes?.length ?? 0) > NOTES_MAX) throw new Refusal(m.tooLong)
+}
+
+/** Unblock the task being changed (the first of `rows`), adding what else that changes; reminders whose time has gone stay quiet. */
+async function unblock(db: ConnectorDb, a: Asker, rows: TaskRow[]) {
+  const stored = await db.rows<TaskRow>('tasks')
+  const change = unblockChange(rows[0]!, stored.map((t) => rows.find((r) => r.id === t.id) ?? t), a.now, a.timeZone)
+  for (const row of change.rows) {
+    const at = rows.findIndex((r) => r.id === row.id)
+    if (at >= 0) rows[at] = row
+    else rows.push(row)
+  }
+  if (!change.quiet.length) return
+  const states = await db.rows<ReminderStateRow>('reminder_state', { since: { column: 'date', value: change.quiet[0]!.date } })
+  // One at a time: a new row and one the server wrote have different fields, which one upload can't mix.
+  for (const q of change.quiet) await db.save('reminder_state', [cancelState(q, states.find((s) => s.item_id === q.id && s.date === q.date), a.userId, a.now)])
 }
 
 /** Change one of my things by id. Only the fields given change; #words in a new title or notes become tags. */
@@ -192,7 +211,15 @@ export async function updateItem(db: ConnectorDb, a: Asker, kind: ItemKind, id: 
     const reminder = checkedReminder(next, before, a.now, a.timeZone)
     if (reminder === 'past') throw new Refusal(m.reminderPast)
     if (!next.title) throw new Refusal(m.empty)
-    const rows: TaskRow[] = [quietDeadline(before, { ...next, reminder_time: reminder }, a.now, a.timeZone)]
+    let first: TaskRow = { ...next, reminder_time: reminder }
+    const staysBlocked = changes.blocked ?? isBlocked(before)
+    if (changes.blockedReason !== undefined && !staysBlocked) throw new Refusal(m.needsBlocked)
+    if (staysBlocked && (changes.blocked || changes.blockedReason !== undefined)) {
+      const blocked = blockChange(first, changes.blockedReason ?? before.blocked_reason, a.now)
+      if (!blocked) throw new Refusal(m.notOpenToBlock)
+      first = blocked
+    }
+    const rows: TaskRow[] = [quietDeadline(before, first, a.now, a.timeZone)]
     if (changes.position !== undefined) {
       // Moves among the open steps, like Move up and Move down; the others whose place changes are written too.
       if (before.status !== 'open') throw new Refusal(m.stepNotOpen)
@@ -205,6 +232,7 @@ export async function updateItem(db: ConnectorDb, a: Asker, kind: ItemKind, id: 
       }
     }
     if (!step) rows.push(...priorityChange(before, rows[0]!, await db.rows<TaskRow>('tasks')))
+    if (changes.blocked === false) await unblock(db, a, rows)
     await saveTasks(db, rows)
     if (!step && (title !== undefined || changes.notes !== undefined)) await tagWritten(db, a, 'task', before.id, writtenTags(title ?? before.title, next.notes))
     return { answer: { changed: step ? 'sub_task' : kind, id: before.id, title: next.title }, summary: log.changed(step ? log.kinds.sub_task : label, shortTitle(next.title)) }
