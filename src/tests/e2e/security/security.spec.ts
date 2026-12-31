@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import { FakeSupabase } from '../support/fakeSupabase'
-import { PAGES } from '../support/pages'
+import { PAGES, RID } from '../support/pages'
 // Wording comes from the messages file, so changing a message never breaks a test.
 import { messages as msg } from '../../../messages'
 import { questRow } from '../../support/rows'
@@ -47,10 +47,19 @@ test.describe('Spec §8 Security headers', () => {
 })
 
 test.describe('Spec §8 Typed text never runs as code', () => {
-  test('on every page that shows what I typed', async ({ page }) => {
-    // Visits nine pages and waits for each to settle, so it gets more than the usual 30 seconds.
+  test('on every page that lists what I typed', async ({ page }) => {
+    // Visits many pages and waits for each to settle, so it gets more than the usual 30 seconds.
     test.slow()
-    server.seed('tasks', [{ id: 't1', title: ATTACK, notes: ATTACK, due_date: '2026-11-10', priority: 1, status: 'open', source: 'manual' }])
+    server.seed('tasks', [
+      { id: 't1', title: ATTACK, notes: ATTACK, due_date: '2026-11-10', priority: 1, status: 'open', source: 'manual' },
+      { id: 't-parent', title: ATTACK, notes: ATTACK, due_date: null, priority: 1, status: 'open', source: 'manual' },
+      { id: 't-step1', title: ATTACK, notes: ATTACK, due_date: null, priority: 1, status: 'open', source: 'manual', parent_id: 't-parent', sort_order: 0 },
+    ])
+    server.seed('routines', [{ id: RID, title: ATTACK, notify_time: null, weekdays: [0, 1, 2, 3, 4, 5, 6], start_date: '2026-11-01' }])
+    server.seed('routine_steps', [{ id: '00000001-0000-4000-8000-000000000001', routine_id: RID, position: 0, title: ATTACK, start_date: '2026-11-01' }])
+    server.seed('events', [{ id: 'e1', title: ATTACK, notes: ATTACK, start_date: '2026-11-10', start_time: null, end_date: '2026-11-10', end_time: null, repeat: 'never', reminder_minutes: null }])
+    // A tag name is at most 40 characters, so it gets one attack.
+    server.seed('tags', [{ id: 'tag1', name: ATTACKS[0]! }])
     server.seed('habits', [{ id: 'h1', title: ATTACK, notify_time: null, timer_minutes: null, weekdays: [0, 1, 2, 3, 4, 5, 6], start_date: '2026-11-01', current_streak: 0, best_streak: 0 }])
     server.seed('quests', [questRow({ id: 'q1', title: ATTACK, details: ATTACK, energy_level: 'ugh', time_bucket: '30m' })])
     server.seed('inbox', [{ id: 'i1', body: ATTACK }])

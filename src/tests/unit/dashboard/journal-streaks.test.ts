@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { describe, expect, it } from 'vitest'
 import type { JournalEntryRow } from '@/sync/types'
 import { journalStreaks } from '@/dashboard/stats'

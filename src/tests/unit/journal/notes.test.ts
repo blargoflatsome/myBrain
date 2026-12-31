@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { describe, expect, it } from 'vitest'
 import { cleanHtml, storedNotes, textLines } from '@/journal/body'
 import { fitTitle } from '@/capture/capture'

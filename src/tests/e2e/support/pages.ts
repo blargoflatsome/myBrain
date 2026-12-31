@@ -9,11 +9,11 @@ export const FRIEND = '22222222-2222-4222-8222-222222222222'
 interface AppPage {
   name: string
   path: string
-  /** What shows once the page and its data have arrived. */
+  /** What shows once the page and its data have arrived: something from the data, never a heading that is always there. */
   ready: (page: Page) => Locator
   /** What the server answers for this page alone. The rows every page shares are in pageSeeds.ts. */
   setup?: (server: { rpcResults: Record<string, unknown> }, page: Page) => void | Promise<void>
-  /** Shows titles or notes I typed, so the security tests open it with hostile text (security.spec.ts seeds it). */
+  /** Lists what I typed as plain text (formatted writing has its own test), so the security tests open it with hostile text (security.spec.ts seeds it). */
   showsTyped?: true
 }
 
@@ -25,20 +25,30 @@ interface AppPage {
 export const PAGES: AppPage[] = [
   { name: 'Dashboard', path: '/', ready: (p) => p.getByTestId('dash-favorite').first(), showsTyped: true },
   { name: 'Tasks', path: '/tasks', ready: (p) => p.getByText('pay rent'), showsTyped: true },
-  { name: 'Parent Task', path: '/tasks/t-parent', ready: (p) => p.getByTestId('step-row').first() },
-  { name: 'Sub-task', path: '/steps/t-step1', ready: (p) => p.getByTestId('step-nav') },
+  { name: 'Parent Task', path: '/tasks/t-parent', ready: (p) => p.getByTestId('step-row').first(), showsTyped: true },
+  { name: 'Sub-task', path: '/steps/t-step1', ready: (p) => p.getByTestId('step-nav'), showsTyped: true },
   { name: 'Habits', path: '/habits', ready: (p) => p.getByText('Take meds').first(), showsTyped: true },
-  { name: 'Routines', path: '/routines', ready: (p) => p.getByText('Morning').first() },
-  { name: 'Routine run', path: `/routines/${RID}/run`, ready: (p) => p.getByTestId('current-step') },
+  { name: 'Routines', path: '/routines', ready: (p) => p.getByText('Morning').first(), showsTyped: true },
+  { name: 'Routine run', path: `/routines/${RID}/run`, ready: (p) => p.getByTestId('current-step'), showsTyped: true },
   // Both seeded quests, the ordinary and the long one.
   { name: 'Quests', path: '/quests', ready: (p) => p.getByTestId('quest-title').nth(1), showsTyped: true },
   { name: 'Orphans', path: '/orphans', ready: (p) => p.getByText('call the dentist'), showsTyped: true },
   { name: 'Journal', path: '/journal', ready: (p) => p.getByTestId('journal-entry-2026-11-09') },
   { name: 'Vault', path: '/vault', ready: (p) => p.getByText('Books').first(), showsTyped: true },
   { name: 'Vault bucket', path: '/vault?bucket=b1', ready: (p) => p.getByText('Dune'), showsTyped: true },
-  { name: 'Calendar', path: '/calendar', ready: (p) => p.locator('.cal-wrap').getByText('pay rent').first() },
-  { name: 'Account', path: '/account', ready: (p) => p.getByRole('heading', { name: msg.profile.settingsHeading, level: 2 }) },
-  { name: 'Connections', path: '/connections', ready: (p) => p.getByRole('heading', { name: msg.nav.connections, level: 1 }) },
+  { name: 'Calendar', path: '/calendar', ready: (p) => p.locator('.cal-wrap').getByText('pay rent').first(), showsTyped: true },
+  { name: 'Account', path: '/account', ready: (p) => p.getByTestId('saved-person').first() },
+  {
+    name: 'Connections',
+    path: '/connections',
+    ready: (p) => p.getByTestId('connection'),
+    setup: (server) => {
+      const at = '2026-11-09T12:00:00Z'
+      server.rpcResults.my_connections = [{ friend_id: FRIEND, display_name: LONG_WORD, avatar_url: null, since: at }]
+      server.rpcResults.incoming_connection_requests = [{ id: 'req-in', display_name: LONG_WORD, avatar_url: null, created_at: at }]
+      server.rpcResults.sent_connection_requests = [{ id: 'req-out', contact: LONG_WORD, created_at: at }]
+    },
+  },
   {
     name: 'Connect link',
     path: '/connect/tok-long',
@@ -47,7 +57,7 @@ export const PAGES: AppPage[] = [
   },
   { name: 'Cheers', path: '/cheers', ready: (p) => p.getByTestId('cheer-post').first() },
   { name: 'Profile', path: `/people/${FRIEND}`, ready: (p) => p.getByTestId('profile-trophies') },
-  { name: 'Tags', path: '/tags', ready: (p) => p.getByTestId('tag-row').first() },
+  { name: 'Tags', path: '/tags', ready: (p) => p.getByTestId('tag-row').first(), showsTyped: true },
   { name: 'Help', path: '/help', ready: (p) => p.getByTestId('help-topic').first() },
   { name: 'Capture page', path: '/capture', ready: (p) => p.getByRole('heading', { name: msg.capture.typeHeading }) },
   { name: 'Welcome', path: '/welcome', ready: (p) => p.getByLabel(msg.welcome.phone) },

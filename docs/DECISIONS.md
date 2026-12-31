@@ -821,6 +821,12 @@ An architecture review found tests that passed without checking what they claim:
 - **The Supabase client isn't mocked:** `supabaseRemote.test.ts` runs the real one with its network answered by the memory server (over 1,000 rows, equal times, an edit mid-download, server-owned fields).
 - **Found, not fixed here:** the database gives all rows of one upload the same `created_at`, so vault items or tasks added quickly (or offline) can change order after syncing: those lists sort by `created_at`. The memory server still gives each row its own moment, as the old fakes did; match the database when the app is fixed.
 
+## 2026-12-30: Unit tests run in plain Node unless they need a page (user)
+Starting jsdom for every file was most of the time a unit test run took. User: "yes to all" to the design.
+- **Node is the default** (`vite.config.ts`). The 38 files that need a page (`document`, `DOMParser`, `localStorage`, `window` events, being online) start with `// @vitest-environment jsdom`.
+- **No small fake browser instead:** it could free some of those files, but all 38 take about 9 s together and it would be one more fake to keep right.
+- **Measured:** 1,004 tests in 111 files, 22 s before and 11 s after on the same PC.
+
 ## 2026-12-30: One list of pages for every whole-app check (user)
 The accessibility and security tests each kept their own lists of pages, and nothing noticed that `/welcome` and `/connect/:token` were on none of them. User: "yes to all" to the design.
 - **One list:** `src/tests/e2e/support/pages.ts` has every page, with what shows when it's ready and any answers it needs. `unit/router/pages.test.ts` compares it with the router: a missing route fails unless `NOT_CHECKED` says why. Redirects are skipped.

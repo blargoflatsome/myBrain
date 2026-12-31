@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 // SPEC §8 Search listing and 404s, Link previews.
 import { describe, expect, it } from 'vitest'
 import netlifyFile from '../../../../netlify.toml?raw'

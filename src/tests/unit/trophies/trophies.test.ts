@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 // SPEC §5 Trophies: what history earns, levels, and comebacks.
 import 'fake-indexeddb/auto'
 import { describe, expect, it, vi } from 'vitest'

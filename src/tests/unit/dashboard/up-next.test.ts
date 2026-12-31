@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { describe, expect, it } from 'vitest'
 import type { EventRow, HabitLogRow, HabitRow, RoutineRow, TaskRow } from '@/sync/types'
 import { suggestionLink, upNext, type UpNextData } from '@/dashboard/upNext'
