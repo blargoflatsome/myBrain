@@ -419,6 +419,27 @@ describe('SPEC §10 Assistant connector: updating tools', () => {
     expect(saved('vault_items', ID.milk)).toMatchObject({ title: 'Milk', checked: true, rating: 4, link: 'https://example.com/milk' })
   })
 
+  // Longer than the 300 characters a list shows, with every kind of formatting the editor makes.
+  const FORMATTED = `<h2>Plan</h2><p><strong>Bold</strong> and <a href="https://example.com/">a link</a></p><ul data-type="taskList"><li data-checked="true" data-type="taskItem"><label><input type="checkbox" checked="checked"><span></span></label><div><p>Done</p></div></li></ul><blockquote><p>${LONG}</p></blockquote><p>${LONG}</p>`
+
+  it.each([
+    ['task', 'tasks', ID.task, 'notes'],
+    ['habit', 'habits', ID.teeth, 'notes'],
+    ['vault_item', 'vault_items', ID.milk, 'notes'],
+    ['quest', 'quests', ID.quest, 'details'],
+  ])('get_item gives the whole notes of a %s, and sending them back with a line added keeps all the formatting', async (kind, table, id, column) => {
+    Object.assign(saved(table, id)!, { [column]: FORMATTED })
+    const { notes } = await callTool(db(), 'get_item', { kind, id })
+    await callTool(db(), 'update_item', { kind, id, notes: `${notes}<p>One more</p>` })
+    expect(saved(table, id)).toMatchObject({ [column]: `${FORMATTED}<p>One more</p>` })
+  })
+
+  it('get_item works for an assistant that may only see, and refuses an id that is not mine', async () => {
+    const seeOnly = db([{ can_write: false, can_delete: false, ended: false }])
+    expect(await callTool(seeOnly, 'get_item', { kind: 'orphan', id: ID.orphan })).toEqual({ kind: 'orphan', id: ID.orphan, title: 'Dentist plan' })
+    expect(await callToolRaw(seeOnly, 'get_item', { kind: 'task', id: 'someone-elses' })).toEqual({ isError: true, text: messages.assistantTools.noItem('task') })
+  })
+
   it('update_item fits a long new title like Capture (the rest into the notes) and makes #words tags', async () => {
     await callTool(db(), 'update_item', { kind: 'task', id: ID.task, title: `Dentist #health\n${LONG}` })
     expect(saved('tasks', ID.task)).toMatchObject({ title: 'Dentist', notes: LONG })
