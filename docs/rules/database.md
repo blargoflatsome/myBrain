@@ -17,8 +17,8 @@ Claude: use the `supabase-postgres-best-practices` skill too; where it differs, 
 ## Security
 - Policies name their role (`to authenticated`) and check ownership with `(select auth.uid()) = user_id`. Never `auth.role()`.
 - UPDATE and `for all` policies need `with check` too; an UPDATE also needs a SELECT policy.
-- `security definer` functions: `set search_path = ''`, check `auth.uid()` themselves, then `revoke execute … from public, anon` and `grant … to authenticated`. Never add it just to get past a permission error. A security definer trigger function is revoked from `public, anon, authenticated` with no grant (`rls_security.sql` checks both).
-- `anon` may run only guest-link functions (`guest_*`) and the TV's (`tv_*`, SPEC §9), which check a token or device key.
+- `security definer` functions: `set search_path = ''`, check `auth.uid()` themselves, then `revoke execute … from public, anon` and `grant … to authenticated`. Never add it just to get past a permission error.
+- `anon` may run only guest-link functions (`guest_*`) and the TV's (`tv_*`, SPEC §9), which check a token or device key. A security definer trigger function is revoked from `public, anon, authenticated` with no grant (`rls_security.sql` checks both).
 - Views use `security_invoker = true`, or prefer a server function.
 - Never decide permissions from `user_metadata`.
 - No SQL built from typed text. Server functions check permissions, sizes and rate limits.

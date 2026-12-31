@@ -7,6 +7,7 @@ Adds to [coding.md](coding.md). Rules marked **(lint)** fail the build.
 ## Wording
 - Every word the app shows lives in `src/messages.ts`; messages needing values are small functions (`deleteItem: (title) => ...`).
 - "Past you" only for what the user set up or did earlier; something they do now is plain "you". Messages to other people (guests, invitees) are plain, from the user.
+- Keep Jordan's joke lines; write no jokes yourself.
 - Long-form pages (Privacy, Terms) keep their text in their own page file.
 
 ## Styling and shared forms
