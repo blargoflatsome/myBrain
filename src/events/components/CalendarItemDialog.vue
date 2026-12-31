@@ -48,6 +48,7 @@ import AppButton from '@/components/AppButton.vue'
 import { computed, ref, watch } from 'vue'
 import CloseX from '@/components/CloseX.vue'
 import RichNotes from '@/components/RichNotes.vue'
+import { repeatText as eventRepeats } from '@/events/guestMessages'
 import { messages } from '@/messages'
 import type { EventRow, TaskRow } from '@/sync/types'
 import { DEFAULT_PRIORITY, PRIORITIES } from '@/tasks/rules'
@@ -98,7 +99,6 @@ const when = computed(() => {
 })
 const repeatText = computed(() => {
   const i = props.item
-  if (i?.kind === 'event') return i.row.repeat === 'never' ? '' : i.row.repeat_until ? cal.repeatUntil(cal.repeat[i.row.repeat], dayLabel(i.row.repeat_until)) : cal.repeat[i.row.repeat]
-  return ''
+  return i?.kind === 'event' ? eventRepeats(i.row) : ''
 })
 </script>

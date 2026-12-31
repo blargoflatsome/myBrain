@@ -948,5 +948,5 @@ Megan: the connector cut notes at 300 characters, so an assistant couldn't read 
 - **`repeat_until` is empty on every existing event,** which means it goes on, so nothing changes until I drag one. `due_reminders`, `free_busy` and `tv_snapshot` stop at it.
 - **The new series is saved before the old one ends,** so being cut off halfway shows some days twice instead of losing them.
 - **With guests, it stays on Edit:** their answers belong to the old series, so the new one would have to invite them again. For Megan and Jordan to decide.
-- **Not covered:** a guest invited by link to a series that has already ended still sees it as going on, on their page and in the calendar file; `guest_invite` doesn't send the end date.
+- **Guests hear about the end too (Megan):** `guest_invite` sends `repeat_until`, so the guest page says how often the event repeats and until when (it said nothing about repeating before), the calendar file stops with `UNTIL`, and the link expires 30 days after the last date, as SPEC §10 already said. `UNTIL` is the end of that day, because a clock change can move the last one by an hour.
 - **No "ends on" field in the event form:** not asked for yet; the column is ready for it.

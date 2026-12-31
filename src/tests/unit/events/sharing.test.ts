@@ -16,6 +16,12 @@ describe('Spec §5 Shared events: calendar files', () => {
     expect(ics).toContain('RRULE:FREQ=WEEKLY')
     expect(ics.startsWith('BEGIN:VCALENDAR\r\n')).toBe(true)
   })
+  it('a series that ends stops after its last day, also when it is late in the evening', () => {
+    const series = { uid: 'x', title: 'Club', start_date: '2026-10-20', end_date: '2026-10-20', repeat: 'weekly', repeat_until: '2026-11-17', timezone: TZ } as const
+    // The clocks go back on November 1: the last one, 10 pm on November 17, is 03:00 UTC the next day.
+    expect(icsFile({ ...series, start_time: '22:00:00', end_time: '23:00:00' })).toContain('RRULE:FREQ=WEEKLY;UNTIL=20261118T045959Z')
+    expect(icsFile({ ...series, start_time: null, end_time: null })).toContain('RRULE:FREQ=WEEKLY;UNTIL=20261117\r\n')
+  })
   it('an all-day event ends the day after', () => {
     const ics = icsFile({ uid: 'x', title: 'Trip', start_date: '2026-11-20', start_time: null, end_date: '2026-11-22', end_time: null, repeat: 'never', timezone: TZ })
     expect(ics).toContain('DTSTART;VALUE=DATE:20261120')

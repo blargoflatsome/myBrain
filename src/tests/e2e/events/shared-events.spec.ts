@@ -211,6 +211,12 @@ test.describe('Spec §5 Guests answer without an account', () => {
     cancelled: false,
   }
 
+  test('a repeating event says how often, and until when once it has an end', async ({ page }) => {
+    server.rpcResults.guest_invite = [{ ...guest, repeat: 'weekly', repeat_until: '2026-12-11' }]
+    await open(page, '/rsvp/inv-carol/tok-carol')
+    await expect(page.getByTestId('guest-repeats')).toHaveText(msg.calendar.repeatUntil(msg.calendar.repeat.weekly, 'Fri, Dec 11'))
+  })
+
   test('the private link shows the event; the guest answers, messages the host, adds it to a calendar, or stops emails', async ({ page }) => {
     server.rpcResults.guest_invite = [guest]
     await open(page, '/rsvp/inv-carol/tok-carol')
