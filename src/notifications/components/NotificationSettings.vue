@@ -8,9 +8,8 @@
             <p class="text-xs text-muted">{{ m.webPushHint }}</p>
           </div>
           <AppButton
-            kind="bare"
-            class="min-h-11 shrink-0 rounded-xl border px-3 text-sm"
-            :class="pushOn ? 'choice-on border-accent bg-accent/10 font-semibold text-ink' : 'border-line'"
+            kind="row"
+            :on="pushOn"
             :aria-pressed="pushOn"
             @click="togglePush"
           >

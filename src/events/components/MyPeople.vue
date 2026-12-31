@@ -16,7 +16,7 @@
             <span v-if="p.name" class="text-muted"> · {{ p.email || p.phone }}</span>
           </AppButton>
           <span class="flex shrink-0 flex-wrap justify-end gap-1">
-            <AppButton v-if="withAccounts.has(p.id)" kind="small" class="border-accent!" :aria-label="c.connectPersonLabel(personLabel(p))" @click="connect(p)">{{ c.connectPerson }}</AppButton>
+            <AppButton v-if="withAccounts.has(p.id)" kind="smallAccent" :aria-label="c.connectPersonLabel(personLabel(p))" @click="connect(p)">{{ c.connectPerson }}</AppButton>
             <RowDelete :label="m.removeLabel(personLabel(p))" @click="askRemove(p)" />
           </span>
         </li>
@@ -25,7 +25,7 @@
     <PageControls v-model:page="page" :page-count="pageCount" :label="m.heading" />
 
     <AppDialog ref="editor" :aria-label="adding ? m.addHeading : m.editHeading" @close="editing = null">
-      <form v-if="editing" class="flex flex-col gap-3 p-5" novalidate @submit.prevent="saveEdit">
+      <form v-if="editing" class="flex flex-col gap-3" novalidate @submit.prevent="saveEdit">
         <h3 class="text-lg font-semibold">{{ adding ? m.addHeading : m.editHeading }}</h3>
         <label :class="fieldLabel">{{ m.name }}<TextInput v-model="name" maxlength="120" autocomplete="off" /></label>
         <label :class="fieldLabel">{{ m.email }}<TextInput v-model="email" v-field-error="emailError" type="email" maxlength="320" autocomplete="off" /></label>

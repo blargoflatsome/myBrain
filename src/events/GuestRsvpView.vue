@@ -14,7 +14,7 @@
       <p v-else-if="data.passed" class="rounded-xl bg-surface p-4 font-medium" role="status" data-testid="guest-passed">{{ m.passed }}</p>
       <div v-else-if="claim === 'claimed'" class="flex flex-col gap-2 rounded-2xl border border-accent p-4" role="status" data-testid="guest-claimed">
         <p>{{ m.claimed }}</p>
-        <AppButton :to="`/calendar?date=${data.start_date}`" kind="primarySmall" class="self-start py-2.5">{{ m.openCalendar }}</AppButton>
+        <AppButton :to="`/calendar?date=${data.start_date}`" kind="primarySmall" class="self-start">{{ m.openCalendar }}</AppButton>
       </div>
       <template v-else>
         <div v-if="claim === 'ask'" class="flex flex-col gap-2 rounded-2xl border border-accent p-4" data-testid="guest-accept-as">
@@ -47,7 +47,7 @@
       <form v-if="!data.passed && claim !== 'claimed'" class="flex flex-col gap-2" novalidate @submit.prevent="send">
         <label :class="fieldLabel">
           {{ m.message(host) }}
-          <TextArea v-model="message" surface="custom" class="rounded-xl border border-line bg-surface px-3 py-2 text-base text-ink" rows="3" maxlength="2000" :placeholder="m.messagePlaceholder" />
+          <TextArea v-model="message" surface="page" rows="3" maxlength="2000" :placeholder="m.messagePlaceholder" />
         </label>
         <AppButton kind="small" type="submit" class="self-start">{{ m.send }}</AppButton>
         <p v-if="messageSent" class="text-sm" role="status">{{ m.sent }}</p>

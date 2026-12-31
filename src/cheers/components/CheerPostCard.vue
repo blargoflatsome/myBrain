@@ -33,9 +33,8 @@
         <AppButton
           v-for="r in REACTIONS"
           :key="r"
-          kind="bare"
-          class="flex size-11 items-center justify-center rounded-xl hover:bg-bg"
-          :class="post.my_reaction === r ? 'bg-accent/10 text-accent' : post.my_reaction ? 'text-muted' : 'text-ink'"
+          kind="icon"
+          :on="post.my_reaction === r"
           :aria-label="m.reactions[r]"
           :aria-pressed="post.my_reaction === r"
           :title="m.reactions[r]"
@@ -43,7 +42,7 @@
           :data-testid="`react-${r}`"
           @click="tap(r)"
         >
-          <AppIcon :name="REACTION_ICONS[r]" size="size-5" :filled="post.my_reaction === r" :stroke-width="post.my_reaction === r ? 2.75 : 2" />
+          <AppIcon :name="REACTION_ICONS[r]" size="size-5" :filled="post.my_reaction === r" :stroke-width="post.my_reaction === r ? 2.75 : 2" :class="post.my_reaction ? '' : 'text-ink'" />
         </AppButton>
       </div>
     </div>

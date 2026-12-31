@@ -2,7 +2,7 @@
   <svg
     aria-hidden="true"
     viewBox="0 0 24 24"
-    :class="['inline-block shrink-0 align-[-0.15em]', size]"
+    :class="['inline-block shrink-0 align-[-0.15em]', size, turns ? 'transition-transform [details[open]>summary>&]:rotate-180' : '']"
     :fill="filled ? 'currentColor' : 'none'"
     stroke="currentColor"
     :stroke-width="strokeWidth"
@@ -19,5 +19,15 @@
 // text next to it carries the meaning.
 import { ICONS, type IconName } from '@/ui/icons'
 
-withDefaults(defineProps<{ name: IconName; size?: string; filled?: boolean; strokeWidth?: number }>(), { size: 'size-[1.1em]', filled: false, strokeWidth: 2 })
+withDefaults(
+  defineProps<{
+    name: IconName
+    size?: string
+    filled?: boolean
+    strokeWidth?: number
+    /** The arrow in a fold's heading (<summary>): it turns over while the fold is open. */
+    turns?: boolean
+  }>(),
+  { size: 'size-[1.1em]', filled: false, strokeWidth: 2, turns: false },
+)
 </script>

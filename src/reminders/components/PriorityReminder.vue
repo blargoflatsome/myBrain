@@ -3,9 +3,8 @@
        no click outside (closedby="none", and cancel is stopped for browsers without closedby). -->
   <AppDialog
     ref="dialog"
-    size="custom"
+    size="full"
     :open="!!current"
-    class="m-0 h-dvh max-h-none w-full max-w-none flex-col items-center justify-center gap-8 border-0 bg-bg p-6 text-center text-ink open:flex"
     closedby="none"
     role="alertdialog"
     :aria-label="m.overlayLabel"
@@ -13,8 +12,9 @@
     @cancel.prevent
     @close="onClose"
   >
-    <template v-if="current">
-      <div class="flex max-w-md flex-col gap-3">
+    <!-- Centred when it fits; a very long title starts at the top and scrolls, never running off the screen. -->
+    <div v-if="current" :class="[fullCentre, 'gap-8 text-center']">
+      <div class="flex max-w-md flex-col gap-3 pt-6">
         <p class="text-sm font-semibold text-carried"><AppIcon name="alert" class="mr-1" />{{ m.eyebrow }}</p>
         <h2 class="text-4xl font-bold break-words" data-testid="priority-title">{{ current.title }}</h2>
         <RichNotes :value="current.description" class="text-lg text-muted" />
@@ -23,12 +23,12 @@
       <div class="flex w-full max-w-md flex-col gap-4">
         <SlideToComplete :key="`${current.id}-${slider}`" :label="m.slide" :hint="m.slideHint" @complete="act('complete')" />
         <div class="grid grid-cols-2 gap-3">
-          <AppButton kind="secondary" class="font-medium" @click="act('snooze')">{{ m.snooze }}</AppButton>
-          <AppButton kind="secondary" class="font-medium" @click="act('cancel')">{{ m.cancel }}</AppButton>
+          <AppButton kind="secondary" @click="act('snooze')">{{ m.snooze }}</AppButton>
+          <AppButton kind="secondary" @click="act('cancel')">{{ m.cancel }}</AppButton>
         </div>
       </div>
-      <p class="max-w-md text-xs text-muted">{{ m.reliability }}</p>
-    </template>
+      <p class="max-w-md pb-6 text-xs text-muted">{{ m.reliability }}</p>
+    </div>
   </AppDialog>
 </template>
 
@@ -46,6 +46,7 @@ import { useBrainStore } from '@/stores/brain'
 import { duePriorities, type DuePriority } from '@/reminders/priority'
 import { deviceTimeZone, todayIn } from '@/time/days'
 import { messages } from '@/messages'
+import { fullCentre } from '@/ui/styles'
 
 const brain = useBrainStore()
 const m = messages.priority

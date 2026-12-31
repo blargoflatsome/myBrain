@@ -48,8 +48,8 @@
             <PostItColors v-model="draftColor" />
             <p v-if="editError" class="text-sm font-medium" role="alert">{{ editError }}</p>
             <div class="flex flex-wrap gap-2">
-              <AppButton kind="bare" :class="[btn, 'font-semibold']" @click="saveEdit(current)">{{ m.save }}</AppButton>
-              <AppButton kind="bare" :class="btn" @click="cancelEdit">{{ m.cancel }}</AppButton>
+              <AppButton kind="onPaper" @click="saveEdit(current)"><span class="font-semibold">{{ m.save }}</span></AppButton>
+              <AppButton kind="onPaper" @click="cancelEdit">{{ m.cancel }}</AppButton>
             </div>
           </template>
           <template v-else>
@@ -171,7 +171,6 @@ async function noteShown() {
   return document.querySelector<HTMLElement>('[data-testid="dash-postits"] [data-action="delete"]')
 }
 
-const btn = 'min-h-11 rounded-xl border border-current/30 px-3 text-sm font-medium hover:bg-black/5 dark:hover:bg-white/10 disabled:opacity-40'
 // Small round icon buttons on the paper (44 px to tap), in the note's own ink colour.
 const icon = 'flex size-11 items-center justify-center rounded-full opacity-70 hover:bg-black/10 hover:opacity-100 focus-visible:opacity-100'
 </script>

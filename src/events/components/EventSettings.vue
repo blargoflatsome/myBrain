@@ -13,11 +13,11 @@
       </label>
       <label :class="fieldLabel">
         {{ m.dropoutMessage }}
-        <TextArea v-model="dropoutMessage" class="py-2" rows="3" />
+        <TextArea v-model="dropoutMessage" rows="3" />
       </label>
       <label :class="fieldLabel">
         {{ m.cancelMessage }}
-        <TextArea v-model="cancelMessage" class="py-2" rows="3" />
+        <TextArea v-model="cancelMessage" rows="3" />
       </label>
       <p class="-mt-2 text-xs text-muted">{{ m.variables }}</p>
       <p v-if="settingSave.failed" class="text-sm text-danger" role="alert">{{ settingSave.notice }}</p>

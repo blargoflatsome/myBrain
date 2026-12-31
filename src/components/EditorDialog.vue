@@ -1,5 +1,5 @@
 <template>
-  <AppDialog ref="dialog" :size="boxClass ? 'custom' : 'window'" :class="boxClass" :aria-label="heading" @close="emit('close')">
+  <AppDialog ref="dialog" :size="size" flush :aria-label="heading" @close="emit('close')">
     <!-- Built only while open: a closed editor would otherwise load and run the formatting editor on every page
          that has one (docs/rules/ui.md). -->
     <form v-if="open" class="flex flex-col gap-8 p-5" novalidate :data-testid="testId" @submit.prevent="submit">
@@ -38,12 +38,12 @@ const props = withDefaults(
     closeLabel: string
     /** Shown only when given (new items have nothing to delete). */
     deleteLabel?: string | null
-    boxClass?: string
+    size?: 'medium' | 'standard'
     testId?: string
     /** Taken as a prop so a save that takes a moment shows Save's spinner (SPEC §2 Buttons). */
     onSave?: () => unknown
   }>(),
-  { deleteLabel: null, boxClass: undefined, testId: undefined, onSave: undefined },
+  { deleteLabel: null, size: 'standard', testId: undefined, onSave: undefined },
 )
 const emit = defineEmits<{ delete: []; close: [] }>()
 

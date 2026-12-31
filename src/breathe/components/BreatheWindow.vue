@@ -1,12 +1,11 @@
 <template>
   <AppDialog
     ref="dialog" size="full"
-    class="flex-col items-center justify-center gap-8 bg-bg px-6 open:flex"
     :aria-label="m.heading"
     data-testid="breathe"
     @close="breathe.close()"
   >
-    <template v-if="breathe.state">
+    <div v-if="breathe.state" :class="[fullCentre, 'gap-8']">
       <div class="relative grid size-[min(18rem,80vw)] place-items-center">
         <!-- The ring follows the same 4 s in, 6 s out as the words (style.css); reduce motion keeps it still. -->
         <span
@@ -29,7 +28,7 @@
         <AppButton v-else kind="primary" data-testid="breathe-finish" autofocus @click="dialog?.close()">{{ m.finish }}</AppButton>
       </div>
       <CloseX :label="m.close" @click="dialog?.close()" />
-    </template>
+    </div>
     <p class="sr-only" aria-live="polite">{{ announcement }}</p>
   </AppDialog>
 </template>
@@ -46,6 +45,7 @@ import { clock } from '@/focus/timer'
 import { useBreatheStore } from '@/stores/breathe'
 import { useWakeLock } from '@/composables/useWakeLock'
 import { messages } from '@/messages'
+import { fullCentre } from '@/ui/styles'
 
 const breathe = useBreatheStore()
 const m = messages.breathe

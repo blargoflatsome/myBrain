@@ -1,5 +1,6 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import { FakeSupabase } from '../support/fakeSupabase'
+import { LONG_LINE, PARAGRAPH } from '../support/longText'
 import { openAt } from '../support/nav'
 import { messages as msg } from '../../../messages'
 
@@ -126,4 +127,16 @@ test.describe('SPEC §2 Windows: nothing I tap sits under the phone\'s status ba
       await expect(button).toBeHidden()
     })
   }
+
+  test('a priority reminder with a very long title and notes starts below it, and scrolls to its buttons', async ({ page }) => {
+    server.seed('tasks', [{ id: 't1', title: `${LONG_LINE} `.repeat(3), notes: PARAGRAPH, due_date: DAY, priority: 3, reminder_time: '08:00', status: 'open', source: 'manual', created_at: '2026-11-01T00:00:01Z' }])
+    await pretendStatusBar(page)
+    await open(page, '/tasks')
+    const reminder = page.getByTestId('priority-reminder')
+    await expect(reminder.getByTestId('priority-title')).toBeVisible()
+    await reminder.evaluate((d) => d.scrollTo(0, 0))
+    expect((await reminder.getByText(msg.priority.eyebrow).boundingBox())!.y).toBeGreaterThanOrEqual(CLEAR)
+    await reminder.getByRole('button', { name: msg.priority.snooze }).click()
+    await expect(reminder).toBeHidden()
+  })
 })

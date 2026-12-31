@@ -9,8 +9,8 @@
     <span :id="messageId" class="min-w-0 flex-1 text-sm text-muted [overflow-wrap:anywhere]" data-testid="undo-message">{{ line.message }}</span>
     <AppButton
       ref="button"
-      kind="bare"
-      class="min-h-11 shrink-0 rounded-xl border border-accent px-4 font-semibold text-accent"
+      kind="accentOutline"
+      class="shrink-0"
       :aria-describedby="messageId"
       data-testid="undo-button"
       @click="emit('undo', root)"

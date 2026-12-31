@@ -41,16 +41,15 @@
         </li>
       </ol>
       <div class="flex flex-wrap items-center gap-2">
-        <AppButton kind="small" class="border-dashed" @click="addStep">{{ m.editor.addStep }}</AppButton>
+        <AppButton kind="add" @click="addStep">{{ m.editor.addStep }}</AppButton>
         <AppButton
           v-if="habitChoices.length && !choosingHabit"
-          kind="bare"
-          class="min-h-11 rounded-xl border border-dashed border-line px-3 text-sm"
+          kind="add"
           @click="choosingHabit = true"
         >
           {{ m.editor.addHabit }}
         </AppButton>
-        <SelectField v-if="choosingHabit" model-value="" class="min-h-11" :aria-label="m.editor.chooseHabit" @change="addHabitStep">
+        <SelectField v-if="choosingHabit" model-value="" surface="compact" :aria-label="m.editor.chooseHabit" @change="addHabitStep">
           <option value="">{{ m.editor.chooseHabit }}</option>
           <option v-for="h in habitChoices" :key="h.id" :value="h.id">{{ h.is_priority ? `${h.title} (${messages.habits.priorityBadge})` : h.title }}</option>
         </SelectField>

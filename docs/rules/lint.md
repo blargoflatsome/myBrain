@@ -6,7 +6,7 @@
 - **Format:** 2 spaces, single quotes, no semicolons, trailing commas (`npx eslint . --fix`).
 - **Vue files:** PascalCase name; template, script, style; `<script setup lang="ts">`; script opens with a comment.
 - **TypeScript:** no `any`; exported functions have a `/** */`.
-- **Look:** theme colours only (no hex, `rgb(1…)` or `red-500`); shared buttons, fields, windows and chips; icons from `AppIcon`.
+- **Look:** theme colours only (no hex, `rgb(1…)` or `red-500`); shared buttons, fields, windows and chips; icons from `AppIcon`; screens only place shared components, never restyle them, and `bare` buttons draw no box (`mentok/shared-look`, `build/shared-looks.ts`); screen edges from `style.css` tokens (`mentok/safe-area-token`).
 - **Wording:** no words in templates, only symbols (Privacy and Terms excepted).
 - **Forms:** `novalidate`.
 - **Days:** no `getDay()`, `getHours()` or `toISOString().slice()` outside `src/time/`.
@@ -21,5 +21,6 @@
 - `eslint-suppressions.json` is a backlog of undocumented functions. Never add to it; after documenting one, `npx eslint . --prune-suppressions`.
 
 ## Still needs a person
+- Page cards that write their own border and corners; a class passed in through a prop.
 - Spec first, comments say why, a test worth writing, reuse of something similar but not copied, `maxlength` matching the column, an index per foreign key, black and white (`bg-black`) in place of a token.
 - Labels, contrast and tap size: the axe browser tests.

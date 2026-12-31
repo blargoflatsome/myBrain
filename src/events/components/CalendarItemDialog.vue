@@ -1,6 +1,6 @@
 <template>
   <AppDialog ref="dialog" :aria-label="item?.title ?? ''" data-testid="calendar-item" @close="emit('close')">
-    <div v-if="item" class="flex flex-col gap-3 p-5">
+    <div v-if="item" class="flex flex-col gap-3">
       <p class="text-sm text-muted">{{ m.kinds[item.kind] }}</p>
       <h2 class="text-xl font-bold [overflow-wrap:anywhere]" :class="struck ? 'line-through' : ''">{{ item.title }}</h2>
       <dl class="flex flex-col gap-2 text-sm">

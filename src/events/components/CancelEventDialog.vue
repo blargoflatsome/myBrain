@@ -1,7 +1,6 @@
 <template>
   <AppDialog
-    ref="dialog" size="custom"
-    class="m-auto max-h-(--window-fit) w-[min(100%-2rem,28rem)] rounded-2xl border border-line bg-surface p-5 text-ink backdrop:bg-black/50"
+    ref="dialog" size="medium"
     role="alertdialog"
     :aria-label="mode === 'cancel' ? m.headingCancel : m.headingDrop"
     @close="emit('close')"
@@ -19,7 +18,7 @@
       <p v-else-if="!error" class="text-sm text-muted">{{ m.nobody }}</p>
       <p v-if="error" class="text-sm text-danger" role="alert">{{ error }}</p>
       <div class="flex gap-2">
-        <AppButton kind="warning" class="flex-1 disabled:opacity-50" :disabled="busy || !brain.online" @click="confirm">
+        <AppButton kind="warning" class="flex-1" :disabled="busy || !brain.online" @click="confirm">
           {{ mode === 'cancel' ? m.confirmCancel : m.confirmDrop }}
         </AppButton>
         <AppButton kind="secondary" class="flex-1" @click="dialog?.close()">{{ m.keep }}</AppButton>

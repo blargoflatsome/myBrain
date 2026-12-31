@@ -124,6 +124,13 @@ export default defineConfigWithVueTs(
     rules: { 'mentok/theme-colours': 'error' },
   },
   {
+    // docs/rules/ui.md: a shared component's look is set once, in the component; a screen says only where it goes.
+    files: ['src/**/*.vue'],
+    ignores: ['src/tv/screen/**'],
+    plugins: { mentok },
+    rules: { 'mentok/shared-look': 'error', 'mentok/safe-area-token': 'error' },
+  },
+  {
     files: ['src/**/*.{ts,vue}'],
     ignores: ['src/tests/**', 'src/ui/storage.ts'],
     rules: { 'no-restricted-globals': ['error', { name: 'localStorage', message: 'Use readKey, writeKey, readJson or writeJson (src/ui/storage.ts), which never fail.' }] },

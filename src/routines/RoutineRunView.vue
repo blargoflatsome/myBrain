@@ -19,10 +19,10 @@
           <AppIcon v-if="currentHabit.is_priority" name="alert" class="mr-1 text-carried" />{{ m.run.habitNote }}
         </p>
         <div class="grid grid-cols-2 gap-3">
-          <AppButton class="min-h-14! text-lg font-medium" :disabled="busy" @click="act('skipped')">
+          <AppButton kind="secondaryLarge" :disabled="busy" @click="act('skipped')">
             {{ m.run.skip }}
           </AppButton>
-          <AppButton kind="primary" class="min-h-14! text-lg" :disabled="busy" @click="act('completed')">
+          <AppButton kind="primaryLarge" :disabled="busy" @click="act('completed')">
             {{ m.run.completed }}
           </AppButton>
         </div>

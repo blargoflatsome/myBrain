@@ -27,7 +27,7 @@
             </AppButton>
 
             <AppButton
-              kind="link" class="self-start text-left"
+              kind="link" class="self-start"
               :aria-expanded="expanded === row.routine.id"
               data-testid="routine-stats"
               @click="expanded = expanded === row.routine.id ? null : row.routine.id"

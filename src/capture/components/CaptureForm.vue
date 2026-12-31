@@ -23,8 +23,7 @@
           v-if="type === 'later'" id="capture-title"
           ref="titleBox"
           v-model="title"
-          surface="page"
-          class="resize-none py-3 pr-28 text-lg"
+          surface="capture"
           maxlength="20000"
           rows="4"
           :placeholder="m.placeholder"
@@ -33,12 +32,12 @@
           <!-- The Vault: the Important star at the title's left, as in the item editor (SPEC §5 The Vault). -->
           <ImportantStar v-if="type === 'vault'" v-model:on="important" :of="title || m.destinations.vault" />
           <!-- eslint-disable-next-line vue/no-restricted-html-elements -->
-          <TextInput id="capture-title" ref="titleBox" v-model="title" surface="page" class="pr-28 text-lg" maxlength="500" />
+          <TextInput id="capture-title" ref="titleBox" v-model="title" surface="capture" maxlength="500" />
         </div>
         <AppButton
           v-if="speech.supported"
-          kind="bare"
-          class="absolute top-2 right-2 min-h-9 rounded-full border border-line bg-bg px-3 text-sm text-ink"
+          kind="small"
+          class="absolute top-2 right-2"
           :aria-pressed="speech.listening.value"
           @click="speech.listening.value ? speech.stop() : speech.start()"
         >

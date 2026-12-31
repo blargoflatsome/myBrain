@@ -15,9 +15,9 @@
            Prev and Next take only their width, so Complete never wraps at 320 px. -->
       <nav class="grid grid-cols-[auto_1fr_auto] gap-2 whitespace-nowrap" :aria-label="m.stepNav" data-testid="step-nav">
         <template v-if="step.status === 'open'">
-          <AppButton kind="secondary" class="px-3!" :disabled="!prev" data-testid="step-prev" @click="go(prev)">‹ {{ m.prev }}</AppButton>
+          <AppButton kind="row" :disabled="!prev" data-testid="step-prev" @click="go(prev)">‹ {{ m.prev }}</AppButton>
           <AppButton kind="primary" data-testid="step-complete" @click="complete">{{ m.complete }}</AppButton>
-          <AppButton kind="secondary" class="px-3!" :disabled="!next" data-testid="step-next" @click="go(next)">{{ m.next }} ›</AppButton>
+          <AppButton kind="row" :disabled="!next" data-testid="step-next" @click="go(next)">{{ m.next }} ›</AppButton>
         </template>
         <AppButton v-else-if="step.status === 'done'" kind="secondary" class="col-span-3" data-testid="step-reopen" @click="reopen">{{ m.markIncomplete }}</AppButton>
       </nav>

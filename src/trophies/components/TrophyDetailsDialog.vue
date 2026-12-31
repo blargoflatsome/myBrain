@@ -1,7 +1,7 @@
 <template>
   <!-- What earned a trophy: each level reached and when, or the one thing for a single-step trophy. -->
   <AppDialog ref="dialog" :aria-label="details ? trophyName(details) : t.heading" data-testid="trophy-details">
-    <div v-if="details" class="flex flex-col gap-6 p-5">
+    <div v-if="details" class="flex flex-col gap-6">
       <div class="flex items-center gap-3 pr-10">
         <span class="flex size-12 shrink-0 items-center justify-center rounded-full bg-done text-bg" aria-hidden="true"><AppIcon name="trophy" size="size-6" /></span>
         <div class="flex min-w-0 flex-col">

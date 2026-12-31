@@ -1,5 +1,5 @@
 <template>
-  <select ref="el" v-model="model" :class="fieldLooks[surface]"><slot /></select>
+  <select ref="el" v-model="model" :class="[fieldLooks[surface], 'disabled:opacity-50']"><slot /></select>
 </template>
 
 <script setup lang="ts" generic="T">

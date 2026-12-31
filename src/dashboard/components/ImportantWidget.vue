@@ -5,10 +5,8 @@
       <!-- SPEC §2 Folded away, never out of sight: the funnel is tinted while a type is chosen. -->
       <AppButton
         v-if="all.length && typeOptions.length > 2"
-        kind="bare"
-        type="button"
-        class="flex size-11 shrink-0 items-center justify-center rounded-xl border"
-        :class="filterOpen || shownType !== 'all' ? selected : 'border-line text-ink'"
+        kind="iconOutline"
+        :on="filterOpen || shownType !== 'all'"
         :aria-expanded="filterOpen"
         :aria-controls="filterOpen ? 'dash-important-filter' : undefined"
         :aria-label="shownType === 'all' ? m.filter : m.filterOn(messages.search.types[shownType])"
@@ -50,7 +48,7 @@ import SearchResultRow from '@/search/components/SearchResultRow.vue'
 import ChoiceChips from '@/components/ChoiceChips.vue'
 import AppIcon from '@/components/AppIcon.vue'
 import { messages } from '@/messages'
-import { card, selected } from '@/ui/styles'
+import { card } from '@/ui/styles'
 import { readKey, writeKey } from '@/ui/storage'
 
 const m = messages.dashboard.important

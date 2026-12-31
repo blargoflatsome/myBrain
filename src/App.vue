@@ -10,14 +10,14 @@
     <p class="sr-only" aria-live="polite" data-testid="page-announcement">{{ pageAnnouncement }}</p>
     <!-- SPEC §2 Navigation: on wide screens, the side menu (the four main places, then More). Phones use the bottom tabs. -->
     <div v-if="showChrome && wide" class="sticky top-0 h-dvh w-56 shrink-0 border-r border-line bg-bg">
-      <nav :aria-label="messages.nav.label" class="flex h-full flex-col overflow-y-auto px-3 pt-4 pb-[env(safe-area-inset-bottom)]">
+      <nav :aria-label="messages.nav.label" class="flex h-full flex-col overflow-y-auto px-3 pt-4 pb-(--home-bar)">
         <RouterLink to="/" class="mb-4 px-3 text-lg font-bold">{{ messages.appName }}</RouterLink>
         <AppButton
-          kind="bare"
-          class="mb-2 flex min-h-12 items-center gap-2 rounded-xl border border-line px-3 text-base text-muted hover:bg-surface"
+          kind="secondary"
+          class="mb-2"
           @click="searchWindow.open()"
         >
-          <AppIcon name="search" />{{ messages.nav.search }}
+          <span class="flex flex-1 items-center gap-2 text-muted"><AppIcon name="search" />{{ messages.nav.search }}</span>
         </AppButton>
         <ul class="flex flex-col gap-1">
           <li v-for="item in MAIN_NAV" :key="item.to">
@@ -50,17 +50,18 @@
       <AppHeader v-if="showChrome" :wide="wide" @focus="openFocus" />
 
       <!-- On phones, room for the bottom tabs so nothing is hidden behind them. -->
-      <div id="content" class="flex flex-1 flex-col pb-[calc(3.5rem+env(safe-area-inset-bottom))] md:pb-0">
+      <div id="content" class="flex flex-1 flex-col pb-[calc(3.5rem+var(--home-bar))] md:pb-0">
         <RouterView class="flex-1" />
         <AppFooter :tips="showChrome && route.name !== 'help'" />
       </div>
     </div>
 
     <!-- SPEC §5: a persistent button to capture from anywhere in the app. It opens over the current page. -->
+    <!-- eslint-disable-next-line mentok/shared-look -- the one floating button, meant to stand out from every kind -->
     <AppButton
       v-if="showChrome && route.name !== 'capture'"
       kind="bare"
-      class="fixed right-4 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-20 flex min-h-14 md:bottom-[max(1rem,env(safe-area-inset-bottom))] items-center rounded-full bg-accent px-6 text-lg font-semibold text-accent-ink shadow-lg"
+      class="fixed right-4 bottom-(--above-tabs) z-20 flex min-h-14 items-center rounded-full bg-accent px-6 text-lg font-semibold text-accent-ink shadow-lg"
       :class="{ 'capture-pulse': pulsing }"
       data-testid="capture-button"
       :data-pulsing="pulsing || undefined"

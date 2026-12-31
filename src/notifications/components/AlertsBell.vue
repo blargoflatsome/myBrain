@@ -11,7 +11,7 @@
     </span>
   </AppButton>
 
-  <AppDialog ref="dialog" :aria-label="m.heading" data-testid="alerts-list" @close="listOpen = false">
+  <AppDialog ref="dialog" flush :aria-label="m.heading" data-testid="alerts-list" @close="listOpen = false">
     <div v-if="listOpen" class="flex max-h-[85dvh] flex-col gap-3 p-5">
       <div class="flex items-center justify-between gap-3 pr-12">
         <h2 class="text-lg font-semibold">{{ m.heading }}</h2>

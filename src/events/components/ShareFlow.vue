@@ -1,7 +1,6 @@
 <template>
   <AppDialog
-    ref="dialog" size="custom"
-    class="m-auto max-h-(--window-fit) w-[min(100%-2rem,28rem)] rounded-2xl border border-line bg-surface p-5 text-ink backdrop:bg-black/50"
+    ref="dialog" size="medium"
     :aria-label="m.heading"
     data-testid="share-flow"
     @cancel.prevent="close"
@@ -24,7 +23,7 @@
         </AppButton>
         <div class="flex gap-2">
           <AppButton kind="small" class="flex-1" @click="next(true)">{{ m.next }}</AppButton>
-          <AppButton kind="small" class="text-muted" @click="next(false)">{{ m.skip }}</AppButton>
+          <AppButton kind="small" @click="next(false)">{{ m.skip }}</AppButton>
         </div>
       </template>
       <template v-else>

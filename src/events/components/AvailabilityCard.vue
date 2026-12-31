@@ -29,8 +29,8 @@
         <AppButton kind="primarySmall" type="submit" class="col-span-3">{{ m.add }}</AppButton>
       </form>
       <div v-else-if="!addingWork" class="flex flex-wrap gap-2">
-        <AppButton kind="small" class="border-dashed" @click="addingRule = true">{{ m.addWeekly }}</AppButton>
-        <AppButton kind="small" class="border-dashed" data-testid="add-work-hours" @click="addingWork = true">{{ m.workHours }}</AppButton>
+        <AppButton kind="add" @click="addingRule = true">{{ m.addWeekly }}</AppButton>
+        <AppButton kind="add" data-testid="add-work-hours" @click="addingWork = true">{{ m.workHours }}</AppButton>
       </div>
       <!-- SPEC §10 Scheduler: Work hours adds the same times on several days at once. -->
       <form v-if="addingWork" class="flex flex-col gap-2" data-testid="work-hours" novalidate @submit.prevent="addWorkHours">
@@ -81,7 +81,7 @@
         <FieldError :of="exError" />
         <AppButton kind="primarySmall" type="submit">{{ m.add }}</AppButton>
       </form>
-      <AppButton v-else kind="small" class="self-start border-dashed" @click="addingException = true">{{ m.addException }}</AppButton>
+      <AppButton v-else kind="add" class="self-start" @click="addingException = true">{{ m.addException }}</AppButton>
     </div>
   </SectionCard>
 </template>

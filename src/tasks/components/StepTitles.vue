@@ -19,7 +19,7 @@
         </AppButton>
       </li>
     </ol>
-    <AppButton kind="small" class="self-start border-dashed" :disabled="full" data-testid="editor-add-step" @click="addRow(titles.length)">
+    <AppButton kind="add" class="self-start" :disabled="full" data-testid="editor-add-step" @click="addRow(titles.length)">
       <AppIcon name="plus" />{{ m.addStepRow }}
     </AppButton>
     <p v-if="full" class="text-sm text-muted">{{ m.full }}</p>

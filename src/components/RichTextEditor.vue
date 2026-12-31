@@ -21,17 +21,17 @@
             <AppButton
               v-for="mk in marks"
               :key="mk.key"
-              kind="bare"
-              :class="[btn(editor.isActive(mk.key)), mk.cls]"
+              kind="tool"
+              :on="editor.isActive(mk.key)"
               :aria-label="mk.label"
               :aria-pressed="editor.isActive(mk.key)"
               @click="toggleMark(mk.key)"
             >
-              <span aria-hidden="true">{{ mk.text }}</span>
+              <span :class="mk.cls" aria-hidden="true">{{ mk.text }}</span>
             </AppButton>
             <AppButton
-              kind="bare"
-              :class="btn(editor.isActive('heading', { level: 2 }))"
+              kind="tool"
+              :on="editor.isActive('heading', { level: 2 })"
               :aria-label="m.heading"
               :aria-pressed="editor.isActive('heading', { level: 2 })"
               @click="editor.chain().focus().toggleHeading({ level: 2 }).run()"
@@ -39,8 +39,8 @@
               <span aria-hidden="true">H</span>
             </AppButton>
             <AppButton
-              kind="bare"
-              :class="btn(editor.isActive('bulletList'))"
+              kind="tool"
+              :on="editor.isActive('bulletList')"
               :aria-label="m.bullets"
               :aria-pressed="editor.isActive('bulletList')"
               @click="editor.chain().focus().toggleBulletList().run()"
@@ -48,8 +48,8 @@
               <span aria-hidden="true">•</span>
             </AppButton>
             <AppButton
-              kind="bare"
-              :class="btn(editor.isActive('orderedList'))"
+              kind="tool"
+              :on="editor.isActive('orderedList')"
               :aria-label="m.numbers"
               :aria-pressed="editor.isActive('orderedList')"
               @click="editor.chain().focus().toggleOrderedList().run()"
@@ -57,8 +57,8 @@
               <span aria-hidden="true" class="before:content-['1.']" />
             </AppButton>
             <AppButton
-              kind="bare"
-              :class="btn(editor.isActive('taskList'))"
+              kind="tool"
+              :on="editor.isActive('taskList')"
               :aria-label="m.checklist"
               :aria-pressed="editor.isActive('taskList')"
               @click="editor.chain().focus().toggleTaskList().run()"
@@ -66,35 +66,36 @@
               <AppIcon name="checklist" />
             </AppButton>
             <AppButton
-              kind="bare"
-              :class="btn(editor.isActive('blockquote'))"
+              kind="tool"
+              :on="editor.isActive('blockquote')"
               :aria-label="m.quote"
               :aria-pressed="editor.isActive('blockquote')"
               @click="editor.chain().focus().toggleBlockquote().run()"
             >
               <AppIcon name="quote" />
             </AppButton>
-            <AppButton kind="bare" :class="btn(editor.isActive('link'))" :aria-label="m.link" :aria-pressed="editor.isActive('link')" @click="openLink">
+            <AppButton kind="tool" :on="editor.isActive('link')" :aria-label="m.link" :aria-pressed="editor.isActive('link')" @click="openLink">
               <AppIcon name="link" />
             </AppButton>
           </div>
-          <AppButton
-            kind="bare"
-            :class="[btn(false), 'shrink-0 border-l border-line', fullScreen ? 'px-3 font-semibold' : 'text-lg']"
-            :aria-label="fullScreen ? m.exitFullScreen : m.fullScreen"
-            :title="fullScreen ? m.exitFullScreen : m.fullScreen"
-            :aria-pressed="fullScreen"
-            @click="toggleFullScreen"
-          >
-            <span v-if="fullScreen">{{ m.exitFullScreen }}</span><span v-else aria-hidden="true">⤢</span>
-          </AppButton>
+          <div class="shrink-0 border-l border-line">
+            <AppButton
+              kind="tool"
+              :aria-label="fullScreen ? m.exitFullScreen : m.fullScreen"
+              :title="fullScreen ? m.exitFullScreen : m.fullScreen"
+              :aria-pressed="fullScreen"
+              @click="toggleFullScreen"
+            >
+              <span v-if="fullScreen" class="px-1.5 font-semibold">{{ m.exitFullScreen }}</span><span v-else class="text-lg" aria-hidden="true">⤢</span>
+            </AppButton>
+          </div>
         </div>
 
         <form v-if="linkOpen" class="flex gap-2 border-b border-line p-2" novalidate @submit.prevent="applyLink">
           <TextInput
             ref="linkBox" v-model="linkUrl"
-            surface="custom"
-            class="min-h-10 flex-1 rounded-lg border border-line bg-bg px-2 text-base text-ink"
+            surface="compact"
+            class="min-w-0 flex-1"
             type="text"
             autocomplete="url"
             inputmode="url"
@@ -102,7 +103,7 @@
             :placeholder="m.linkPlaceholder"
           />
           <AppButton type="submit" kind="primarySmall">{{ m.linkApply }}</AppButton>
-          <AppButton kind="bare" class="min-h-10 rounded-lg border border-line px-3 text-sm" @click="linkOpen = false">{{ m.linkCancel }}</AppButton>
+          <AppButton kind="small" @click="linkOpen = false">{{ m.linkCancel }}</AppButton>
         </form>
 
         <EditorContent
@@ -117,7 +118,6 @@
     <AppDialog
       :id="fullScreenId" ref="fullScreenWindow"
       size="full"
-      class="bg-surface"
       :aria-label="label"
       @cancel="onCancel"
       @close="fullScreen = false"
@@ -252,8 +252,4 @@ function onCancel(event: Event) {
   linkOpen.value = false
 }
 
-const btn = (on: boolean) => [
-  'flex min-h-11 min-w-11 items-center justify-center rounded-lg px-1.5 text-sm',
-  on ? 'bg-accent text-accent-ink' : 'text-ink hover:bg-bg',
-]
 </script>

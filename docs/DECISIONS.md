@@ -871,6 +871,18 @@ The tests were outside the copied-code check, and the same few setups had been p
 - **100 tokens, not the app's 50:** tests may repeat short steps when they prove different rules, because merging those makes a failure harder to read. Imports don't count: files with the same needs start with the same lines.
 - **SQL checks left out:** each file runs and rolls back alone, so it holds its own setup.
 
+## 2026-12-30: The look of shared components is set in one place, and lint keeps it there (user)
+User: "change it once, change it everywhere", and a check for it. About 15 windows drew their own box and about 90 buttons, fields and icons were restyled by their screens, so the iPhone fix below the status bar had to touch each window.
+- **Windows have named sizes** (SPEC §2 Every window is one window). `size="custom"` and `EditorDialog`'s `box-class` are gone. User: "yes, even them out", so all windows share one dimming (40%), background and height limit; an invited event is the standard width.
+- **Capture and Search share one height on wide screens:** 84% of the screen. Capture was 90%, Search 80%; one shared shape needs one number.
+- **New button kinds** where three or more screens drew the same thing (dashed "+ Add", accent Connect, tabs, the writing toolbar); single-screen tweaks folded into the nearest kind. Small visible results: the day arrows on Tasks match the Calendar's, cheers' reactions are round, a starred bucket shows it by its star only, "Mark as blocked" gets a taller box.
+- **Lint `mentok/shared-look` allows a list (placement classes) rather than banning a list,** so a class nobody thought of is refused. It reads `:class` through conditions, lists, functions and computed values. It can't read a class that arrives through a prop.
+- **The Focus timer is not a one-off (user):** "Fixing the Focus timer should have caught and fixed the bug everywhere but because you duplicate code like this we miss stuff." Its ✕ was fixed on its own on 2026-12-09, so the shared ✕ kept the bug. It now uses the shared full-screen size with a `black` tone and the shared `CloseX`; the room for the status bar and the sideways notch belongs to those alone. Breathe, the Focus timer and the priority reminder share one centred layout (`fullCentre`).
+- **The test for an exception:** if a later fix to the shared piece should reach this spot too, it isn't one; give it a named option. Two `eslint-disable` comments are left, for looks only: the floating Capture button and a Post It colour sample's paper colour.
+- **`--home-bar`, `--notch-right` and `--above-tabs`** (where the Capture button and the minimized Focus timer float) join `--status-bar` in `style.css`.
+- **The priority reminder ran under the status bar** with a very long title: it was centred, so it overflowed upwards, where it can't be scrolled to. It now starts at the top and scrolls.
+- **Left for later:** about 30 page cards that write their own border and corners.
+
 ## 2026-12-31: Fewer browser tests, and the long CI runs split in two (user)
 User: the tests take too long, and some may check things that don't matter. All of them were read against docs/rules/tests.md; the user approved the list.
 - **70 browser tests removed (525 to 455):** 15 only checked looks or layout, 19 repeated a rule a unit test already proves, 36 repeated another browser test. Unit tests and SQL checks stay.

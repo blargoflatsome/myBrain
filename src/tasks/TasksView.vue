@@ -5,19 +5,19 @@
     </PageHeading>
     <div class="flex gap-2 rounded-2xl bg-surface p-1" role="tablist">
       <AppButton
-        kind="bare"
+        kind="tab"
         role="tab"
         :aria-selected="view === 'day'"
-        :class="[tab, view === 'day' ? tabOn : 'text-muted']"
+        :on="view === 'day'"
         @click="view = 'day'"
       >
         {{ m.todayHeading }}
       </AppButton>
       <AppButton
-        kind="bare"
+        kind="tab"
         role="tab"
         :aria-selected="view === 'undated'"
-        :class="[tab, view === 'undated' ? tabOn : 'text-muted']"
+        :on="view === 'undated'"
         @click="view = 'undated'"
       >
         {{ m.undatedHeading }}
@@ -25,10 +25,10 @@
       <!-- SPEC §5 Tasks, Blocked: only while something is blocked, or I'm still on it (its Undo line lives there). -->
       <AppButton
         v-if="blocked.length || view === 'blocked'"
-        kind="bare"
+        kind="tab"
         role="tab"
         :aria-selected="view === 'blocked'"
-        :class="[tab, view === 'blocked' ? tabOn : 'text-muted']"
+        :on="view === 'blocked'"
         data-testid="blocked-tab"
         @click="view = 'blocked'"
       >
@@ -40,9 +40,9 @@
     <TagListBar :choices="tagChoices" :view="tagView" @update:view="setTagView">
       <!-- SPEC §5 Tasks: moving between days works like the Calendar (bordered arrows, Today when elsewhere). -->
       <div v-if="view === 'day'" class="flex items-center gap-1">
-        <AppButton kind="iconOutline" class="text-xl" :aria-label="m.day.previous" @click="day = addDays(day, -1)">‹</AppButton>
+        <AppButton kind="iconOutline" :aria-label="m.day.previous" @click="day = addDays(day, -1)">‹</AppButton>
         <AppButton v-if="offset !== 0" kind="small" data-testid="tasks-today" @click="day = today">{{ m.day.today }}</AppButton>
-        <AppButton kind="iconOutline" class="text-xl" :aria-label="m.day.next" @click="day = addDays(day, 1)">›</AppButton>
+        <AppButton kind="iconOutline" :aria-label="m.day.next" @click="day = addDays(day, 1)">›</AppButton>
         <h2 class="ml-2 text-xl font-bold">{{ dayLabel }}</h2>
       </div>
       <h2 v-else class="text-xl font-bold">{{ view === 'blocked' ? m.blocked.tab : m.undatedHeading }}</h2>
@@ -114,7 +114,6 @@ import type { TaskRow } from '@/sync/types'
 import { shortDay } from '@/ui/dates'
 import UndoLine from '@/components/UndoLine.vue'
 import { useUndoInPlace } from '@/composables/useUndoInPlace'
-import { selected } from '@/ui/styles'
 import { blankTask } from '@/tasks/actions'
 
 const brain = useBrainStore()
@@ -283,8 +282,4 @@ async function remove(id: string) {
   if (editing.value?.id === id) editing.value = null
 }
 
-// Never narrower than its word, so three tabs fit at 320 px without breaking one.
-const tab = 'min-h-11 min-w-fit flex-1 rounded-xl px-2 text-sm font-medium whitespace-nowrap'
-// SPEC §2 Choices look alike: the chosen tab is the soft tint with a check mark.
-const tabOn = [selected, 'border'].join(' ')
 </script>

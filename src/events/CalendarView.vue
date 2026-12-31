@@ -21,9 +21,8 @@
         <AppButton
           v-for="v in views"
           :key="v.name"
-          kind="bare"
-          class="min-h-9 rounded-lg px-3 text-sm"
-          :class="view === v.name ? [selected, 'border'] : 'border border-transparent text-muted'"
+          kind="tabSmall"
+          :on="view === v.name"
           :aria-pressed="view === v.name"
           @click="changeView(v.name)"
         >
@@ -40,7 +39,7 @@
     <p v-if="view !== 'dayGridMonth' && unavailable.length" class="flex items-center gap-2 text-sm text-muted" data-testid="unavailable-key">
       <span class="unavailable-swatch size-4 shrink-0 rounded" aria-hidden="true" />{{ messages.availability.shadingKey }}
     </p>
-    <AppDialog ref="availabilityDialog" :aria-label="messages.availability.open" data-testid="availability-dialog">
+    <AppDialog ref="availabilityDialog" flush :aria-label="messages.availability.open" data-testid="availability-dialog">
       <div class="flex max-h-[85dvh] flex-col gap-3 overflow-y-auto p-5">
         <h2 class="pr-10 text-xl font-bold">{{ messages.availability.open }}</h2>
         <AvailabilityCard />
@@ -108,7 +107,6 @@ import { messages } from '@/messages'
 import type { EventRow, TaskRow } from '@/sync/types'
 import UndoLine from '@/components/UndoLine.vue'
 import { useUndoInPlace } from '@/composables/useUndoInPlace'
-import { selected } from '@/ui/styles'
 import NewButton from '@/components/NewButton.vue'
 import CloseX from '@/components/CloseX.vue'
 import AvailabilityCard from '@/events/components/AvailabilityCard.vue'

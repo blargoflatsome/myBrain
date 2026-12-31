@@ -5,7 +5,7 @@
       <TextInput
         v-model="code"
         v-field-error="codeError"
-        class="font-mono tracking-widest uppercase"
+        code
         maxlength="12"
         autocomplete="off"
         autocapitalize="characters"

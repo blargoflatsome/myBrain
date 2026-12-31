@@ -141,7 +141,7 @@
 
     <section class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line px-4 py-3" :aria-label="messages.signOut.button" data-testid="sign-out">
       <p class="min-w-0 text-sm text-muted">{{ g.signOutHint }}</p>
-      <AppButton kind="small" class="shrink-0 font-medium" @click="signOut(false)">
+      <AppButton kind="small" class="shrink-0" @click="signOut(false)">
         {{ messages.signOut.button }}
       </AppButton>
     </section>
@@ -214,11 +214,13 @@
       :keep-label="messages.signOut.unsent.keep"
       @confirm="signOut(true)"
     />
-    <AppDialog ref="exportUnlock" size="confirm" class="flex-col gap-3 open:flex" :aria-labelledby="'export-unlock-heading'" data-testid="export-unlock">
-      <h2 id="export-unlock-heading" class="pr-10 text-lg font-semibold">{{ messages.journalLock.exportHeading }}</h2>
-      <p class="text-sm text-muted">{{ messages.journalLock.exportIntro }}</p>
-      <UnlockForm purpose="unlock" @unlocked="exportAfterUnlock" />
-      <AppButton kind="small" class="self-start" data-testid="export-skip" @click="exportAfterUnlock">{{ messages.journalLock.exportSkip }}</AppButton>
+    <AppDialog ref="exportUnlock" size="small" :aria-labelledby="'export-unlock-heading'" data-testid="export-unlock">
+      <div class="flex flex-col gap-3">
+        <h2 id="export-unlock-heading" class="pr-10 text-lg font-semibold">{{ messages.journalLock.exportHeading }}</h2>
+        <p class="text-sm text-muted">{{ messages.journalLock.exportIntro }}</p>
+        <UnlockForm purpose="unlock" @unlocked="exportAfterUnlock" />
+        <AppButton kind="small" class="self-start" data-testid="export-skip" @click="exportAfterUnlock">{{ messages.journalLock.exportSkip }}</AppButton>
+      </div>
       <CloseX :label="messages.journalLock.close" @click="exportUnlock?.close()" />
     </AppDialog>
   </AppPage>

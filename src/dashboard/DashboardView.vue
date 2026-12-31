@@ -10,8 +10,8 @@
       <!-- Just the icon until Arrange is on; its name stays for screen readers. -->
       <AppButton
         ref="arrangeToggle"
-        kind="bare"
-        :class="[arrangeButton, arranging ? 'px-3' : 'min-w-11 justify-center']"
+        kind="accentOutline"
+        class="shrink-0"
         :aria-label="arranging ? undefined : m.arrange"
         :title="arranging ? undefined : m.arrange"
         data-testid="dash-arrange"
@@ -179,7 +179,6 @@ function startArranging() {
   arranging.value = true
   arrangeToggle.value?.focus()
 }
-const arrangeButton = 'flex min-h-11 shrink-0 items-center gap-1.5 rounded-xl border border-accent/60 text-sm font-medium text-accent'
 
 const { today, timeZone } = useToday()
 const cm = messages.celebrations

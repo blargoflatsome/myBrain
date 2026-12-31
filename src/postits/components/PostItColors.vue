@@ -4,13 +4,15 @@
     <!-- On a note the label takes the note's ink, for contrast on the paper colours. -->
     <legend class="mb-1 pb-2 text-sm text-muted [.postit-card_&]:text-current">{{ m.color }}</legend>
     <div class="flex flex-wrap gap-2" role="radiogroup" :aria-label="m.color">
+      <!-- eslint-disable-next-line mentok/shared-look -- only the paper's own colour -->
       <AppButton
         v-for="c in POST_IT_COLORS"
         :key="c"
-        kind="bare"
+        kind="swatch"
+        :on="modelValue === c"
         role="radio"
         :aria-checked="modelValue === c"
-        :class="['min-h-11 rounded-full border-2 px-4 text-sm font-medium', `note-${c}`, modelValue === c ? 'border-current' : 'border-black/10']"
+        :class="`note-${c}`"
         @click="emit('update:modelValue', c)"
       >
         <span v-if="modelValue === c" aria-hidden="true">✓ </span>{{ m.colors[c] }}

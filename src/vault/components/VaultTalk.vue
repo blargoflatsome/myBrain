@@ -35,7 +35,7 @@
           ref="box"
           v-model="text"
           v-field-error="error"
-          class="max-h-32 resize-none [field-sizing:content]"
+          grow="line"
           rows="1"
           :maxlength="COMMENT_MAX"
           :aria-label="boxLabel"

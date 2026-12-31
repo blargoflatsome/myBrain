@@ -5,7 +5,6 @@
     :save-label="m.editor.save"
     :close-label="m.editor.close"
     :delete-label="isNew ? null : m.editor.delete"
-    box-class="m-auto max-h-[min(92dvh,var(--window-fit))] w-[min(100%-2rem,32rem)] rounded-2xl border border-line bg-surface p-0 text-ink backdrop:bg-black/40"
     @save="save"
     @delete="askDelete"
     @close="emit('close')"
