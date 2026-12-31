@@ -1,7 +1,7 @@
 <template>
   <AppDialog
     ref="dialog" size="custom"
-    class="m-auto max-h-[92dvh] w-[min(100%-2rem,30rem)] rounded-2xl border border-line bg-surface p-5 text-ink backdrop:bg-black/40"
+    class="m-auto max-h-[min(92dvh,var(--window-fit))] w-[min(100%-2rem,30rem)] rounded-2xl border border-line bg-surface p-5 text-ink backdrop:bg-black/40"
     :aria-label="event?.title ?? ''"
     data-testid="invited-event"
     @close="emit('close')"

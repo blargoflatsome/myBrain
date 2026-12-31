@@ -1,7 +1,7 @@
 <template>
   <AppDialog
-    ref="dialog" size="custom"
-    class="m-0 h-dvh max-h-none w-full max-w-none flex-col items-center justify-center gap-8 border-0 bg-bg px-6 text-ink open:flex"
+    ref="dialog" size="full"
+    class="flex-col items-center justify-center gap-8 bg-bg px-6 open:flex"
     :aria-label="m.heading"
     data-testid="breathe"
     @close="breathe.close()"

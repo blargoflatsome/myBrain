@@ -5,7 +5,7 @@
     :save-label="m.bucketEditor.save"
     :close-label="m.bucketEditor.close"
     :delete-label="m.bucketEditor.delete"
-    box-class="m-auto w-[min(100%-2rem,28rem)] rounded-2xl border border-line bg-surface p-0 text-ink backdrop:bg-black/40"
+    box-class="m-auto max-h-(--window-fit) w-[min(100%-2rem,28rem)] rounded-2xl border border-line bg-surface p-0 text-ink backdrop:bg-black/40"
     @save="save"
     @delete="confirmDialog?.open()"
     @close="emit('close')"

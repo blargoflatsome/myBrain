@@ -137,6 +137,16 @@ textarea:focus {
 dialog:modal {
   overscroll-behavior: contain;
 }
+/* SPEC §2 Windows, §10 iPhone: opened from the Home Screen, the page runs under the status bar and notch. A centred
+   window's tallest height (max-h-(--window-fit)) stops short of them, and a full-screen one starts its contents below
+   them (--window-top, from the `full` look; CloseX moves down with it). With no notch both change nothing: the rest of
+   --window-fit is the browser's own limit for a <dialog>. Set on every dialog so a window inside another starts fresh. */
+@layer base {
+  dialog {
+    --window-top: 0rem;
+    --window-fit: calc(100% - 2em - 6px - 2 * env(safe-area-inset-top));
+  }
+}
 dialog::backdrop {
   overflow: hidden;
   overscroll-behavior: contain;

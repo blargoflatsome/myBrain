@@ -30,7 +30,7 @@
 
   <AppDialog
     ref="sheet" size="custom"
-    class="m-0 mt-auto w-full max-w-none rounded-t-2xl border border-line bg-surface p-0 text-ink backdrop:bg-black/40"
+    class="m-0 mt-auto max-h-(--window-fit) w-full max-w-none rounded-t-2xl border border-line bg-surface p-0 text-ink backdrop:bg-black/40"
     :aria-label="messages.nav.more"
     data-testid="more-sheet"
   >

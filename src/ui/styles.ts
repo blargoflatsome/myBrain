@@ -88,12 +88,14 @@ export const buttonLooks = {
 export type ButtonKind = keyof typeof buttonLooks
 
 /** A window (dialog) box. */
-const dialogBox = 'm-auto w-[min(100%-2rem,32rem)] rounded-2xl border border-line bg-surface p-0 text-ink backdrop:bg-black/40'
+const dialogBox = 'm-auto max-h-(--window-fit) w-[min(100%-2rem,32rem)] rounded-2xl border border-line bg-surface p-0 text-ink backdrop:bg-black/40'
 /** A small confirmation window box. */
-const confirmBox = 'm-auto w-[min(100%-2rem,24rem)] rounded-2xl border border-line bg-surface p-5 text-ink backdrop:bg-black/50'
+const confirmBox = 'm-auto max-h-(--window-fit) w-[min(100%-2rem,24rem)] rounded-2xl border border-line bg-surface p-5 text-ink backdrop:bg-black/50'
+/** A full-screen window: its contents start below the phone's status bar and notch (style.css). */
+const fullBox = 'm-0 h-dvh max-h-none w-full max-w-none p-0 pt-(--window-top) text-ink [--window-top:env(safe-area-inset-top)]'
 
 /** The looks of AppDialog (`custom`: the caller's classes only, like the phone's More panel). */
-export const dialogLooks = { window: dialogBox, confirm: confirmBox, custom: '' } as const
+export const dialogLooks = { window: dialogBox, confirm: confirmBox, full: fullBox, custom: '' } as const
 
 /** The priority dot colours (SPEC §2 Calm by design: muted, always shown with the label). */
 export const priorityDot = { high: 'bg-prio-high', medium: 'bg-prio-medium', low: 'bg-prio-low' } as const

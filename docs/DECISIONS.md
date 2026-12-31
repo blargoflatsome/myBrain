@@ -838,3 +838,10 @@ The accessibility and security tests each kept their own lists of pages, and not
 Contributors can't read Jordan's private AI wiki, where the rules were. User: move them into the repo, or write rules for contributors there, and don't keep them in both places.
 - **Moved to `docs/rules/`:** code map, screens, database, tests and lint. `CLAUDE.md` says which to read for what; `CONTRIBUTING.md` is the guide for people. Older entries here that name a wiki page mean the matching page there.
 - **General coding and test rules** have their own My Brain version here, since the wiki's also serve other projects. The wiki sends My Brain work here, so only one set is read.
+
+## 2026-12-30: Windows stay below the iPhone's status bar (contributor)
+Reported on an iPhone, opened from the Home Screen: the ✕ on Capture and Edit task was too high to tap, so the only way out was to quit the app. The header left room for the status bar (SPEC §10 iPhone); windows didn't.
+- **Fixed in the shared pieces, not per window:** `AppDialog` has a `full` look for full-screen windows (Capture, Search, Breathe, full-screen writing) whose contents and `CloseX` start below the status bar. Centred windows and the More panel stop growing before they reach it (`--window-fit` in `style.css`).
+- **Nothing changes where there is no notch:** the rest of the limit is the browser's own for a `<dialog>`, or the window's earlier one.
+- **Left alone:** the Focus timer, whose ✕ already had its own room, and the priority reminder, which has no ✕ and centres its contents.
+- **Tested in Chromium only,** which can pretend to have a status bar; Playwright's WebKit can't.
