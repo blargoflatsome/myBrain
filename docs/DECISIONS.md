@@ -934,3 +934,11 @@ Megan: the connector cut notes at 300 characters, so an assistant couldn't read 
 - **Developer in the one Supabase organization, for dev and prod:** no limits wanted, so no per-project access (Supabase's Team plan) and no GitHub workflow holding the prod key.
 - **A dry run first:** a push applies every migration in the folder the database doesn't have, so it's checked to list only the PR's own. With two people pushing, another branch's could slip in.
 - **Unchanged:** spec changes still need Jordan's OK first.
+
+## 2026-12-31: Drag tasks and events to another day (Megan; OK'd by Jordan)
+- **Built around the accidental drop:** every move has Undo, and Undo puts back only the day and time, so anything edited since stays. The Undo line sticks under the header, because dropping something low on the page left it out of sight at the top.
+- **An event with guests asks before it moves.** The guest list is read from the device's storage at the drop, not from the page.
+- **Repeating events don't drag yet:** an event's row is its whole series, so moving one Tuesday would move them all, past ones too. Megan wants it to ask, then move that one and the ones after it, as Google Calendar does. That means ending one series and starting another, and events have no end-of-repeat date, so it needs a migration and is its own change. Until then it can be picked up, and says why it went back.
+- **A task can't be dropped on a past day** (Claude's call): it would be carried over at once.
+- **Press and hold for half a second on touch** (Claude's call), so a swipe that starts on an item still scrolls.
+- **No stretching an event to change its length:** not asked for.

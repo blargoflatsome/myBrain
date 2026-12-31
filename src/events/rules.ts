@@ -50,6 +50,8 @@ export interface CalendarItem {
   allDay: boolean
   /** CSS classes, space separated (FullCalendar 7's className). */
   className: string
+  /** Whether I can pick it up and drag it (SPEC §5 Calendar, Dragging). */
+  startEditable: boolean
   extendedProps: { kind: 'task' | 'event'; itemId: string; date: string; /** A scheduled sub-task's Parent Task (SPEC §5 Tasks, Sub-tasks). */ parent?: string }
 }
 
@@ -97,6 +99,7 @@ export function calendarItems(
       start: t.due_date,
       allDay: true,
       className: ['cal-task', `cal-${priority}`, ...(t.status === 'done' ? ['cal-done'] : [])].join(' '),
+      startEditable: t.status === 'open',
       extendedProps: { kind: 'task', itemId: t.id, date: t.due_date, ...(t.parent_id ? { parent: parentTitle(t, data.tasks) ?? undefined } : {}) },
     })
   }
@@ -110,6 +113,8 @@ export function calendarItems(
       ...(place === 'pending' ? ['cal-pending'] : []),
       ...(place === 'maybe' ? ['cal-maybe'] : []),
     ].join(' ')
+    // A repeating one can be picked up too, so dropping it says why it can't move (useCalendarDrag).
+    const startEditable = place === 'mine' && !e.cancelled_at
     const length = daysBetween(e.start_date, e.end_date)
     for (const d of occurrences(e, from, to)) {
       const endDate = addDays(d, length)
@@ -122,6 +127,7 @@ export function calendarItems(
             end: `${endDate}T${hhmm(e.end_time)}`,
             allDay: false,
             className: style,
+            startEditable,
             extendedProps: { kind: 'event', itemId: e.id, date: d },
           }
           : {
@@ -131,12 +137,25 @@ export function calendarItems(
             end: addDays(endDate, 1),
             allDay: true,
             className: style,
+            startEditable,
             extendedProps: { kind: 'event', itemId: e.id, date: d },
           },
       )
     }
   }
   return items
+}
+
+const minutesOf = (time: string) => Number(time.slice(0, 2)) * 60 + Number(time.slice(3, 5))
+
+/** The event starting on another day (and time, for a timed one), lasting as long as before. */
+export function movedEvent(event: EventRow, date: string, time: string | null): EventRow {
+  const days = daysBetween(event.start_date, event.end_date)
+  const sameTimes = { ...event, start_date: date, end_date: addDays(date, days) }
+  if (!time || !event.start_time || !event.end_time || hhmm(event.start_time) === time) return sameTimes
+  const end = minutesOf(time) + days * 1440 + minutesOf(event.end_time) - minutesOf(event.start_time)
+  const two = (n: number) => String(n).padStart(2, '0')
+  return { ...sameTimes, start_time: time, end_date: addDays(date, Math.floor(end / 1440)), end_time: `${two(Math.floor((end % 1440) / 60))}:${two(end % 60)}` }
 }
 
 /** The next whole hour from now ("14:00" at 1:20 pm), for a new event's start; 23:00 at the latest. */
