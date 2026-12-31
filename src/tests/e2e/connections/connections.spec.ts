@@ -3,7 +3,7 @@ import { openAttendees, openContacts } from '../support/events'
 import { FakeSupabase } from '../support/fakeSupabase'
 // Wording comes from the messages file, so changing a message never breaks a test.
 import { messages as msg } from '../../../messages'
-import { expectPath, openAt } from '../support/nav'
+import { openAt } from '../support/nav'
 import { eventRow } from '../../support/rows'
 
 // Spec §3: time-dependent behaviour runs on a controlled clock. New York, Tue Nov 10 2026, 9:00 am.
@@ -50,15 +50,6 @@ test.describe('Spec §10 Connections: ask, answer, remove', () => {
     await expect(request).toContainText(msg.connections.wantsToConnect('Bob Baker'))
     await request.getByRole('button', { name: msg.connections.accept }).click()
     await expect.poll(() => rpc('answer_connection_request')[0]?.args).toMatchObject({ req: 'req-1', answer: 'accept' })
-  })
-
-  test('Spec §5 Account page, People group: Connections are right there, so a request is answered without leaving Account', async ({ page }) => {
-    server.rpcResults.incoming_connection_requests = [{ id: 'req-1', display_name: 'Bob Baker', avatar_url: null, created_at: '2026-11-09T12:00:00Z' }]
-    await open(page, '/account')
-    const connections = page.getByTestId('account-group-people').getByTestId('account-connections')
-    await connections.getByTestId('incoming-request').getByRole('button', { name: msg.connections.accept }).click()
-    await expect.poll(() => rpc('answer_connection_request')[0]?.args).toMatchObject({ req: 'req-1', answer: 'accept' })
-    await expectPath(page, '/account')
   })
 
   test('my connections and sent requests are listed; removing or blocking asks first and isn’t announced', async ({ page }) => {

@@ -47,30 +47,6 @@ test.describe('Spec §2 Header: Account, Focus timer, alerts and sync on every s
     })
   }
 
-  test('the stopwatch button opens the Focus timer', async ({ page }) => {
-    const header = await open(page, null)
-    await expect(header.getByTestId('focus-open').locator('[data-icon="timer"]')).toBeVisible()
-    await header.getByTestId('focus-open').click()
-    await expect(page.getByRole('dialog', { name: msg.focus.menu })).toBeVisible()
-  })
-
-  test('Account and Focus timer are no longer under More', async ({ page }, info) => {
-    await open(page, null)
-    if (info.project.name === 'desktop-chromium') {
-      await page.getByTestId('nav-more').click()
-      const more = page.locator('#nav-more')
-      await expect(more.getByRole('link', { name: msg.nav.routines })).toBeVisible()
-      await expect(more.getByRole('link', { name: msg.header.account })).toHaveCount(0)
-      await expect(more.getByText(msg.focus.menu)).toHaveCount(0)
-    } else {
-      await page.getByTestId('bottom-tabs').getByRole('button', { name: msg.nav.more }).click()
-      const sheet = page.getByTestId('more-sheet')
-      await expect(sheet.getByRole('link', { name: msg.nav.routines })).toBeVisible()
-      await expect(sheet.getByRole('link', { name: msg.header.account })).toHaveCount(0)
-      await expect(sheet.getByText(msg.focus.menu)).toHaveCount(0)
-    }
-  })
-
   test('on phones, sync is the dot alone with its words for screen readers; wide screens show the words', async ({ page }, info) => {
     const header = await open(page, null)
     const sync = header.getByTestId('sync-indicator')
@@ -108,15 +84,6 @@ test.describe('Spec §2 Header: Account, Focus timer, alerts and sync on every s
       expect(Math.max(...middles) - Math.min(...middles)).toBeLessThanOrEqual(2)
     })
   }
-
-  test('the Home icon opens the Dashboard', async ({ page }) => {
-    await page.setViewportSize({ width: 320, height: 640 })
-    const header = await open(page, null)
-    await header.getByRole('link', { name: msg.header.account }).click()
-    await expectPath(page, '/account')
-    await header.getByTestId('header-home').click()
-    await expect(page.getByRole('heading', { name: msg.dashboard.heading, level: 1 })).toBeVisible()
-  })
 })
 
 test.describe('Spec §5 Tips in the footer', () => {

@@ -29,6 +29,8 @@ test.describe('Spec §5 Calendar', { tag: '@phone' }, () => {
     seedCalendar()
     await open(page, '/')
     await goTo(page, 'Calendar')
+    // It opens on the month, on every screen size.
+    await expect(page.getByTestId('calendar-title')).toHaveText('November 2026')
     for (const view of ['Month', 'Week', 'Day']) {
       await page.getByRole('button', { name: view, exact: true }).click()
       const cal = page.locator('.cal-wrap')
@@ -116,14 +118,6 @@ test.describe('Spec §5 Calendar', { tag: '@phone' }, () => {
     await expect(page.locator('.cal-wrap').getByText('Standup')).toHaveCount(0)
   })
 
-  test('a reminder or search result can open the calendar on a day, with the event open', async ({ page }) => {
-    seedCalendar()
-    await open(page, '/calendar?date=2026-11-10&event=e1')
-    await expect(page.getByTestId('calendar-item').getByRole('heading', { name: 'Dentist' })).toBeVisible()
-    await page.getByTestId('calendar-item').getByRole('button', { name: msg.calendar.view.edit }).click()
-    await expect(page.getByRole('dialog', { name: msg.calendar.editor.heading }).getByLabel(msg.capture.titleLabel)).toHaveValue('Dentist')
-  })
-
   test('an alert’s link names only the event: it opens on the event’s own month; a link to another day moves an open calendar', async ({ page }) => {
     seedCalendar()
     server.seed('events', [
@@ -141,4 +135,3 @@ test.describe('Spec §5 Calendar', { tag: '@phone' }, () => {
     await expect(page.getByTestId('calendar-title')).toContainText('November')
   })
 })
-

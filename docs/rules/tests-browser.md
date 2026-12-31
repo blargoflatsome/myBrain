@@ -8,5 +8,6 @@ Adds to [tests.md](tests.md). Playwright, in `src/tests/e2e/`; paths below start
 - New window: an axe scan in `a11y.spec.ts`. Long-text samples: `e2e/support/longText.ts`.
 - Sideways scroll: `expectNoSidewaysScroll(page or window)` from `e2e/support/layout.ts`; lint refuses `scrollWidth` elsewhere.
 - Phones: Android and iPhone run only files in `PHONE_FILES` (`playwright.config.ts`) and tests tagged `{ tag: '@phone' }` (screen size, touch, browser engine).
+- CI splits the desktop and iPhone runs over two machines each (`browser` in `.github/workflows/ci.yml`); the `e2e (...)` checks main requires pass only when every `browser` job did. Keep their names.
 - CI fails a browser test that passes only on retry. A PR merges only when all checks pass.
 - Debugging: `npx playwright test <file>:<line> --project=<device> --repeat-each=20`; `PW_LOG=1` prints page logs (`src/tests/e2e/support/debug.ts`); traces in `test-results/` (`npx playwright show-trace`). Never use a worktree with a `node_modules` junction.

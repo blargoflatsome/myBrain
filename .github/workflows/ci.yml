@@ -24,14 +24,19 @@ jobs:
       - run: npm run typecheck
       - run: npm test
 
-  # Browser tests run as three jobs side by side, one per device profile, so the slower iPhone (WebKit) run doesn't
-  # add to the others' time.
-  e2e:
+  # Browser tests run side by side: one machine for Android, and the two longest runs (desktop, iPhone) split in half.
+  browser:
+    name: browser (${{ matrix.project }} ${{ matrix.shard }})
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        project: [desktop-chromium, android-phone, iphone]
+        include:
+          - { project: desktop-chromium, shard: 1/2, part: 1 }
+          - { project: desktop-chromium, shard: 2/2, part: 2 }
+          - { project: iphone, shard: 1/2, part: 1 }
+          - { project: iphone, shard: 2/2, part: 2 }
+          - { project: android-phone, shard: 1/1, part: 1 }
     env:
       VITE_SUPABASE_URL: http://localhost:54321
       VITE_SUPABASE_ANON_KEY: ci-placeholder-key
@@ -43,10 +48,22 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps ${{ matrix.project == 'iphone' && 'webkit' || 'chromium' }}
-      - run: npx playwright test --project=${{ matrix.project }}
+      - run: npx playwright test --project=${{ matrix.project }} --shard=${{ matrix.shard }}
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
-          name: playwright-report-${{ matrix.project }}
+          name: playwright-report-${{ matrix.project }}-${{ matrix.part }}
           path: playwright-report/
           retention-days: 7
+
+  # The checks main requires, by name. They pass only when every browser job passed. `always()` because a skipped
+  # check counts as passed.
+  e2e:
+    needs: browser
+    if: always()
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        project: [desktop-chromium, android-phone, iphone]
+    steps:
+      - run: test "${{ needs.browser.result }}" = success

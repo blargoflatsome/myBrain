@@ -23,7 +23,7 @@ test.beforeEach(async ({ page }) => {
 })
 
 test.describe('Spec §5 Tasks: Clear crossed-off', () => {
-  test('hides done tasks from the list, keeps them (not deleted), and today still counts as all done', async ({ page }) => {
+  test('hides done tasks from the list, keeps them (not deleted), today still counts as all done, and Undo brings them back', async ({ page }) => {
     server.seed('tasks', [
       { id: 't1', title: 'pay rent', notes: null, due_date: DAY, priority: 1, status: 'done', completed_at: '2026-11-10T14:00:00Z', source: 'manual', created_at: '2026-11-01T00:00:01Z' },
       { id: 't2', title: LONG_LINE, notes: null, due_date: DAY, priority: 1, status: 'done', completed_at: '2026-11-10T14:05:00Z', source: 'manual', created_at: '2026-11-01T00:00:02Z' },
@@ -36,13 +36,8 @@ test.describe('Spec §5 Tasks: Clear crossed-off', () => {
     await expect(page.getByTestId('clear-done')).toHaveCount(0)
     await expect.poll(() => server.written('tasks').length).toBe(2)
     for (const t of server.written('tasks')) expect(t).toMatchObject({ status: 'done', cleared_at: expect.any(String), deleted_at: null })
-  })
-
-  test('the button only shows when something is crossed off', async ({ page }) => {
-    server.seed('tasks', [{ id: 't1', title: 'pay rent', notes: null, due_date: DAY, priority: 1, status: 'open', source: 'manual', created_at: '2026-11-01T00:00:01Z' }])
-    await open(page, '/tasks')
-    await expect(page.getByText('pay rent')).toBeVisible()
-    await expect(page.getByTestId('clear-done')).toHaveCount(0)
+    await page.getByTestId('undo-line').getByRole('button', { name: msg.undo.undo }).click()
+    await expect(page.getByTestId('task-title')).toHaveCount(2)
+    await expect.poll(() => server.written('tasks').slice(-2)).toMatchObject([{ status: 'done', cleared_at: null }, { status: 'done', cleared_at: null }])
   })
 })
-

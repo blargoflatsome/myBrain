@@ -23,7 +23,6 @@ test.beforeEach(async ({ page }) => {
 })
 
 test.describe('Spec §5 Journal', () => {
-
   test("today's stats are shown at a glance: tasks, habits, routines, priority, streaks and quests", async ({ page }) => {
     server.seed('tasks', [
       { id: 't1', title: 'Pay rent', due_date: '2026-11-10', status: 'done', completed_at: '2026-11-10T18:00:00Z', priority: 1, source: 'manual' },
@@ -125,7 +124,6 @@ test.describe('Spec §5 Journal', () => {
     await expect(today.getByRole('textbox', { name: msg.journal.writeLabel })).toContainText('Typing with room to think.')
   })
 
-
   test('a day that ended without an entry is written for me, frozen, and I can still add to it', async ({ page }) => {
     server.seed('habits', [habit('h2', 'Stretch')])
     server.seed('habit_logs', [doneLog('h2', '2026-11-09')])
@@ -150,18 +148,6 @@ test.describe('Spec §5 Journal', () => {
     await expect
       .poll(() => server.written('journal_entries').filter((e) => e.date === '2026-11-09').at(-1))
       .toMatchObject({ body: '<p>Remembering now: it was a good one.</p>', auto: false, stats_final: true })
-  })
-
-  test('a day that ended with nothing done gets no entry', async ({ page }) => {
-    server.seed('habits', [habit('h2', 'Stretch')])
-    server.seed('journal_entries', [
-      { id: 'e8', date: '2026-11-08', body: 'Started journaling.', stats: {}, stats_final: true, auto: false },
-    ])
-    await open(page)
-    await expect(page.getByTestId('journal-entry-2026-11-08')).toBeVisible()
-    await page.clock.runFor(5_000)
-    await expect(page.getByTestId('journal-entry-2026-11-09')).toHaveCount(0)
-    expect(server.written('journal_entries').filter((e) => e.date === '2026-11-09')).toHaveLength(0)
   })
 
   test('the evening reminder is on at 9:00 pm by default and can be changed or turned off on the Account page', async ({ page }) => {

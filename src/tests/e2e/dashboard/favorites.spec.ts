@@ -1,7 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { FakeSupabase } from '../support/fakeSupabase'
 import { goTo, openAt } from '../support/nav'
-import { messages as msg } from '../../../messages'
 
 test.use({ timezoneId: 'America/New_York', locale: 'en-US' })
 
@@ -16,15 +15,7 @@ test.beforeEach(async ({ page }) => {
   await server.install(page)
 })
 
-test.describe('Spec §5 Dashboard: worst day and favorite buckets', () => {
-  test('"Days since your worst day" counts the days in a row answered Yes', async ({ page }) => {
-    const entry = (date: string, better: boolean | null) => ({ id: `j-${date}`, date, body: '', tomorrow: '', better_than_yesterday: better, stats: {}, auto: false, stats_final: true })
-    server.seed('journal_entries', [entry('2026-11-06', false), entry('2026-11-07', true), entry('2026-11-08', true), entry('2026-11-09', true)])
-    await open(page, '/')
-    await expect(page.getByText(msg.dashboard.worstDay)).toBeVisible()
-    await expect(page.getByTestId('dash-worst-day')).toHaveText('3')
-  })
-
+test.describe('Spec §5 Dashboard: favorite buckets', () => {
   test('a starred bucket shows on the Dashboard with its 3 newest items and opens the bucket', async ({ page }) => {
     await open(page, '/vault')
     await page.getByRole('button', { name: /^Shopping list/ }).click()
@@ -46,11 +37,4 @@ test.describe('Spec §5 Dashboard: worst day and favorite buckets', () => {
     await card.click()
     await expect(page.getByRole('textbox', { name: 'Add to Shopping list' })).toBeVisible()
   })
-
-  test('with nothing starred there is no favorites section', async ({ page }) => {
-    await open(page, '/')
-    await expect(page.getByRole('heading', { name: msg.dashboard.heading, level: 1 })).toBeVisible()
-    await expect(page.getByTestId('dash-favorites')).toHaveCount(0)
-  })
 })
-

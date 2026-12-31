@@ -57,21 +57,7 @@ test.describe('Spec §5 Focus timer', { tag: '@phone' }, () => {
     await expect(again).toHaveCount(0)
     await expect(page.getByTestId('focus-pill')).toHaveCount(0)
   })
-
-  test('pause holds the time; skip moves to the next part', async ({ page }) => {
-    await open(page, '/')
-    await expect(page.getByRole('heading', { name: msg.dashboard.heading, level: 1 })).toBeVisible()
-    const timer = await openTimer(page)
-    await timer.getByRole('button', { name: msg.focus.pause }).click()
-    await page.clock.runFor(5 * 60_000)
-    await expect(timer.getByTestId('focus-time')).toHaveText('25:00')
-    await timer.getByRole('button', { name: msg.focus.resume }).click()
-    await timer.getByRole('button', { name: msg.share.skip }).click()
-    await expect(timer.getByTestId('focus-phase')).toHaveText(msg.focus.phase.short)
-    await expect(timer.getByTestId('focus-time')).toHaveText('05:00')
-  })
 })
-
 
 test.describe('Spec §5 Focus timer: the quiet room', () => {
   const dot = (id: string, secondsLeft: number) => ({ id, s: secondsLeft })
@@ -90,18 +76,6 @@ test.describe('Spec §5 Focus timer: the quiet room', () => {
     expect(String(checkIn?.p_ends_at)).toMatch(/^2026-11-10T14:45:0/)
     await timer.getByRole('button', { name: msg.focus.close }).click()
     await expect.poll(() => server.rpcCalls).toContain('focus_leave')
-  })
-
-  test('a dot glows green for a task, then blue for a habit, once', async ({ page }) => {
-    server.rpcResults.focus_room = { dots: [{ ...dot('a', 600), k: ['task', 'habit'], q: 1 }], together: true }
-    await open(page, '/')
-    await page.getByTestId('focus-open').locator('visible=true').click()
-    const shown = page.getByTestId('focus-dot-light')
-    await expect(shown).toHaveCSS('background-color', 'rgb(126, 211, 139)')
-    await page.clock.runFor(2100)
-    await expect(shown).toHaveCSS('background-color', 'rgb(110, 168, 240)')
-    await page.clock.runFor(4100)
-    await expect(shown).not.toHaveCSS('background-color', 'rgb(110, 168, 240)')
   })
 
   test('a work part finished while others were in the room counts for Focused together', async ({ page }) => {

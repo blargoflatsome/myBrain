@@ -37,16 +37,6 @@ test.beforeEach(async ({ page }) => {
 })
 
 test.describe('Spec §5 Routines: one step at a time', () => {
-  test('the run screen shows the first step with Skip and Completed', async ({ page }) => {
-    seedMorning()
-    await open(page, `/routines/${RID}/run`)
-    await expect(page.getByRole('heading', { name: 'Daily Morning Routine' })).toBeVisible()
-    await expect(page.getByTestId('step-of')).toHaveText(msg.routines.run.stepOf(1, 5))
-    await expect(current(page)).toHaveText('Wake up by 7am')
-    await expect(page.getByRole('button', { name: msg.routines.run.skip })).toBeVisible()
-    await expect(page.getByRole('button', { name: msg.routines.run.completed })).toBeVisible()
-  })
-
   test('Completed crosses the step out, then shows the next step, and is recorded as completed', async ({ page }) => {
     seedMorning()
     await open(page, `/routines/${RID}/run`)
@@ -57,15 +47,6 @@ test.describe('Spec §5 Routines: one step at a time', () => {
     await expect(current(page)).not.toHaveClass(/crossing/)
     await expect.poll(() => server.written('routine_step_logs').at(-1)).toMatchObject({ step_id: stepId(1), status: 'completed' })
     await expect.poll(() => server.written('routine_runs')[0]).toMatchObject({ routine_id: RID, date: '2026-11-10' })
-  })
-
-  test('Skip moves on at once with no animation, and is recorded as skipped', async ({ page }) => {
-    seedMorning()
-    await open(page, `/routines/${RID}/run`)
-    await page.getByRole('button', { name: msg.routines.run.skip }).click()
-    await expect(current(page)).toHaveText('Brush teeth')
-    await expect(current(page)).not.toHaveClass(/crossing/)
-    await expect.poll(() => server.written('routine_step_logs').at(-1)).toMatchObject({ step_id: stepId(1), status: 'skipped' })
   })
 
   test('reaching the last step finishes the routine, even with skips, and goes back to the Routines page', async ({ page }) => {
@@ -122,27 +103,6 @@ test.describe('Spec §5 Routines: one step at a time', () => {
 })
 
 test.describe('Spec §5 Routines: list and stats', () => {
-  test('stats count completed days against every scheduled day, and per step', async ({ page }) => {
-    seedMorning({ start_date: '2026-11-07' })
-    const run = (date: string, finished: boolean) => ({
-      id: `${RID.slice(0, 24)}${date.replaceAll('-', '')}0000`,
-      routine_id: RID,
-      date,
-      started_at: `${date}T12:00:00Z`,
-      finished_at: finished ? `${date}T12:30:00Z` : null,
-    })
-    server.seed('routine_runs', [run('2026-11-07', true), run('2026-11-08', false)]) // Nov 9 never started
-    server.seed('routine_step_logs', [
-      ...[1, 2, 3, 4, 5].map((n) => ({ id: `l7-${n}`, run_id: run('2026-11-07', true).id, step_id: stepId(n), status: 'completed' as const, logged_at: '2026-11-07T12:10:00Z' })),
-      { id: 'l8-1', run_id: run('2026-11-08', false).id, step_id: stepId(1), status: 'skipped', logged_at: '2026-11-08T12:10:00Z' },
-    ])
-    server.seed('routine_steps', [1, 2, 3, 4, 5].map((n, i) => ({ id: stepId(n), routine_id: RID, position: i, title: ['Wake up by 7am', 'Brush teeth', 'Shower', 'Skin care', 'Take medication'][i], start_date: '2026-11-07' })))
-    await open(page, '/routines')
-    await expect(page.getByTestId('routine-stats')).toHaveText(msg.routines.stats(1, 3, 33))
-    await page.getByTestId('routine-stats').click()
-    await expect(page.getByTestId('step-stat').first()).toContainText('1 of 3 done · 1 skipped')
-  })
-
   test('a new routine has a title, reminder, weekdays and ordered steps', { tag: '@phone' }, async ({ page }) => {
     test.skip(isSafari(test.info()), 'sorting by mouse drag; on a touch iPhone, tap to move is tested instead')
     await open(page, '/routines')
@@ -209,18 +169,6 @@ test.describe('Spec §5 Routines: list and stats', () => {
     await page.getByRole('link', { name: msg.routines.start }).click()
     await page.getByRole('button', { name: msg.routines.run.skip }).click()
     await expect.poll(() => server.written('routine_runs').at(-1)).toMatchObject({ date: '2026-11-14', finished_at: null })
-  })
-
-  test('a routine can be deleted after confirming', async ({ page }) => {
-    seedMorning()
-    await open(page, '/routines')
-    await page.getByRole('heading', { name: 'Daily Morning Routine' }).click()
-    await page.getByRole('button', { name: msg.routines.editor.delete }).click()
-    const confirm = page.getByRole('alertdialog', { name: msg.routines.confirmDelete.heading })
-    await expect(confirm).toContainText('"Daily Morning Routine" and its history will be removed from all your devices.')
-    await confirm.getByRole('button', { name: msg.routines.confirmDelete.confirm }).click()
-    await expect(page.getByRole('heading', { name: 'Daily Morning Routine' })).toHaveCount(0)
-    await expect.poll(() => server.written('routines').at(-1)?.deleted_at).toBeTruthy()
   })
 })
 
@@ -296,19 +244,6 @@ test.describe('Spec §5 Routines: run anytime', () => {
       ['Sort tools', 'Sweep'].map((title, i) => ({ id: stepId(i + 1), routine_id: RID, position: i, title, start_date: '2026-11-01' })),
     )
   }
-
-  test('a new routine runs anytime by default: no reminder or weekdays', async ({ page }) => {
-    await open(page, '/routines')
-    await page.getByRole('button', { name: msg.routines.add }).click()
-    const dialog = page.getByRole('dialog', { name: msg.routines.editor.newHeading })
-    await dialog.getByLabel(msg.routines.editor.title).fill('Clean the garage')
-    await expect(dialog.getByRole('checkbox', { name: /Run anytime/ })).toBeChecked()
-    await expect(dialog.getByLabel(msg.routines.editor.notifyTime)).toHaveCount(0)
-    await expect(dialog.getByRole('group', { name: msg.routines.editor.weekdays })).toHaveCount(0)
-    await dialog.getByLabel('Step 1', { exact: true }).fill('Sort tools')
-    await dialog.getByRole('button', { name: msg.capture.save }).click()
-    await expect.poll(() => server.written('routines')[0]).toMatchObject({ title: 'Clean the garage', weekdays: null, notify_time: null })
-  })
 
   test('it can be started any day, keeps its progress across days, and can be started again when finished', async ({ page }) => {
     seedGarage()

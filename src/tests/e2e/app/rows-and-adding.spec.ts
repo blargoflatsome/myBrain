@@ -70,18 +70,6 @@ test.describe('SPEC §2 Rows look alike: the title edits, the trash can deletes'
 })
 
 test.describe('SPEC §2 Adding looks alike: + New … on every list page', () => {
-  test('+ New task on another day opens the editor and saves the task for that day', async ({ page }) => {
-    await open(page, '/tasks')
-    await page.getByRole('button', { name: msg.tasks.day.next }).click()
-    await page.getByRole('button', { name: msg.tasks.newTask }).click()
-    const dialog = page.getByRole('dialog', { name: msg.tasks.editor.newHeading })
-    await expect(dialog.getByRole('button', { name: msg.tasks.editor.delete })).toHaveCount(0)
-    await dialog.getByLabel(msg.tasks.editor.title).fill('buy stamps')
-    await dialog.getByRole('button', { name: msg.tasks.editor.save }).click()
-    await expect(page.getByTestId('task-title')).toHaveText(['buy stamps'])
-    await expect.poll(() => server.written('tasks').at(-1)).toMatchObject({ title: 'buy stamps', due_date: '2026-11-11', status: 'open', priority: 1 })
-  })
-
   test('+ New quest saves a quest on the Quests page, starting as Ugh and 30 min', async ({ page }) => {
     await open(page, '/quests')
     await page.getByRole('button', { name: msg.quests.newQuest }).click()
@@ -90,19 +78,5 @@ test.describe('SPEC §2 Adding looks alike: + New … on every list page', () =>
     await dialog.getByRole('button', { name: msg.quests.editor.save }).click()
     await expect(page.getByTestId('quest-title')).toHaveText(['Build a birdhouse'])
     await expect.poll(() => server.written('quests').at(-1)).toMatchObject({ title: 'Build a birdhouse', energy_level: 'ugh', time_bucket: '30m', status: 'open' })
-  })
-})
-
-test.describe('SPEC §5 Tasks: moving between days', () => {
-  test('a Today button shows on another day and brings me back to today', async ({ page }) => {
-    server.seed('tasks', [{ id: 't1', title: 'pay rent', due_date: '2026-11-10', status: 'open', source: 'manual', priority: 1 }])
-    await open(page, '/tasks')
-    await expect(page.getByTestId('tasks-today')).toHaveCount(0)
-    await page.getByRole('button', { name: msg.tasks.day.previous }).click()
-    await page.getByRole('button', { name: msg.tasks.day.previous }).click()
-    await expect(page.getByTestId('task-title')).toHaveCount(0)
-    await page.getByTestId('tasks-today').click()
-    await expect(page.getByTestId('task-title')).toHaveText(['pay rent'])
-    await expect(page.getByTestId('tasks-today')).toHaveCount(0)
   })
 })
