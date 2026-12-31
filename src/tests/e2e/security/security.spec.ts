@@ -53,7 +53,8 @@ test.describe('Spec §8 Typed text never runs as code', () => {
     server.seed('tasks', [
       { id: 't1', title: ATTACK, notes: ATTACK, due_date: '2026-11-10', priority: 1, status: 'open', source: 'manual' },
       { id: 't-parent', title: ATTACK, notes: ATTACK, due_date: null, priority: 1, status: 'open', source: 'manual' },
-      { id: 't-step1', title: ATTACK, notes: ATTACK, due_date: null, priority: 1, status: 'open', source: 'manual', parent_id: 't-parent', sort_order: 0 },
+      // Scheduled, because the calendar draws a sub-task itself, with its Parent Task's name.
+      { id: 't-step1', title: ATTACK, notes: ATTACK, due_date: '2026-11-12', priority: 1, status: 'open', source: 'manual', parent_id: 't-parent', sort_order: 0 },
     ])
     server.seed('routines', [{ id: RID, title: ATTACK, notify_time: null, weekdays: [0, 1, 2, 3, 4, 5, 6], start_date: '2026-11-01' }])
     server.seed('routine_steps', [{ id: '00000001-0000-4000-8000-000000000001', routine_id: RID, position: 0, title: ATTACK, start_date: '2026-11-01' }])
@@ -71,6 +72,8 @@ test.describe('Spec §8 Typed text never runs as code', () => {
       await expect(page.getByText(ATTACKS[0]!).first()).toBeVisible()
       await page.waitForLoadState('networkidle')
       await notHacked(page)
+      // The security policy would stop the script even if the text became HTML, so check that it didn't.
+      await expect(page.locator('img[src="x"], svg[onload], iframe[src^="javascript"]'), path).toHaveCount(0)
     }
     // A Vault link can never be a script: it opens a map search instead.
     await page.goto('/vault?bucket=b1')
