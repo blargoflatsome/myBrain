@@ -1,5 +1,5 @@
 <template>
-  <AppPage>
+  <AppPage column>
     <div>
       <h1 class="text-2xl font-bold">{{ m.heading }}</h1>
       <p class="text-muted">{{ m.subtitle }}</p>

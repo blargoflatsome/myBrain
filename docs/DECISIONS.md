@@ -957,3 +957,8 @@ Megan: the connector cut notes at 300 characters, so an assistant couldn't read 
 - **On the server, in one step (`split_series`, undone by `join_series`):** the app can't write invitations, and a half-done move could leave guests on the wrong days. The new id is made on the device, so asking again after a lost answer changes nothing.
 - **A Let them know box in the question, ticked to start,** replaces the second window for one-time events too. A Yes for the old day carries over to the new one, so the notice is a guest's cue to change it.
 - **Replaces "With guests, it stays on Edit"** in the entry above.
+
+## 2026-12-31: Use the full width (Megan; OK'd by Jordan)
+- **A setting, off to start, per device:** a big monitor and a laptop want different things, and it needs no migration. Kept in the browser's storage like Hide what's done.
+- **Only `AppPage` knows about it,** so every page follows and new ones will too. The `column` prop keeps the Journal in its column (Claude's call, Megan agreed): lines across a whole monitor are hard to read.
+- **Not offered on phones** (Claude's call): their pages already fill the screen.

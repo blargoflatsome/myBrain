@@ -1354,6 +1354,12 @@ export const messages = {
     tasks: 'Hide completed tasks',
     vault: 'Hide checked Vault items',
   },
+  /** SPEC §5 Account page, Page width. */
+  pageWidth: {
+    title: 'Page width',
+    hint: 'Only on this device. The Journal keeps its column.',
+    full: 'Use the full width',
+  },
   /** SPEC §5 Habits: Pause all streaks. */
   pauseStreaks: {
     label: 'Pause all streaks',
