@@ -61,7 +61,12 @@ export class FakeRemote implements Remote {
     this.upserts += 1
     const existing = this.tables[table].get(row.id)
     const now = this.now()
-    const stored = { ...row, created_at: existing?.created_at ?? now, updated_at: now } as RowTypes[T]
+    // As in Postgres, fields an upload leaves out keep what the server has.
+    const stored = { ...existing, ...row, created_at: existing?.created_at ?? now, updated_at: now } as RowTypes[T]
+    if (table === 'habit_logs') {
+      const log = stored as RowTypes['habit_logs']
+      if ((log.status === 'completed') !== !!log.completed_at) throw new Error('new row for relation "habit_logs" violates check constraint "habit_logs_check"')
+    }
     this.tables[table].set(row.id, stored)
     return stored
   }

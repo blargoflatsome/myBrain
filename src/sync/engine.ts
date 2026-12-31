@@ -1,5 +1,5 @@
 import type { LocalDb, OutboxEntry } from './db'
-import { NetworkError, READ_ONLY_TABLES, SYNC_TABLES, type Remote, type RowTypes, type SyncStatus, type SyncTable } from './types'
+import { NetworkError, READ_ONLY_TABLES, SYNC_TABLES, type Remote, type HabitLogRow, type RowTypes, type SyncStatus, type SyncTable } from './types'
 import { countedIds, TALLY_TABLES } from './tally'
 import { live } from './live'
 
@@ -34,6 +34,8 @@ const PURGEABLE = ['notifications', 'habit_logs', 'item_tags', 'post_its', 'inbo
  * (SPEC §4 Keeping the database small: the server removes deleted rows after 90 days).
  */
 const FULL_PULL_AFTER_MS = 80 * 86_400_000
+/** The database rule (habit_logs) that only a completed day has a check-in time: its name is in the server's refusal. */
+const MISSED_BUT_CHECKED_IN = 'habit_logs_check'
 const LAST_PULL_KEY = 'lastPullAt'
 /** The tally cutoffs the last purge of counted rows used: the same cutoffs leave nothing new to remove. */
 const PURGED_TALLY_KEY = 'purgedTally'
@@ -312,27 +314,37 @@ export class SyncEngine {
     })
   }
 
-  /** Pull changes from the server. A row with changes still queued on this device is left alone. */
-  async pull(tables: readonly SyncTable[] = SYNC_TABLES): Promise<void> {
+  /**
+   * Pull changes from the server. A row with changes still queued on this device is left alone.
+   * Returns whether the server was reached, so these tables are now up to date here.
+   */
+  async pull(tables: readonly SyncTable[] = SYNC_TABLES): Promise<boolean> {
     if (!this.isOnline()) {
       await this.setState('offline')
-      return
+      return false
     }
     try {
-      if (this.fullPull) return await this.fullPull
+      if (this.fullPull) {
+        await this.fullPull
+        return true
+      }
       // Away too long: download every table from the start, dropping rows the server no longer has.
       const last = (await this.db.meta.get(LAST_PULL_KEY))?.value
       const full = !!last && Date.now() - Date.parse(last) > FULL_PULL_AFTER_MS
-      if (this.fullPull) return await this.fullPull // another pull started one while this one looked
-      if (!full) return await this.pullTables(tables, false)
-      this.fullPull = this.pullTables(SYNC_TABLES, true).finally(() => {
+      // Another pull may have started one while this one looked.
+      if (!this.fullPull && !full) {
+        await this.pullTables(tables, false)
+        return true
+      }
+      this.fullPull ??= this.pullTables(SYNC_TABLES, true).finally(() => {
         this.fullPull = null
       })
       await this.fullPull
+      return true
     } catch (err) {
       if (err instanceof NetworkError) {
         await this.setState('offline')
-        return
+        return false
       }
       throw err
     }
@@ -435,7 +447,28 @@ export class SyncEngine {
     })
     await this.flush()
     if (this.status.state === 'offline') return
+    await this.dropFalseMisses()
     await this.pull()
+  }
+
+  /**
+   * SPEC §5 Habits: a "missed" day the server refuses because I checked in that day on another device is the one
+   * refused change not kept. It's dropped, and the next pull downloads every log again to bring the check-in here
+   * (its change is older than this device's last pull, so asking for what's new would skip it).
+   */
+  private async dropFalseMisses(): Promise<void> {
+    const dropped = await this.db.transaction('rw', [this.db.habit_logs, this.db.outbox, this.db.meta], async () => {
+      const refused = await this.db.outbox
+        .where('table').equals('habit_logs')
+        .filter((e) => (e.row as HabitLogRow).status === 'missed' && !!e.error?.includes(MISSED_BUT_CHECKED_IN))
+        .toArray()
+      if (!refused.length) return false
+      await this.db.outbox.bulkDelete(refused.map((e) => e.seq!))
+      await this.db.habit_logs.bulkDelete(refused.map((e) => e.rowId))
+      await this.db.meta.delete('pulled:habit_logs')
+      return true
+    })
+    if (dropped) await this.setState((await this.db.outbox.filter((e) => !!e.error).count()) ? 'error' : 'synced')
   }
 
   private async refreshPending() {

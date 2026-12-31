@@ -4,6 +4,7 @@ import { createPinia, setActivePinia } from 'pinia'
 import { useBrainStore } from '@/stores/brain'
 import { FakeRemote } from '@/tests/support/fakeRemote'
 import { live } from '@/sync/live'
+import { logIdFor } from '@/habits/rules'
 import { emptyEntry } from '@/journal/stats'
 
 let remote: FakeRemote
@@ -99,13 +100,86 @@ describe('Spec §5 Habits: misses are never invented on a device that has not do
     brain.start(`u-${crypto.randomUUID()}`, remote)
     const now = new Date('2026-11-04T01:00:00Z') // Nov 3, 8 pm in New York
 
-    await brain.refreshHabit(habit, now, 'America/New_York') // before the download finishes: must do nothing
+    await brain.refreshHabits([habit], now, 'America/New_York') // before the download finishes: must do nothing
     expect([...remote.tables.habit_logs.values()].filter((l) => l.status === 'missed')).toEqual([])
 
     await vi.waitFor(() => expect(brain.habitsReady).toBe(true))
-    await brain.refreshHabit(habit, now, 'America/New_York')
+    await brain.refreshHabits([habit], now, 'America/New_York')
     expect([...remote.tables.habit_logs.values()].filter((l) => l.status === 'missed')).toEqual([])
     expect((await brain.db!.habits.get(habit.id))?.current_streak).toBe(3)
+  })
+})
+
+describe('SPEC §5 Habits: a day I checked in on another device is never recorded as missed', () => {
+  const now = new Date('2026-11-04T12:00:00Z')
+  const habit = { id: '3f2b6c1e-9a7d-4c2e-8b1a-0f9e8d7c6b5a', title: 'Walk', weekdays: [0, 1, 2, 3, 4, 5, 6], start_date: '2026-11-01', deleted_at: null }
+  const checkIn = (date: string) => ({ id: logIdFor(habit.id, date), habit_id: habit.id, date, status: 'completed' as const, completed_at: `${date}T15:00:00Z`, deleted_at: null })
+  const serverLog = (date: string) => remote.tables.habit_logs.get(logIdFor(habit.id, date))
+
+  /** This device has caught up to Nov 2; `later` is checked in elsewhere without this device hearing of it. */
+  async function behind(later: string[]) {
+    remote.writeFromOtherDevice('habits', habit)
+    for (const date of ['2026-11-01', '2026-11-02']) remote.writeFromOtherDevice('habit_logs', checkIn(date))
+    remote.subscribe = () => () => true // asleep: no Realtime
+    const brain = useBrainStore()
+    brain.start(`u-${crypto.randomUUID()}`, remote)
+    await vi.waitFor(() => expect(brain.syncedCount).toBe(1))
+    for (const date of later) await remote.upsert('habit_logs', checkIn(date))
+    return brain
+  }
+  const streak = async () => (await useBrainStore().db!.habits.get(habit.id))?.current_streak
+
+  it.each([
+    { name: 'checked in elsewhere: the check-in is downloaded and counts', later: ['2026-11-03'], status: 'completed', current: 3 },
+    { name: 'not checked in anywhere: the miss is recorded', later: [], status: 'missed', current: 0 },
+  ])('$name', async ({ later, status, current }) => {
+    const brain = await behind(later)
+    await brain.refreshHabits([habit], now, 'UTC')
+    await vi.waitFor(() => expect(serverLog('2026-11-03')).toMatchObject({ status }))
+    expect(await brain.db!.habit_logs.get(logIdFor(habit.id, '2026-11-03'))).toMatchObject({ status })
+    expect(await streak()).toBe(current)
+  })
+
+  it('checking in today counts yesterday’s check-in from another device toward the streak', async () => {
+    const brain = await behind(['2026-11-03'])
+    await brain.toggleHabit(habit, now, 'UTC')
+    await vi.waitFor(async () => expect(await streak()).toBe(4))
+    expect(serverLog('2026-11-03')).toMatchObject({ status: 'completed' })
+  })
+
+  it('offline, nothing is recorded until the server can be asked', async () => {
+    const brain = await behind(['2026-11-03'])
+    remote.online = false
+    await brain.refreshHabits([habit], now, 'UTC')
+    expect(await brain.db!.habit_logs.get(logIdFor(habit.id, '2026-11-03'))).toBeUndefined()
+    remote.online = true
+    await brain.refreshHabits([habit], now, 'UTC')
+    expect(await streak()).toBe(3)
+  })
+
+  it('a check-in I took back, then missed, uploads as missed', async () => {
+    const brain = await behind([])
+    const evening = new Date('2026-11-03T18:00:00Z')
+    await brain.toggleHabit(habit, evening, 'UTC')
+    await brain.toggleHabit(habit, evening, 'UTC')
+    await vi.waitFor(() => expect(serverLog('2026-11-03')?.deleted_at).toBeTruthy())
+    await brain.refreshHabits([habit], now, 'UTC')
+    await vi.waitFor(() => expect(serverLog('2026-11-03')).toMatchObject({ status: 'missed', deleted_at: null }))
+  })
+
+  it('a device already stuck on a refused miss drops it on the next sync and gets the check-in back', async () => {
+    const brain = await behind(['2026-11-03'])
+    await brain.syncNow() // its last pull is now newer than the check-in
+    await remote.upsert('habit_logs', checkIn('2026-11-04'))
+    await brain.syncNow()
+    const miss = { id: logIdFor(habit.id, '2026-11-03'), habit_id: habit.id, date: '2026-11-03', status: 'missed' as const, deleted_at: null }
+    await brain.db!.habit_logs.put(miss)
+    await brain.db!.outbox.add({ table: 'habit_logs', rowId: miss.id, row: miss })
+
+    await brain.syncNow()
+    expect(brain.status).toEqual({ state: 'synced', pending: 0 })
+    expect(await brain.db!.habit_logs.get(miss.id)).toMatchObject({ status: 'completed' })
+    expect(serverLog('2026-11-03')).toMatchObject({ status: 'completed' })
   })
 })
 

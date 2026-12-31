@@ -91,12 +91,11 @@ const deadlinesPassed = computed(() => {
     habits.value.filter((h) => at > deadline(h, yesterday, timeZone.value)).length
 })
 
-// Record misses and refresh cached streaks whenever habits, the day or a deadline changes.
+// Record misses and refresh cached streaks whenever habits, the day or a deadline changes, and once this session's
+// download finishes: check-ins from another device may only be here now.
 watch(
-  [() => habits.value.map((h) => h.id).join(), today, deadlinesPassed, () => brain.habitsReady],
-  async () => {
-    for (const h of habits.value) await brain.refreshHabit(h, now.value, timeZone.value)
-  },
+  [() => habits.value.map((h) => h.id).join(), today, deadlinesPassed, () => brain.habitsReady, () => brain.syncedCount],
+  () => brain.refreshHabits(habits.value, now.value, timeZone.value),
   { immediate: true },
 )
 

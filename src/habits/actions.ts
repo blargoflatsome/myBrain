@@ -6,6 +6,7 @@ import { edited, habitGone, refreshed, toggled, type HabitLogChange, type Moment
 import { habitFrom, type HabitFields } from '@/habits/newHabit'
 import { deviceTimeZone, todayIn } from '@/time/days'
 import { live } from '@/sync/live'
+import { background } from '@/sync/triggers'
 import { achieved } from '@/celebrate/bus'
 import { saveWrittenTags } from '@/tags/actions'
 import { writtenTags } from '@/tags/rules'
@@ -38,6 +39,7 @@ export function habitActions({ ready, habitsReady }: ActionContext) {
     const saved = await e.save('habits', change.habit)
     await saveWrittenTags(ready, 'habit', saved.id, change.tags, tags)
     await saveLogs(change)
+    if (change.held) background(refreshHabits([saved], now, timeZone))
     return saved
   }
 
@@ -60,12 +62,12 @@ export function habitActions({ ready, habitsReady }: ActionContext) {
     return { now, timeZone, userId: ready().uid }
   }
 
-  /** A habit's logs and every pause, and whether all of them have downloaded to this device. */
+  /** A habit's logs and every pause as this device has them, and whether all of them have downloaded to it. */
   async function historyOf(habitId: string) {
     const { local } = ready()
     const logs: HabitLogRow[] = await local.habit_logs.where('habit_id').equals(habitId).toArray()
     const pauses: HabitPauseRow[] = live(await local.habit_pauses.toArray())
-    return { logs, pauses, allHere: habitsReady.value }
+    return { logs, pauses, allHere: habitsReady.value, unchecked: true }
   }
 
   /** Write a change's logs, and its streak numbers onto the latest copy in one step, so an edit saved meanwhile is kept. */
@@ -87,22 +89,43 @@ export function habitActions({ ready, habitsReady }: ActionContext) {
     const pauses = live(await local.habit_pauses.toArray())
     const change = on ? pauseFrom(pauses, today, uid) : resumeAfter(pauses, today)
     if (change) await e.save('habit_pauses', change)
-    for (const habit of live(await local.habits.toArray())) await refreshHabit(habit, now, timeZone)
+    await refreshHabits(live(await local.habits.toArray()), now, timeZone)
   }
 
   /**
    * Write a "missed" log for each scheduled day whose deadline passed, then refresh the cached streak numbers from
-   * the logs. Safe to run often; it only writes when something changed.
+   * the logs. Before recording a miss it asks the server for my latest logs, since I may have checked in on another
+   * device (SPEC §5 Habits); if the server can't be reached, those habits wait for the next refresh. Safe to run
+   * often; it only writes when something changed.
    */
-  async function refreshHabit(habit: HabitRow, now = new Date(), timeZone = deviceTimeZone()) {
+  async function refreshHabits(habits: readonly HabitRow[], now = new Date(), timeZone = deviceTimeZone()) {
     if (!habitsReady.value) return
-    await saveLogs(refreshed({ habit, ...(await historyOf(habit.id)) }, moment(now, timeZone)), habit.id)
+    const { engine: e, local } = ready()
+    const at = moment(now, timeZone)
+    const held: HabitRow[] = []
+    for (const habit of habits) {
+      const change = refreshed({ habit, ...(await historyOf(habit.id)) }, at)
+      await saveLogs(change, habit.id)
+      if (change.held) held.push(habit)
+    }
+    if (!held.length) return
+    const asked = await e.pull(['habits', 'habit_logs', 'habit_pauses']).catch((err: unknown) => {
+      console.error(err)
+      return false
+    })
+    if (!asked) return
+    for (const { id } of held) {
+      const habit = await local.habits.get(id)
+      if (!habit || habit.deleted_at) continue
+      await saveLogs(refreshed({ habit, ...(await historyOf(id)), unchecked: false }, at), id)
+    }
   }
 
   /** Complete today's habit, or undo a completion before its deadline. */
   async function toggleHabit(habit: HabitRow, now = new Date(), timeZone = deviceTimeZone()) {
     const change = toggled({ habit, ...(await historyOf(habit.id)) }, moment(now, timeZone))
     await saveLogs(change, habit.id)
+    if (change.held) background(refreshHabits([habit], now, timeZone))
     if (change.kind === 'complete') achieved({ kind: 'habit', habit })
     return change.kind
   }
@@ -113,5 +136,5 @@ export function habitActions({ ready, habitsReady }: ActionContext) {
     if (toggleAction(habit, todayIn(timeZone, now), logs, now, timeZone, pauses).kind === 'complete') await toggleHabit(habit, now, timeZone)
   }
 
-  return { addHabit, saveHabit, deleteHabit, refreshHabit, toggleHabit, completeHabit, setStreaksPaused }
+  return { addHabit, saveHabit, deleteHabit, refreshHabits, toggleHabit, completeHabit, setStreaksPaused }
 }

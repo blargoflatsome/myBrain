@@ -56,7 +56,7 @@ describe('SPEC §5 Habits: editing a habit', () => {
     for (const date of ['2026-11-09', '2026-11-10', '2026-11-11']) {
       await brain.toggleHabit({ ...habit }, new Date(`${date}T12:00:00Z`), 'UTC')
     }
-    await brain.refreshHabit(habit, now, 'UTC')
+    await brain.refreshHabits([habit], now, 'UTC')
     expect((await brain.db!.habits.get(habit.id))?.current_streak).toBe(3)
 
     // Mondays and Tuesdays only now: Wednesday's walk no longer counts toward the streak.

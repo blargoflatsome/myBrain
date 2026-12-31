@@ -16,7 +16,7 @@ let stop: () => void
 const engine = {
   sync: async () => void asked.push('sync'),
   flush: async () => void asked.push('flush'),
-  pull: async (tables?: readonly SyncTable[]) => void asked.push(`pull ${tables?.join(',')}`),
+  pull: async (tables?: readonly SyncTable[]) => asked.push(`pull ${tables?.join(',')}`) > 0,
   getStatus: () => ({ state: 'synced' as const, pending }),
 }
 
