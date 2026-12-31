@@ -26,10 +26,13 @@ function stateFor(states: ReminderStateRow[], itemId: string, date: string) {
   return states.find((s) => s.item_id === itemId && s.date === date && !s.deleted_at)
 }
 
-/** Snoozed reminders wait until the snooze ends; cancelled ones stay away for the day. */
-function held(state: ReminderStateRow | undefined, now: Date): boolean {
+/**
+ * Snoozed reminders wait until the snooze ends; cancelled ones stay away for the day. A cancel from before `since` was
+ * for an earlier alert that day (a deadline's, before I set a later reminder), so it doesn't count.
+ */
+function held(state: ReminderStateRow | undefined, now: Date, since = 0): boolean {
   if (!state) return false
-  if (state.cancelled_at) return true
+  if (state.cancelled_at && new Date(state.cancelled_at).getTime() >= since) return true
   return !!state.snoozed_until && new Date(state.snoozed_until).getTime() > now.getTime()
 }
 
@@ -77,6 +80,16 @@ export function deadlineRingsOn(task: TaskRow, date: string, timeZone: string): 
   return !task.due_by_set_at || new Date(task.due_by_set_at).getTime() < zonedTime(date, DEADLINE_TIME, timeZone)
 }
 
+/**
+ * SPEC §5 Tasks, Due by: saving never sets a deadline alert off at once. A change that stops the task's own reminder from
+ * ringing today would let today's deadline alert take its place, so it counts as the deadline being set now.
+ */
+export function quietDeadline(before: TaskRow | null | undefined, next: TaskRow, now = new Date(), timeZone = deviceTimeZone()): TaskRow {
+  const today = todayIn(timeZone, now)
+  if (!before || !next.due_by || !remindsOn(before, today) || remindsOn(next, today)) return next
+  return { ...next, due_by_set_at: now.toISOString() }
+}
+
 export function duePriorities(
   habits: HabitRow[],
   habitLogs: HabitLogRow[],
@@ -100,9 +113,11 @@ export function duePriorities(
   }
 
   for (const t of tasks) {
-    const time = remindsOn(t, today) ? t.reminder_time : deadlineRingsOn(t, today, timeZone) ? DEADLINE_TIME : null
-    if (!time || now.getTime() < zonedTime(today, time, timeZone)) continue
-    if (held(stateFor(states, t.id, today), now)) continue
+    const own = remindsOn(t, today)
+    const time = own ? t.reminder_time : deadlineRingsOn(t, today, timeZone) ? DEADLINE_TIME : null
+    if (!time) continue
+    const rings = zonedTime(today, time, timeZone)
+    if (now.getTime() < rings || held(stateFor(states, t.id, today), now, own ? rings : 0)) continue
     due.push({ kind: 'task', id: t.id, title: t.title, description: t.notes ?? null, date: today })
   }
   return due

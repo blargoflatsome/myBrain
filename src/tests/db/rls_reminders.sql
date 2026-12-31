@@ -95,6 +95,13 @@ begin
   update public.tasks set due_by_set_at = null, priority = 3, due_date = '2026-11-12', reminder_time = '18:00' where id = soon;
   select count(*) into n from public.due_reminders('2026-11-12 11:00:00-05') where item_id = soon;
   if n <> 0 then raise exception 'FAIL: Spec §5 Due by: the task''s own reminder that day rings instead'; end if;
+  -- A deadline alert sent or cancelled that morning doesn't stop a reminder I then set for later; once it has rung, it's done.
+  insert into public.reminder_state (user_id, kind, item_id, date, last_sent_at, cancelled_at) values (alice, 'task', soon, '2026-11-12', '2026-11-12 09:01:00-05', '2026-11-12 09:02:00-05');
+  select count(*) into n from public.due_reminders('2026-11-12 18:01:00-05') where item_id = soon;
+  if n <> 1 then raise exception 'FAIL: Spec §5 Due by: a later reminder of its own still rings after the deadline alert'; end if;
+  update public.reminder_state set last_sent_at = '2026-11-12 18:01:00-05' where item_id = soon and date = '2026-11-12';
+  select count(*) into n from public.due_reminders('2026-11-12 18:05:00-05') where item_id = soon;
+  if n <> 0 then raise exception 'FAIL: Spec §5 Due by: its own reminder rings once that day'; end if;
   delete from public.tasks where id = soon;
 
   -- Quiet hours hold ordinary reminders, but priority ones still ring (unless chosen otherwise).

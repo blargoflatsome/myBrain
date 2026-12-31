@@ -307,9 +307,9 @@ async function addItem() {
 }
 const editing = ref<VaultItemRow | null>(null)
 // Opened from a link (search): open the item, staying in its bucket.
-useOpenLinked('vault_item', items, (i) => {
+useOpenLinked('vault_item', items, (i, query) => {
   // An alert's link names a comment: its item's comments open, not its editor.
-  if (typeof route.query.comment === 'string') return openComments(i, route.query.comment)
+  if (typeof query.comment === 'string') return openComments(i, query.comment)
   if (!editing.value) editing.value = i
 }, (query) => ({ bucket: query.bucket }))
 async function closeEditor() {

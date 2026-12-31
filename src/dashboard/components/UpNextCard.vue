@@ -140,7 +140,6 @@ async function doIt() {
       return
     }
     case 'priority_task':
-      return brain.completePriority({ kind: 'task', id: s.id, title: s.title, description: null, date: s.date })
     case 'task': {
       // A Parent Task with open steps asks first (SPEC §5 Tasks, Sub-tasks).
       const task = await findRow('tasks', s.id)

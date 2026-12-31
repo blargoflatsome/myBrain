@@ -51,23 +51,30 @@ export function linkedId(kind: LinkedKind, query: LocationQuery): string | null 
 
 /**
  * On a page: open the item a link names once its row is here (rows arrive after the page opens), then take the item
- * off the link, so going back or a reload doesn't open it again. `keep` is what stays on the link (Vault: the bucket).
+ * off the link, so going back or a reload doesn't open it again. `keep` is what stays on the link (Vault: the bucket);
+ * `open` is given the link as it was.
  */
 export function useOpenLinked<T extends { id: string; deleted_at?: string | null }>(
   kind: LinkedKind,
   rows: Ref<readonly T[]>,
-  open: (row: T) => void,
+  open: (row: T, query: LocationQuery) => void,
   keep: (query: LocationQuery) => LocationQuery = () => ({}),
 ) {
   const route = useRoute()
   const router = useRouter()
+  let opening: string | null = null
   watch(
     [() => linkedId(kind, route.query), rows],
     ([id]) => {
       const row = id ? rows.value.find((r) => r.id === id && !r.deleted_at) : undefined
-      if (!row) return
-      open(row)
-      void router.replace({ query: keep(route.query) })
+      if (!row || opening === row.id) return
+      // The link is tidied first: `open` may go to the item's own page, which a replace after it would cancel.
+      opening = row.id
+      const query = route.query
+      void router.replace({ query: keep(query) }).then(() => {
+        opening = null
+        open(row, query)
+      })
     },
     { immediate: true },
   )

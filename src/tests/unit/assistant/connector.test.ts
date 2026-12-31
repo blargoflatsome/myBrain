@@ -590,6 +590,9 @@ describe('SPEC §10 Assistant connector: sub-tasks and routine editing', () => {
     await callTool(db(), 'update_item', { kind: 'task', id: ID.plain, dueBy: null })
     expect(saved('tasks', ID.plain)).toMatchObject({ due_date: date, due_by: null, due_by_warn_days: null })
     expect((await callToolRaw(db(), 'update_item', { kind: 'task', id: ID.s1, dueBy: '2026-12-20' })).isError).toBe(true)
+    // An early reminder with no deadline would be lost, so it's refused rather than called done.
+    expect((await callToolRaw(db(), 'update_item', { kind: 'task', id: ID.plain, remindDaysBefore: 7 })).isError).toBe(true)
+    expect((await callToolRaw(db(), 'create_task', { title: 'Taxes', remindDaysBefore: 7 })).isError).toBe(true)
   })
 
   it('update_item on a routine changes its schedule and reminder; running any time drops the reminder', async () => {

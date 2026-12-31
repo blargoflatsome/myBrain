@@ -145,6 +145,7 @@ export function stepRows(parent: TaskRow, drafts: StepDraft[], all: TaskRow[], a
 export async function createTask(db: ConnectorDb, a: Asker, input: TaskInput): Promise<Change> {
   const { title, notes } = fit(input.title, input.notes)
   if ((input.steps?.length ?? 0) > MAX_SUBTASKS) throw new Refusal(m.stepsFull)
+  if (input.remindDaysBefore !== undefined && !input.dueBy) throw new Refusal(m.needsDueBy)
   const row = newTask({ title, notes, due_date: input.date, due_by: input.dueBy, due_by_warn_days: input.remindDaysBefore, priority: PRIORITY[input.priority ?? 'low'], reminder_time: input.reminderTime, source: 'capture' }, a.userId, a.now, a.timeZone)
   if (row === 'empty') throw new Refusal(m.empty)
   if (row === 'past') throw new Refusal(m.reminderPast)

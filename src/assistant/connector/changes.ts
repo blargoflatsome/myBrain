@@ -11,6 +11,7 @@ import { messages } from '@/messages'
 import { byIdOrName, fit, PRIORITY, Refusal, reordered, saveTasks, shortTitle, tagWritten, type Change, type PriorityName } from '@/assistant/connector/capture'
 import { completeChange, deleteIds, priorityChange } from '@/tasks/changes'
 import { movedSteps, openSubtasks } from '@/tasks/subtasks'
+import { quietDeadline } from '@/reminders/priority'
 import { checkedReminder, deadlineFields } from '@/tasks/newTask'
 import { dayStatus } from '@/habits/rules'
 import { edited, habitGone, toggled, type HabitLogChange, type Moment } from '@/habits/changes'
@@ -174,6 +175,8 @@ export async function updateItem(db: ConnectorDb, a: Asker, kind: ItemKind, id: 
     if (!step && changes.position !== undefined) throw new Refusal(m.positionOfStep)
     const deadline = given.find((k) => k === 'dueBy' || k === 'remindDaysBefore')
     if (step && deadline) throw new Refusal(m.notFor(deadline, log.kinds.sub_task))
+    const dueBy = changes.dueBy !== undefined ? changes.dueBy : before.due_by
+    if (changes.remindDaysBefore !== undefined && !dueBy) throw new Refusal(m.needsDueBy)
     const { title, notes } = retitled(changes, before.notes)
     checkNotes(notes)
     const next: TaskRow = {
@@ -184,12 +187,12 @@ export async function updateItem(db: ConnectorDb, a: Asker, kind: ItemKind, id: 
       priority: changes.priority ? PRIORITY[changes.priority] : before.priority,
       reminder_time: changes.reminderTime !== undefined ? changes.reminderTime : before.reminder_time,
       include_in_quests: changes.includeInQuests ?? before.include_in_quests,
-      ...(deadline ? deadlineFields({ due_by: changes.dueBy !== undefined ? changes.dueBy : before.due_by, due_by_warn_days: changes.remindDaysBefore ?? before.due_by_warn_days }, before, a.now) : {}),
+      ...(deadline ? deadlineFields({ due_by: dueBy, due_by_warn_days: changes.remindDaysBefore ?? before.due_by_warn_days }, before, a.now) : {}),
     }
     const reminder = checkedReminder(next, before, a.now, a.timeZone)
     if (reminder === 'past') throw new Refusal(m.reminderPast)
     if (!next.title) throw new Refusal(m.empty)
-    const rows: TaskRow[] = [{ ...next, reminder_time: reminder }]
+    const rows: TaskRow[] = [quietDeadline(before, { ...next, reminder_time: reminder }, a.now, a.timeZone)]
     if (changes.position !== undefined) {
       // Moves among the open steps, like Move up and Move down; the others whose place changes are written too.
       if (before.status !== 'open') throw new Refusal(m.stepNotOpen)

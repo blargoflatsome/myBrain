@@ -7,6 +7,7 @@ import { cancelChange, completeChange, deleteIds, priorityChange, reopenChange }
 import { breakDown, type BreakDown } from '@/tasks/breakDown'
 import { movedSteps, newStepRow, openSubtasks, subtaskRefusal } from '@/tasks/subtasks'
 import { newTask, type TaskDraft } from '@/tasks/newTask'
+import { quietDeadline } from '@/reminders/priority'
 import { achieved } from '@/celebrate/bus'
 import { saveWrittenTags } from '@/tags/actions'
 import { withoutHashTags, writtenTags } from '@/tags/rules'
@@ -33,7 +34,7 @@ export function taskActions({ ready }: ActionContext) {
   async function saveTask(row: TaskRow, tags?: string[]) {
     const { engine: e, uid, local } = ready()
     const before = await local.tasks.get(row.id)
-    const saved = await e.save('tasks', { ...row, user_id: uid, title: withoutHashTags(row.title) })
+    const saved = await e.save('tasks', { ...quietDeadline(before, row), user_id: uid, title: withoutHashTags(row.title) })
     // Only words written in this save count, so crossing off or moving a task never brings back a tag I deleted.
     const rewritten = !before || before.title !== row.title || (before.notes ?? '') !== (row.notes ?? '')
     await saveWrittenTags(ready, 'task', saved.id, rewritten ? writtenTags(row.title, row.notes) : [], tags)

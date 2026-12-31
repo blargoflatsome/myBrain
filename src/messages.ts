@@ -2060,6 +2060,7 @@ export const messages = {
     empty: 'There were no words to save.',
     tooLong: 'That’s more than My Brain keeps in one place (20,000 characters). Split it up, or keep the long part somewhere else.',
     reminderPast: 'That reminder time has already gone. Pick a later time, or leave the reminder off.',
+    needsDueBy: 'Only a task with a due-by date has an early reminder. Give it a due-by date too.',
     noRoutine: (name: string) => `Past you hasn’t made a routine called “${name}”.`,
     noHabit: (name: string) => `Past you hasn’t made a habit called “${name}”.`,
     noTask: (name: string) => `Past you hasn’t made a task called “${name}”.`,
