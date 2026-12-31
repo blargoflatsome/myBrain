@@ -31,9 +31,9 @@ begin
   if n <> 1 then raise exception 'FAIL: Spec §5 Cancelling: default cancellation messages are set up'; end if;
 
   insert into public.events (id, user_id, title, start_date, start_time, end_date, end_time)
-    values (gen_random_uuid(), alice, 'Birthday party', '2026-11-20', '19:00', '2026-11-20', '22:00') returning id into party;
+    values (gen_random_uuid(), alice, 'Birthday party', '2037-11-20', '19:00', '2037-11-20', '22:00') returning id into party;
   insert into public.events (id, user_id, title, start_date, start_time, end_date, end_time)
-    values (gen_random_uuid(), alice, 'Picnic', '2026-11-21', '12:00', '2026-11-21', '14:00') returning id into picnic;
+    values (gen_random_uuid(), alice, 'Picnic', '2037-11-21', '12:00', '2037-11-21', '14:00') returning id into picnic;
 
   -- ===== As Alice (the host) =====
   -- Alice and Bob are connected, so they can invite each other in the app (SPEC §10 Connections).

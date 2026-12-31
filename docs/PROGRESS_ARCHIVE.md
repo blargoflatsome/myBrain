@@ -4,6 +4,13 @@ Older history moved out of `PROGRESS.md` on 2026-11-10 to keep session start-up 
 
 Newest first from here on, up to the next "Step 1" heading; below that, oldest first.
 
+## Comments on shared Vault items (merged 2026-12-30, branch `vault/comments`)
+- Comments, one level of replies, likes, bell alerts and pushes on items in shared buckets; Google pictures; a Comments fold-out in the item's edit window (SPEC §5 The Vault, Comments; DECISIONS 2026-12-30). Migration `20261230010000`.
+- **Merge:** the review's fixes: a deleted comment's last reply keeps its Undo when deleted; the sync queue tries refused rows again once something else has uploaded, so a reply sent before its comment still arrives. Home page Vault picture retaken. No push was tried on a real phone.
+
+## Steps tick off on the Parent Task page (merged 2026-12, PR #148, branch `tasks/step-check-off`)
+- Steps tick off on the Parent Task page; a step's Complete goes back to the parent (DECISIONS 2026-12-12).
+
 ## Context trim, dark only, shared button, Tasks review (merged 2026-12-10, one PR from `tasks-review`)
 - **Stack:** `context-trim` → `dark-only` (light theme and Appearance setting removed, SPEC §3) → `shared-button` (every button is `AppButton`: kinds, spinner after 0.3 s, double-press guard, app-wide disabled look, lint rule) → `tasks-review` (Steps list in the task editor, step page autosave, Prev / Complete / Next fit at 320 px, phone Clear on date and time fields). DECISIONS 2026-12-10.
 - **Merge:** medium review (two nits: phone Clear now tells a refused field it changed; link-style AppButton ignoring `disabled` left, nothing uses it); Help pictures retaken for Tasks, Priority, Routines, Focus and Your data; `test:quick` (498 browser tests) and `test:db` (49 files) passed; prod already had the 7 migrations.

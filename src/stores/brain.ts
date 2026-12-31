@@ -19,6 +19,7 @@ import { tagActions } from '@/tags/actions'
 import { trophyActions } from '@/trophies/actions'
 import { trophyKeeper } from '@/trophies/keeper'
 import { vaultActions } from '@/vault/actions'
+import { commentActions } from '@/vault/commentActions'
 import { eventActions } from '@/events/actions'
 import { connectionActions } from '@/connections/actions'
 import { dropLostBuckets } from '@/vault/sharing'
@@ -164,6 +165,7 @@ export const useBrainStore = defineStore('brain', () => {
   const pinia = getActivePinia()
   const keeper = trophyKeeper({ db, userId, online, habitsReady, badgesReady, syncedCount, trophies: { ...trophies, saveBadge: (kind, now) => useBrainStore(pinia).saveBadge(kind, now) } })
   const vault = vaultActions(ctx)
+  const comments = commentActions(ctx)
   const connections = connectionActions(ctx)
   const tasks = taskActions(ctx)
   const quests = questActions(ctx)
@@ -208,6 +210,7 @@ export const useBrainStore = defineStore('brain', () => {
     ...journalLock,
     // The Vault
     ...vault,
+    ...comments,
     // Tags
     ...tags,
     // Celebrations and trophies: the keeper saves Firsts and levels while I'm signed in

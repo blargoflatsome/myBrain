@@ -18,5 +18,10 @@ export function alertActions({ ready }: ActionContext) {
     await ready().engine.patch('notifications', id, (n) => (n.read_at ? {} : { read_at: new Date().toISOString() }))
   }
 
-  return { clearNotification, clearNotifications, markNotificationRead }
+  /** Seeing the thing itself counts its alerts as seen too (SPEC §5 The Vault, Comments). */
+  async function markNotificationsRead(ids: readonly string[]) {
+    for (const id of ids) await markNotificationRead(id)
+  }
+
+  return { clearNotification, clearNotifications, markNotificationRead, markNotificationsRead }
 }

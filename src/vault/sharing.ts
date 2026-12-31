@@ -49,11 +49,11 @@ export async function loadVisibleBuckets(db: LocalDb, me: string): Promise<Vault
 
 /**
  * After a pull: remove from this device every bucket I don't own that is no longer shared with me (I left, was taken
- * off, or we're no longer connected), with its items and my star, so nothing of someone else's list stays here.
+ * off, or we're no longer connected), with its items, their comments and my star, so nothing of someone else's list stays here.
  * Rows with my changes still waiting to upload are kept until they go.
  */
 export async function dropLostBuckets(db: LocalDb, me: string): Promise<void> {
-  await db.transaction('rw', [db.vault_buckets, db.vault_items, db.vault_shares, db.vault_stars, db.outbox], async () => {
+  await db.transaction('rw', [db.vault_buckets, db.vault_items, db.vault_shares, db.vault_stars, db.vault_comments, db.vault_comment_likes, db.outbox], async () => {
     const shared = sharedWithMe(await db.vault_shares.toArray(), me)
     const lost = (await db.vault_buckets.toArray()).filter((b) => !ownsBucket(b, me) && !shared.has(b.id)).map((b) => b.id)
     if (!lost.length) return
@@ -61,6 +61,9 @@ export async function dropLostBuckets(db: LocalDb, me: string): Promise<void> {
     const items = (await db.vault_items.where('bucket_id').anyOf(lost).toArray()).filter((i) => !queued.has(i.id))
     await db.vault_items.bulkDelete(items.map((i) => i.id))
     await db.vault_stars.bulkDelete((await db.vault_stars.where('bucket_id').anyOf(lost).toArray()).filter((s) => !queued.has(s.id)).map((s) => s.id))
+    for (const table of [db.vault_comments, db.vault_comment_likes]) {
+      await table.where('bucket_id').anyOf(lost).and((r: { id: string }) => !queued.has(r.id)).delete()
+    }
     await db.vault_buckets.bulkDelete(lost)
   })
 }

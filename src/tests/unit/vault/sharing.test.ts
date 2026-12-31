@@ -34,7 +34,7 @@ describe('SPEC §5 Shared Vaults: the buckets I see', () => {
 })
 
 describe('SPEC §5 Shared Vaults: losing access removes this device’s copy', () => {
-  it('a bucket no longer shared with me goes, with its items and my star; mine and still-shared ones stay', async () => {
+  it('a bucket no longer shared with me goes, with its items, their comments and my star; mine and still-shared ones stay', async () => {
     const db = new LocalDb('drop-lost-test')
     await db.vault_buckets.bulkPut([bucket('mine', ME), bucket('kept', 'alice'), bucket('lost', 'alice')])
     await db.vault_shares.bulkPut([share('kept', ME), share('lost', ME, '2026-11-18T00:00:00Z')])
@@ -44,6 +44,9 @@ describe('SPEC §5 Shared Vaults: losing access removes this device’s copy', (
       { id: 'i3', user_id: 'alice', bucket_id: 'kept', title: 'Bread', deleted_at: null },
     ])
     await db.vault_stars.put(star('lost'))
+    const comment = (id: string, bucket_id: string) => ({ id, user_id: 'alice', bucket_id, item_id: 'i1', parent_id: null, body: 'Hi', deleted_at: null })
+    await db.vault_comments.bulkPut([comment('c1', 'lost'), comment('c2', 'kept')])
+    await db.vault_comment_likes.put({ id: 'l1', user_id: 'alice', comment_id: 'c1', bucket_id: 'lost', deleted_at: null })
     // An item with my change still waiting to upload stays until it goes.
     await db.outbox.add({ table: 'vault_items', rowId: 'i2', row: { id: 'i2' } as never })
 
@@ -52,6 +55,8 @@ describe('SPEC §5 Shared Vaults: losing access removes this device’s copy', (
     expect((await db.vault_buckets.toArray()).map((b) => b.id).sort()).toEqual(['kept', 'mine'])
     expect((await db.vault_items.toArray()).map((i) => i.id).sort()).toEqual(['i2', 'i3'])
     expect(await db.vault_stars.count()).toBe(0)
+    expect((await db.vault_comments.toArray()).map((c) => c.id)).toEqual(['c2'])
+    expect(await db.vault_comment_likes.count()).toBe(0)
     db.close()
   })
 })
