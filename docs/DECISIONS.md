@@ -896,6 +896,11 @@ Megan asked for it: n8n's MCP node shows the tools by name, in the order they we
 - **By name (`add_quest`), not title ("Add a quest"):** the name is what that list shows.
 - **Sorted when the server is made,** not by hand in the file, so tools stay grouped by purpose in the code and a new one can't land out of order.
 
+## 2026-12-31: The calendar's "+2 more" (Megan; OK'd by Jordan)
+Megan: only the words could be clicked, and done tasks weren't crossed off in the popup.
+- **One cause for the popup:** FullCalendar draws it outside `.cal-wrap`, so none of the calendar's styles reached it (priority colours, dashed invitations and cancelled events were missing too). It now carries the `cal-wrap` class itself, instead of getting copies of the rules.
+- **Not in this change:** a setting to hide done tasks, so they stop taking one of a day's 3 places.
+
 ## 2026-12-31: An assistant can read notes in full, `get_item` (Megan; OK'd by Jordan)
 Megan: the connector cut notes at 300 characters, so an assistant couldn't read a long one. She asked for the whole field, or at least 2,000 characters, and for the formatting to survive a change.
 - **A tool for one item, not a higher limit:** 50 tasks at 2,000 characters each would be up to 100,000 characters to read one note, and notes can be 20,000.

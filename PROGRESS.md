@@ -4,6 +4,7 @@ Current state only. Update at the end of every session; move merged work to [doc
 ## In progress
 - Branch `mcp-full-notes`: the connector's `get_item` gives one item's whole notes with their formatting (DECISIONS 2026-12-31).
 - Branch `mcp-tools-alphabetical`: the connector lists its tools A to Z by name (DECISIONS 2026-12-31).
+- Branch `calendar-more-button`: "+2 more" on the calendar fills its day, and its popup looks like the calendar (DECISIONS 2026-12-31).
 - Branch `claude/wonderful-darwin-a156df`: windows, buttons, fields and icons get their look from one place, and lint stops screens restyling them (DECISIONS 2026-12-30). Help pictures may need retaking at merge. Later: the ~30 page cards that draw their own border.
 - Branch `claude/test-value-review-51c35a`: 70 browser tests that proved nothing extra are gone, and CI splits the desktop and iPhone runs (DECISIONS 2026-12-31).
 - Branch `claude/shared-test-helpers`: repeated test setup moved into shared helpers, and lint fails on big copies in the tests (DECISIONS 2026-12-30).
