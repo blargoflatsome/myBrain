@@ -1,6 +1,8 @@
 // SPEC §10 Assistant connector: the MCP server and its tools. One is made per request (the connector keeps no
 // session), for the signed-in person and what they let this assistant do.
-import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
+import { McpServer, type ToolCallback } from '@modelcontextprotocol/sdk/server/mcp.js'
+import type { AnySchema, ZodRawShapeCompat } from '@modelcontextprotocol/sdk/server/zod-compat.js'
+import type { ToolAnnotations } from '@modelcontextprotocol/sdk/types.js'
 import { z } from 'zod'
 import { DbError, type ConnectorDb } from '@/assistant/connector/db'
 import type { PostItColor } from '@/sync/types'
@@ -54,6 +56,16 @@ const subStep = z.object({
 export function createConnector(db: ConnectorDb, asker: () => Asker, permissions: Permissions): McpServer {
   const server = new McpServer({ name: 'my-brain', title: 'My Brain', version: '1.0.0' }, { instructions: SERVER_INSTRUCTIONS })
 
+  /** Tools wait here until all are known: the SDK lists them in the order they're registered, and they go A to Z (SPEC §10). */
+  const waiting = new Map<string, () => void>()
+  const tool = <Input extends undefined | ZodRawShapeCompat | AnySchema = undefined>(
+    name: string,
+    config: { title: string; description: string; inputSchema?: Input; annotations: ToolAnnotations },
+    run: ToolCallback<Input>,
+  ) => {
+    waiting.set(name, () => server.registerTool(name, config, run))
+  }
+
   /**
    * Every tool call is counted first: at most 300 an hour per assistant and 1,000 a day per person (SPEC §10 Rules);
    * past that, the call is refused with a past-you line. A refusal from the tool itself is passed on the same way.
@@ -82,45 +94,45 @@ export function createConnector(db: ConnectorDb, asker: () => Asker, permissions
   })
   const adding = <A>(tool: string, run: (args: A) => Promise<Change>) => changing(tool, 'write', run)
 
-  server.registerTool('get_today', {
+  tool('get_today', {
     title: 'Today',
     description: "What's left of the user's day: today's events, open tasks (carried-over ones included), unfinished routines and habits due today. Also gives today's date.",
     annotations: READ,
   }, limited(() => getToday(db, asker())))
 
-  server.registerTool('list_tasks', {
+  tool('list_tasks', {
     title: 'List tasks',
     description: "The user's tasks. today: today's list (carried-over ones and ones near their due-by deadline included); upcoming: open tasks with a later date; undated: tasks with no date (shown as Misc. in the app); blocked: tasks paused because they wait on something, with why (they are in none of the other open lists); done: the 50 most recently done.",
     inputSchema: { list: z.enum(['today', 'upcoming', 'undated', 'blocked', 'done']).default('today') },
     annotations: READ,
   }, limited(({ list }: { list: TaskList }) => listTasks(db, asker(), list)))
 
-  server.registerTool('list_habits', {
+  tool('list_habits', {
     title: 'List habits',
     description: "The user's habits with their schedule, reminder time, today's status (open, completed, missed, not_scheduled or paused) and streaks.",
     annotations: READ,
   }, limited(() => listHabits(db, asker())))
 
-  server.registerTool('list_routines', {
+  tool('list_routines', {
     title: 'List routines',
     description: "The user's routines (ordered steps, some of them habits) with their schedule and whether they're done today. Check this before suggesting a habit join a routine.",
     annotations: READ,
   }, limited(() => listRoutines(db, asker())))
 
-  server.registerTool('list_vault', {
+  tool('list_vault', {
     title: 'List The Vault',
     description: "The Vault holds the user's named lists (buckets), like Shopping list or Movies to watch. With no bucket, lists the buckets; with a bucket name, lists its items.",
     inputSchema: { bucket: z.string().max(200).optional().describe('A bucket name, any case') },
     annotations: READ,
   }, limited(({ bucket }: { bucket?: string }) => listVault(db, bucket)))
 
-  server.registerTool('list_quests', {
+  tool('list_quests', {
     title: 'List quests',
     description: "The user's quests: projects and ideas for when they're bored, with the energy and time each needs.",
     annotations: READ,
   }, limited(() => listQuests(db)))
 
-  server.registerTool('search', {
+  tool('search', {
     title: 'Search My Brain',
     description: 'Finds tasks, habits, routines, events, Vault items and buckets, quests, Orphans and Post Its containing every word given. The journal is not searched.',
     inputSchema: { query: z.string().min(1).max(200) },
@@ -129,14 +141,14 @@ export function createConnector(db: ConnectorDb, asker: () => Asker, permissions
 
   // ---------- Capture and sorting (SPEC §10; need Add and change) ----------
 
-  server.registerTool('quick_capture', {
+  tool('quick_capture', {
     title: 'Save to Orphans',
     description: "Saves a thought to Orphans, the user's inbox of things to sort later. Use it for anything from a brain dump you couldn't place after asking, rather than guessing.",
     inputSchema: { text: z.string().min(1).max(NOTES_MAX) },
     annotations: ADD,
   }, adding('quick_capture', ({ text }: { text: string }) => quickCapture(db, asker(), text)))
 
-  server.registerTool('create_task', {
+  tool('create_task', {
     title: 'Add a task',
     description: 'Adds a task. No date puts it on the undated (Misc.) list. A reminder time is kept only for a high priority task with a date. dueBy is a deadline, separate from date (the day it is planned for): use it when something must be done by a day. The task joins Today the day before, with an early bell and an alert on the day. #words in the title become tags. Give steps to make it a project: each step is a sub-task of it (title, optional notes and date), at most 20, in the order given. Use this to turn a brainstorm into a task with its steps.',
     inputSchema: {
@@ -152,14 +164,14 @@ export function createConnector(db: ConnectorDb, asker: () => Asker, permissions
     annotations: ADD,
   }, adding('create_task', (args: Parameters<typeof createTask>[2]) => createTask(db, asker(), args)))
 
-  server.registerTool('add_steps', {
+  tool('add_steps', {
     title: 'Add steps to a task',
     description: "Adds steps (sub-tasks) to the end of one of the user's open tasks, by id or exact title: each a title with optional notes and date. A task holds 20 steps at most, and a step can't have steps of its own.",
     inputSchema: { task: z.string().min(1).max(500).describe('The task, by id or title'), steps: z.array(subStep).min(1).max(20) },
     annotations: ADD,
   }, adding('add_steps', ({ task, steps }: { task: string; steps: Parameters<typeof addSteps>[3] }) => addSteps(db, asker(), task, steps)))
 
-  server.registerTool('create_habit', {
+  tool('create_habit', {
     title: 'Add a habit',
     description: 'Adds a habit. Unless chosen: every day from today, no reminder. A timer (minutes to do it after the reminder) needs a reminder time. Priority habits get the full-screen reminder. Check list_habits first so it isn\'t a copy.',
     inputSchema: {
@@ -176,7 +188,7 @@ export function createConnector(db: ConnectorDb, asker: () => Asker, permissions
     annotations: ADD,
   }, adding('create_habit', (args: Parameters<typeof createHabit>[2]) => createHabit(db, asker(), args)))
 
-  server.registerTool('create_routine', {
+  tool('create_routine', {
     title: 'Add a routine',
     description: 'Adds a routine: steps run in order, each the step in words or one of the user\'s habits. No weekdays means it runs any time (no schedule, no reminder). Check list_routines first so it isn\'t a copy.',
     inputSchema: {
@@ -191,7 +203,7 @@ export function createConnector(db: ConnectorDb, asker: () => Asker, permissions
     annotations: ADD,
   }, adding('create_routine', (args: Parameters<typeof createRoutine>[2]) => createRoutine(db, asker(), args)))
 
-  server.registerTool('add_routine_step', {
+  tool('add_routine_step', {
     title: 'Add a step to a routine',
     description: "Adds a step to one of the user's routines, at the end unless a position is given: the step in words, or one of their habits.",
     inputSchema: {
@@ -202,7 +214,7 @@ export function createConnector(db: ConnectorDb, asker: () => Asker, permissions
     annotations: ADD,
   }, adding('add_routine_step', ({ routine, step: s, position }: { routine: string; step: { title?: string; habit?: string }; position?: number }) => addRoutineStep(db, asker(), routine, s, position)))
 
-  server.registerTool('add_vault_item', {
+  tool('add_vault_item', {
     title: 'Save to The Vault',
     description: 'Saves an item to a Vault bucket, by the bucket\'s name (any case). A bucket the user doesn\'t have is made, so check list_vault for the right name first.',
     inputSchema: {
@@ -216,7 +228,7 @@ export function createConnector(db: ConnectorDb, asker: () => Asker, permissions
     annotations: ADD,
   }, adding('add_vault_item', (args: Parameters<typeof addVaultItem>[2]) => addVaultItem(db, asker(), args)))
 
-  server.registerTool('add_quest', {
+  tool('add_quest', {
     title: 'Add a quest',
     description: 'Adds a quest: a project or idea for when the user is bored. Energy: ugh (a chore), fun, needs_setup or medicated (only when medicated). Time: 30m, 2h, half_day or full_day. Ugh and 30m when left out.',
     inputSchema: {
@@ -228,7 +240,7 @@ export function createConnector(db: ConnectorDb, asker: () => Asker, permissions
     annotations: ADD,
   }, adding('add_quest', (args: Parameters<typeof addQuest>[2]) => addQuest(db, asker(), args)))
 
-  server.registerTool('add_post_it', {
+  tool('add_post_it', {
     title: 'Add a Post It',
     description: 'Adds a Post It, a quick note on the Dashboard, in front of the others.',
     inputSchema: { text: z.string().min(1).max(NOTES_MAX), color: z.enum(POST_IT_COLORS as [PostItColor, ...PostItColor[]]).default('yellow') },
@@ -239,21 +251,21 @@ export function createConnector(db: ConnectorDb, asker: () => Asker, permissions
 
   const thing = z.string().min(1).max(500)
 
-  server.registerTool('complete_task', {
+  tool('complete_task', {
     title: 'Cross off a task',
     description: 'Crosses off one of the user\'s open tasks or steps (sub-tasks), by id (from list_tasks, get_today or search) or exact title. Crossing off a task also crosses off its open steps. A task already done is left as it is.',
     inputSchema: { task: thing.describe('The task, by id or title') },
     annotations: CHANGE,
   }, changing('complete_task', 'write', ({ task }: { task: string }) => completeTask(db, asker(), task)))
 
-  server.registerTool('check_in_habit', {
+  tool('check_in_habit', {
     title: 'Check in a habit',
     description: 'Checks in one of the user\'s habits for today, by id or name, exactly like checking it off in the app (it counts toward the streak). Refused when the habit isn\'t due today or today\'s chance has gone.',
     inputSchema: { habit: thing.describe('The habit, by id or name') },
     annotations: CHANGE,
   }, changing('check_in_habit', 'write', ({ habit }: { habit: string }) => checkInHabit(db, asker(), habit)))
 
-  server.registerTool('update_item', {
+  tool('update_item', {
     title: 'Change something',
     description: [
       'Changes one of the user\'s things by kind and id (ids come from the list tools and search). Only the fields given change.',
@@ -296,12 +308,13 @@ export function createConnector(db: ConnectorDb, asker: () => Asker, permissions
     annotations: CHANGE,
   }, changing('update_item', 'write', ({ kind, id, ...changes }: { kind: (typeof ITEM_KINDS)[number]; id: string } & Parameters<typeof updateItem>[4]) => updateItem(db, asker(), kind, id, changes)))
 
-  server.registerTool('delete_item', {
+  tool('delete_item', {
     title: 'Delete something',
     description: 'Deletes one of the user\'s things by kind and id. Ask the user first and only delete what they clearly asked for. Deleting a habit also takes it out of any routine.',
     inputSchema: { kind: z.enum(ITEM_KINDS), id: thing },
     annotations: DELETE,
   }, changing('delete_item', 'delete', ({ kind, id }: { kind: (typeof ITEM_KINDS)[number]; id: string }) => deleteItem(db, asker(), kind, id)))
 
+  for (const name of [...waiting.keys()].sort()) waiting.get(name)!()
   return server
 }

@@ -175,6 +175,14 @@ describe('SPEC §10 Assistant connector: capture tools', () => {
 
   const saved = (table: string, id: string) => tables[table]!.find((r) => r.id === id)
 
+  it('the tools are listed A to Z by name', async () => {
+    const res = await handleMcp(rpc('tools/list'), ENV, caller(db()))
+    const { result } = (await res.json()) as { result: { tools: { name: string }[] } }
+    const names = result.tools.map((t) => t.name)
+    expect(names).toContain('get_today')
+    expect(names).toEqual([...names].sort())
+  })
+
   it('the capture tools are marked as adding: not read-only and not destructive', async () => {
     const res = await handleMcp(rpc('tools/list'), ENV, caller(db()))
     const { result } = (await res.json()) as { result: { tools: { name: string; annotations: Record<string, boolean> }[] } }
