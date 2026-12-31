@@ -2,7 +2,8 @@
 
 Current state only. Update at the end of every session; move merged work to [docs/PROGRESS_ARCHIVE.md](docs/PROGRESS_ARCHIVE.md). Build order: [SPEC §11](docs/SPEC.md#11-suggested-build-order).
 ## In progress
-- Branch `quest-tags`: quests take tags, with the Tags button on the Quests page (DECISIONS 2026-12-31). **Before merging:** migration `20261231010000_quest_tags` to dev (`npm run test:db`), then prod.
+- Branch `claude/contributor-merges`: Serendipisea may merge their own PRs and push their migrations (DECISIONS 2026-12-31).
+- Branch `quest-tags`: quests take tags, with the Tags button on the Quests page (DECISIONS 2026-12-31). Migration `20261231010000_quest_tags` is on dev and prod.
 - Branch `hide-completed`: Hide completed tasks and Hide checked Vault items in Account Settings, per person and per device, no migration (DECISIONS 2026-12-31).
 - Branch `calendar-drag`: drag a task or one-time event to another day or time on the calendar, with Undo, no migration (DECISIONS 2026-12-31). Next, its own branch: dragging a repeating event moves it and the ones after it, which needs an end date on repeats.
 - Branch `trophy-on-cheers`: opening Cheers from a trophy's offer shows the trophy's name, level and what it was for (DECISIONS 2026-12-31).
