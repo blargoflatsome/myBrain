@@ -1,6 +1,6 @@
 // Task rules (SPEC §5 Tasks): which tasks show on a day, carry-over, priority order.
 import type { TaskRow } from '@/sync/types'
-import { daysBetween, todayIn } from '@/time/days'
+import { addDays, daysBetween, todayIn } from '@/time/days'
 
 export const PRIORITIES = [
   { level: 3, key: 'high' },
@@ -25,6 +25,21 @@ export function carryOverCount(task: TaskRow, today: string): number {
   return Math.max(0, daysBetween(task.due_date, today))
 }
 
+/** SPEC §5 Tasks, Due by: the early bell rings 3 days before unless I choose otherwise (0: no early bell). */
+export const WARN_DAYS_DEFAULT = 3
+export const WARN_DAYS = [0, 1, 2, 3, 5, 7, 14] as const
+
+/** From the day before its deadline a task is on Today, whatever day it's planned for (SPEC §5 Tasks, Due by). */
+export function deadlineNear(task: TaskRow, day: string): boolean {
+  return !!task.due_by && addDays(task.due_by, -1) <= day
+}
+
+/** How many days past its deadline an open task is; 0 when it isn't overdue. */
+export function overdueDays(task: TaskRow, today: string): number {
+  if (task.status !== 'open' || !task.due_by) return 0
+  return Math.max(0, daysBetween(task.due_by, today))
+}
+
 /** A task that carried over a second time gets Tomorrow, Undated and Cancel task (SPEC §5 Tasks). */
 export function needsDecision(task: TaskRow, today: string): boolean {
   return carryOverCount(task, today) >= 2
@@ -34,21 +49,26 @@ function byPriorityThenAge(a: TaskRow, b: TaskRow) {
   return (b.priority ?? DEFAULT_PRIORITY) - (a.priority ?? DEFAULT_PRIORITY) || (a.created_at ?? '').localeCompare(b.created_at ?? '')
 }
 
-/** The day a finished task belongs to: the day it was crossed off, or its due day if that is later. */
-function doneDay(task: TaskRow, timeZone: string): string {
-  const completed = task.completed_at ? todayIn(timeZone, new Date(task.completed_at)) : task.due_date!
-  return completed > task.due_date! ? completed : task.due_date!
+/**
+ * The day a finished task belongs to: the day it was crossed off, or its due day if that is later. One its deadline had
+ * brought to Today stays on the day it was crossed off. Null for a task that was only ever undated.
+ */
+function doneDay(task: TaskRow, timeZone: string): string | null {
+  const completed = task.completed_at ? todayIn(timeZone, new Date(task.completed_at)) : task.due_date
+  if (completed && deadlineNear(task, completed)) return completed
+  if (!task.due_date || !completed) return task.due_date
+  return completed > task.due_date ? completed : task.due_date
 }
 
 /**
- * The list for a day. Today's list also holds every open task carried over from earlier days, and a
+ * The list for a day. Today's list also holds every open task carried over from earlier days or near its deadline, and a
  * carried-over task crossed off today stays on today. Open tasks come first by priority, then crossed-off
  * ones. Past days show only what was finished then. Deleted and cancelled tasks are hidden.
  */
 export function tasksForDay(tasks: TaskRow[], day: string, today: string, timeZone = 'UTC'): TaskRow[] {
-  const visible = tasks.filter((t) => !t.deleted_at && t.status !== 'cancelled' && t.due_date)
+  const visible = tasks.filter((t) => !t.deleted_at && t.status !== 'cancelled')
   const open = visible.filter(
-    (t) => t.status === 'open' && ((t.due_date === day && day >= today) || (day === today && t.due_date! < today)),
+    (t) => t.status === 'open' && ((t.due_date === day && day >= today) || (day === today && ((!!t.due_date && t.due_date < today) || deadlineNear(t, today)))),
   )
   const done = visible.filter((t) => t.status === 'done' && !t.cleared_at && doneDay(t, timeZone) === day)
   return [...open.sort(byPriorityThenAge), ...done.sort(byPriorityThenAge)]
@@ -56,7 +76,7 @@ export function tasksForDay(tasks: TaskRow[], day: string, today: string, timeZo
 
 /** Tasks crossed off on a day and then cleared from its list (they still count, SPEC §5 Tasks). */
 export function clearedForDay(tasks: TaskRow[], day: string, timeZone = 'UTC'): TaskRow[] {
-  return tasks.filter((t) => !t.deleted_at && t.status === 'done' && !!t.cleared_at && !!t.due_date && doneDay(t, timeZone) === day)
+  return tasks.filter((t) => !t.deleted_at && t.status === 'done' && !!t.cleared_at && doneDay(t, timeZone) === day)
 }
 
 /** "Clear crossed-off" (SPEC §5 Tasks): the done tasks in a list, hidden from it but kept for history and stats. */
@@ -64,9 +84,13 @@ export function clearDone(list: TaskRow[], now: Date = new Date()): TaskRow[] {
   return list.filter((t) => t.status === 'done' && !t.cleared_at).map((t) => ({ ...t, cleared_at: now.toISOString() }))
 }
 
-/** The Undated list: tasks with no due date. They never carry over. An undated sub-task shows only inside its Parent Task. */
-export function undatedTasks(tasks: TaskRow[]): TaskRow[] {
-  const visible = tasks.filter((t) => !t.deleted_at && !t.parent_id && t.status !== 'cancelled' && !t.due_date && !(t.status === 'done' && t.cleared_at))
+/**
+ * The Undated list: tasks with no due date. They never carry over. An undated sub-task shows only inside its Parent Task,
+ * and one whose deadline has brought it to Today shows there instead.
+ */
+export function undatedTasks(tasks: TaskRow[], today: string, timeZone = 'UTC'): TaskRow[] {
+  const onADay = (t: TaskRow) => (t.status === 'open' ? deadlineNear(t, today) : doneDay(t, timeZone) !== null)
+  const visible = tasks.filter((t) => !t.deleted_at && !t.parent_id && t.status !== 'cancelled' && !t.due_date && !(t.status === 'done' && t.cleared_at) && !onADay(t))
   return [...visible.filter((t) => t.status === 'open').sort(byPriorityThenAge), ...visible.filter((t) => t.status === 'done')]
 }
 

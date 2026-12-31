@@ -157,7 +157,7 @@ test.describe('Spec §5 Tasks: scheduling and the Undated list', () => {
     await open(page)
     await page.getByRole('button', { name: /^second/ }).click()
     const dialog = page.getByRole('dialog', { name: msg.tasks.editor.heading })
-    await dialog.getByText(msg.tasks.priority.high).click()
+    await dialog.getByRole('button', { name: msg.tasks.priority.high }).click()
     await dialog.getByRole('button', { name: msg.capture.save }).click()
     await expect(page.getByTestId('task-title')).toHaveText(['second', 'first'])
   })
@@ -176,4 +176,21 @@ test.describe('Spec §5 Tasks: scheduling and the Undated list', () => {
       expect(server.written('tasks')).toHaveLength(0)
     })
   }
+})
+
+test.describe('Spec §5 Tasks, Due by', () => {
+  test('a deadline is set in the task window, and an overdue task stays on Today marked overdue', async ({ page }) => {
+    server.seed('tasks', [task('a', 'renew passport', null, { due_by: '2026-11-08' })])
+    await open(page)
+    await expect(item(page, 'renew passport').getByTestId('task-deadline')).toContainText(msg.tasks.deadline.overdue('Sun, Nov 8'))
+    await page.getByTestId('new-task').click()
+    const dialog = page.getByRole('dialog', { name: msg.tasks.editor.newHeading })
+    await dialog.getByRole('textbox', { name: msg.tasks.editor.title }).fill('file taxes')
+    await expect(dialog.getByTestId('task-warn-days')).toHaveCount(0)
+    await dialog.getByLabel(msg.tasks.deadline.label).fill('2026-11-20')
+    await dialog.getByTestId('task-warn-days').getByRole('button', { name: msg.tasks.deadline.warn(7) }).click()
+    await dialog.getByRole('button', { name: msg.tasks.editor.save }).click()
+    await expect(item(page, 'file taxes').getByTestId('task-deadline')).toHaveText(msg.tasks.deadline.dueBy('Fri, Nov 20'))
+    await expect.poll(() => server.written('tasks').at(-1)).toMatchObject({ title: 'file taxes', due_date: '2026-11-10', due_by: '2026-11-20', due_by_warn_days: 7 })
+  })
 })

@@ -20,7 +20,7 @@ describe('Spec §5 Tasks: Clear crossed-off hides done tasks but keeps them', ()
     const cleared = t('b', { status: 'done', completed_at: doneAt, cleared_at: doneAt })
     const undated = t('u', { due_date: null, status: 'done', completed_at: doneAt, cleared_at: doneAt })
     expect(tasksForDay([cleared, t('a')], DAY_T, DAY_T, TZ).map((x) => x.id)).toEqual(['a'])
-    expect(undatedTasks([undated])).toEqual([])
+    expect(undatedTasks([undated], DAY_T, TZ)).toEqual([])
     expect(clearedForDay([cleared], DAY_T, TZ)).toHaveLength(1)
   })
 

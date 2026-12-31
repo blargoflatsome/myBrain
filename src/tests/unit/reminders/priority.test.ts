@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { HabitLogRow, HabitRow, ReminderStateRow, TaskRow } from '@/sync/types'
-import { cancelState, duePriorities, reminderStateId, snoozeState } from '@/reminders/priority'
+import { cancelState, duePriorities, reminderStateId, snoozeState, quietDeadline } from '@/reminders/priority'
 
 const NY = 'America/New_York'
 const meds: HabitRow = {
@@ -82,5 +82,37 @@ describe('Spec §5: a due priority reminder offers Snooze (10 minutes) and Cance
   it('a cancel yesterday does not carry into today', () => {
     const c = cancelState(item, undefined, 'u1', now)
     expect(due(at('2026-11-11T13:05:00Z'), { states: [c] }).map((d) => d.id)).toEqual([meds.id])
+  })
+})
+
+describe('Spec §5 Tasks, Due by: the day of the deadline brings the full-screen reminder at 9:00 am', () => {
+  const byToday: TaskRow = { ...task, priority: 1, reminder_time: null, due_date: null, due_by: '2026-11-10' }
+  const titles = (now: string, t: TaskRow) => due(at(now), { habits: [], tasks: [t] }).map((d) => d.title)
+  const [before, after] = ['2026-11-10T13:59:00Z', '2026-11-10T14:01:00Z'] // 8:59 and 9:01 am
+
+  it.each<[string, string, Partial<TaskRow>, boolean]>([
+    ['not before 9:00', before, {}, false],
+    ['from 9:00, whatever its priority', after, {}, true],
+    ['not once it is done', after, { status: 'done' }, false],
+    ['not the day before', after, { due_by: '2026-11-11' }, false],
+    ['not when overdue (that is a bell)', after, { due_by: '2026-11-09' }, false],
+    ['not when the deadline was set after 9:00 that day', '2026-11-10T20:00:00Z', { due_by_set_at: '2026-11-10T15:00:00Z' }, false],
+    ['its own reminder that day rings instead, at its time', after, { priority: 3, due_date: '2026-11-10', reminder_time: '12:00' }, false],
+  ])('%s', (_, now, over, rings) => {
+    expect(titles(now, { ...byToday, ...over })).toEqual(rings ? [task.title] : [])
+  })
+
+  it('taking away its own reminder that day never sets the deadline alert off at once', () => {
+    const own: TaskRow = { ...byToday, priority: 3, due_date: '2026-11-10', reminder_time: '18:00', due_by_set_at: '2026-11-01T12:00:00Z' }
+    const now = at('2026-11-10T20:00:00Z') // 3 pm
+    expect(titles('2026-11-10T20:01:00Z', quietDeadline(own, { ...own, priority: 1, reminder_time: null }, now, NY))).toEqual([])
+    // Any other edit leaves the deadline as it was.
+    expect(quietDeadline(own, { ...own, title: 'New name' }, now, NY).due_by_set_at).toBe(own.due_by_set_at)
+  })
+
+  it('a reminder set for later that day still rings after the deadline alert was cancelled', () => {
+    const cancelled = cancelState(due(at(after), { habits: [], tasks: [byToday] })[0]!, undefined, 'u1', at(after))
+    const own: TaskRow = { ...byToday, priority: 3, due_date: '2026-11-10', reminder_time: '17:00' }
+    expect(due(at('2026-11-10T22:01:00Z'), { habits: [], tasks: [own], states: [cancelled] })).toHaveLength(1)
   })
 })

@@ -8,6 +8,7 @@
       </PageHeading>
       <p class="flex flex-wrap items-center gap-x-3 text-sm text-muted">
         <span v-if="task.due_date" data-testid="task-page-date">{{ dayLabel(task.due_date) }}</span>
+        <TaskDeadline :task="task" :today="today" />
         <span v-if="progress" data-testid="task-page-count">{{ messages.tasks.steps.count(progress.done, progress.total) }}</span>
         <span v-if="task.status !== 'open'" data-testid="task-page-status">{{ task.status === 'done' ? messages.calendar.view.done : messages.calendar.view.cancelled }}</span>
       </p>
@@ -85,11 +86,13 @@ import PageHeading from '@/components/PageHeading.vue'
 import RichNotes from '@/components/RichNotes.vue'
 import RowDelete from '@/components/RowDelete.vue'
 import TaskEditor from '@/tasks/components/TaskEditor.vue'
+import TaskDeadline from '@/tasks/components/TaskDeadline.vue'
 import ConfirmTaskDelete from '@/tasks/components/ConfirmTaskDelete.vue'
 import ConfirmCompleteParent from '@/tasks/components/ConfirmCompleteParent.vue'
 import ConfirmBreakDown from '@/tasks/components/ConfirmBreakDown.vue'
 import { arrowStep, useDragSort } from '@/composables/useDragSort'
 import { useBrainStore } from '@/stores/brain'
+import { useToday } from '@/composables/useToday'
 import { useRow, useRows } from '@/sync/useRows'
 import type { TaskRow } from '@/sync/types'
 import { allStepsDone, hasRoomForStep, openSubtasks, stepProgress, subtasksOf } from '@/tasks/subtasks'
@@ -98,6 +101,7 @@ import { dayLabel } from '@/ui/dates'
 
 const m = messages.tasks.subtasks
 const brain = useBrainStore()
+const { today } = useToday()
 const route = useRoute()
 const router = useRouter()
 const backLink = 'flex min-h-11 items-center self-start text-sm text-accent underline underline-offset-4'

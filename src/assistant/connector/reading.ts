@@ -7,7 +7,7 @@ import type {
   RoutineRunRow, RoutineStepRow, TaskRow, VaultBucketRow, VaultItemRow,
 } from '@/sync/types'
 import { plainText } from '@/journal/body'
-import { carryOverCount, priorityKey, tasksForDay, undatedTasks } from '@/tasks/rules'
+import { carryOverCount, overdueDays, priorityKey, tasksForDay, undatedTasks, WARN_DAYS_DEFAULT } from '@/tasks/rules'
 import { stepProgress, subtasksOf } from '@/tasks/subtasks'
 import { dayStatus } from '@/habits/rules'
 import { activeSteps, finishedOn, isAnytime, isScheduled as routineScheduled } from '@/routines/rules'
@@ -59,7 +59,7 @@ export async function getToday(db: ConnectorDb, a: Asker) {
     left: rows.map((r) => {
       const t = r.kind === 'task' ? taskById.get(r.id) : undefined
       const parent = t?.parent_id ? taskById.get(t.parent_id) : undefined
-      return t ? { kind: r.kind, id: r.id, title: r.title, priority: priorityKey(t.priority), carriedOverDays: carryOverCount(t, day) || undefined, stepOf: parent?.title } : r
+      return t ? { kind: r.kind, id: r.id, title: r.title, priority: priorityKey(t.priority), carriedOverDays: carryOverCount(t, day) || undefined, dueBy: t.due_by ?? undefined, overdueDays: overdueDays(t, day) || undefined, stepOf: parent?.title } : r
     }),
   }
 }
@@ -73,7 +73,7 @@ export async function listTasks(db: ConnectorDb, a: Asker, list: TaskList) {
   const all = await db.rows<TaskRow>('tasks')
   const picked =
     list === 'today' ? tasksForDay(all, day, day, a.timeZone)
-    : list === 'undated' ? undatedTasks(all)
+    : list === 'undated' ? undatedTasks(all, day, a.timeZone)
     : list === 'upcoming' ? all.filter((t) => t.status === 'open' && t.due_date && t.due_date > day).sort((x, y) => x.due_date!.localeCompare(y.due_date!))
     : all.filter((t) => t.status === 'done').sort((x, y) => (y.completed_at ?? '').localeCompare(x.completed_at ?? '')).slice(0, 50)
   const byId = new Map(all.map((t) => [t.id, t]))
@@ -85,6 +85,9 @@ export async function listTasks(db: ConnectorDb, a: Asker, list: TaskList) {
     date: t.due_date,
     priority: priorityKey(t.priority),
     reminderTime: t.reminder_time ?? undefined,
+    dueBy: t.due_by ?? undefined,
+    remindDaysBefore: t.due_by ? (t.due_by_warn_days ?? WARN_DAYS_DEFAULT) : undefined,
+    overdueDays: overdueDays(t, day) || undefined,
     includeInQuests: t.include_in_quests || undefined,
     carriedOverDays: (t.status === 'open' && carryOverCount(t, day)) || undefined,
     notes: words(t.notes) || undefined,

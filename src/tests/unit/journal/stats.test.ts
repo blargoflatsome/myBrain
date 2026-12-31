@@ -66,6 +66,12 @@ describe('Spec §5 Journal: the day’s stats', () => {
     expect(s.tasks).toEqual({ done: 2, due: 3 })
   })
 
+  it('a task planned for later but crossed off the day before its deadline counts that day only (SPEC §5 Tasks, Due by)', () => {
+    const tasks = data({ tasks: [{ id: 'a', title: 'taxes', due_date: '2026-11-20', due_by: '2026-11-11', status: 'done', completed_at: '2026-11-10T18:00:00Z', source: 'manual', deleted_at: null }] })
+    expect(dayStats(tasks, '2026-11-10', NOW, TZ).tasks).toEqual({ done: 1, due: 1 })
+    expect(dayStats(tasks, '2026-11-20', new Date('2026-11-21T12:00:00Z'), TZ).tasks).toEqual({ done: 0, due: 0 })
+  })
+
   it('habits kept counts completed habits out of habits scheduled that day', () => {
     const s = dayStats(
       data({

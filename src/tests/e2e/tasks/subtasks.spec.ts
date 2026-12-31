@@ -223,6 +223,19 @@ test.describe('Spec §5 Sub-tasks: on the lists', () => {
     await page.getByRole('alertdialog', { name: msg.tasks.subtasks.confirmComplete.heading(1) }).getByRole('button', { name: msg.tasks.subtasks.confirmComplete.confirm }).click()
     await expect.poll(() => [written(P)?.status, written(S(2))?.status]).toEqual(['done', 'done'])
   })
+
+  test('a Parent Task due by today: its alert opens its page, and Do it in Up next asks before completing its steps', async ({ page }) => {
+    server.seed('tasks', [parent({ due_by: DAY, due_by_set_at: '2026-11-10T14:00:00Z' }), step(1, 'Buy paint')])
+    await open(page, `/tasks?task=${P}`)
+    await expect(page).toHaveURL(new RegExp(`${P}$`))
+    await expect(page.getByText('Buy paint')).toBeVisible()
+    await page.goto('/')
+    // Until my tasks load, the button offers a quest instead.
+    await expect(page.getByTestId('up-next-title')).toHaveText('Paint the room')
+    await page.getByTestId('up-next-do').click()
+    await expect(page.getByRole('alertdialog', { name: msg.tasks.subtasks.confirmComplete.heading(1) })).toBeVisible()
+    expect(written(P)?.status ?? 'open').toBe('open')
+  })
 })
 
 test.describe('Spec §5 Sub-tasks: Break it down', () => {

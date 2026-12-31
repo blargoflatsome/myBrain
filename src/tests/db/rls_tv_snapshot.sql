@@ -19,6 +19,8 @@ begin
     (alice, 'Far away', null, '2027-03-01', 'open'),
     (alice, 'Due today', null, '2026-11-26', 'open'),
     (bob,   'Bob''s task', null, '2026-11-10', 'open');
+  -- Undated tasks with a deadline (SPEC ง5 Tasks, Due by): on Today from the day before.
+  insert into public.tasks (user_id, title, due_by) values (alice, 'Due by tomorrow', '2026-11-27'), (alice, 'Due by later', '2026-11-28');
   insert into public.events (user_id, title, notes, start_date, end_date, start_time, end_time, repeat) values
     (alice, 'Gym', 'secret event notes', '2026-11-26', '2026-11-26', '09:00', '10:00', 'never'),
     (bob,   'Bob''s party', null, '2026-11-26', '2026-11-26', '20:00', '22:00', 'never');
@@ -32,8 +34,8 @@ begin
   perform set_config('request.jwt.claims', json_build_object('role', 'anon')::text, true);
   snap := public.tv_snapshot('alice-tv-key', '2026-10-26', '2026-12-06', today);
 
-  if jsonb_array_length(snap->'tasks') <> 3
-     or not (snap->'tasks') @> '[{"title": "In the month"}, {"title": "Carried over"}, {"title": "Due today"}]' then
+  if jsonb_array_length(snap->'tasks') <> 4
+     or not (snap->'tasks') @> '[{"title": "In the month"}, {"title": "Carried over"}, {"title": "Due today"}, {"title": "Due by tomorrow", "due_by": "2026-11-27"}]' then
     raise exception 'FAIL: Spec ยง9: the TV gets my tasks in the shown weeks and carried-over ones, nobody else''s';
   end if;
   if jsonb_array_length(snap->'events') <> 1 or snap->'events'->0->>'title' <> 'Gym' then

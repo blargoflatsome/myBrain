@@ -182,3 +182,11 @@ describe('SPEC §5 Tasks, Sub-tasks: a scheduled sub-task is a task in Up next, 
     expect(upNext(d, at('10:00'), TZ).map((s) => [s.key, s.kind])).toEqual([['task:old', 'stuck_task']])
   })
 })
+
+describe('SPEC §5 Tasks, Due by: deadlines in Up next', () => {
+  it('a task due by today leads all day, before today’s other tasks; one due by tomorrow is one of today’s tasks', () => {
+    const d = empty()
+    d.tasks = [task('high', { priority: 3 }), task('soon', { due_date: null, due_by: '2026-11-11' }), task('now', { due_date: null, due_by: TODAY })]
+    expect(upNext(d, at('08:00'), TZ).map((s) => [s.key, s.kind])).toEqual([['task:now', 'priority_task'], ['task:high', 'task'], ['task:soon', 'task']])
+  })
+})

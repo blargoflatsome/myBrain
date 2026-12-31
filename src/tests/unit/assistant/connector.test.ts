@@ -583,6 +583,18 @@ describe('SPEC §10 Assistant connector: sub-tasks and routine editing', () => {
     expect(saved('tasks', ID.plain)).toMatchObject({ include_in_quests: true })
   })
 
+  it('update_item sets and clears a task’s deadline, separate from its date; a step has none (SPEC §5 Tasks, Due by)', async () => {
+    const date = saved('tasks', ID.plain)!.due_date
+    await callTool(db(), 'update_item', { kind: 'task', id: ID.plain, dueBy: '2026-12-20', remindDaysBefore: 7 })
+    expect(saved('tasks', ID.plain)).toMatchObject({ due_date: date, due_by: '2026-12-20', due_by_warn_days: 7 })
+    await callTool(db(), 'update_item', { kind: 'task', id: ID.plain, dueBy: null })
+    expect(saved('tasks', ID.plain)).toMatchObject({ due_date: date, due_by: null, due_by_warn_days: null })
+    expect((await callToolRaw(db(), 'update_item', { kind: 'task', id: ID.s1, dueBy: '2026-12-20' })).isError).toBe(true)
+    // An early reminder with no deadline would be lost, so it's refused rather than called done.
+    expect((await callToolRaw(db(), 'update_item', { kind: 'task', id: ID.plain, remindDaysBefore: 7 })).isError).toBe(true)
+    expect((await callToolRaw(db(), 'create_task', { title: 'Taxes', remindDaysBefore: 7 })).isError).toBe(true)
+  })
+
   it('update_item on a routine changes its schedule and reminder; running any time drops the reminder', async () => {
     await callTool(db(), 'update_item', { kind: 'routine', id: ID.routine, weekdays: [5, 2], everyTwoWeeks: true, reminderTime: '19:30' })
     expect(saved('routines', ID.routine)).toMatchObject({ weekdays: [2, 5], week_interval: 2, notify_time: '19:30' })

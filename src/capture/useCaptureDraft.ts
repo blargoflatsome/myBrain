@@ -4,7 +4,7 @@
 import { ref, toRaw, type Ref } from 'vue'
 import { splitTitle, type Destination } from '@/capture/capture'
 import { blankTask } from '@/tasks/actions'
-import { DEFAULT_PRIORITY } from '@/tasks/rules'
+import { DEFAULT_PRIORITY, WARN_DAYS_DEFAULT } from '@/tasks/rules'
 import { blankQuest } from '@/quests/actions'
 import { newHabit } from '@/habits/rules'
 import { DEFAULT_POST_IT_COLOR } from '@/postits/rules'
@@ -23,6 +23,8 @@ function blanks(timeZone: string) {
     title: '',
     notes: '',
     dueDate: task.due_date ?? '',
+    dueBy: '',
+    warnDays: WARN_DAYS_DEFAULT as number,
     priority: task.priority ?? DEFAULT_PRIORITY,
     reminderTime: task.reminder_time ?? '',
     includeInQuests: false,

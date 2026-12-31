@@ -104,6 +104,8 @@ describe('Spec §5 Habits: misses are never invented on a device that has not do
     expect([...remote.tables.habit_logs.values()].filter((l) => l.status === 'missed')).toEqual([])
 
     await vi.waitFor(() => expect(brain.habitsReady).toBe(true))
+    // The history can land before the habit itself, and the streak is saved onto the habit's row.
+    await vi.waitFor(async () => expect(await brain.db!.habits.get(habit.id)).toBeTruthy())
     await brain.refreshHabits([habit], now, 'America/New_York')
     expect([...remote.tables.habit_logs.values()].filter((l) => l.status === 'missed')).toEqual([])
     expect((await brain.db!.habits.get(habit.id))?.current_streak).toBe(3)

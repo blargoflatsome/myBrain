@@ -21,6 +21,7 @@
           <span class="size-2 rounded-full" :class="dot[priority]" aria-hidden="true" />
           {{ m.priority[priority] }}
         </span>
+        <TaskDeadline :task="task" :today="today" />
       </AppButton>
       <!-- A sub-task is deleted only from its Parent Task's list (SPEC §5 Tasks, Sub-tasks). -->
       <RowDelete v-if="!task.parent_id" :label="m.deleteLabel(task.title)" @click="emit('delete')" />
@@ -43,8 +44,11 @@
       <p class="text-sm text-muted">{{ m.carriedMany(carried) }}</p>
       <!-- SPEC §5 Tasks: easy ways out, one tap each, with Undo. -->
       <div class="flex flex-wrap gap-2">
-        <AppButton kind="row" data-testid="task-tomorrow" @click="emit('tomorrow')">{{ m.moveTomorrow }}</AppButton>
-        <AppButton kind="row" data-testid="task-undated" @click="emit('undated')">{{ m.moveUndated }}</AppButton>
+        <!-- Near its deadline it stays on Today wherever it's planned, so moving it would change nothing (Due by). -->
+        <template v-if="!deadlineNear(task, today)">
+          <AppButton kind="row" data-testid="task-tomorrow" @click="emit('tomorrow')">{{ m.moveTomorrow }}</AppButton>
+          <AppButton kind="row" data-testid="task-undated" @click="emit('undated')">{{ m.moveUndated }}</AppButton>
+        </template>
         <AppButton v-if="!task.parent_id" kind="row" @click="emit('cancel')">{{ m.cancel }}</AppButton>
       </div>
     </template>
@@ -60,7 +64,8 @@ import { computed, ref, watch } from 'vue'
 import type { TaskRow } from '@/sync/types'
 import { RouterLink } from 'vue-router'
 import { stepCount } from '@/tasks/steps'
-import { carryOverCount, needsDecision, priorityKey } from '@/tasks/rules'
+import TaskDeadline from '@/tasks/components/TaskDeadline.vue'
+import { carryOverCount, deadlineNear, needsDecision, priorityKey } from '@/tasks/rules'
 import { messages } from '@/messages'
 import { priorityDot } from '@/ui/styles'
 import CheckCircle from '@/components/CheckCircle.vue'

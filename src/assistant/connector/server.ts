@@ -13,6 +13,7 @@ import { messages } from '@/messages'
 import { TIMER_OPTIONS } from '@/habits/rules'
 import { POST_IT_COLORS } from '@/postits/rules'
 import { NOTES_MAX } from '@/lib/titles'
+import { WARN_DAYS, WARN_DAYS_DEFAULT } from '@/tasks/rules'
 import { getToday, listHabits, listQuests, listRoutines, listTasks, listVault, searchAll, type Asker } from '@/assistant/connector/reading'
 
 /** What this assistant may do (SPEC §10 The consent page); seeing my things is always allowed. */
@@ -36,6 +37,8 @@ const title = z.string().min(1).max(NOTES_MAX)
 const notes = z.string().max(NOTES_MAX).optional()
 const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'YYYY-MM-DD')
 const time = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'HH:MM, 24-hour')
+const warnDays = z.number().int().refine((n) => (WARN_DAYS as readonly number[]).includes(n), `One of ${WARN_DAYS.join(', ')}`)
+  .describe(`Days before dueBy for its early bell, one of ${WARN_DAYS.join(', ')}; 0 for none, ${WARN_DAYS_DEFAULT} when left out`)
 const weekdays = z.array(z.number().int().min(0).max(6)).min(1).max(7)
 const step = z.object({
   title: z.string().max(NOTES_MAX).optional().describe('The step in your own words'),
@@ -87,7 +90,7 @@ export function createConnector(db: ConnectorDb, asker: () => Asker, permissions
 
   server.registerTool('list_tasks', {
     title: 'List tasks',
-    description: "The user's tasks. today: today's list (carried-over ones included); upcoming: open tasks with a later date; undated: tasks with no date (shown as Misc. in the app); done: the 50 most recently done.",
+    description: "The user's tasks. today: today's list (carried-over ones and ones near their due-by deadline included); upcoming: open tasks with a later date; undated: tasks with no date (shown as Misc. in the app); done: the 50 most recently done.",
     inputSchema: { list: z.enum(['today', 'upcoming', 'undated', 'done']).default('today') },
     annotations: READ,
   }, limited(({ list }: { list: 'today' | 'upcoming' | 'undated' | 'done' }) => listTasks(db, asker(), list)))
@@ -135,13 +138,15 @@ export function createConnector(db: ConnectorDb, asker: () => Asker, permissions
 
   server.registerTool('create_task', {
     title: 'Add a task',
-    description: 'Adds a task. No date puts it on the undated (Misc.) list. A reminder time is kept only for a high priority task with a date. #words in the title become tags. Give steps to make it a project: each step is a sub-task of it (title, optional notes and date), at most 20, in the order given. Use this to turn a brainstorm into a task with its steps.',
+    description: 'Adds a task. No date puts it on the undated (Misc.) list. A reminder time is kept only for a high priority task with a date. dueBy is a deadline, separate from date (the day it is planned for): use it when something must be done by a day. The task joins Today the day before, with an early bell and an alert on the day. #words in the title become tags. Give steps to make it a project: each step is a sub-task of it (title, optional notes and date), at most 20, in the order given. Use this to turn a brainstorm into a task with its steps.',
     inputSchema: {
       title,
       notes,
       date: date.optional().describe("The day it's for, in the user's time zone"),
       priority: z.enum(['low', 'medium', 'high']).default('low'),
       reminderTime: time.optional().describe('A full-screen reminder that day; high priority tasks with a date only'),
+      dueBy: date.optional().describe('The day it must be done by'),
+      remindDaysBefore: warnDays.optional(),
       steps: z.array(subStep).max(20).optional(),
     },
     annotations: ADD,
@@ -252,7 +257,7 @@ export function createConnector(db: ConnectorDb, asker: () => Asker, permissions
     title: 'Change something',
     description: [
       'Changes one of the user\'s things by kind and id (ids come from the list tools and search). Only the fields given change.',
-      'task (or a step of one, a sub-task): title, notes, date (null: undated), priority (not for a step: it uses its task\'s), reminderTime (high priority with a date only; null: none), includeInQuests (can be drawn as a quest), position (a step only: its place among its task\'s open steps, 1 = first).',
+      'task (or a step of one, a sub-task): title, notes, date (null: undated), priority (not for a step: it uses its task\'s), reminderTime (high priority with a date only; null: none), dueBy (the day it must be done by, separate from date; null: none; not for a step), remindDaysBefore (its early bell; 0: none), includeInQuests (can be drawn as a quest), position (a step only: its place among its task\'s open steps, 1 = first).',
       'habit: title, notes, reminderTime (null: none), highPriority.',
       'routine: title, weekdays (0 = Sunday … 6 = Saturday; null: runs any time, which has no reminder), everyTwoWeeks, monthly (every month on the start date\'s day), startDate, reminderTime (null: none).',
       'routine_step: title (a step in words, not a habit), position (1 = first), habit (a habit by id or name to make it that habit; null: a plain step again).',
@@ -268,6 +273,8 @@ export function createConnector(db: ConnectorDb, asker: () => Asker, permissions
       date: date.nullable().optional(),
       priority: z.enum(['low', 'medium', 'high']).optional(),
       reminderTime: time.nullable().optional(),
+      dueBy: date.nullable().optional(),
+      remindDaysBefore: warnDays.optional(),
       includeInQuests: z.boolean().optional(),
       position: z.number().int().min(1).max(50).optional(),
       weekdays: weekdays.nullable().optional(),

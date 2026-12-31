@@ -2,6 +2,7 @@
 import type { HabitLogRow, HabitPauseRow, HabitRow, JournalEntryRow, JournalStats, QuestLogRow, QuestRow, RoutineRow, RoutineRunRow, RoutineStepLogRow, RoutineStepRow, TaskRow } from '@/sync/types'
 import { dayStatus, isScheduled as habitScheduled, streaks } from '@/habits/rules'
 import { activeSteps, isAnytime, isScheduled as routineScheduled, runsOn, stepsForDay } from '@/routines/rules'
+import { deadlineNear } from '@/tasks/rules'
 import { addDays, dayOf, zonedTime } from '@/time/days'
 import { live } from '@/sync/live'
 
@@ -47,9 +48,11 @@ export function dayStats(data: DayData, date: string, now: Date, timeZone: strin
   const doneDay = (t: TaskRow) => {
     if (t.status !== 'done' || !t.completed_at) return null
     const d = dayOf(t.completed_at, timeZone)
+    // One its deadline had brought to Today counts on the day it was crossed off (SPEC §5 Tasks, Due by).
+    if (deadlineNear(t, d)) return d
     return t.due_date && t.due_date > d ? t.due_date : d
   }
-  const counted = tasks.filter((t) => t.due_date === date || doneDay(t) === date)
+  const counted = tasks.filter((t) => (doneDay(t) ?? t.due_date) === date || (t.due_date === date && doneDay(t)! > date))
   const taskStats = { done: counted.filter((t) => doneDay(t) === date).length, due: counted.length }
 
   // Habits and streaks are judged as of just after the day ended (so its deadlines have passed), or now if earlier.

@@ -72,6 +72,8 @@
     <TaskFields
       v-if="type === 'task'"
       v-model:due-date="dueDate"
+      v-model:due-by="dueBy"
+      v-model:warn-days="warnDays"
       v-model:notes="notes"
       v-model:priority="priority"
       v-model:reminder-time="reminderTime"
@@ -155,7 +157,7 @@ const pm = messages.postIts
 
 const draft = useCaptureDraft(deviceTimeZone())
 const {
-  type, title, notes, dueDate, priority, reminderTime, includeInQuests, energy, time, bucketId, newBucketName, rating, important, link, postBody, postColor,
+  type, title, notes, dueDate, dueBy, warnDays, priority, reminderTime, includeInQuests, energy, time, bucketId, newBucketName, rating, important, link, postBody, postColor,
   habitDays, habitInterval, habitMonthly, habitStart, habitTime, habitTimer, habitPriority, beforeHeard,
 } = draft
 const habitToday = draft.today
@@ -289,6 +291,8 @@ async function save() {
       text: title.value,
       notes: storedNotes(notes.value) ?? '',
       dueDate: dueDate.value || null,
+      dueBy: dueBy.value || null,
+      warnDays: warnDays.value,
       priority: priority.value,
       reminderTime: reminder,
       includeInQuests: includeInQuests.value,

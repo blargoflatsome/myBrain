@@ -1,6 +1,11 @@
 <template>
   <!-- SPEC §5 Forms: a task's date, notes and priority, the same in Capture and the task editor. -->
   <DateInput :model-value="dueDate" :label="m.taskDateLabel" :hint="m.taskDateHint" :surface="surface" @update:model-value="emit('update:dueDate', $event)" />
+  <!-- SPEC §5 Tasks, Due by: a deadline beside the planned day; a sub-task has none. -->
+  <template v-if="!subtask">
+    <DateInput v-model="dueBy" :label="t.deadline.label" :hint="t.deadline.hint" :surface="surface" />
+    <ChoiceChips v-if="dueBy" v-model="warnDays" :label="t.deadline.warnLabel" :options="warnOptions" test-id="task-warn-days" />
+  </template>
   <div class="flex flex-col gap-2">
     <NotesEditor :model-value="notes" :label="m.notesLabel" :test-id="notesTestId" @update:model-value="emit('update:notes', $event)" />
   </div>
@@ -26,13 +31,14 @@
 // SPEC §5 Forms: the one task form (Capture and the task editor); the editor adds tags after it.
 import type { FieldSurface } from '@/ui/styles'
 import CheckBox from '@/components/CheckBox.vue'
+import ChoiceChips from '@/components/ChoiceChips.vue'
 import DateInput from '@/components/DateInput.vue'
 import NotesEditor from '@/components/NotesEditor.vue'
 import TimeInput from '@/components/TimeInput.vue'
 import FieldError from '@/components/FieldError.vue'
 import { vFieldError, type FieldError as FieldErrorState } from '@/composables/useFieldError'
 import PriorityPicker from '@/tasks/components/PriorityPicker.vue'
-import { HIGH } from '@/tasks/rules'
+import { HIGH, WARN_DAYS, WARN_DAYS_DEFAULT } from '@/tasks/rules'
 import { messages } from '@/messages'
 
 withDefaults(
@@ -40,7 +46,10 @@ withDefaults(
   { reminderTime: '', surface: 'card', notesTestId: 'task-notes', subtask: false },
 )
 const includeInQuests = defineModel<boolean>('includeInQuests', { default: false })
+const dueBy = defineModel<string>('dueBy', { default: '' })
+const warnDays = defineModel<number>('warnDays', { default: WARN_DAYS_DEFAULT })
 const emit = defineEmits<{ 'update:dueDate': [value: string]; 'update:notes': [value: string]; 'update:priority': [value: number]; 'update:reminderTime': [value: string] }>()
 const m = messages.capture
 const t = messages.tasks
+const warnOptions = WARN_DAYS.map((days) => ({ value: days as number, label: t.deadline.warn(days) }))
 </script>

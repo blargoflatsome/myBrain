@@ -9,6 +9,8 @@ declare
   once uuid;
   undated uuid;
   low uuid;
+  soon uuid;
+  txt text;
   n int;
   -- Tue Nov 10 2026 in New York (UTC-5).
   t0759 constant timestamptz := '2026-11-10 07:59:00-05';
@@ -73,6 +75,34 @@ begin
   insert into public.reminder_state (user_id, kind, item_id, date, cancelled_at) values (alice, 'task', insulin, '2026-11-10', t0801);
   select count(*) into n from public.due_reminders(t0801 + interval '1 hour') where item_id = insulin;
   if n <> 0 then raise exception 'FAIL: Spec §5: a cancelled priority reminder is not sent again today'; end if;
+
+  -- Due-by deadlines (SPEC §5 Tasks, Due by): Thursday's deadline, seen from each day at 9:01 am New York time.
+  insert into public.tasks (user_id, title, due_by, due_by_set_at) values (alice, 'Taxes', '2026-11-12', '2026-11-01 12:00:00-05') returning id into soon;
+  select string_agg(coalesce((select r.detail || case when r.is_priority then '!' else '' end from public.due_reminders(d.at) r where r.item_id = soon), '-'), ', ' order by d.at) into txt
+  from generate_series('2026-11-08 09:01:00-05'::timestamptz, '2026-11-14 09:01:00-05'::timestamptz, interval '1 day') as d(at);
+  if txt <> '-, in 3, -, -, due!, overdue, overdue' then raise exception 'FAIL: Spec §5 Due by: a bell 3 days before, a priority reminder on the day, a bell each day overdue (got %)', txt; end if;
+  select count(*) into n from public.due_reminders('2026-11-12 08:59:00-05') where item_id = soon;
+  if n <> 0 then raise exception 'FAIL: Spec §5 Due by: deadline alerts wait for 9:00 am'; end if;
+  insert into public.reminder_state (user_id, kind, item_id, date, last_sent_at) values (alice, 'task', soon, '2026-11-13', '2026-11-13 09:01:00-05');
+  select count(*) into n from public.due_reminders('2026-11-13 18:00:00-05') where item_id = soon;
+  if n <> 0 then raise exception 'FAIL: Spec §5 Due by: an overdue task has one alert a day at most'; end if;
+  update public.tasks set due_by_warn_days = 0 where id = soon;
+  select count(*) into n from public.due_reminders('2026-11-09 09:01:00-05') where item_id = soon;
+  if n <> 0 then raise exception 'FAIL: Spec §5 Due by: no early bell when I chose none'; end if;
+  update public.tasks set due_by_set_at = '2026-11-12 10:00:00-05' where id = soon;
+  select count(*) into n from public.due_reminders('2026-11-12 11:00:00-05') where item_id = soon;
+  if n <> 0 then raise exception 'FAIL: Spec §5 Due by: setting a deadline never sets its alert off at once'; end if;
+  update public.tasks set due_by_set_at = null, priority = 3, due_date = '2026-11-12', reminder_time = '18:00' where id = soon;
+  select count(*) into n from public.due_reminders('2026-11-12 11:00:00-05') where item_id = soon;
+  if n <> 0 then raise exception 'FAIL: Spec §5 Due by: the task''s own reminder that day rings instead'; end if;
+  -- A deadline alert sent or cancelled that morning doesn't stop a reminder I then set for later; once it has rung, it's done.
+  insert into public.reminder_state (user_id, kind, item_id, date, last_sent_at, cancelled_at) values (alice, 'task', soon, '2026-11-12', '2026-11-12 09:01:00-05', '2026-11-12 09:02:00-05');
+  select count(*) into n from public.due_reminders('2026-11-12 18:01:00-05') where item_id = soon;
+  if n <> 1 then raise exception 'FAIL: Spec §5 Due by: a later reminder of its own still rings after the deadline alert'; end if;
+  update public.reminder_state set last_sent_at = '2026-11-12 18:01:00-05' where item_id = soon and date = '2026-11-12';
+  select count(*) into n from public.due_reminders('2026-11-12 18:05:00-05') where item_id = soon;
+  if n <> 0 then raise exception 'FAIL: Spec §5 Due by: its own reminder rings once that day'; end if;
+  delete from public.tasks where id = soon;
 
   -- Quiet hours hold ordinary reminders, but priority ones still ring (unless chosen otherwise).
   update public.profiles set quiet_hours_start = '22:00', quiet_hours_end = '07:00' where user_id = alice;
