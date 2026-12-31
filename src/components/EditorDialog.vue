@@ -10,7 +10,10 @@
         <AppButton kind="secondary" @click="close">{{ closeLabel }}</AppButton>
       </div>
       <slot name="actions" />
-      <AppButton v-if="deleteLabel" kind="delete" @click="emit('delete')">{{ deleteLabel }}</AppButton>
+      <div v-if="deleteLabel" class="flex flex-wrap items-center gap-x-6 gap-y-2">
+        <slot name="beside-delete" />
+        <AppButton kind="delete" @click="emit('delete')">{{ deleteLabel }}</AppButton>
+      </div>
     </form>
     <!-- Below the form: what isn't part of Save (an item's comments). -->
     <div v-if="open && $slots.after" class="px-5 pb-5"><slot name="after" /></div>
@@ -20,7 +23,7 @@
 
 <script setup lang="ts">
 // SPEC §2 Windows: the editor window every item uses: heading, its fields, Save and Close, extra actions, then the
-// quiet Delete link, and the close ✕. It opens while `open` is true; closing it any way emits close.
+// quiet Delete link (with any other quiet link beside it), and the close ✕. It opens while `open` is true; closing it any way emits close.
 // Each editor checks its own fields on Save (novalidate: never the browser's pop-up, SPEC §5 Forms).
 import AppDialog from '@/components/AppDialog.vue'
 import AppButton from '@/components/AppButton.vue'

@@ -11,7 +11,6 @@
         <p class="min-h-5 text-sm text-muted" role="status" data-testid="step-saved">{{ saved ? m.saved : '' }}</p>
       </form>
       <p v-if="step.status === 'open' && isBlocked(parent)" class="text-sm text-muted" data-testid="step-parent-blocked">{{ messages.tasks.blocked.parentBlocked }}</p>
-      <TaskBlocked :task="step" @block="block" @unblock="unblock" />
       <!-- SPEC §5 Tasks, Sub-tasks: Prev and Next step through the open steps and stop at the ends; Complete goes back to the Parent Task.
            Prev and Next take only their width, so Complete never wraps at 320 px. -->
       <nav class="grid grid-cols-[auto_1fr_auto] gap-2 whitespace-nowrap" :aria-label="m.stepNav" data-testid="step-nav">
@@ -22,6 +21,9 @@
         </template>
         <AppButton v-else-if="step.status === 'done'" kind="secondary" class="col-span-3" data-testid="step-reopen" @click="reopen">{{ m.markIncomplete }}</AppButton>
       </nav>
+      <div v-if="step.status === 'open'" class="flex flex-wrap items-center gap-x-6 gap-y-2">
+        <TaskBlocked links :task="step" @block="block" @unblock="unblock" />
+      </div>
     </template>
     <BlockDialog ref="blockDialog" />
   </AppPage>

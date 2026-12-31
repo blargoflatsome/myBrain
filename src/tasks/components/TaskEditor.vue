@@ -27,7 +27,9 @@
         {{ m.breakDown }}
       </AppButton>
     </div>
-    <TaskBlocked v-if="task && !isNew" :task="task" @block="saveThen((t) => blockDialog?.open(t))" @unblock="saveThen((t) => brain.unblockTask(t.id))" />
+    <template #beside-delete>
+      <TaskBlocked v-if="task" links :task="task" @block="saveThen((t) => blockDialog?.open(t))" @unblock="saveThen((t) => brain.unblockTask(t.id))" />
+    </template>
   </EditorDialog>
   <BlockDialog ref="blockDialog" />
 </template>

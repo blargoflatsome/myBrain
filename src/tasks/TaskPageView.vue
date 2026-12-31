@@ -13,7 +13,6 @@
         <span v-if="task.status !== 'open'" data-testid="task-page-status">{{ task.status === 'done' ? messages.calendar.view.done : messages.calendar.view.cancelled }}</span>
       </p>
       <RichNotes :value="task.notes" class="text-sm" />
-      <TaskBlocked :task="task" @block="blockDialog?.open(task)" @unblock="brain.unblockTask(task.id)" />
 
       <section class="flex flex-col gap-3" aria-labelledby="steps-heading">
         <h2 id="steps-heading" class="text-xl font-bold">{{ m.stepsHeading }}</h2>
@@ -62,6 +61,9 @@
       <div class="flex flex-wrap gap-2">
         <AppButton v-if="task.status === 'open'" kind="primary" data-testid="task-complete" @click="complete">{{ m.completeTask }}</AppButton>
         <AppButton v-else-if="task.status === 'done'" kind="secondary" data-testid="task-reopen" @click="brain.toggleTask(task)">{{ m.reopenTask }}</AppButton>
+      </div>
+      <div v-if="task.status === 'open'" class="flex flex-wrap items-center gap-x-6 gap-y-2">
+        <TaskBlocked links :task="task" @block="blockDialog?.open(task)" @unblock="brain.unblockTask(task.id)" />
       </div>
     </template>
 

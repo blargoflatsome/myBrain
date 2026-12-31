@@ -52,6 +52,7 @@ export const rowDelete = 'flex size-11 shrink-0 items-center justify-center roun
 export const rowDeleteDanger = 'flex size-11 shrink-0 items-center justify-center rounded-xl text-danger hover:bg-bg'
 /** The quiet Delete link at the bottom of an editor (it asks first or offers Undo). */
 const deleteLink = 'self-start text-sm text-danger underline'
+const quietLink = 'self-start text-sm text-ink underline'
 /** The confirming action of something that affects other people (Cancel event, Drop out): orange, not red (SPEC §2). */
 const warningButton = 'min-h-12 rounded-xl bg-warning px-4 font-semibold text-warning-ink'
 /** The same as a quiet outlined button, where it starts that action. */
@@ -78,6 +79,8 @@ export const buttonLooks = {
   accentLink: 'min-h-11 self-start text-sm font-medium text-accent',
   /** The quiet Delete link at the bottom of an editor (it asks first or offers Undo). */
   delete: deleteLink,
+  /** What sits beside that Delete link: the same, in the ordinary text colour (Mark as blocked). */
+  quiet: quietLink,
   /** A round icon button (✕, the bell, ‹ ›): a 44 px target. */
   icon: 'flex size-11 shrink-0 items-center justify-center rounded-full text-muted hover:bg-bg hover:text-ink',
   /** An outlined square icon button (the header's buttons, a day's ‹ ›). */

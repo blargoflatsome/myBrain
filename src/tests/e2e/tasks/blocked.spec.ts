@@ -30,6 +30,7 @@ test('blocking from the editor keeps what I typed there and moves the task to a 
   await editor.getByRole('textbox', { name: msg.tasks.editor.title }).fill('fix the red bike')
   await editor.getByTestId('task-block').click()
   const dialog = page.getByRole('dialog', { name: m.heading })
+  await expect(dialog.getByLabel(m.reasonLabel)).toBeFocused()
   await dialog.getByLabel(m.reasonLabel).fill('Waiting for the new tyre')
   await dialog.getByRole('button', { name: m.block }).click()
 
