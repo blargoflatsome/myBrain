@@ -1,7 +1,7 @@
 <template>
   <AppDialog ref="dialog" :size="boxClass ? 'custom' : 'window'" :class="boxClass" :aria-label="heading" @close="emit('close')">
     <!-- Built only while open: a closed editor would otherwise load and run the formatting editor on every page
-         that has one (wiki my-brain-ui). -->
+         that has one (docs/rules/ui.md). -->
     <form v-if="open" class="flex flex-col gap-8 p-5" novalidate :data-testid="testId" @submit.prevent="submit">
       <h2 class="text-lg font-semibold">{{ heading }}</h2>
       <slot />

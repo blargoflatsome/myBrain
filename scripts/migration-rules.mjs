@@ -1,4 +1,4 @@
-// The rules of wiki coding-database that a migration's text can show: row security, policies, security definer
+// The rules of docs/rules/database.md that a migration's text can show: row security, policies, security definer
 // functions, views, table columns and new constraints. Used by check-migrations.mjs.
 const COLUMNS = ['id', 'user_id', 'created_at', 'updated_at', 'deleted_at']
 const EXCEPTION = /--\s*rule exception:/i

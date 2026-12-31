@@ -833,3 +833,8 @@ The accessibility and security tests each kept their own lists of pages, and not
 - **One visit per page** (`every-page.spec.ts`): the security policy blocks nothing, axe, then no sideways scroll at 320 px. Shrinking the open page is safe: 25 pages on three devices had the same layout shrunk to 320 px as opened at it.
 - **The hostile-text tour stays its own test**, because it needs its own rows; it opens the pages marked `showsTyped`.
 - **Sideways scroll is measured in one helper**, `expectNoSidewaysScroll` (page, window or list), which names what sticks out. Lint refuses `scrollWidth` in any other test.
+
+## 2026-12-30: The project's rules live in the repo (user)
+Contributors can't read Jordan's private AI wiki, where the rules were. User: move them into the repo, or write rules for contributors there, and don't keep them in both places.
+- **Moved to `docs/rules/`:** code map, screens, database, tests and lint. `CLAUDE.md` says which to read for what; `CONTRIBUTING.md` is the guide for people. Older entries here that name a wiki page mean the matching page there.
+- **General coding and test rules** have their own My Brain version here, since the wiki's also serve other projects. The wiki sends My Brain work here, so only one set is read.

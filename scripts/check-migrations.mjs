@@ -1,10 +1,10 @@
-// wiki my-brain-database: every migration works with the code already on main, because prod gets it before CI passes.
+// docs/rules/database.md: every migration works with the code already on main, because prod gets it before CI passes.
 // Fails when a migration that main doesn't have yet removes or reshapes something (drops a table, column, function,
 // view or type; renames; changes a column's type; makes a column required). Those take two steps: add the new shape
 // first, drop the old one in a later step once main no longer uses it. A statement that is safe anyway (main no longer
 // uses it, or it is dropped and created again unchanged for main's calls) says why on its line or the line above:
 // `-- safe for main: <why>`.
-// New migrations also keep the security and table rules of wiki coding-database (scripts/migration-rules.mjs). Run by `npm run lint`, so CI runs it too. Pass files to check just those.
+// New migrations also keep the security and table rules of docs/rules/database.md (scripts/migration-rules.mjs). Run by `npm run lint`, so CI runs it too. Pass files to check just those.
 import { execFileSync } from 'node:child_process'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { ruleProblems } from './migration-rules.mjs'
@@ -61,14 +61,14 @@ for (const file of files.filter((f) => existsSync(f))) {
 }
 if (problems.length) {
   console.error(
-    'Migrations must work with the code on main (wiki my-brain-database): add the new shape first, drop the old one in a\n' +
+    'Migrations must work with the code on main (docs/rules/database.md): add the new shape first, drop the old one in a\n' +
       'later step. If this is safe, say why on the line or the line above: -- safe for main: <why>\n  ' +
       problems.join('\n  '),
   )
 }
 if (broken.length) {
   console.error(
-    'Migrations must keep the database rules (wiki coding-database). If one truly does not apply, say why on the line\n' +
+    'Migrations must keep the database rules (docs/rules/database.md). If one truly does not apply, say why on the line\n' +
       'above the statement: -- rule exception: <why>\n  ' +
       broken.join('\n  '),
   )

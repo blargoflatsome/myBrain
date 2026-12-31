@@ -58,6 +58,9 @@ Everything below uses free tiers. You need Node 22+, Git, a GitHub account, a Su
 
 Check it all with `npm run test:quick`. The spec in [docs/SPEC.md](docs/SPEC.md) explains every feature, and [CLAUDE.md](CLAUDE.md) points Claude Code to its rules.
 
+## Contributing
+Read [CONTRIBUTING.md](CONTRIBUTING.md) first: how changes are agreed, the rules to follow, and how pull requests are merged.
+
 ## Testing
 ```bash
 npm test            # Vitest
