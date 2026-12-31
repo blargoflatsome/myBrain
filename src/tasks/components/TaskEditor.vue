@@ -8,7 +8,7 @@
     :delete-label="isNew ? null : m.editor.delete"
     @save="save"
     @delete="deleteNow"
-    @close="emit('close')"
+    @close="closed"
   >
     <!-- jscpd:ignore-end -->
     <TitleField v-model="title" :label="m.editor.title" :error="titleError" hashtags />
@@ -81,6 +81,11 @@ const brain = useBrainStore()
 const blockDialog = ref<InstanceType<typeof BlockDialog> | null>(null)
 // The page closes the editor once it has saved, so a change waiting here is never written over by that save.
 let afterSave: (() => unknown) | null = null
+/** Closed by hand, or after its save (when what waited has already run): nothing waits any more. */
+function closed() {
+  afterSave = null
+  emit('close')
+}
 /** Save what's here, then block or unblock the task (SPEC §5 Tasks, Blocked). */
 async function saveThen(act: (task: TaskRow) => unknown) {
   const t = props.task

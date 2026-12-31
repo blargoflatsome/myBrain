@@ -4,6 +4,10 @@ Older history moved out of `PROGRESS.md` on 2026-11-10 to keep session start-up 
 
 Newest first from here on, up to the next "Step 1" heading; below that, oldest first.
 
+## Blocked tasks (merged 2026-12, PR #157, branch `claude/blocked-tasks`)
+- Any open task or step can be marked blocked with a reason; it pauses and waits in the Blocked tab (SPEC §5 Tasks, Blocked; DECISIONS 2026-12-30). Migrations `20261230040000` and `20261230050000`, on dev and prod.
+- **Merge:** medium review (one bug: closing the task window after a failed save still blocked or unblocked the task). No Help picture changed: the tab shows only while something is blocked. Not tried on a real phone or TV.
+
 ## Comments on shared Vault items (merged 2026-12-30, branch `vault/comments`)
 - Comments, one level of replies, likes, bell alerts and pushes on items in shared buckets; Google pictures; a Comments fold-out in the item's edit window (SPEC §5 The Vault, Comments; DECISIONS 2026-12-30). Migration `20261230010000`.
 - **Merge:** the review's fixes: a deleted comment's last reply keeps its Undo when deleted; the sync queue tries refused rows again once something else has uploaded, so a reply sent before its comment still arrives. Home page Vault picture retaken. No push was tried on a real phone.

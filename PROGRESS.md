@@ -2,7 +2,6 @@
 
 Current state only. Update at the end of every session; move merged work to [docs/PROGRESS_ARCHIVE.md](docs/PROGRESS_ARCHIVE.md). Build order: [SPEC §11](docs/SPEC.md#11-suggested-build-order).
 ## In progress
-- Branch `claude/blocked-tasks`: blocked tasks (SPEC §5 Tasks, Blocked). Migrations `20261230040000_task_blocked` and `20261230050000_done_keeps_block` are on dev; prod gets them at merge, after `20261230020000` and `20261230030000`. The Tasks Help picture needs retaking at merge.
 - Branch `claude/contributor-rules`: the project's rules live in the repo, with a contributor guide (DECISIONS 2026-12-30).
 - Branch `claude/tests-plain-node-8f8db9`: unit tests run in plain Node; only the files that need a page start jsdom (DECISIONS 2026-12-30).
 - Branch `claude/every-page-list`: one list of pages behind every whole-app browser check, and a missing route fails a unit test (DECISIONS 2026-12-30).

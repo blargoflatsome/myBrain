@@ -81,6 +81,30 @@ test('unblocking from the editor is not written over by the editor saving first'
   await expect.poll(() => server.written('tasks').at(-1)).toMatchObject({ id: 'a', blocked_at: null })
 })
 
+test('when saving fails, closing the editor drops the unblock that was waiting for it', async ({ page }) => {
+  server.seed('tasks', [task('a', 'fix the bike', { blocked_at: '2026-11-04T15:00:00Z' })])
+  await page.goto('/tasks?task=a')
+  const editor = page.getByRole('dialog', { name: msg.tasks.editor.heading })
+  await expect(editor.getByTestId('task-unblock')).toBeVisible()
+  await page.evaluate(() => {
+    const put = IDBObjectStore.prototype.put
+    IDBObjectStore.prototype.put = function () {
+      Object.assign(window, { putRefused: true })
+      throw new DOMException('full', 'QuotaExceededError')
+    }
+    Object.assign(window, { restorePut: () => (IDBObjectStore.prototype.put = put) })
+  })
+  await editor.getByTestId('task-unblock').click()
+  await expect.poll(() => page.evaluate(() => 'putRefused' in window)).toBe(true)
+  await expect(editor).toBeVisible()
+  await page.evaluate(() => (window as unknown as { restorePut: () => unknown }).restorePut())
+  await editor.getByRole('button', { name: msg.tasks.editor.close, exact: true }).last().click()
+  await expect(editor).toBeHidden()
+  await expect(row(page, 'fix the bike').getByTestId('blocked-since')).toBeVisible()
+  await expect(page.getByTestId('undo-button')).toHaveCount(0)
+  expect(server.written('tasks')).toHaveLength(0)
+})
+
 test('one step blocked from its page shows in the tab with its task, and is marked on the task’s page', async ({ page }) => {
   server.seed('tasks', [task('p', 'paint the room'), task('s', 'buy paint', { parent_id: 'p', due_date: null })])
   await page.goto('/steps/s')
