@@ -208,6 +208,8 @@ export interface EventRow extends BaseRow {
   end_date: string
   end_time: string | null
   repeat: EventRepeat
+  /** The last day a repeating event may start on (SPEC §5 Calendar, Dragging); null = it goes on. */
+  repeat_until?: string | null
   /** Minutes before the start (all-day events count from 9:00 am); null = no reminder. */
   reminder_minutes: number | null
   /** Set when the creator cancelled it for everyone (SPEC §5 Cancelling). */

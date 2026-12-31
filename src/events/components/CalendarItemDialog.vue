@@ -98,7 +98,7 @@ const when = computed(() => {
 })
 const repeatText = computed(() => {
   const i = props.item
-  if (i?.kind === 'event') return i.row.repeat === 'never' ? '' : cal.repeat[i.row.repeat]
+  if (i?.kind === 'event') return i.row.repeat === 'never' ? '' : i.row.repeat_until ? cal.repeatUntil(cal.repeat[i.row.repeat], dayLabel(i.row.repeat_until)) : cal.repeat[i.row.repeat]
   return ''
 })
 </script>

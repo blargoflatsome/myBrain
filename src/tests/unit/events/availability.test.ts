@@ -22,12 +22,14 @@ describe('SPEC §10 Scheduler: free, busy, maybe busy and unknown', () => {
         row({ kind: 'event', start_date: '2026-11-11', start_time: '18:00:00', end_date: '2026-11-11', end_time: '19:00:00', repeat: 'never' }),
         row({ kind: 'event', start_date: '2026-11-11', start_time: '20:00:00', end_date: '2026-11-11', end_time: '21:00:00', repeat: 'never', level: 'tentative' }),
         row({ kind: 'event', start_date: '2026-11-13', start_time: null, end_date: '2026-11-13', end_time: null, repeat: 'never' }), // all day, shown as Busy
+        row({ kind: 'event', start_date: '2026-11-08', start_time: '06:00:00', end_date: '2026-11-08', end_time: '07:00:00', repeat: 'daily', repeat_until: '2026-11-10' }),
       ],
       '2026-11-10',
       '2026-11-13',
     ).get('bob')
     expect(statusAt(t, slot('2026-11-10', '10:00', '11:00'))).toBe('busy')
     expect(statusAt(t, slot('2026-11-10', '17:00', '18:00'))).toBe('free')
+    expect([statusAt(t, slot('2026-11-10', '06:00', '07:00')), statusAt(t, slot('2026-11-11', '06:00', '07:00'))]).toEqual(['busy', 'free']) // a series' last day, and the day after
     expect(statusAt(t, slot('2026-11-11', '18:30', '19:30'))).toBe('busy')
     expect(statusAt(t, slot('2026-11-11', '20:00', '20:30'))).toBe('tentative')
     expect(statusAt(t, slot('2026-11-12', '12:00', '13:00'))).toBe('busy')

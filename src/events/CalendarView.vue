@@ -69,9 +69,9 @@
     />
     <ConfirmDialog
       ref="confirmMoveDialog"
-      :heading="m.move.guests.heading(drag.asked.value?.event.title ?? '', drag.asked.value?.when ?? '')"
-      :body="m.move.guests.body(drag.asked.value?.guests ?? 0)"
-      :confirm-label="m.move.guests.confirm"
+      :heading="m.move.guests.heading(drag.asked.value?.title ?? '', drag.asked.value?.when ?? '')"
+      :body="drag.asked.value?.body ?? ''"
+      :confirm-label="drag.asked.value?.confirm ?? ''"
       :keep-label="m.move.guests.keep"
       @confirm="moveAsked"
       @close="drag.asked.value = null"

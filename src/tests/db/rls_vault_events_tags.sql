@@ -45,6 +45,12 @@ begin
     values (alice, 'Standup', '2026-10-27', '14:45', '2026-10-27', '15:00', 'weekly', 15) returning id into standup;
   select count(*) into n from public.due_reminders(t1431) where item_id = standup;
   if n <> 1 then raise exception 'FAIL: Spec §5 Calendar: a weekly event repeats on its weekday'; end if;
+  update public.events set repeat_until = '2026-11-10' where id = standup;
+  select count(*) into n from public.due_reminders(t1431) where item_id = standup;
+  if n <> 1 then raise exception 'FAIL: Spec §5 Calendar, Dragging: a series still reminds on its last day'; end if;
+  update public.events set repeat_until = '2026-11-09' where id = standup;
+  select count(*) into n from public.due_reminders(t1431) where item_id = standup;
+  if n <> 0 then raise exception 'FAIL: Spec §5 Calendar, Dragging: a series that has ended stops reminding'; end if;
   if public.event_occurs_on('2026-10-27', 'weekly', '2026-11-11') then raise exception 'FAIL: Spec §5 Calendar: a weekly event skips other weekdays'; end if;
   if not public.event_occurs_on('2026-01-31', 'monthly', '2026-03-31') or public.event_occurs_on('2026-01-31', 'monthly', '2026-02-28') then
     raise exception 'FAIL: Spec §5 Calendar: a monthly event repeats on its date and skips months without it';

@@ -17,7 +17,7 @@ test.beforeEach(async ({ page }) => {
   await server.install(page)
 })
 
-const item = (page: Page, title: string) => page.locator('.cal-wrap').getByText(title)
+const item = (page: Page, title: string) => page.locator('.cal-wrap').getByText(title).first()
 /** Low in a day's square in Month view, clear of the items at its top. */
 const spotIn = async (page: Page, date: string) => {
   const box = (await page.locator(`.cal-wrap [data-date="${date}"]`).boundingBox())!
@@ -42,19 +42,25 @@ test('a task dropped on another day moves there, and Undo puts back only its day
   await expect.poll(() => server.lastWrite('tasks')).toMatchObject({ id: 't1', due_date: '2026-11-11' })
 })
 
-test('what can’t move springs back and says why: a task to a past day, a repeating event; a finished task can’t be picked up', async ({ page }) => {
+test('what can’t move springs back and says why: a task to a past day, a repeating event with guests or onto a weekend; a finished task can’t be picked up', async ({ page }) => {
   server.seed('tasks', [
     taskRow({ id: 't1', title: 'Pay rent', due_date: '2026-11-11' }),
     taskRow({ id: 't2', title: 'Mow lawn', due_date: '2026-11-12', status: 'done', completed_at: '2026-11-09T15:00:00Z' }),
   ])
-  server.seed('events', [eventRow({ id: 'e1', title: 'Book club', start_date: '2026-11-25', repeat: 'monthly' })])
+  server.seed('events', [
+    eventRow({ id: 'e1', title: 'Book club', start_date: '2026-11-25', repeat: 'monthly' }),
+    eventRow({ id: 'e2', title: 'Standup', start_date: '2026-11-27', repeat: 'weekdays' }),
+  ])
+  server.seed('event_invites', [{ id: 'i1', event_id: 'e1', name: 'Carol', email: 'carol@example.com', phone: null, response: 'yes' }])
   await open(page, '/calendar')
   const start = (await item(page, 'Pay rent').boundingBox())!
   await dragTo(page, 'Pay rent', '2026-11-04')
   await expect(page.getByText(m.past)).toBeVisible()
   await expect.poll(async () => (await item(page, 'Pay rent').boundingBox())!.x).toBeCloseTo(start.x, 0)
   await dragTo(page, 'Book club', '2026-11-19')
-  await expect(page.getByText(m.repeats)).toBeVisible()
+  await expect(page.getByText(m.repeatsWithGuests)).toBeVisible()
+  await dragTo(page, 'Standup', '2026-11-21')
+  await expect(page.getByText(m.weekend)).toBeVisible()
   await dragTo(page, 'Mow lawn', '2026-11-19')
   await expect(page.getByTestId('undo-line')).toHaveCount(0)
   expect([...server.written('tasks'), ...server.written('events')]).toEqual([])
@@ -74,6 +80,34 @@ test('an event with guests asks before it moves, then offers to let them know', 
   await ask.getByRole('button', { name: m.guests.confirm }).click()
   await expect.poll(() => server.lastWrite('events')).toMatchObject({ id: 'e1', start_date: '2026-11-19', start_time: '18:00:00', end_date: '2026-11-19', end_time: '20:00:00' })
   await expect(page.getByRole('heading', { name: msg.connections.letEveryoneKnow.heading })).toBeVisible()
+})
+
+test('a repeating event asks, then moves that one and the ones after it; Undo makes it one series again', async ({ page }) => {
+  server.seed('events', [eventRow({ id: 'e1', title: 'Club', start_date: '2026-11-03', repeat: 'weekly', notes: 'Bring cake' })])
+  await open(page, '/calendar')
+  const days = () => page.locator('.cal-wrap [data-date]').filter({ hasText: 'Club' }).evaluateAll((cells) => cells.map((c) => c.getAttribute('data-date')))
+  const all = ['2026-11-03', '2026-11-10', '2026-11-17', '2026-11-24', '2026-12-01', '2026-12-08']
+  await expect.poll(days).toEqual(all)
+  const ask = page.getByRole('alertdialog').filter({ hasText: m.series.body })
+  async function dragThird() {
+    await page.locator('.cal-wrap [data-date="2026-11-17"]').getByText('Club').hover()
+    const to = await spotIn(page, '2026-11-19')
+    await page.mouse.down()
+    await page.mouse.move(to.x, to.y, { steps: 8 })
+    await page.mouse.up()
+  }
+  await dragThird()
+  await ask.getByRole('button', { name: m.guests.keep }).click()
+  await expect.poll(days).toEqual(all)
+  expect(server.written('events')).toEqual([])
+
+  await dragThird()
+  await ask.getByRole('button', { name: m.series.confirm }).click()
+  await expect.poll(days).toEqual(['2026-11-03', '2026-11-10', '2026-11-19', '2026-11-26', '2026-12-03', '2026-12-10'])
+  await expect.poll(() => server.lastWrite('events')).toMatchObject({ id: 'e1', start_date: '2026-11-03', repeat_until: '2026-11-16' })
+  expect(server.written('events')[0]).toMatchObject({ title: 'Club', start_date: '2026-11-19', repeat: 'weekly', notes: 'Bring cake' })
+  await page.getByTestId('undo-button').click()
+  await expect.poll(days).toEqual(all)
 })
 
 test('in Week an event lands at the time it’s dropped, as long as before', async ({ page }) => {

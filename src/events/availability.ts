@@ -17,6 +17,8 @@ export interface FreeBusyRow {
   end_time: string | null
   repeat: EventRepeat | null
   busy: boolean
+  /** The last day a repeating event may start on. */
+  repeat_until?: string | null
   /** 'tentative' for an event they said Maybe to. */
   level?: 'busy' | 'tentative' | null
 }
@@ -84,7 +86,7 @@ export function personTimes(rows: FreeBusyRow[], from: string, to: string): Map<
       const length = daysBetween(r.start_date, r.end_date)
       const list = r.level === 'tentative' ? mine.tentative : mine.busy
       for (let d = addDays(from, -length); d <= to; d = addDays(d, 1)) {
-        if (!occursOn({ start_date: r.start_date, repeat: r.repeat ?? 'never' }, d)) continue
+        if (!occursOn({ start_date: r.start_date, repeat: r.repeat ?? 'never', repeat_until: r.repeat_until }, d)) continue
         if (r.start_time && r.end_time) {
           list.push({ start: zonedTime(d, hhmm(r.start_time), tz), end: zonedTime(addDays(d, length), hhmm(r.end_time), tz) })
         } else {
