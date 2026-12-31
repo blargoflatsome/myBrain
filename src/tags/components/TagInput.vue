@@ -9,8 +9,8 @@
         </AppButton>
       </span>
       <TextInput
-        v-model="typed" surface="custom"
-        class="bare min-h-9 min-w-24 flex-1 bg-transparent px-1 text-base text-ink focus-visible:outline-none"
+        v-model="typed" surface="inside"
+        class="min-w-24 flex-1"
         :list="listId"
         :aria-label="m.add"
         :placeholder="modelValue.length ? '' : m.placeholder"

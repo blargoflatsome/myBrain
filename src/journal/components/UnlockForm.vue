@@ -1,6 +1,6 @@
 <template>
   <form class="flex flex-col gap-3" data-testid="unlock-form" novalidate @submit.prevent="submit({ kind: useRecovery ? 'recovery' : 'passphrase', secret })">
-    <AppButton v-if="canUsePasskey" kind="primary" class="flex items-center justify-center gap-2" :disabled="busy || waiting > 0" data-testid="unlock-passkey" @click="submit({ kind: 'passkey' })">
+    <AppButton v-if="canUsePasskey" kind="primary" :disabled="busy || waiting > 0" data-testid="unlock-passkey" @click="submit({ kind: 'passkey' })">
       <AppIcon name="lock" size="size-5" />{{ m.unlockWithPasskey }}
     </AppButton>
     <label :class="fieldLabel">

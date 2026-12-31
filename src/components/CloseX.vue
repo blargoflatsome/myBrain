@@ -1,10 +1,10 @@
 <template>
   <AppButton
-    kind="icon" class="close-x absolute top-[calc(0.5rem+var(--window-top))] right-2 z-10 text-xl"
+    kind="icon" class="absolute top-[calc(0.5rem+var(--window-top))] right-2 z-10"
     :aria-label="label ?? messages.windows.close"
     data-testid="close-x"
   >
-    <span aria-hidden="true">✕</span>
+    <span class="text-xl" aria-hidden="true">✕</span>
   </AppButton>
 </template>
 

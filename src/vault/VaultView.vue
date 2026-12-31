@@ -37,15 +37,13 @@
           </div>
           <div class="flex shrink-0 gap-2">
             <AppButton
-              kind="bare"
-              class="flex size-11 items-center justify-center rounded-xl border text-xl"
-              :class="bucket.starred ? 'border-accent text-star' : 'border-line text-muted'"
+              kind="iconOutline"
               :aria-pressed="!!bucket.starred"
               :aria-label="bucket.starred ? m.unstar(bucket.name) : m.star(bucket.name)"
               :title="m.starHint"
               @click="toggleStar(bucket)"
             >
-              <AppIcon name="star" :filled="bucket.starred" size="size-5" />
+              <AppIcon name="star" :filled="bucket.starred" size="size-5" :class="bucket.starred ? 'text-star' : 'text-muted'" />
             </AppButton>
             <AppButton kind="small" data-testid="bucket-settings" @click="openSettings(bucket)">{{ m.settings }}</AppButton>
           </div>

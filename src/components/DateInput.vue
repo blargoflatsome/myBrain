@@ -14,7 +14,7 @@
         :class="[fieldLooks[surface], 'min-w-0 flex-1']"
         @input="emit('update:modelValue', ($event.target as HTMLInputElement).value)"
       >
-      <AppButton v-if="!required && modelValue" kind="small" class="min-h-11! shrink-0" :aria-label="m.clearLabel(ariaLabel ?? label)" data-testid="date-clear" @click="clearOnPhone">{{ m.clear }}</AppButton>
+      <AppButton v-if="!required && modelValue" kind="row" :aria-label="m.clearLabel(ariaLabel ?? label)" data-testid="date-clear" @click="clearOnPhone">{{ m.clear }}</AppButton>
     </div>
     <template v-else>
       <input
@@ -119,10 +119,10 @@ const props = withDefaults(
     min?: string
     hint?: string
     labelClass?: string
-    /** What the box sits on (src/ui/styles.ts fieldLooks); none by default. */
+    /** What the box sits on (src/ui/styles.ts fieldLooks). */
     surface?: FieldSurface
   }>(),
-  { ariaLabel: undefined, required: false, min: undefined, hint: undefined, labelClass: 'pb-2 text-sm text-muted', surface: 'custom' },
+  { ariaLabel: undefined, required: false, min: undefined, hint: undefined, labelClass: 'pb-2 text-sm text-muted', surface: 'card' },
 )
 const emit = defineEmits<{ 'update:modelValue': [value: string] }>()
 const m = messages.dateInput

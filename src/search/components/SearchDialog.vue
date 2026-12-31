@@ -1,7 +1,6 @@
 <template>
   <AppDialog
-    ref="dialog" size="full"
-    class="bg-bg backdrop:bg-black/50 md:[--window-top:0rem] md:mx-auto md:mt-[8dvh] md:h-auto md:max-h-[80dvh] md:max-w-xl md:rounded-2xl md:border md:border-line"
+    ref="dialog" size="fullOnPhone" hung
     :aria-label="m.windowLabel"
     data-testid="search-dialog"
     @close="onClosed"
@@ -10,8 +9,8 @@
       <div class="flex items-center gap-2 border-b border-line p-3 pr-14">
         <TextInput
           ref="box" v-model="query"
-          surface="custom"
-          class="min-h-12 min-w-0 flex-1 rounded-xl border border-line bg-surface px-3 text-base text-ink"
+          surface="page"
+          class="min-w-0 flex-1"
           type="search"
           enterkeyhint="search"
           :aria-label="m.placeholder"
@@ -19,9 +18,9 @@
         />
         <!-- SPEC §5 Global search and tags, Filters: optional, behind one button; its count says what's on. -->
         <AppButton
-          kind="bare"
-          class="relative flex size-12 shrink-0 items-center justify-center rounded-xl border"
-          :class="panelOpen || count ? selected : 'border-line text-ink'"
+          kind="iconOutline"
+          class="relative"
+          :on="panelOpen || !!count"
           :aria-expanded="panelOpen"
           aria-controls="search-filters"
           :aria-label="count ? m.filtersOn(count) : m.filters"
@@ -34,7 +33,7 @@
         </AppButton>
       </div>
 
-      <div class="flex-1 overflow-y-auto px-3 pt-3 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
+      <div class="flex-1 overflow-y-auto px-3 pt-3 pb-[max(1.5rem,var(--home-bar))]">
         <!-- What's on stays in view, each with its own ✕ (SPEC §2 Folded away, never out of sight). -->
         <div v-if="count" class="mb-3 flex flex-wrap items-center gap-1.5" role="group" :aria-label="m.chosen" data-testid="search-chosen">
           <FilterChip v-for="c in chosenChips" :key="c.key" removable :aria-label="m.removeFilter(c.label)" @click="c.remove()">
@@ -68,7 +67,7 @@
               </FilterChip>
             </div>
           </fieldset>
-          <AppButton kind="accentLink" class="gap-1" :aria-expanded="more" data-testid="search-more-filters" @click="more = !more">
+          <AppButton kind="accentLink" :aria-expanded="more" data-testid="search-more-filters" @click="more = !more">
             <AppIcon :name="more ? 'chevronUp' : 'chevronDown'" />{{ more ? m.fewerFilters : m.moreFilters }}
           </AppButton>
           <template v-if="more">
@@ -161,7 +160,6 @@ import {
 } from '@/search/search'
 import { fold } from '@/search/search'
 import { messages } from '@/messages'
-import { selected } from '@/ui/styles'
 import { useJournalLock } from '@/journal/useJournalLock'
 import { usePagination } from '@/composables/usePagination'
 import AppIcon from '@/components/AppIcon.vue'

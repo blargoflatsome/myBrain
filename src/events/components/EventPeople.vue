@@ -38,7 +38,7 @@
       </li>
     </ul>
 
-    <AppButton kind="small" class="self-start font-medium" data-testid="open-contacts" @click="contacts?.open()">
+    <AppButton kind="small" class="self-start" data-testid="open-contacts" @click="contacts?.open()">
       {{ m.contacts }}
     </AppButton>
 

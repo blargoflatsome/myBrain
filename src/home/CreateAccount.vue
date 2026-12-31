@@ -1,6 +1,6 @@
 <template>
   <div class="flex flex-col items-start gap-2">
-    <AppButton kind="primary" class="min-h-14 px-6 text-lg" :disabled="busy" data-testid="home-create" @click="emit('create')">
+    <AppButton kind="primaryLarge" :disabled="busy" data-testid="home-create" @click="emit('create')">
       {{ m.create }}
     </AppButton>
     <p class="text-sm text-muted">{{ m.createNote }}</p>

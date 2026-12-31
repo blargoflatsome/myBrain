@@ -1,7 +1,6 @@
 <template>
   <AppDialog
-    ref="dialog" size="custom"
-    class="m-auto max-h-[min(92dvh,var(--window-fit))] w-[min(100%-2rem,30rem)] rounded-2xl border border-line bg-surface p-5 text-ink backdrop:bg-black/40"
+    ref="dialog"
     :aria-label="event?.title ?? ''"
     data-testid="invited-event"
     @close="emit('close')"
@@ -21,7 +20,7 @@
           <ul class="flex flex-col gap-1">
             <li v-for="(a, i) in attendees" :key="a.user_id ?? `guest-${i}`" class="flex min-w-0 items-center justify-between gap-2 text-sm" data-testid="attendee">
               <span class="min-w-0 [overflow-wrap:anywhere]">{{ a.display_name }}<span v-if="a.is_host" class="text-muted"> · {{ c.host }}</span></span>
-              <AppButton v-if="a.user_id && a.can_connect" kind="small" class="shrink-0 border-accent!" :aria-label="c.connectPersonLabel(a.display_name)" @click="connectTo(a)">{{ c.connectPerson }}</AppButton>
+              <AppButton v-if="a.user_id && a.can_connect" kind="smallAccent" class="shrink-0" :aria-label="c.connectPersonLabel(a.display_name)" @click="connectTo(a)">{{ c.connectPerson }}</AppButton>
               <span v-else-if="a.connected" class="shrink-0 text-muted">{{ c.connected }}</span>
             </li>
           </ul>

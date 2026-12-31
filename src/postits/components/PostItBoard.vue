@@ -48,7 +48,9 @@
             <PostItColors v-model="draftColor" />
             <p v-if="editError" class="text-sm font-medium" role="alert">{{ editError }}</p>
             <div class="flex flex-wrap gap-2">
+              <!-- eslint-disable-next-line mentok/shared-look -- drawn in the note's own ink, on its paper -->
               <AppButton kind="bare" :class="[btn, 'font-semibold']" @click="saveEdit(current)">{{ m.save }}</AppButton>
+              <!-- eslint-disable-next-line mentok/shared-look -- drawn in the note's own ink, on its paper -->
               <AppButton kind="bare" :class="btn" @click="cancelEdit">{{ m.cancel }}</AppButton>
             </div>
           </template>

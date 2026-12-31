@@ -1,5 +1,5 @@
 <template>
-  <AppDialog ref="dialog" size="confirm" role="alertdialog" :aria-label="heading" @close="emit('close')">
+  <AppDialog ref="dialog" size="small" role="alertdialog" :aria-label="heading" @close="emit('close')">
     <h2 class="text-lg font-semibold">{{ heading }}</h2>
     <p class="mt-2 text-muted">{{ body }}</p>
     <slot />

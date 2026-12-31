@@ -5,7 +5,7 @@
         <h2 class="text-lg font-semibold">{{ title }}</h2>
         <span class="block text-sm text-muted">{{ summary }}</span>
       </span>
-      <AppIcon name="chevronDown" size="size-5" class="text-muted transition-transform [details[open]>summary>&]:rotate-180" />
+      <AppIcon name="chevronDown" size="size-5" class="text-muted" turns />
     </summary>
     <div class="flex flex-col gap-4 border-t border-line p-4">
       <slot />

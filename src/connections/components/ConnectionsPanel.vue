@@ -13,7 +13,7 @@
           <span class="flex flex-wrap gap-2">
             <AppButton kind="primarySmall" @click="answer(r, 'accept')">{{ m.accept }}</AppButton>
             <AppButton kind="small" @click="answer(r, 'decline')">{{ m.decline }}</AppButton>
-            <AppButton class="text-danger" @click="answer(r, 'block')">{{ m.block }}</AppButton>
+            <AppButton kind="smallDanger" @click="answer(r, 'block')">{{ m.block }}</AppButton>
           </span>
         </li>
       </ul>
@@ -29,7 +29,7 @@
           </RouterLink>
           <span class="flex shrink-0 gap-1">
             <AppButton kind="small" :aria-label="m.removeLabel(c.display_name)" @click="askEnd(c, false)">{{ m.remove }}</AppButton>
-            <AppButton kind="small" class="text-danger" :aria-label="m.blockLabel(c.display_name)" @click="askEnd(c, true)">{{ m.block }}</AppButton>
+            <AppButton kind="smallDanger" :aria-label="m.blockLabel(c.display_name)" @click="askEnd(c, true)">{{ m.block }}</AppButton>
           </span>
         </li>
       </ul>
@@ -61,7 +61,7 @@
       <form class="flex flex-col gap-2" novalidate @submit.prevent="findCode">
         <label :class="fieldLabel">
           {{ m.codeLabel }}
-          <TextInput v-model="code" v-field-error="codeFieldError" class="uppercase tracking-widest" autocomplete="off" maxlength="8" />
+          <TextInput v-model="code" v-field-error="codeFieldError" code autocomplete="off" maxlength="8" />
         </label>
         <FieldError :of="codeFieldError" data-testid="code-error" />
         <AppButton kind="small" type="submit" class="self-start" :disabled="!brain.online">{{ m.findCode }}</AppButton>

@@ -5,7 +5,7 @@
         <AppButton
           v-for="d in order.filter((d) => props.allowLater || d !== 'later')"
           :key="d"
-          class="bg-surface font-medium"
+         
           :disabled="disabled"
           @click="pick(d)"
         >
@@ -17,7 +17,7 @@
     <template v-else-if="step === 'task'">
       <DateInput v-model="dueDate" :label="m.taskDateLabel" :hint="m.taskDateHint" surface="page" />
       <div class="flex gap-3">
-        <AppButton class="bg-surface font-medium" @click="reset">{{ m.back }}</AppButton>
+        <AppButton @click="reset">{{ m.back }}</AppButton>
         <AppButton kind="primary" class="flex-1" :disabled="disabled" @click="finish({ destination: 'task', dueDate: dueDate || null })">
           {{ m.saveTask }}
         </AppButton>
@@ -27,7 +27,7 @@
     <template v-else>
       <BucketChoice v-model:bucket-id="bucketId" v-model:new-name="newBucketName" :buckets="buckets" surface="page" />
       <div class="flex gap-3">
-        <AppButton class="bg-surface font-medium" @click="reset">{{ m.back }}</AppButton>
+        <AppButton @click="reset">{{ m.back }}</AppButton>
         <AppButton kind="primary" class="flex-1" :disabled="disabled || (!bucketId && !newBucketName?.trim())" @click="fileToVault">
           {{ m.saveAs.vault }}
         </AppButton>

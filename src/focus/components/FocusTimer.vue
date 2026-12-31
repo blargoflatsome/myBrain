@@ -1,10 +1,11 @@
 <template>
   <!-- Full screen: black, with only the time and what to do now (SPEC §5 Focus timer). A real window (showModal), so it
        sits above any other window and the page behind is inert; Escape minimizes it. -->
+  <!-- eslint-disable-next-line mentok/shared-look -- the one black window, so the timer is all I see (SPEC §5 Focus timer) -->
   <AppDialog
-    size="custom"
+    size="full"
     :open="showing"
-    class="m-0 h-dvh max-h-none w-full max-w-none flex-col items-center justify-center gap-6 border-0 bg-black px-6 text-white open:flex"
+    class="bg-black! text-white!"
     :aria-label="m.heading"
     data-testid="focus-timer"
     @close="onClose"
@@ -15,10 +16,12 @@
     </div>
     <p v-if="showing && focus.room.dots.length" class="sr-only">{{ m.othersHere }}</p>
 
-    <template v-if="showing && focus.state">
+    <!-- As much room below as the status bar takes above, so the time stays in the middle of the screen. -->
+    <div v-if="showing && focus.state" class="flex min-h-full flex-col items-center justify-center gap-6 px-6 pb-(--window-top)">
       <!-- On iPhones the full-screen window runs under the status bar and notch (viewport-fit=cover), so the ✕ sits
            inside the safe area and above the text. Its own ring keeps it visible on any black. -->
-      <AppButton kind="bare" :class="[round, 'absolute top-[max(1rem,var(--status-bar))] right-[max(1rem,env(safe-area-inset-right))] z-10 border border-white/40']" :aria-label="m.close" data-testid="focus-close" @click="focus.stop()">
+      <!-- eslint-disable-next-line mentok/shared-look -- white on the black screen -->
+      <AppButton kind="bare" :class="[round, 'absolute top-[max(1rem,var(--status-bar))] right-[max(1rem,var(--notch-right))] z-10 border border-white/40']" :aria-label="m.close" data-testid="focus-close" @click="focus.stop()">
         <AppIcon name="close" size="size-7" />
       </AppButton>
       <p class="relative text-2xl font-semibold" data-testid="focus-phase">{{ m.phase[focus.state.phase] }}</p>
@@ -28,18 +31,22 @@
       <span v-if="rippling" :key="rippleKey" class="celebrate-ripple pointer-events-none absolute top-1/2 left-1/2 -mt-32 -ml-32 size-64 rounded-full border-4 border-done" aria-hidden="true" />
       <p v-if="focusedToday" class="relative text-base font-semibold text-done" data-testid="focus-today">{{ messages.celebrations.focusToday(focusedToday) }}</p>
       <div class="relative mt-4 flex flex-wrap justify-center gap-3">
+        <!-- eslint-disable-next-line mentok/shared-look -- white on the black screen -->
         <AppButton kind="bare" :class="pill" data-testid="focus-pause" autofocus @click="focus.togglePause()">{{ paused ? m.resume : m.pause }}</AppButton>
+        <!-- eslint-disable-next-line mentok/shared-look -- white on the black screen -->
         <AppButton kind="bare" :class="pill" @click="focus.skipPart()">{{ m.skip }}</AppButton>
+        <!-- eslint-disable-next-line mentok/shared-look -- white on the black screen -->
         <AppButton kind="bare" :class="pill" data-testid="focus-minimize" @click="focus.minimized = true">{{ m.minimize }}</AppButton>
       </div>
-    </template>
+    </div>
   </AppDialog>
 
   <!-- Minimized: a small pill in the bottom-left corner of every page; tap it to open the full screen again. -->
+  <!-- eslint-disable-next-line mentok/shared-look -- the black screen made small -->
   <AppButton
     v-if="focus.state && focus.minimized"
     kind="bare"
-    class="fixed bottom-[calc(4.5rem+env(safe-area-inset-bottom))] left-4 z-40 md:bottom-[max(1rem,env(safe-area-inset-bottom))] flex min-h-12 items-center gap-2 rounded-full bg-black px-4 font-semibold text-white shadow-lg tabular-nums md:left-60"
+    class="fixed bottom-[calc(4.5rem+var(--home-bar))] left-4 z-40 md:bottom-[max(1rem,var(--home-bar))] flex min-h-12 items-center gap-2 rounded-full bg-black px-4 font-semibold text-white shadow-lg tabular-nums md:left-60"
     :aria-label="m.openPill(m.phaseShort[focus.state.phase], time)"
     data-testid="focus-pill"
     @click="focus.minimized = false"

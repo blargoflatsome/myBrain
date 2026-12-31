@@ -2,6 +2,7 @@
 
 Current state only. Update at the end of every session; move merged work to [docs/PROGRESS_ARCHIVE.md](docs/PROGRESS_ARCHIVE.md). Build order: [SPEC §11](docs/SPEC.md#11-suggested-build-order).
 ## In progress
+- Branch `claude/wonderful-darwin-a156df`: windows, buttons, fields and icons get their look from one place, and lint stops screens restyling them (DECISIONS 2026-12-30). Help pictures may need retaking at merge. Later: the ~30 page cards that draw their own border.
 - Branch `claude/shared-test-helpers`: repeated test setup moved into shared helpers, and lint fails on big copies in the tests (DECISIONS 2026-12-30).
 - Branch `fix/popup-safe-area`: the header, windows and their close ✕ stay below the iPhone's status bar and its blur (DECISIONS 2026-12-30).
 - Branch `claude/contributor-rules`: the project's rules live in the repo, with a contributor guide (DECISIONS 2026-12-30).

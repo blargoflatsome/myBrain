@@ -5,9 +5,9 @@
       <AppButton
         v-if="choices.tags.length"
         ref="button"
-        kind="bare"
+        kind="row"
         class="ml-auto"
-        :class="rowToggle(open || count > 0)"
+        :on="open || count > 0"
         :aria-expanded="open"
         :aria-controls="panelId"
         data-testid="tag-view"
@@ -52,7 +52,6 @@ import CheckBox from '@/components/CheckBox.vue'
 import AppButton from '@/components/AppButton.vue'
 import { computed, nextTick, ref, useId, useTemplateRef } from 'vue'
 import AppIcon from '@/components/AppIcon.vue'
-import { rowToggle } from '@/ui/styles'
 import { emptyTagView, NO_TAG, tagViewCount, type TagView } from '@/tags/listView'
 import { messages } from '@/messages'
 import type { TagRow } from '@/sync/types'

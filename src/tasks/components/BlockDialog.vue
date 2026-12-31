@@ -3,7 +3,7 @@
     <p class="text-muted [overflow-wrap:anywhere]">{{ m.body(task?.title ?? '') }}</p>
     <label :class="fieldLabel">
       <span>{{ m.reasonLabel }}</span>
-      <TextArea v-model="reason" class="[field-sizing:content]" rows="3" :maxlength="BLOCKED_REASON_MAX" data-testid="block-reason" />
+      <TextArea v-model="reason" grow="box" rows="3" :maxlength="BLOCKED_REASON_MAX" data-testid="block-reason" />
     </label>
   </EditorDialog>
 </template>

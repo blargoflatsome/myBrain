@@ -1,5 +1,5 @@
 <template>
-  <input ref="el" :value="model" :class="fieldLooks[surface]" @input="model = ($event.target as HTMLInputElement).value as T">
+  <input ref="el" :value="model" :class="[fieldLooks[surface], code ? 'font-mono tracking-widest uppercase' : '']" @input="model = ($event.target as HTMLInputElement).value as T">
 </template>
 
 <script setup lang="ts" generic="T extends string | number | null | undefined">
@@ -8,7 +8,7 @@
 import { ref } from 'vue'
 import { fieldLooks, type FieldSurface } from '@/ui/styles'
 
-withDefaults(defineProps<{ surface?: FieldSurface }>(), { surface: 'card' })
+withDefaults(defineProps<{ surface?: FieldSurface; /** A code to copy from another screen: spaced capitals, one width each. */ code?: boolean }>(), { surface: 'card', code: false })
 const [model, modifiers] = defineModel<T, 'number' | 'trim'>({
   set: (value) => {
     if (typeof value !== 'string') return value

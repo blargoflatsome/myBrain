@@ -5,7 +5,7 @@
         {{ title ?? messages.forms.moreOptions }}
         <span v-if="summary" class="block text-xs font-normal text-muted">{{ summary }}</span>
       </span>
-      <AppIcon name="chevronDown" size="size-5" class="text-muted transition-transform [details[open]>summary>&]:rotate-180" />
+      <AppIcon name="chevronDown" size="size-5" class="text-muted" turns />
     </summary>
     <div class="flex flex-col gap-8 border-t border-line p-3">
       <slot />

@@ -1,6 +1,6 @@
 <template>
   <div v-if="matches.length" class="flex flex-wrap gap-1.5" role="group" :aria-label="messages.search.tagSuggestions" data-testid="hashtag-hints">
-    <AppButton v-for="t in matches" :key="t.id" kind="bare" :class="hint" @click="pick(t.name)">#{{ t.name }}</AppButton>
+    <AppButton v-for="t in matches" :key="t.id" kind="small" @click="pick(t.name)">#{{ t.name }}</AppButton>
   </div>
 </template>
 
@@ -16,7 +16,6 @@ import { fold, typingTag } from '@/search/search'
 const props = defineProps<{ text: string }>()
 const emit = defineEmits<{ pick: [text: string] }>()
 const tags = useRows('tags')
-const hint = 'min-h-9 shrink-0 rounded-full border border-line px-3 text-sm text-ink'
 
 const matches = computed(() => {
   const typed = typingTag(props.text)

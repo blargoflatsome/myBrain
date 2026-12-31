@@ -82,6 +82,9 @@
      status bar, and iOS blurs about 35px of the page below it as well (measured on iOS 27.2), which the inset leaves out.
      The header and windows have 8px of their own; this adds the rest. 0 where there is no status bar over the page. */
   --status-bar: calc(env(safe-area-inset-top) + min(1.75rem, env(safe-area-inset-top)));
+  /* The same at the bottom (the iPhone's home bar) and, turned sideways, at the right (its notch). */
+  --home-bar: env(safe-area-inset-bottom);
+  --notch-right: env(safe-area-inset-right);
 }
 
 body {
@@ -143,7 +146,7 @@ dialog:modal {
 }
 /* SPEC §2 Windows, §10 iPhone: opened from the Home Screen, the page runs under the status bar. A centred window's
    tallest height (max-h-(--window-fit)) stops short of it and its blur (--status-bar), and a full-screen one starts its
-   contents below them (--window-top, from the `full` look; CloseX moves down with it). With no status bar both change
+   contents below them (--window-top, from the `full` sizes; CloseX moves down with it). With no status bar both change
    nothing: --window-fit is then the browser's own limit for a <dialog>. Set on every dialog so a window inside another
    starts fresh. */
 @layer base {

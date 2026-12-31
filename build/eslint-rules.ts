@@ -1,6 +1,7 @@
 // House rules from docs/rules/ that no ESLint plugin has (used by eslint.config.ts as `mentok/...`).
 import { basename } from 'node:path'
 import type { Rule } from 'eslint'
+import { safeAreaToken, sharedLook } from './shared-looks'
 
 /** docs/rules/coding.md: component files are PascalCase.vue. */
 const pascalCaseFile: Rule.RuleModule = {
@@ -63,5 +64,5 @@ const themeColours: Rule.RuleModule = {
 }
 
 export default {
-  rules: { 'pascal-case-file': pascalCaseFile, 'opening-comment': openingComment, 'exported-doc': exportedDoc, 'theme-colours': themeColours },
+  rules: { 'pascal-case-file': pascalCaseFile, 'opening-comment': openingComment, 'exported-doc': exportedDoc, 'theme-colours': themeColours, 'shared-look': sharedLook, 'safe-area-token': safeAreaToken },
 }

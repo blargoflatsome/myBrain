@@ -4,6 +4,7 @@
     <!-- On a note the label takes the note's ink, for contrast on the paper colours. -->
     <legend class="mb-1 pb-2 text-sm text-muted [.postit-card_&]:text-current">{{ m.color }}</legend>
     <div class="flex flex-wrap gap-2" role="radiogroup" :aria-label="m.color">
+      <!-- eslint-disable-next-line mentok/shared-look -- a sample of each Post It paper colour -->
       <AppButton
         v-for="c in POST_IT_COLORS"
         :key="c"

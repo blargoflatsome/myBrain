@@ -12,7 +12,7 @@
       {{ m.password }}
       <TextInput v-model="password" type="password" autocomplete="current-password" />
     </label>
-    <AppButton kind="small" type="submit" class="font-medium" :disabled="busy">{{ m.button }}</AppButton>
+    <AppButton kind="small" type="submit" :disabled="busy">{{ m.button }}</AppButton>
     <p v-if="error" class="text-sm text-danger" role="alert">{{ error }}</p>
   </form>
 </template>

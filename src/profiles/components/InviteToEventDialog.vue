@@ -1,6 +1,6 @@
 <template>
   <AppDialog ref="dialog" :aria-label="m.inviteHeading(name)" data-testid="invite-to-event">
-    <div class="flex flex-col gap-4 p-5">
+    <div class="flex flex-col gap-4">
       <h2 class="pr-10 text-lg font-semibold [overflow-wrap:anywhere]">{{ m.inviteHeading(name) }}</h2>
       <form v-if="choices.length" class="flex flex-col gap-3" novalidate @submit.prevent="send">
         <label :class="fieldLabel">

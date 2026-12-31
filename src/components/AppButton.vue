@@ -25,11 +25,13 @@
 import { computed, normalizeClass, onBeforeUnmount, ref, useAttrs, watch } from 'vue'
 import { RouterLink, type RouteLocationRaw } from 'vue-router'
 import { messages } from '@/messages'
-import { buttonLooks, type ButtonKind } from '@/ui/styles'
+import { buttonLooks, buttonLooksOn, type ButtonKind } from '@/ui/styles'
 
 const props = withDefaults(
   defineProps<{
     kind?: ButtonKind
+    /** On or off, for a kind that has both looks (buttonLooksOn): a filter that's on, the chosen tab. */
+    on?: boolean
     type?: 'button' | 'submit'
     disabled?: boolean
     /** Set by the screen while something this button started is still going (a form's Save). */
@@ -41,13 +43,13 @@ const props = withDefaults(
     /** Taken as a prop so its promise can be awaited: the spinner shows while it runs. */
     onClick?: (event: MouseEvent) => unknown
   }>(),
-  { kind: 'secondary', type: 'button', disabled: false, busy: false, to: undefined, href: undefined, onClick: undefined },
+  { kind: 'secondary', on: false, type: 'button', disabled: false, busy: false, to: undefined, href: undefined, onClick: undefined },
 )
 
 /** How long an action runs before the spinner shows, so quick ones never flicker. */
 const SPINNER_AFTER_MS = 300
 
-const look = computed(() => buttonLooks[props.kind])
+const look = computed(() => (props.on && buttonLooksOn[props.kind]) || buttonLooks[props.kind])
 // A bare button keeps only its caller's classes; every other kind centres its words and icon.
 const layout = computed(() => (props.kind === 'bare' ? '' : 'inline-flex items-center justify-center gap-1.5'))
 // The spinner sits over the words, so every button anchors it (bare ones too), unless the caller already positions it

@@ -1,5 +1,5 @@
 <template>
-  <AppDialog ref="dialog" :aria-label="m.heading" data-testid="contacts-dialog" @close="search = ''">
+  <AppDialog ref="dialog" flush :aria-label="m.heading" data-testid="contacts-dialog" @close="search = ''">
     <div class="flex max-h-[85dvh] flex-col gap-3 p-5">
       <h3 class="text-lg font-semibold">{{ m.heading }}</h3>
       <section v-if="connections.length" class="flex flex-col gap-1" aria-labelledby="contacts-on-my-brain" data-testid="contacts-connections">
@@ -31,7 +31,7 @@
               <span class="font-medium">{{ personLabel(p) }}</span>
               <span v-if="p.name" class="text-muted"> · {{ p.email || p.phone }}</span>
             </span>
-            <AppButton v-if="withAccounts.has(p.id)" kind="small" class="shrink-0 border-accent!" :aria-label="c.connectPersonLabel(personLabel(p))" @click="connect(p)">{{ c.connectPerson }}</AppButton>
+            <AppButton v-if="withAccounts.has(p.id)" kind="smallAccent" class="shrink-0" :aria-label="c.connectPersonLabel(personLabel(p))" @click="connect(p)">{{ c.connectPerson }}</AppButton>
             <span v-if="isInvited(p)" class="shrink-0 text-sm text-muted">{{ m.invited }}</span>
             <span v-else-if="isAdded(p)" class="flex shrink-0 items-center gap-1">
               <span class="text-sm text-accent">✓ {{ m.added }}</span>

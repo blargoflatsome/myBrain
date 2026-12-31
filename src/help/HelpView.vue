@@ -17,8 +17,7 @@
       <!-- Narrow screens: a Topics button pinned under the header opens the list in a window. -->
       <div class="sticky top-[calc(3.5rem+var(--status-bar))] z-[5] -mx-5 border-b border-line bg-bg/90 px-5 py-2 backdrop-blur md:-mx-8 md:px-8 lg:hidden">
         <AppButton
-          kind="bare"
-          class="flex min-h-11 items-center gap-2 rounded-xl border border-line px-4 font-medium hover:bg-surface"
+          kind="row"
           aria-haspopup="dialog"
           data-testid="help-topics-button"
           @click="openTopics"
@@ -52,7 +51,7 @@
       </section>
     </div>
 
-    <AppDialog ref="topicsWindow" aria-labelledby="help-topics-window-heading" data-testid="help-topics-window">
+    <AppDialog ref="topicsWindow" flush aria-labelledby="help-topics-window-heading" data-testid="help-topics-window">
       <div class="flex max-h-[calc(100dvh-4rem)] flex-col gap-3 overflow-y-auto p-5">
         <h2 id="help-topics-window-heading" class="pr-10 text-lg font-bold">{{ m.topicsLabel }}</h2>
         <HelpTopicLinks :topics="m.topics" :current="current" @choose="chooseFromWindow" />

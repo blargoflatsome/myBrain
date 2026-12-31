@@ -1,5 +1,5 @@
 <template>
-  <nav :aria-label="messages.nav.label" class="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-bg/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden" data-testid="bottom-tabs">
+  <nav :aria-label="messages.nav.label" class="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-bg/95 pb-(--home-bar) backdrop-blur md:hidden" data-testid="bottom-tabs">
     <ul class="grid grid-cols-5">
       <li v-for="item in MAIN_NAV" :key="item.to">
         <RouterLink
@@ -29,12 +29,11 @@
   </nav>
 
   <AppDialog
-    ref="sheet" size="custom"
-    class="m-0 mt-auto max-h-(--window-fit) w-full max-w-none rounded-t-2xl border border-line bg-surface p-0 text-ink backdrop:bg-black/40"
+    ref="sheet" size="sheet"
     :aria-label="messages.nav.more"
     data-testid="more-sheet"
   >
-    <div class="flex flex-col gap-1 p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+    <div class="flex flex-col gap-1">
       <h2 class="px-3 pb-1 text-sm font-semibold text-muted">{{ messages.nav.more }}</h2>
       <MoreNavLinks :inbox-count="inboxCount" in-sheet @go="sheet?.close()" />
       <AppButton kind="secondary" class="mt-2" @click="sheet?.close()">{{ messages.nav.closeMore }}</AppButton>

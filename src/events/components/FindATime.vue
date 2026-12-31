@@ -9,7 +9,7 @@
       </template>
     </p>
 
-    <AppButton kind="small" class="self-start font-medium" :disabled="!canFind" :aria-expanded="open" data-testid="find-a-time-button" @click="find">
+    <AppButton kind="small" class="self-start" :disabled="!canFind" :aria-expanded="open" data-testid="find-a-time-button" @click="find">
       {{ m.findTime }}
     </AppButton>
 
@@ -19,14 +19,16 @@
       <ul v-else class="flex flex-col gap-2">
         <li v-for="s in found" :key="s.start">
           <AppButton
-            kind="bare"
-            class="flex min-h-11 w-full flex-col items-start rounded-xl border border-line px-3 py-2 text-left text-sm [overflow-wrap:anywhere] hover:bg-bg"
+            kind="small"
+            class="w-full"
             data-testid="suggested-time"
             :data-rating="s.rating"
             @click="pick(s)"
           >
-            <span class="font-medium">{{ whenLabel(s) }}</span>
-            <span class="text-muted">{{ m.rating[s.rating] }} · {{ whoLabel(s) }}</span>
+            <span class="flex min-w-0 flex-1 flex-col py-2 text-left [overflow-wrap:anywhere]">
+              <span class="font-medium">{{ whenLabel(s) }}</span>
+              <span class="text-muted">{{ m.rating[s.rating] }} · {{ whoLabel(s) }}</span>
+            </span>
           </AppButton>
         </li>
       </ul>

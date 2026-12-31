@@ -870,3 +870,14 @@ The tests were outside the copied-code check, and the same few setups had been p
 - **Shared:** opening a page on a fixed clock, the last saved row, opening Search, an unpaired TV, and closing the device store.
 - **100 tokens, not the app's 50:** tests may repeat short steps when they prove different rules, because merging those makes a failure harder to read. Imports don't count: files with the same needs start with the same lines.
 - **SQL checks left out:** each file runs and rolls back alone, so it holds its own setup.
+
+## 2026-12-30: The look of shared components is set in one place, and lint keeps it there (user)
+User: "change it once, change it everywhere", and a check for it. About 15 windows drew their own box and about 90 buttons, fields and icons were restyled by their screens, so the iPhone fix below the status bar had to touch each window.
+- **Windows have named sizes** (SPEC §2 Every window is one window). `size="custom"` and `EditorDialog`'s `box-class` are gone. User: "yes, even them out", so all windows share one dimming (40%), background and height limit; an invited event is the standard width.
+- **Capture and Search share one height on wide screens:** 84% of the screen. Capture was 90%, Search 80%; one shared shape needs one number.
+- **New button kinds** where three or more screens drew the same thing (dashed "+ Add", accent Connect, tabs, the writing toolbar); single-screen tweaks folded into the nearest kind. Small visible results: the day arrows on Tasks match the Calendar's, cheers' reactions are round, a starred bucket shows it by its star only, "Mark as blocked" gets a taller box.
+- **Lint `mentok/shared-look` allows a list (placement classes) rather than banning a list,** so a class nobody thought of is refused. It reads `:class` through conditions, lists, functions and computed values. It can't read a class that arrives through a prop.
+- **One-offs keep an `eslint-disable` comment with the reason:** the floating Capture button, the Focus timer's black screen, buttons on Post It paper.
+- **`--home-bar` and `--notch-right`** join `--status-bar` in `style.css`.
+- **The priority reminder ran under the status bar** with a very long title: it was centred, so it overflowed upwards, where it can't be scrolled to. It now starts at the top and scrolls.
+- **Left for later:** about 30 page cards that write their own border and corners.

@@ -15,7 +15,7 @@
         <TextArea
           ref="box"
           v-model="cheers.draft"
-          class="min-h-24 py-2 [field-sizing:content]"
+          grow="box"
           :maxlength="MAX_CHARS"
           rows="3"
           :aria-invalid="formError ? 'true' : undefined"
@@ -39,7 +39,7 @@
       <h2 id="stuck-heading" class="text-lg font-semibold">{{ stuckPanel.others > 0 ? m.notAlone : m.stuck }}</h2>
       <p v-if="stuckPanel.others > 0" data-testid="stuck-others">{{ m.othersStuck(stuckPanel.others) }}</p>
       <p data-testid="stuck-line">{{ stuckPanel.line }}</p>
-      <AppButton kind="small" class="flex items-center gap-2 self-start" data-testid="stuck-breathe" @click="breathe.open()">
+      <AppButton kind="small" class="self-start" data-testid="stuck-breathe" @click="breathe.open()">
         <AppIcon name="wind" size="size-5" />
         {{ m.breathe }}
       </AppButton>

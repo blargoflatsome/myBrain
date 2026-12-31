@@ -1,7 +1,6 @@
 <template>
   <AppDialog
-    ref="dialog" size="custom"
-    class="m-auto max-h-[min(92dvh,var(--window-fit))] w-[min(28rem,calc(100%-2rem))] rounded-2xl border border-line bg-bg p-5 text-ink backdrop:bg-black/60"
+    ref="dialog" size="medium"
     :aria-label="heading"
   >
     <form class="flex flex-col gap-3" novalidate @submit.prevent="confirm">

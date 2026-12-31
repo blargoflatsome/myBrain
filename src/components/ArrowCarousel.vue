@@ -9,10 +9,10 @@
       <div class="touch-pan-y" @pointerdown="onPointerDown" @pointerup="onPointerUp" @pointercancel="swipeX = null">
         <slot />
       </div>
-      <AppButton v-if="count > 1 && index > 0" ref="prev" kind="bare" type="button" :class="[arrow, prevClass]" :aria-label="c.previous" :data-testid="`${testPrefix}-prev`" @click="go(-1)">
+      <AppButton v-if="count > 1 && index > 0" ref="prev" kind="carouselArrow" :class="[arrow, prevClass]" :aria-label="c.previous" :data-testid="`${testPrefix}-prev`" @click="go(-1)">
         <AppIcon name="chevronLeft" size="size-6" :stroke-width="2.25" />
       </AppButton>
-      <AppButton v-if="count > 1 && index < count - 1" ref="next" kind="bare" type="button" :class="[arrow, nextClass]" :aria-label="c.next" :data-testid="`${testPrefix}-next`" @click="go(1)">
+      <AppButton v-if="count > 1 && index < count - 1" ref="next" kind="carouselArrow" :class="[arrow, nextClass]" :aria-label="c.next" :data-testid="`${testPrefix}-next`" @click="go(1)">
         <AppIcon name="chevronRight" size="size-6" :stroke-width="2.25" />
       </AppButton>
     </div>
@@ -99,8 +99,7 @@ function onPointerUp(event: PointerEvent) {
   if (Math.abs(dx) > 50) go(dx < 0 ? 1 : -1)
 }
 
-// Hidden until the mouse is over it or the keyboard reaches an arrow (so keyboard users always find them). A page can
+// `carouselArrow` hides them until the mouse is over it or the keyboard reaches one (so keyboard users always find them). A page can
 // widen where the mouse shows them with a `group/carousel` box around it (Up next: the card above its buttons).
-const arrow =
-  'absolute top-1/2 z-10 hidden size-12 -translate-y-1/2 items-center justify-center rounded-full border border-line bg-surface text-ink shadow-md opacity-0 transition-opacity group-hover/carousel:opacity-100 group-focus-within/carousel:opacity-100 focus-visible:opacity-100 md:flex'
+const arrow = 'absolute top-1/2 z-10 -translate-y-1/2'
 </script>

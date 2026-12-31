@@ -1,6 +1,6 @@
 <template>
   <AppDialog ref="dialog" :aria-label="m.heading" @close="emit('close')">
-    <div class="flex flex-col gap-8 p-5">
+    <div class="flex flex-col gap-8">
       <div class="flex flex-col items-start gap-3">
         <h2 class="text-lg font-semibold">{{ m.heading }}</h2>
         <AppButton kind="small" data-testid="tag-show-items" @click="tag && emit('search', tag)">
@@ -35,7 +35,7 @@
             <option value="">{{ m.mergeChoose }}</option>
             <option v-for="t in others" :key="t.id" :value="t.id">#{{ t.name }}</option>
           </SelectField>
-          <AppButton kind="secondary" class="disabled:opacity-50" :disabled="!target" @click="mergeChosen">{{ m.mergeButton }}</AppButton>
+          <AppButton kind="secondary" :disabled="!target" @click="mergeChosen">{{ m.mergeButton }}</AppButton>
         </div>
       </section>
 

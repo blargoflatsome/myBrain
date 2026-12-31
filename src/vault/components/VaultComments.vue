@@ -1,5 +1,5 @@
 <template>
-  <AppDialog ref="dialog" :aria-label="item ? `${m.heading}: ${item.title}` : m.heading" data-testid="vault-comments" @close="emit('close')">
+  <AppDialog ref="dialog" flush :aria-label="item ? `${m.heading}: ${item.title}` : m.heading" data-testid="vault-comments" @close="emit('close')">
     <div v-if="item" class="flex max-h-[85dvh] flex-col">
       <div class="border-b border-line p-4 pr-14">
         <p class="text-xs text-muted">{{ m.heading }}</p>

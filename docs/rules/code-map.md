@@ -16,9 +16,10 @@ Read only when adding a new file, module, component or helper, or unsure where s
 | Ids that must match on every device (a day's log, a fixed alert) | `src/sync/ids.ts` (`logIdFor`, `fixedId`) |
 | A clock that ticks (timers running out) | `src/composables/useNow.ts` (`useNow(everyMs)`), next to `useToday` |
 | Reusable screen behaviour | `src/composables/useX.ts` (a composable only one feature uses lives in that feature's folder) |
-| Shared look of controls | `src/ui/styles.ts` (fields, field labels, chips, main and secondary buttons, Delete links, checkboxes, windows, cards) |
+| Shared look of controls | `src/ui/styles.ts` (field surfaces, field labels, chips, button kinds, checkboxes, window sizes, cards); room at the screen's edges: `--status-bar`, `--home-bar`, `--notch-right` in `src/style.css` |
 | A button (any kind, spinner, disabled look) | `src/components/AppButton.vue` |
 | Icons | `src/components/AppIcon.vue` with the set in `src/ui/icons.ts` (no hand-drawn `<svg>` icons) |
+| Any window, by size | `src/components/AppDialog.vue` |
 | An editor window (heading, fields, Save, Close, Delete, ✕) | `src/components/EditorDialog.vue` |
 | Weekday chips | `src/components/WeekdayPicker.vue` |
 | Showing dates | `src/ui/dates.ts` (`dayLabel`, `timeLabel`, `dayTimeLabel`, `momentLabel`, `shortDay`, `shortDayWithYear`, `dateWithYear`) |

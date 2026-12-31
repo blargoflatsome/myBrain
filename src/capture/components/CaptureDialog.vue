@@ -1,12 +1,11 @@
 <template>
   <AppDialog
-    ref="dialog" size="full"
-    class="bg-bg backdrop:bg-black/50 md:[--window-top:0rem] md:m-auto md:h-auto md:max-h-[min(90dvh,var(--window-fit))] md:max-w-xl md:rounded-2xl md:border md:border-line"
+    ref="dialog" size="fullOnPhone"
     :aria-label="messages.capture.windowLabel"
     data-testid="capture-dialog"
     @close="capture.close()"
   >
-    <div class="flex flex-col gap-3 px-4 pt-3 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
+    <div class="flex flex-col gap-3 px-4 pt-3 pb-[max(1.5rem,var(--home-bar))]">
       <div class="-mx-4 flex min-h-11 items-center border-b border-line px-4 pr-14 pb-3">
         <span class="text-sm font-medium text-muted">{{ messages.capture.windowLabel }}</span>
       </div>

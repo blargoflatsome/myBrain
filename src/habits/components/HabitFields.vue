@@ -12,7 +12,7 @@
         <TimeInput v-model="notifyTime" :label="m.editor.notifyTime" :surface="surface" />
         <label :class="fieldLabel">
           <span class="pb-2">{{ m.editor.timer }}</span>
-          <SelectField v-model="timer" :surface="surface" class="disabled:opacity-50" :disabled="!notifyTime">
+          <SelectField v-model="timer" :surface="surface" :disabled="!notifyTime">
             <option :value="null">{{ m.editor.timerNone }}</option>
             <option v-for="t in TIMER_OPTIONS" :key="t" :value="t">{{ m.editor.timerOptions[t] }}</option>
           </SelectField>
