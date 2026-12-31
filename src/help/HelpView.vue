@@ -15,7 +15,7 @@
       <PageHeading :heading="m.heading" :intro="m.intro" />
 
       <!-- Narrow screens: a Topics button pinned under the header opens the list in a window. -->
-      <div class="sticky top-[calc(3.5rem+env(safe-area-inset-top))] z-[5] -mx-5 border-b border-line bg-bg/90 px-5 py-2 backdrop-blur md:-mx-8 md:px-8 lg:hidden">
+      <div class="sticky top-[calc(3.5rem+var(--status-bar))] z-[5] -mx-5 border-b border-line bg-bg/90 px-5 py-2 backdrop-blur md:-mx-8 md:px-8 lg:hidden">
         <AppButton
           kind="bare"
           class="flex min-h-11 items-center gap-2 rounded-xl border border-line px-4 font-medium hover:bg-surface"

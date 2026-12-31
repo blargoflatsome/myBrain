@@ -1,5 +1,5 @@
 <template>
-  <header class="sticky top-0 z-10 border-b border-line bg-bg/90 pt-[env(safe-area-inset-top)] backdrop-blur" :aria-label="messages.header.label" data-testid="app-header">
+  <header class="sticky top-0 z-10 border-b border-line bg-bg/90 pt-(--status-bar) backdrop-blur" :aria-label="messages.header.label" data-testid="app-header">
     <div class="flex items-center gap-1 px-2 py-2 min-[360px]:px-3" :class="wide ? 'justify-end' : 'justify-between'">
       <div v-if="!wide" class="flex items-center gap-1">
         <RouterLink to="/" :class="iconButton" :aria-label="messages.appName" data-testid="header-home">

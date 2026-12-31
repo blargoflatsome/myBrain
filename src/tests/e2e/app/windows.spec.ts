@@ -51,12 +51,19 @@ test.describe('Spec §2 Windows: a close ✕ top right, and a click outside clos
   })
 })
 
-test.describe('SPEC §2 Windows: nothing I tap sits under the phone\'s status bar', { tag: '@phone' }, () => {
+test.describe('SPEC §2 Windows: nothing I tap sits under the phone\'s status bar or its blur', { tag: '@phone' }, () => {
   test.skip(({ browserName }) => browserName !== 'chromium', 'only Chromium can pretend the screen has a status bar and notch')
   // Short enough that a window with a long form fills the height.
   test.use({ viewport: { width: 390, height: 600 } })
 
   const STATUS_BAR = 59
+  // iOS also blurs what is just below its status bar (style.css --status-bar).
+  const CLEAR = STATUS_BAR + 28
+
+  const pretendStatusBar = async (page: Page) => {
+    const cdp = await page.context().newCDPSession(page)
+    await cdp.send('Emulation.setSafeAreaInsetsOverride', { insets: { top: STATUS_BAR, bottom: 34 } })
+  }
 
   const editTask = async (page: Page) => {
     await page.getByText('pay rent').click()
@@ -92,17 +99,31 @@ test.describe('SPEC §2 Windows: nothing I tap sits under the phone\'s status ba
         return page.getByTestId('breathe').getByTestId('close-x')
       },
     },
+    {
+      name: 'Focus timer',
+      closeButton: async (page) => {
+        await page.getByTestId('focus-open').click()
+        return page.getByTestId('focus-close')
+      },
+    },
   ]
+
+  test('the header buttons are below it', async ({ page }) => {
+    await pretendStatusBar(page)
+    await open(page, '/tasks')
+    const button = page.getByTestId('focus-open')
+    await expect(button).toBeVisible()
+    expect((await button.boundingBox())!.y).toBeGreaterThanOrEqual(CLEAR)
+  })
 
   for (const { name, closeButton } of windows) {
     test(`${name}: the way out is below it`, async ({ page }) => {
       server.seed('tasks', [{ id: 't1', title: 'pay rent', notes: null, due_date: DAY, priority: 1, status: 'open', source: 'manual', created_at: '2026-11-01T00:00:01Z' }])
-      const cdp = await page.context().newCDPSession(page)
-      await cdp.send('Emulation.setSafeAreaInsetsOverride', { insets: { top: STATUS_BAR, bottom: 34 } })
+      await pretendStatusBar(page)
       await open(page, '/tasks')
       const button = await closeButton(page)
       await expect(button).toBeVisible()
-      await expect.poll(async () => (await button.boundingBox())!.y).toBeGreaterThanOrEqual(STATUS_BAR)
+      await expect.poll(async () => (await button.boundingBox())!.y).toBeGreaterThanOrEqual(CLEAR)
       await button.click()
       await expect(button).toBeHidden()
     })

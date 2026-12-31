@@ -91,8 +91,8 @@ export type ButtonKind = keyof typeof buttonLooks
 const dialogBox = 'm-auto max-h-(--window-fit) w-[min(100%-2rem,32rem)] rounded-2xl border border-line bg-surface p-0 text-ink backdrop:bg-black/40'
 /** A small confirmation window box. */
 const confirmBox = 'm-auto max-h-(--window-fit) w-[min(100%-2rem,24rem)] rounded-2xl border border-line bg-surface p-5 text-ink backdrop:bg-black/50'
-/** A full-screen window: its contents start below the phone's status bar and notch (style.css). */
-const fullBox = 'm-0 h-dvh max-h-none w-full max-w-none p-0 pt-(--window-top) text-ink [--window-top:env(safe-area-inset-top)]'
+/** A full-screen window: its contents start below the phone's status bar and its blur (style.css). */
+const fullBox = 'm-0 h-dvh max-h-none w-full max-w-none p-0 pt-(--window-top) text-ink [--window-top:var(--status-bar)]'
 
 /** The looks of AppDialog (`custom`: the caller's classes only, like the phone's More panel). */
 export const dialogLooks = { window: dialogBox, confirm: confirmBox, full: fullBox, custom: '' } as const
