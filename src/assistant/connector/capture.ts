@@ -98,6 +98,8 @@ export interface TaskInput {
   date?: string
   priority?: PriorityName
   reminderTime?: string
+  dueBy?: string
+  remindDaysBefore?: number
   steps?: StepDraft[]
 }
 
@@ -143,7 +145,7 @@ export function stepRows(parent: TaskRow, drafts: StepDraft[], all: TaskRow[], a
 export async function createTask(db: ConnectorDb, a: Asker, input: TaskInput): Promise<Change> {
   const { title, notes } = fit(input.title, input.notes)
   if ((input.steps?.length ?? 0) > MAX_SUBTASKS) throw new Refusal(m.stepsFull)
-  const row = newTask({ title, notes, due_date: input.date, priority: PRIORITY[input.priority ?? 'low'], reminder_time: input.reminderTime, source: 'capture' }, a.userId, a.now, a.timeZone)
+  const row = newTask({ title, notes, due_date: input.date, due_by: input.dueBy, due_by_warn_days: input.remindDaysBefore, priority: PRIORITY[input.priority ?? 'low'], reminder_time: input.reminderTime, source: 'capture' }, a.userId, a.now, a.timeZone)
   if (row === 'empty') throw new Refusal(m.empty)
   if (row === 'past') throw new Refusal(m.reminderPast)
   // The steps are worked out before anything is saved, so a refused step leaves no half-made task.
@@ -154,6 +156,7 @@ export async function createTask(db: ConnectorDb, a: Asker, input: TaskInput): P
   return {
     answer: {
       added: 'task', id: row.id, title: row.title, date: row.due_date, priority: input.priority ?? 'low', reminderTime: row.reminder_time ?? undefined,
+      dueBy: row.due_by ?? undefined, remindDaysBefore: row.due_by_warn_days ?? undefined,
       steps: steps.length ? steps.map((s) => ({ id: s.id, title: s.title, date: s.due_date ?? undefined })) : undefined,
     },
     summary: steps.length ? log.addedWithSteps(shortTitle(row.title), steps.length) : log.added(log.kinds.task, shortTitle(row.title)),

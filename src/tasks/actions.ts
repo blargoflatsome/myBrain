@@ -11,7 +11,7 @@ import { achieved } from '@/celebrate/bus'
 import { saveWrittenTags } from '@/tags/actions'
 import { withoutHashTags, writtenTags } from '@/tags/rules'
 
-export { checkedReminder, type TaskDraft } from '@/tasks/newTask'
+export { checkedReminder, deadlineFields, type TaskDraft } from '@/tasks/newTask'
 
 /** What + New task opens the editor with: no title yet, on the day I'm looking at (null for Undated). */
 export function blankTask(dueDate: string | null): TaskRow {

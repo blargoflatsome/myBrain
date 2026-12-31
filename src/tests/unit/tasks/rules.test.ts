@@ -1,7 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { TaskRow } from '@/sync/types'
+import { deadlineFields } from '@/tasks/newTask'
 import { addDays, daysBetween, todayIn } from '@/time/days'
-import { cancelTask, carryOverCount, needsDecision, priorityKey, tasksForDay, toggleDone, undatedTasks } from '@/tasks/rules'
+import { cancelTask, carryOverCount, needsDecision, overdueDays, priorityKey, tasksForDay, toggleDone, undatedTasks } from '@/tasks/rules'
 
 const NY = 'America/New_York'
 
@@ -122,7 +123,7 @@ describe('Spec §5 Tasks: daily list, scheduling, and the Undated list', () => {
   })
 
   it('the Undated list holds only undated tasks', () => {
-    expect(undatedTasks(all).map((t) => t.id)).toEqual(['undated'])
+    expect(undatedTasks(all, today).map((t) => t.id)).toEqual(['undated'])
   })
 
   it('a carried-over task crossed off today stays on today, crossed off', () => {
@@ -148,5 +149,43 @@ describe('Spec §5 Tasks: daily list, scheduling, and the Undated list', () => {
 describe('Spec §5 Tasks: priority levels', () => {
   it('maps 3/2/1 to High/Medium/Low and anything else to Low (the default)', () => {
     expect([3, 2, 1, 0, undefined].map(priorityKey)).toEqual(['high', 'medium', 'low', 'low', 'low'])
+  })
+})
+
+describe('Spec §5 Tasks, Due by: a deadline separate from the planned day', () => {
+  const by = '2026-11-12'
+  const onToday = (t: TaskRow, today: string) => tasksForDay([t], today, today, NY).length === 1
+  const inMisc = (t: TaskRow, today: string) => undatedTasks([t], today, NY).length === 1
+
+  it.each([
+    ['2 days before', '2026-11-10', false, 0],
+    ['the day before', '2026-11-11', true, 0],
+    ['on the day', '2026-11-12', true, 0],
+    ['2 days late', '2026-11-14', true, 2],
+  ])('%s: an undated task is on Today or in Misc., never both, and knows if it is overdue', (_, today, shown, late) => {
+    const t = task({ due_by: by })
+    expect([onToday(t, today), inMisc(t, today), overdueDays(t, today)]).toEqual([shown, !shown, late])
+  })
+
+  it('a task planned for after its deadline still comes to Today the day before the deadline', () => {
+    expect(onToday(task({ due_date: '2026-11-20', due_by: by }), '2026-11-11')).toBe(true)
+  })
+
+  it.each([['undated', null], ['planned for later', '2026-11-20']])('crossed off on Today it stays there, crossed off (%s)', (_, due_date) => {
+    const t = task({ due_date, due_by: by, status: 'done', completed_at: '2026-11-11T15:00:00Z' })
+    expect([onToday(t, '2026-11-11'), inMisc(t, '2026-11-11')]).toEqual([true, false])
+  })
+
+  it('an undated task crossed off long before its deadline stays in Misc.', () => {
+    expect(inMisc(task({ due_by: by, status: 'done', completed_at: '2026-11-02T15:00:00Z' }), '2026-11-02')).toBe(true)
+  })
+
+  it('notes when the deadline was set only when it or its bell changes; the bell is 3 days before unless chosen', () => {
+    const first = deadlineFields({ due_by: by }, null, new Date('2026-11-01T12:00:00Z'))
+    expect(first).toEqual({ due_by: by, due_by_warn_days: 3, due_by_set_at: '2026-11-01T12:00:00.000Z' })
+    const later = new Date('2026-11-05T12:00:00Z')
+    expect(deadlineFields(first, task(first), later)).toEqual(first)
+    expect(deadlineFields({ ...first, due_by_warn_days: 0 }, task(first), later)).toEqual({ due_by: by, due_by_warn_days: 0, due_by_set_at: later.toISOString() })
+    expect(deadlineFields({ due_by: null, due_by_warn_days: 5 }, task(first), later)).toEqual({ due_by: null, due_by_warn_days: null, due_by_set_at: null })
   })
 })

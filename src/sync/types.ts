@@ -64,6 +64,12 @@ export interface TaskRow extends BaseRow {
   source: 'manual' | 'capture' | 'journal'
   /** 'HH:MM' local time: the full-screen reminder, for High tasks with a date only (SPEC §5 High-priority tasks). */
   reminder_time?: string | null
+  /** The day it must be done by (SPEC §5 Tasks, Due by), separate from `due_date`, the day it's planned for. */
+  due_by?: string | null
+  /** Days before the deadline the early bell rings; 0 for none, null for the usual 3. */
+  due_by_warn_days?: number | null
+  /** When the deadline or its bell was last changed: alerts whose moment had already gone by then never ring. */
+  due_by_set_at?: string | null
   /**
    * The Parent Task this is a sub-task of (SPEC §5 Tasks, Sub-tasks); null for a standalone task or a Parent Task.
    * One level only: a sub-task never has sub-tasks (`src/tasks/subtasks.ts` and a database rule).

@@ -6,6 +6,8 @@ import { clockIn, deviceTimeZone, todayIn, zonedTime } from '@/time/days'
 import { HIGH } from '@/tasks/rules'
 
 export const SNOOZE_MINUTES = 10
+/** Deadline alerts ring at 9:00 am (SPEC §5 Tasks, Due by), the same as `due_reminders` on the server. */
+export const DEADLINE_TIME = '09:00'
 
 export interface DuePriority {
   kind: 'habit' | 'task'
@@ -66,6 +68,15 @@ export function remindsOn(task: TaskRow, date: string): task is TaskRow & { due_
   return !task.deleted_at && task.status === 'open' && task.priority === HIGH && !!task.reminder_time && !!task.due_date && task.due_date <= date
 }
 
+/**
+ * SPEC §5 Tasks, Due by: on the day of its deadline an open task gets the full-screen reminder, whatever its priority,
+ * unless its own reminder rings that day or the deadline was only set after that time.
+ */
+export function deadlineRingsOn(task: TaskRow, date: string, timeZone: string): boolean {
+  if (task.deleted_at || task.status !== 'open' || task.due_by !== date || remindsOn(task, date)) return false
+  return !task.due_by_set_at || new Date(task.due_by_set_at).getTime() < zonedTime(date, DEADLINE_TIME, timeZone)
+}
+
 export function duePriorities(
   habits: HabitRow[],
   habitLogs: HabitLogRow[],
@@ -89,8 +100,8 @@ export function duePriorities(
   }
 
   for (const t of tasks) {
-    if (!remindsOn(t, today)) continue
-    if (now.getTime() < zonedTime(today, t.reminder_time, timeZone)) continue
+    const time = remindsOn(t, today) ? t.reminder_time : deadlineRingsOn(t, today, timeZone) ? DEADLINE_TIME : null
+    if (!time || now.getTime() < zonedTime(today, time, timeZone)) continue
     if (held(stateFor(states, t.id, today), now)) continue
     due.push({ kind: 'task', id: t.id, title: t.title, description: t.notes ?? null, date: today })
   }

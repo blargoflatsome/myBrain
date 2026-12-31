@@ -84,3 +84,21 @@ describe('Spec §5: a due priority reminder offers Snooze (10 minutes) and Cance
     expect(due(at('2026-11-11T13:05:00Z'), { states: [c] }).map((d) => d.id)).toEqual([meds.id])
   })
 })
+
+describe('Spec §5 Tasks, Due by: the day of the deadline brings the full-screen reminder at 9:00 am', () => {
+  const byToday: TaskRow = { ...task, priority: 1, reminder_time: null, due_date: null, due_by: '2026-11-10' }
+  const titles = (now: string, t: TaskRow) => due(at(now), { habits: [], tasks: [t] }).map((d) => d.title)
+  const [before, after] = ['2026-11-10T13:59:00Z', '2026-11-10T14:01:00Z'] // 8:59 and 9:01 am
+
+  it.each<[string, string, Partial<TaskRow>, boolean]>([
+    ['not before 9:00', before, {}, false],
+    ['from 9:00, whatever its priority', after, {}, true],
+    ['not once it is done', after, { status: 'done' }, false],
+    ['not the day before', after, { due_by: '2026-11-11' }, false],
+    ['not when overdue (that is a bell)', after, { due_by: '2026-11-09' }, false],
+    ['not when the deadline was set after 9:00 that day', '2026-11-10T20:00:00Z', { due_by_set_at: '2026-11-10T15:00:00Z' }, false],
+    ['its own reminder that day rings instead, at its time', after, { priority: 3, due_date: '2026-11-10', reminder_time: '12:00' }, false],
+  ])('%s', (_, now, over, rings) => {
+    expect(titles(now, { ...byToday, ...over })).toEqual(rings ? [task.title] : [])
+  })
+})

@@ -10,7 +10,7 @@ import { myPlace, occursOn } from '@/events/rules'
 import { carryOverCount, tasksForDay } from '@/tasks/rules'
 import { parentTitle } from '@/tasks/subtasks'
 import { wroteIn } from '@/journal/body'
-import { todayIn, zonedTime } from '@/time/days'
+import { addDays, todayIn, zonedTime } from '@/time/days'
 import { live } from '@/sync/live'
 
 /** "Soon" for habits and events (SPEC §5 Dashboard). */
@@ -80,7 +80,7 @@ export function upNextFrom(data: UpNextFacts, now: Date, timeZone: string, journ
 
   // 1. Priority habits and High tasks with a reminder, due today (or carried over), earliest reminder first,
   //    once their reminder is less than 2 hours away; ones set for much later wait until after today's tasks.
-  //    A priority habit with no reminder time is due any time today, so it always leads.
+  //    A priority habit with no reminder time, or a task whose deadline is today, is due any time today, so it always leads.
   const priority: { when: number; anytime?: boolean; s: Suggestion }[] = []
   const openHabits = live(data.habits).filter((h) => habitScheduled(h, today) && dayStatus(h, today, data.habitLogs, now, timeZone, pauses) === 'open')
   for (const h of openHabits.filter((h) => h.is_priority)) {
@@ -90,6 +90,10 @@ export function upNextFrom(data: UpNextFacts, now: Date, timeZone: string, journ
   for (const t of (data.tasks as TaskRow[]).filter((t) => remindsOn(t, today))) {
     reminded.add(t.id)
     priority.push({ when: zonedTime(today, t.reminder_time, timeZone), s: { key: `task:${t.id}`, kind: 'priority_task', id: t.id, title: t.title, date: today, ...parentOfRow(t) } })
+  }
+  for (const t of (data.tasks as TaskRow[]).filter((t) => !t.deleted_at && t.status === 'open' && t.due_by === today && !reminded.has(t.id))) {
+    reminded.add(t.id)
+    priority.push({ when: zonedTime(addDays(today, 1), '00:00', timeZone), anytime: true, s: { key: `task:${t.id}`, kind: 'priority_task', id: t.id, title: t.title, date: today, ...parentOfRow(t) } })
   }
   priority.sort((a, b) => a.when - b.when)
   const leads = (p: (typeof priority)[number]) => p.anytime || p.when - at <= SOON_MS

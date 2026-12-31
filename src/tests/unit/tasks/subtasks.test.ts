@@ -111,7 +111,7 @@ describe('Spec §5 Sub-tasks: at most 20 sub-tasks, one level deep, under a task
 
 describe('Spec §5 Sub-tasks, On the lists: an undated sub-task shows only inside its Parent Task', () => {
   it('Undated lists standalone tasks and Parent Tasks, never their undated steps', () => {
-    expect(ids(undatedTasks([task('P'), step('a'), task('alone')]))).toEqual(['P', 'alone'])
+    expect(ids(undatedTasks([task('P'), step('a'), task('alone')], '2026-12-01'))).toEqual(['P', 'alone'])
   })
 })
 

@@ -90,7 +90,7 @@ import NewButton from '@/components/NewButton.vue'
 import { useBrainStore } from '@/stores/brain'
 import { useToday } from '@/composables/useToday'
 import { addDays, daysBetween } from '@/time/days'
-import { clearDone, clearedForDay, moveTask, tasksForDay, undatedTasks } from '@/tasks/rules'
+import { clearDone, clearedForDay, deadlineNear, moveTask, tasksForDay, undatedTasks } from '@/tasks/rules'
 import TagListBar from '@/tags/components/TagListBar.vue'
 import TagSections from '@/tags/components/TagSections.vue'
 import { useTagList } from '@/tags/useTagList'
@@ -116,7 +116,7 @@ watch(today, (next, prev) => {
 })
 
 const all = useRows('tasks')
-const list = computed(() => (view.value === 'undated' ? undatedTasks(all.value) : tasksForDay(all.value, day.value, today.value, timeZone.value)))
+const list = computed(() => (view.value === 'undated' ? undatedTasks(all.value, today.value, timeZone.value) : tasksForDay(all.value, day.value, today.value, timeZone.value)))
 
 const offset = computed(() => daysBetween(today.value, day.value))
 const dayLabel = computed(() => {
@@ -191,7 +191,10 @@ function startNew() {
 }
 // Opened from a link (search or the calendar): show its day and open its editor.
 useOpenLinked('task', all, (task) => {
-  if (task.due_date) {
+  if (task.status === 'open' && deadlineNear(task, today.value)) {
+    view.value = 'day'
+    day.value = today.value
+  } else if (task.due_date) {
     view.value = 'day'
     day.value = task.due_date < today.value && task.status === 'open' ? today.value : task.due_date
   } else view.value = 'undated'

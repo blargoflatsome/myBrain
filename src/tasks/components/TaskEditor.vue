@@ -12,7 +12,9 @@
   >
     <!-- jscpd:ignore-end -->
     <TitleField v-model="title" :label="m.editor.title" :error="titleError" hashtags />
-    <TaskFields v-model:due-date="dueDate" v-model:notes="notes" v-model:priority="priority" v-model:reminder-time="reminderTime" v-model:include-in-quests="includeInQuests" :reminder-error="reminderError" />
+    <!-- jscpd:ignore-start -->
+    <TaskFields v-model:due-date="dueDate" v-model:due-by="dueBy" v-model:warn-days="warnDays" v-model:notes="notes" v-model:priority="priority" v-model:reminder-time="reminderTime" v-model:include-in-quests="includeInQuests" :reminder-error="reminderError" />
+    <!-- jscpd:ignore-end -->
     <TagInput v-model="tags.names.value" />
     <!-- SPEC §5 Tasks, Sub-tasks: steps are typed here and saved with the task; their page orders, opens and
          deletes them. Break it down turns a checklist in the notes into steps. -->
@@ -39,10 +41,10 @@ import { computed, ref, watch } from 'vue'
 import TagInput from '@/tags/components/TagInput.vue'
 import { useItemTags } from '@/tags/useItemTags'
 import type { TaskRow } from '@/sync/types'
-import { DEFAULT_PRIORITY } from '@/tasks/rules'
+import { DEFAULT_PRIORITY, WARN_DAYS_DEFAULT } from '@/tasks/rules'
 import { messages } from '@/messages'
 import { storedNotes } from '@/journal/body'
-import { checkedReminder } from '@/tasks/actions'
+import { checkedReminder, deadlineFields } from '@/tasks/actions'
 import { useRouter } from 'vue-router'
 import { stepCount } from '@/tasks/steps'
 import { subtaskCount } from '@/tasks/subtasks'
@@ -58,6 +60,8 @@ const tags = useItemTags('task', computed(() => props.task?.id))
 const title = ref('')
 const notes = ref('')
 const dueDate = ref('')
+const dueBy = ref('')
+const warnDays = ref<number>(WARN_DAYS_DEFAULT)
 const priority = ref<number>(DEFAULT_PRIORITY)
 const reminderTime = ref('')
 const includeInQuests = ref(false)
@@ -73,6 +77,8 @@ watch(
     title.value = t.title
     notes.value = t.notes ?? ''
     dueDate.value = t.due_date ?? ''
+    dueBy.value = t.due_by ?? ''
+    warnDays.value = t.due_by_warn_days ?? WARN_DAYS_DEFAULT
     priority.value = t.priority ?? DEFAULT_PRIORITY
     reminderTime.value = t.reminder_time?.slice(0, 5) ?? ''
     includeInQuests.value = t.include_in_quests === true
@@ -126,6 +132,7 @@ async function save(): Promise<boolean> {
     due_date,
     priority: priority.value,
     reminder_time,
+    ...deadlineFields({ due_by: dueBy.value, due_by_warn_days: warnDays.value }, props.isNew ? null : props.task),
     include_in_quests: includeInQuests.value,
   }, tags.names.value, newSteps.value.map((s) => s.trim()).filter(Boolean))
   return true
