@@ -10,7 +10,8 @@ Claude: use the `supabase-postgres-best-practices` skill too; where it differs, 
 - After a network wait (`pull`, `serverCall`), re-read rows before writing, or use `engine.patch`, so newer changes aren't overwritten.
 
 ## Migrations
-- Schema changes are migrations in `supabase/migrations/`: push to dev, `npm run test:db`, then prod before merging.
+- Schema changes are migrations in `supabase/migrations/`: push to dev, `npm run test:db`, then prod before merging. Who may: [CONTRIBUTING.md](../../CONTRIBUTING.md#finishing).
+- Before each push, merge the latest main into the branch and add `--dry-run`: it must list only this PR's migrations. Anything else, stop and ask. Commands: dev in [CLAUDE.md](../../CLAUDE.md#commands), prod in the `merge-step` skill. Keep the folder linked to dev, never prod.
 - Prod gets them before CI passes, so each works with main's code **(lint: `scripts/check-migrations.mjs`; a statement safe anyway says `-- safe for main: <why>`)**. Adding is one step; removing, renaming or tightening is two (add the new shape, move code, drop the old later).
 - New constraints on existing tables use `NOT VALID`.
 
