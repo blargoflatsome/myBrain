@@ -1,11 +1,12 @@
 import { expect, test, type Page } from '@playwright/test'
 import { FakeSupabase } from '../support/fakeSupabase'
+import { PAGES } from '../support/pages'
 // Wording comes from the messages file, so changing a message never breaks a test.
 import { messages as msg } from '../../../messages'
 import { questRow } from '../../support/rows'
 
 // Spec §8 Security: what people type can never run as code, links can't be scripts, and every page is served with
-// strict security headers that don't break anything. New York, Tue Nov 10 2026, 8:00 pm.
+// strict security headers (every-page.spec.ts checks they don't break anything). New York, Tue Nov 10 2026, 8:00 pm.
 test.use({ timezoneId: 'America/New_York', locale: 'en-US' })
 const NOW = new Date('2026-11-11T01:00:00Z')
 let server: FakeSupabase
@@ -27,14 +28,6 @@ async function notHacked(page: Page) {
   expect(await page.evaluate(() => (window as unknown as { __hacked?: number }).__hacked)).toBeUndefined()
 }
 
-function watchCsp(page: Page) {
-  const violations: string[] = []
-  page.on('console', (entry) => {
-    if (entry.type() === 'error' && /Content Security Policy/i.test(entry.text())) violations.push(entry.text())
-  })
-  return violations
-}
-
 test.beforeEach(async ({ page }) => {
   server = new FakeSupabase()
   await server.install(page)
@@ -51,23 +44,10 @@ test.describe('Spec §8 Security headers', () => {
     expect(h['x-frame-options']).toBe('DENY')
     expect(h['referrer-policy']).toBe('strict-origin-when-cross-origin')
   })
-
-  test('nothing the app needs is blocked by the policy, on any page', async ({ page }) => {
-    // Visits every page; Safari's engine is slower at it.
-    test.slow()
-    const violations = watchCsp(page)
-    server.seed('events', [{ id: 'e1', title: 'Dentist', notes: null, start_date: '2026-11-10', start_time: '15:00:00', end_date: '2026-11-10', end_time: '16:00:00', repeat: 'never', reminder_minutes: null }])
-    server.seed('post_its', [{ id: 'p1', body: '<p>Note</p>', color: 'yellow', position: 0 }])
-    for (const path of ['/', '/tasks', '/habits', '/routines', '/journal', '/vault', '/calendar', '/quests', '/orphans', '/account', '/capture', '/privacy']) {
-      await page.goto(path)
-      await page.waitForLoadState('networkidle')
-    }
-    expect(violations).toEqual([])
-  })
 })
 
 test.describe('Spec §8 Typed text never runs as code', () => {
-  test('in tasks, habits, quests, Orphans and the Vault', async ({ page }) => {
+  test('on every page that shows what I typed', async ({ page }) => {
     // Visits nine pages and waits for each to settle, so it gets more than the usual 30 seconds.
     test.slow()
     server.seed('tasks', [{ id: 't1', title: ATTACK, notes: ATTACK, due_date: '2026-11-10', priority: 1, status: 'open', source: 'manual' }])
@@ -76,7 +56,7 @@ test.describe('Spec §8 Typed text never runs as code', () => {
     server.seed('inbox', [{ id: 'i1', body: ATTACK }])
     server.seed('vault_buckets', [{ id: 'b1', name: ATTACK, position: 9, checkable: false, starred: true }])
     server.seed('vault_items', [{ id: 'v1', bucket_id: 'b1', title: ATTACK, notes: ATTACK, link: 'javascript:window.__hacked=1' }])
-    for (const path of ['/tasks', '/habits', '/quests', '/orphans', '/vault', '/vault?bucket=b1', '/']) {
+    for (const { path } of PAGES.filter((p) => p.showsTyped)) {
       await page.goto(path)
       // Shown as plain text, exactly as typed.
       await expect(page.getByText(ATTACKS[0]!).first()).toBeVisible()

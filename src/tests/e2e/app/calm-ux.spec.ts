@@ -2,6 +2,7 @@ import { expect, test, type Page } from '@playwright/test'
 import { FakeSupabase } from '../support/fakeSupabase'
 import { expectFocused } from '../support/focus'
 import { expectPath, goTo } from '../support/nav'
+import { expectNoSidewaysScroll } from '../support/layout'
 // Wording comes from the messages file, so changing a message never breaks a test.
 import { messages as msg } from '../../../messages'
 import type { TaskRow } from '../../../sync/types'
@@ -37,7 +38,7 @@ test.describe('Spec §2: one thing goes straight away, with Undo', () => {
     await expect(page.getByTestId('quest-title')).toHaveCount(0)
     await expect(bar(page).getByTestId('undo-message')).toHaveText(`Deleted "${LONG_LINE}"`)
     await page.setViewportSize({ width: 320, height: 700 })
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
+    await expectNoSidewaysScroll(page)
     await undoButton(page).click()
     await expect(page.getByTestId('quest-title')).toHaveText([LONG_LINE])
     await expect.poll(() => server.written('quests').at(-1)).toMatchObject({ id: 'q1', deleted_at: null })
@@ -51,7 +52,7 @@ test.describe('Spec §2: one thing goes straight away, with Undo', () => {
     await page.getByRole('dialog', { name: msg.tasks.editor.heading }).getByRole('button', { name: msg.tasks.editor.delete }).click()
     const confirm = page.getByRole('alertdialog', { name: msg.tasks.confirmDelete.heading })
     await expect(confirm).toContainText(LONG_LINE)
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
+    await expectNoSidewaysScroll(page)
     await confirm.getByRole('button', { name: msg.tasks.confirmDelete.keep }).click()
     await expect(page.getByTestId('task-title')).toHaveText([LONG_LINE])
     expect(server.written('tasks').at(-1)?.deleted_at ?? null).toBeNull()

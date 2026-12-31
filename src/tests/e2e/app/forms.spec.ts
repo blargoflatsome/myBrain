@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import { FakeSupabase } from '../support/fakeSupabase'
+import { expectNoSidewaysScroll } from '../support/layout'
 import { messages as msg } from '../../../messages'
 
 test.use({ timezoneId: 'America/New_York', locale: 'en-US' })
@@ -23,7 +24,6 @@ async function open(page: Page, path: string) {
 
 const lastWrite = (table: string) => server.written(table).at(-1)
 
-const noSidewaysScroll = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)
 
 test.beforeEach(async ({ page }) => {
   server = new FakeSupabase()
@@ -56,7 +56,7 @@ test.describe('Spec §5 Forms: optional details in More details, formatted notes
     await expect(notes).toBeVisible()
     await expect(notes).toContainText(LONG_LINE)
     await page.setViewportSize({ width: 320, height: 700 })
-    expect(await noSidewaysScroll(page)).toBe(true)
+    await expectNoSidewaysScroll(page)
   })
 
   test('Capture: a task shows notes and priority in view, with no More details', async ({ page }) => {

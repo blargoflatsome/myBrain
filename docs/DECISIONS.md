@@ -820,3 +820,10 @@ An architecture review found tests that passed without checking what they claim:
 - **Seeds are typed** and fill nothing in except the owner and "not deleted". `rows.ts` has builders for the common rows. Unit tests keep their own until touched.
 - **The Supabase client isn't mocked:** `supabaseRemote.test.ts` runs the real one with its network answered by the memory server (over 1,000 rows, equal times, an edit mid-download, server-owned fields).
 - **Found, not fixed here:** the database gives all rows of one upload the same `created_at`, so vault items or tasks added quickly (or offline) can change order after syncing: those lists sort by `created_at`. The memory server still gives each row its own moment, as the old fakes did; match the database when the app is fixed.
+
+## 2026-12-30: One list of pages for every whole-app check (user)
+The accessibility and security tests each kept their own lists of pages, and nothing noticed that `/welcome` and `/connect/:token` were on none of them. User: "yes to all" to the design.
+- **One list:** `src/tests/e2e/support/pages.ts` has every page, with what shows when it's ready and any answers it needs. `unit/router/pages.test.ts` compares it with the router: a missing route fails unless `NOT_CHECKED` says why. Redirects are skipped.
+- **One visit per page** (`every-page.spec.ts`): the security policy blocks nothing, axe, then no sideways scroll at 320 px. Shrinking the open page is safe: 25 pages on three devices had the same layout shrunk to 320 px as opened at it.
+- **The hostile-text tour stays its own test**, because it needs its own rows; it opens the pages marked `showsTyped`.
+- **Sideways scroll is measured in one helper**, `expectNoSidewaysScroll` (page, window or list), which names what sticks out. Lint refuses `scrollWidth` in any other test.

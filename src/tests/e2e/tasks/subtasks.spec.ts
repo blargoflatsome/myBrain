@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import { FakeSupabase } from '../support/fakeSupabase'
+import { expectNoSidewaysScroll } from '../support/layout'
 // Wording comes from the messages file, so changing a message never breaks a test.
 import { messages as msg } from '../../../messages'
 import type { TaskRow } from '../../../sync/types'
@@ -123,7 +124,7 @@ test.describe('Spec §5 Sub-tasks: the Parent Task’s page', () => {
     await expect(page.getByTestId('all-steps-done')).toContainText(msg.tasks.subtasks.allDone)
     expect(written(P)?.status ?? 'open').toBe('open')
     await page.setViewportSize({ width: 320, height: 640 })
-    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0)
+    await expectNoSidewaysScroll(page)
   })
 })
 

@@ -1,179 +1,35 @@
 import { expect, test, type Page } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
+import { scan, WCAG_AA } from '../support/axe'
 import { openAttendees } from '../support/events'
 import { FakeSupabase } from '../support/fakeSupabase'
 import { isPhone, isSafari } from '../support/devices'
 import { expectFocused } from '../support/focus'
+import { expectNoSidewaysScroll } from '../support/layout'
+import { LONG_LINE, LONG_WORD, PARAGRAPH } from '../support/longText'
 import { goTo } from '../support/nav'
+import { FRIEND } from '../support/pages'
+import { seedData } from '../support/pageSeeds'
 import { pairedTv, tvRoutine, tvSnapshot } from '../support/tv'
 // Wording comes from the messages file, so changing a message never breaks a test.
 import { messages as msg } from '../../../messages'
-import { questRow } from '../../support/rows'
 
-// SPEC §2: every screen meets WCAG 2.2 Level AA. axe checks every page and the main windows (dark only, SPEC §3).
+// SPEC §2: every screen meets WCAG 2.2 Level AA. axe checks the main windows here, and every page in
+// every-page.spec.ts (dark only, SPEC §3).
 // What axe can't check (keyboard order, meaning, zoom and reflow) is reviewed by hand and covered by other tests.
 test.use({ timezoneId: 'America/New_York', locale: 'en-US' })
 const NOW = new Date('2026-11-11T01:00:00Z') // Tue Nov 10 2026, 8:00 pm in New York
-const RID = 'aaaaaaaa-0000-4000-8000-000000000001'
-const FRIEND = '22222222-2222-4222-8222-222222222222'
-const WCAG_AA = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']
 let server: FakeSupabase
-
-// Text people type is tested long, too (user rule): a long sentence, a paragraph, and an unbroken string (a pasted
-// link) that can't wrap at spaces. Each kind of thing I can type gets one long example.
-const LONG_LINE = 'Remember to call the insurance company about the claim from the car accident last spring before Friday'
-const PARAGRAPH =
-  'Past me wrote a whole paragraph here because some days need it. It goes on for a while, with several sentences, so the page has to wrap it nicely. Then it keeps going a little more, just to be sure nothing gets cut off or pushes the page sideways on a small phone.'
-const LONG_WORD = 'https://example.com/a/really/long/link/that/someone/pasted/without/any/spaces/in/it/at/all?with=query&and=more'
-
-function seedLong() {
-  const day = '2026-11-10'
-  server.seed('tasks', [{ id: 't-long', title: LONG_LINE, notes: `${PARAGRAPH}
-${LONG_WORD}`, due_date: day, priority: 2, status: 'open', source: 'manual', created_at: '2026-11-01T00:00:03Z' }])
-  server.seed('habits', [{ id: 'h-long', title: LONG_LINE, notify_time: null, timer_minutes: null, weekdays: [0, 1, 2, 3, 4, 5, 6], start_date: '2026-11-01', current_streak: 12, best_streak: 40 }])
-  server.seed('routines', [{ id: 'aaaaaaaa-0000-4000-8000-0000000000ff', title: LONG_LINE, notify_time: null, weekdays: [0, 1, 2, 3, 4, 5, 6], start_date: '2026-11-01' }])
-  server.seed('routine_steps', [{ id: '00000003-0000-4000-8000-000000000003', routine_id: RID, position: 2, title: LONG_WORD, start_date: '2026-11-01' }])
-  server.seed('quests', [questRow({ id: 'q-long', title: LONG_LINE, details: `${PARAGRAPH} ${LONG_WORD}`, energy_level: 'needs_setup', time_bucket: 'half_day' })])
-  server.seed('inbox', [{ id: 'i-long', body: `${PARAGRAPH} ${LONG_WORD}`, created_at: '2026-11-09T13:00:00Z' }])
-  server.seed('people', [{ id: 'pe-long', name: LONG_LINE, email: 'areallylongemailaddressthatsomeonetypedwithoutanybreaksatall@example.com', phone: null }])
-  server.seed('journal_entries', [
-    { id: 'j8', date: '2026-11-08', body: `<p>${PARAGRAPH}</p><p>${LONG_WORD}</p>`, tomorrow: `<p>${LONG_WORD}</p>`, better_than_yesterday: false, stats: {}, auto: false, stats_final: true },
-  ])
-  server.seed('post_its', [{ id: 'p-long', body: `<p>${LONG_WORD}</p><p>${PARAGRAPH}</p>`, color: 'yellow', position: -1 }])
-  server.seed('vault_buckets', [{ id: 'b-long', name: LONG_LINE, position: 6, checkable: false, starred: true }])
-  server.seed('vault_items', [{ id: 'v-long', bucket_id: 'b-long', title: LONG_WORD, notes: PARAGRAPH, rating: 3, link: LONG_WORD, checked: false, created_at: '2026-11-09T12:30:00Z' }])
-  server.seed('events', [{ id: 'e-long', title: LONG_LINE, notes: PARAGRAPH, start_date: day, start_time: null, end_date: day, end_time: null, repeat: 'never', reminder_minutes: null }])
-  server.seed('tags', [{ id: 'tag-long', name: LONG_WORD.slice(0, 60) }])
-  server.seed('notifications', [
-    { id: 'nt1', kind: 'habit', item_id: null, title: 'Take meds', body: 'Reminder: Past you asked that you take your meds.', url: '/habits', local_date: day, sent_at: '2026-11-10T13:00:00Z' },
-    { id: 'nt2', kind: 'event_message', item_id: null, title: LONG_LINE, body: `${PARAGRAPH} ${LONG_WORD}`, url: '/calendar', local_date: day, sent_at: '2026-11-10T14:00:00Z' },
-  ])
-  // Cheers (SPEC §5 Cheers): a pasted link and a long line as posts, and my own post with its counts.
-  server.rpcResults.tv_pair_start = [{ code: 'Q7KM2P', secret: 'secret', expires_at: '2026-11-10T14:10:00Z' }]
-  server.rpcResults.tv_pair_poll = [{ status: 'waiting', device_key: null }]
-  // SPEC §10 Connected assistants: an assistant whose name is one unbroken string.
-  server.rpcResults.my_assistants = [{ client_id: 'c-long', client_name: LONG_WORD, can_write: true, can_delete: false, created_at: '2026-11-09T12:00:00Z' }]
-  server.rpcResults.my_assistant_actions = [{ client_id: 'c-long', tool: 'create_task', summary: `Added the task “${LONG_WORD}”`, created_at: '2026-11-09T12:30:00Z' }]
-  server.rpcResults.cheer_feed = [
-    { id: 'c1', kind: 'did_it', body: LONG_WORD, created_at: '2026-11-10T13:00:00Z', mine: false, my_reaction: null, got_this: null, proud: null, strength: null, celebrate: null },
-    { id: 'c2', kind: 'did_it', body: LONG_LINE, created_at: '2026-11-10T12:00:00Z', mine: true, my_reaction: null, got_this: 3, proud: 1, strength: 0, celebrate: 2 },
-    { id: 'c3', kind: 'stuck', body: '', created_at: '2026-11-10T11:00:00Z', mine: false, my_reaction: 'proud', got_this: null, proud: null, strength: null, celebrate: null },
-  ]
-  server.rpcResults.cheer_hidden = [{ id: 'h1', post_kind: 'did_it', post_body: LONG_WORD, created_at: '2026-11-09T13:00:00Z' }]
-  server.seed('item_tags', [{ id: 'it-long', item_type: 'task', item_id: 't-long', tag_id: 'tag-long' }])
-  // A connection's profile (SPEC §5 Profiles) with a name pasted as one unbroken string, and trophies at several levels.
-  server.rpcResults.connection_profile = [{
-    display_name: LONG_WORD,
-    avatar_url: null,
-    badges: [
-      { kind: 'first_task', earned_at: '2026-11-01T00:00:00Z', levels: [] },
-      { kind: 'habit_streak', earned_at: '2026-11-01T00:00:00Z', levels: [1, 2, 3, 4, 5, 6].map((d) => `2026-10-0${d}T00:00:00Z`) },
-      { kind: 'journal_streak', earned_at: '2026-11-01T00:00:00Z', levels: ['2026-10-01T00:00:00Z', '2026-10-02T00:00:00Z', '2026-10-03T00:00:00Z'] },
-      { kind: 'tasks_completed', earned_at: '2026-11-01T00:00:00Z', levels: ['2026-10-01T00:00:00Z'] },
-    ],
-    invited_events: [],
-  }]
-}
-
-function seedData() {
-  seedLong()
-  const day = '2026-11-10'
-  server.seed('tasks', [
-    { id: 't1', title: 'pay rent', notes: 'before 5', due_date: day, priority: 3, status: 'open', source: 'manual', created_at: '2026-11-01T00:00:01Z' },
-    { id: 't2', title: 'email Sam', notes: null, due_date: day, priority: 1, status: 'done', source: 'manual', created_at: '2026-11-01T00:00:02Z' },
-    // SPEC §5 Tasks, Sub-tasks: a Parent Task (t-parent) with open, scheduled and done steps.
-    { id: 't-parent', title: 'Paint the room', notes: null, due_date: null, priority: 3, status: 'open', source: 'manual', created_at: '2026-11-01T00:00:04Z' },
-    { id: 't-step1', title: 'Buy paint', notes: 'Eggshell', due_date: '2026-11-12', priority: 3, status: 'open', source: 'manual', parent_id: 't-parent', sort_order: 0, created_at: '2026-11-01T00:00:05Z' },
-    { id: 't-step2', title: LONG_WORD, notes: null, due_date: null, priority: 3, status: 'open', source: 'manual', parent_id: 't-parent', sort_order: 1, created_at: '2026-11-01T00:00:06Z' },
-    { id: 't-step3', title: 'Move the couch', notes: null, due_date: null, priority: 3, status: 'done', completed_at: '2026-11-09T12:00:00Z', source: 'manual', parent_id: 't-parent', sort_order: 2, created_at: '2026-11-01T00:00:07Z' },
-  ])
-  server.seed('habits', [
-    { id: 'h1', title: 'Take meds', notify_time: '08:00', timer_minutes: 120, weekdays: [0, 1, 2, 3, 4, 5, 6], start_date: '2026-11-01', current_streak: 3, best_streak: 5 },
-    { id: 'h2', title: 'Run', notify_time: null, timer_minutes: null, weekdays: [1, 3, 5], start_date: '2026-11-01', current_streak: 0, best_streak: 2 },
-  ])
-  server.seed('routines', [{ id: RID, title: 'Morning', notify_time: '07:00', weekdays: [0, 1, 2, 3, 4, 5, 6], start_date: '2026-11-01' }])
-  server.seed('routine_steps', [
-    { id: '00000001-0000-4000-8000-000000000001', routine_id: RID, position: 0, title: 'Brush teeth', start_date: '2026-11-01' },
-    { id: '00000002-0000-4000-8000-000000000002', routine_id: RID, position: 1, title: 'Shower', start_date: '2026-11-01' },
-  ])
-  server.seed('quests', [questRow({ id: 'q1', title: 'Build a birdhouse', details: 'Use the scrap wood', energy_level: 'medicated', time_bucket: '2h' })])
-  server.seed('inbox', [{ id: 'i1', body: 'call the dentist', created_at: '2026-11-09T12:00:00Z' }])
-  server.seed('journal_entries', [
-    { id: 'j9', date: '2026-11-09', body: '<p>A <strong>good</strong> day.</p>', tomorrow: '<p>Sleep early</p>', better_than_yesterday: true, stats: {}, auto: false, stats_final: true },
-  ])
-  server.seed('post_its', [
-    { id: 'p1', body: '<p><strong>Call the vet</strong></p><ul><li><p>shots</p></li></ul>', color: 'yellow', position: 0 },
-    { id: 'p2', body: '<p>Pink idea</p>', color: 'pink', position: 1 },
-    { id: 'p3', body: '<p>Blue idea</p>', color: 'blue', position: 2 },
-    { id: 'p4', body: '<p>Green idea</p>', color: 'green', position: 3 },
-  ])
-  server.seed('vault_buckets', [{ id: 'b1', name: 'Books', position: 5, checkable: true, starred: true }])
-  server.seed('vault_items', [
-    { id: 'v1', bucket_id: 'b1', title: 'Dune', notes: 'Recommended by Sam', rating: 4, link: 'example.com', checked: false },
-    { id: 'v2', bucket_id: 'b1', title: 'Emma', notes: null, rating: null, link: null, checked: true },
-    { id: 'v3', bucket_id: 'b1', title: '"Do you want a haircut? You have gorgeous hair" - a friend of Rae, who said it at the market on Saturday', notes: null, rating: null, link: null, checked: false, created_at: '2026-11-09T12:00:00Z' },
-  ])
-  server.seed('events', [
-    { id: 'e1', title: 'Dentist', notes: null, start_date: day, start_time: '15:00:00', end_date: day, end_time: '16:00:00', repeat: 'never', reminder_minutes: 30 },
-  ])
-}
-
-async function scan(page: Page, what: string) {
-  const results = await new AxeBuilder({ page }).withTags(WCAG_AA).analyze()
-  const problems = results.violations.map((v) => ({
-    rule: v.id,
-    impact: v.impact,
-    help: v.help,
-    where: v.nodes.slice(0, 5).map((n) => `${n.target.join(' ')} — ${n.failureSummary?.split('\n').slice(1).join(' ')}`),
-  }))
-  expect(problems, `${what}: ${JSON.stringify(problems, null, 2)}`).toEqual([])
-}
-
-const PAGES: [string, string, (page: Page) => Promise<void>][] = [
-  ['Dashboard', '/', (p) => expect(p.getByTestId('dash-favorite').first()).toBeVisible()],
-  ['Tasks', '/tasks', (p) => expect(p.getByText('pay rent')).toBeVisible()],
-  ['Parent Task', '/tasks/t-parent', (p) => expect(p.getByTestId('step-row').first()).toBeVisible()],
-  ['Sub-task', '/steps/t-step1', (p) => expect(p.getByTestId('step-nav')).toBeVisible()],
-  ['Habits', '/habits', (p) => expect(p.getByText('Take meds').first()).toBeVisible()],
-  ['Routines', '/routines', (p) => expect(p.getByText('Morning').first()).toBeVisible()],
-  ['Routine run', `/routines/${RID}/run`, (p) => expect(p.getByTestId('current-step')).toBeVisible()],
-  ['Quests', '/quests', (p) => expect(p.getByTestId('quest-title')).toHaveCount(2)],
-  ['Orphans', '/orphans', (p) => expect(p.getByText('call the dentist')).toBeVisible()],
-  ['Journal', '/journal', (p) => expect(p.getByTestId('journal-entry-2026-11-09')).toBeVisible()],
-  ['Vault', '/vault', (p) => expect(p.getByText('Books').first()).toBeVisible()],
-  ['Vault bucket', '/vault?bucket=b1', (p) => expect(p.getByText('Dune')).toBeVisible()],
-  ['Calendar', '/calendar', (p) => expect(p.locator('.cal-wrap').getByText('pay rent').first()).toBeVisible()],
-  ['Account', '/account', (p) => expect(p.getByRole('heading', { name: msg.profile.settingsHeading, level: 2 })).toBeVisible()],
-  ['Connections', '/connections', (p) => expect(p.getByRole('heading', { name: msg.nav.connections, level: 1 })).toBeVisible()],
-  ['Cheers', '/cheers', (p) => expect(p.getByTestId('cheer-post').first()).toBeVisible()],
-  ['Profile', `/people/${FRIEND}`, (p) => expect(p.getByTestId('profile-trophies')).toBeVisible()],
-  ['Tags', '/tags', (p) => expect(p.getByTestId('tag-row').first()).toBeVisible()],
-  ['Help', '/help', (p) => expect(p.getByTestId('help-topic').first()).toBeVisible()],
-  ['Capture page', '/capture', (p) => expect(p.getByRole('heading', { name: msg.capture.typeHeading })).toBeVisible()],
-  ['Privacy', '/privacy', (p) => expect(p.getByRole('heading', { level: 1 })).toBeVisible()],
-  ['Terms', '/terms', (p) => expect(p.getByRole('heading', { level: 1 })).toBeVisible()],
-  ['Pair your TV', '/pair?code=Q7KM2P', (p) => expect(p.getByTestId('pair-code')).toBeVisible()],
-  ['TV pairing', '/tv/', (p) => expect(p.getByTestId('tv-code')).toBeVisible()],
-  ['Page not found', '/no-such-page', (p) => expect(p.getByRole('heading', { name: msg.notFound.heading, level: 1 })).toBeVisible()],
-]
 
 for (const scheme of ['dark'] as const) {
   test.describe(`Spec §2 WCAG 2.2 AA (${scheme})`, () => {
     test.beforeEach(async ({ page }) => {
       server = new FakeSupabase()
       await server.install(page)
-      seedData()
+      seedData(server)
       await page.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' })
       await page.clock.install({ time: NOW })
     })
-
-    for (const [name, path, ready] of PAGES) {
-      test(`${name} page`, async ({ page }) => {
-        await page.goto(path)
-        await ready(page)
-        await scan(page, name)
-      })
-    }
 
     test('TV dashboard and night screen, with long titles, also at 320 px', async ({ page }) => {
       const day = '2026-11-10'
@@ -189,11 +45,11 @@ for (const scheme of ['dark'] as const) {
       await expect(page.getByTestId('tv-day-row').first()).toBeVisible()
       await scan(page, 'TV dashboard')
       await page.setViewportSize({ width: 320, height: 640 })
-      expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0)
+      await expectNoSidewaysScroll(page)
       // Jumps to the night screen (the 15 minutes are proven in tv-page.spec.ts); stepping every second is too slow in Safari's engine.
       await page.clock.fastForward(15 * 60_000)
       await expect(page.getByTestId('tv-idle-next-title')).toBeVisible()
-      expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0)
+      await expectNoSidewaysScroll(page)
       await scan(page, 'TV night screen')
     })
 
@@ -208,7 +64,7 @@ for (const scheme of ['dark'] as const) {
       await expect(page.getByTestId('tv-current-step')).toBeVisible()
       await scan(page, 'TV routine')
       await page.setViewportSize({ width: 320, height: 640 })
-      expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0)
+      await expectNoSidewaysScroll(page)
     })
 
     test('TV Go on a Quest popup, with a long title and details, also at 320 px', async ({ page }) => {
@@ -223,7 +79,7 @@ for (const scheme of ['dark'] as const) {
       await expect(page.getByTestId('tv-quest-result')).toBeVisible()
       await scan(page, 'TV Go on a Quest')
       await page.setViewportSize({ width: 320, height: 640 })
-      expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0)
+      await expectNoSidewaysScroll(page)
     })
 
     test('TV Focus timer full screen, also at 320 px', async ({ page }) => {
@@ -236,7 +92,7 @@ for (const scheme of ['dark'] as const) {
       await expect(page.getByTestId('focus-dot')).toHaveCount(1)
       await scan(page, 'TV Focus timer')
       await page.setViewportSize({ width: 320, height: 640 })
-      expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0)
+      await expectNoSidewaysScroll(page)
     })
 
     test('Invite to event window on a profile', async ({ page }) => {
@@ -275,7 +131,7 @@ for (const scheme of ['dark'] as const) {
       // A long passkey name still fits a 320 px screen (SPEC §2 Long text).
       await page.getByTestId('journal-lock-dialog').getByTestId('close-x').click()
       await page.setViewportSize({ width: 320, height: 640 })
-      expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0)
+      await expectNoSidewaysScroll(page)
     })
 
     test('Help Topics window, also at 320 px (SPEC §5 Help)', async ({ page }) => {
@@ -284,7 +140,7 @@ for (const scheme of ['dark'] as const) {
       await page.getByTestId('help-topics-button').click()
       await expect(page.getByTestId('help-topics-window')).toBeVisible()
       await scan(page, 'Help Topics window')
-      expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0)
+      await expectNoSidewaysScroll(page)
     })
 
     test('Search window with results', async ({ page }) => {
@@ -308,7 +164,7 @@ for (const scheme of ['dark'] as const) {
       await page.getByTestId('tag-view-group').check()
       await expect(page.getByTestId('tag-view-chips')).toBeVisible()
       await scan(page, 'Tags panel')
-      expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0)
+      await expectNoSidewaysScroll(page)
     })
 
     test('Dashboard arrange mode (SPEC §5 Dashboard, Widgets)', async ({ page }) => {
@@ -414,26 +270,6 @@ for (const scheme of ['dark'] as const) {
       await context.close()
     })
 
-    test('Assistant consent page, with a long assistant name, also at 320 px (SPEC §10)', async ({ page }) => {
-      await page.route('**/auth/v1/oauth/authorizations/a-long', (route) =>
-        route.fulfill({ json: { authorization_id: 'a-long', redirect_uri: 'https://a-really-long-assistant-site-name-that-someone-registered.example.com/callback', scope: 'email', client: { id: 'c-new', name: LONG_WORD, uri: '', logo_uri: '' }, user: { id: 'u', email: 'e' } } }),
-      )
-      server.rpcResults.has_assistant_grant = false
-      await page.goto('/oauth/consent?authorization_id=a-long')
-      await expect(page.getByTestId('consent-allow')).toBeVisible()
-      await scan(page, 'Assistant consent')
-      await page.setViewportSize({ width: 320, height: 700 })
-      expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0)
-    })
-
-    test('Guest answer page', async ({ page }) => {
-      server.rpcResults.guest_invite = [
-        { host_name: 'Alice Able', guest_name: 'Carol', title: 'Birthday party', notes: 'Bring games', start_date: '2026-11-20', start_time: '19:00:00', end_date: '2026-11-20', end_time: '22:00:00', repeat: 'never', timezone: 'America/New_York', response: 'pending', cancelled: false },
-      ]
-      await page.goto('/rsvp/inv-carol/tok-carol')
-      await expect(page.getByRole('heading', { name: 'Birthday party' })).toBeVisible()
-      await scan(page, 'Guest page')
-    })
   })
 }
 
@@ -441,32 +277,8 @@ test.describe('Spec §2 WCAG 2.2 AA: by hand checks made automatic', () => {
   test.beforeEach(async ({ page }) => {
     server = new FakeSupabase()
     await server.install(page)
-    seedData()
+    seedData(server)
     await page.clock.install({ time: NOW })
-  })
-
-  test('every page reflows at 320 px wide with no sideways scrolling (1.4.10)', async ({ page }) => {
-    // Visits every page and waits for each to settle, so it gets more than the usual 30 seconds.
-    test.slow()
-    await page.setViewportSize({ width: 320, height: 640 })
-    for (const [name, path, ready] of PAGES) {
-      await page.goto(path)
-      await ready(page)
-      // Wait for every list to fill in from the device's data before measuring.
-      await page.waitForLoadState('networkidle')
-      // No single signal says every list has drawn; too short a wait can only miss an overflow, never invent one.
-      // eslint-disable-next-line no-restricted-syntax -- no result to wait for
-      await page.waitForTimeout(300)
-      const { overflow, culprits } = await page.evaluate(() => {
-        const vw = document.documentElement.clientWidth
-        const culprits = [...document.querySelectorAll('main *')]
-          .filter((el) => el.getBoundingClientRect().right > vw + 1)
-          .slice(-4)
-          .map((el) => `<${el.tagName.toLowerCase()} class="${String(el.className).slice(0, 80)}"> ${(el.textContent ?? '').slice(0, 40)}`)
-        return { overflow: document.documentElement.scrollWidth - vw, culprits }
-      })
-      expect(overflow, `${name} scrolls sideways because of: ${culprits.join(' | ')}`).toBeLessThanOrEqual(0)
-    }
   })
 
   test('SPEC §5 Comments: the comments window passes axe and fits long text at 320 px, with its writing box in view', async ({ page }) => {
@@ -485,7 +297,7 @@ test.describe('Spec §2 WCAG 2.2 AA: by hand checks made automatic', () => {
     await expect(talk.getByRole('textbox')).toBeInViewport({ ratio: 1 })
     const wide = await talk.evaluate((d) => [d, ...d.querySelectorAll('*')].filter((el) => !el.classList.contains('sr-only') && el.getBoundingClientRect().right > d.getBoundingClientRect().right + 1).length)
     expect(wide).toBe(0)
-    expect(await talk.getByTestId('comments-scroll').evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0)
+    await expectNoSidewaysScroll(talk.getByTestId('comments-scroll'))
     const { violations } = await new AxeBuilder({ page }).include('[data-testid="vault-comments"]').withTags(WCAG_AA).analyze()
     expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(', ')}`)).toEqual([])
     // The same conversation inside the item's edit window.
@@ -554,7 +366,7 @@ test.describe('Spec §2 Windows keep focus inside while open and give it back wh
   test.beforeEach(async ({ page }) => {
     server = new FakeSupabase()
     await server.install(page)
-    seedData()
+    seedData(server)
     await page.clock.install({ time: NOW })
   })
 

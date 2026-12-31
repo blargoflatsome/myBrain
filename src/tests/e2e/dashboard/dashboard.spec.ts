@@ -2,6 +2,7 @@ import { expect, test, type Page } from '@playwright/test'
 import { FakeSupabase } from '../support/fakeSupabase'
 import { isPhone } from '../support/devices'
 import { goTo, mainNav } from '../support/nav'
+import { expectNoSidewaysScroll } from '../support/layout'
 // Wording comes from the messages file, so changing a message never breaks a test.
 import { messages as msg } from '../../../messages'
 import type { TaskRow } from '../../../sync/types'
@@ -130,7 +131,7 @@ test.describe('Spec §5 Dashboard: Up next', () => {
     await page.setViewportSize({ width: 320, height: 800 })
     await open(page)
     await expect(upNext(page).getByTestId('up-next-title')).toHaveText(link)
-    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0)
+    await expectNoSidewaysScroll(page)
   })
 })
 
