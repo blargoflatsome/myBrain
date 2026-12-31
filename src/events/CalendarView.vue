@@ -8,7 +8,10 @@
       </div>
     </div>
     <!-- SPEC §2 Undo in place: a deleted event or task has no row here to stand in, so its Undo goes under the heading. -->
-    <UndoLine v-for="l in undoable.ownLines()" :key="l.key" :line="l" tag="p" @undo="(el) => undoable.run(l, el)" />
+    <!-- It stays in view under the header, so dropping something low down doesn't take me to the top of the page. -->
+    <div v-if="undoable.ownLines().length" class="sticky top-[calc(5rem+var(--status-bar))] z-[5] flex max-h-36 flex-col gap-2 overflow-y-auto rounded-2xl bg-bg">
+      <UndoLine v-for="l in undoable.ownLines()" :key="l.key" class="shrink-0" :line="l" tag="p" @undo="(el) => undoable.run(l, el)" />
+    </div>
 
     <div class="flex flex-wrap items-center justify-between gap-2">
       <div class="flex items-center gap-1">
@@ -64,6 +67,15 @@
       @confirm="notifyChange"
       @close="changedEvent = null"
     />
+    <ConfirmDialog
+      ref="confirmMoveDialog"
+      :heading="m.move.guests.heading(drag.asked.value?.event.title ?? '', drag.asked.value?.when ?? '')"
+      :body="m.move.guests.body(drag.asked.value?.guests ?? 0)"
+      :confirm-label="m.move.guests.confirm"
+      :keep-label="m.move.guests.keep"
+      @confirm="moveAsked"
+      @close="drag.asked.value = null"
+    />
     <ShareFlow v-if="shareTargets.length" :targets="shareTargets" :kind="shareKind" @done="shared" />
   </AppPage>
 </template>
@@ -108,6 +120,7 @@ import type { EventRow, TaskRow } from '@/sync/types'
 import UndoLine from '@/components/UndoLine.vue'
 import { hidesDone } from '@/ui/hideDone'
 import { useUndoInPlace } from '@/composables/useUndoInPlace'
+import { useCalendarDrag } from '@/events/useCalendarDrag'
 import NewButton from '@/components/NewButton.vue'
 import CloseX from '@/components/CloseX.vue'
 import AvailabilityCard from '@/events/components/AvailabilityCard.vue'
@@ -150,6 +163,19 @@ const unavailable = computed(() => (view.value === 'dayGridMonth' ? [] : myUnava
 const shading = computed(() => unavailable.value.map((b) => ({ start: b.start, end: b.end, display: 'background', className: 'unavailable' })))
 
 
+const undoable = useUndoInPlace()
+// Invitations I received (SPEC §5): my own invite rows, read-only.
+const myInvites = useRows('event_invites')
+// SPEC §5 Calendar, Dragging.
+const drag = useCalendarDrag({ today, undoable, saveEvent: (e) => saveEvent(e) })
+const confirmMoveDialog = ref<InstanceType<typeof ConfirmDialog> | null>(null)
+watch(drag.asked, (move) => move && confirmMoveDialog.value?.open())
+async function moveAsked() {
+  const moving = drag.confirmMove()
+  confirmMoveDialog.value?.close()
+  await moving
+}
+
 const options = computed<CalendarOptions>(() => ({
   plugins: [classicTheme, dayGridPlugin, timeGridPlugin, interactionPlugin],
   initialView: view.value,
@@ -166,6 +192,7 @@ const options = computed<CalendarOptions>(() => ({
   // Dark like the rest of the app (SPEC §3 Visual style).
   colorScheme: 'dark',
   events: [...items.value, ...shading.value],
+  ...drag.options,
   // SPEC §5 Tasks, Sub-tasks: a scheduled sub-task shows its Parent Task's name beneath its title, in small text.
   eventContent: (arg: { event: { title: string; extendedProps: Record<string, unknown> } }) => {
     const parent = arg.event.extendedProps.parent
@@ -215,8 +242,6 @@ function startNew(date: string, time: string | null, people: PersonToInvite[] = 
   isNew.value = true
   editing.value = newEvent(brain.userId ?? '', date, time ?? nextWholeHour())
 }
-// Invitations I received (SPEC §5): my own invite rows, read-only.
-const myInvites = useRows('event_invites')
 const viewing = ref<EventRow | null>(null)
 const viewingInvite = computed(() => (viewing.value ? (myInvites.value.find((i) => i.event_id === viewing.value!.id && !i.deleted_at) ?? null) : null))
 
@@ -253,7 +278,6 @@ async function deleteTask(id: string) {
   await brain.deleteTask(id)
   editingTask.value = null
 }
-const undoable = useUndoInPlace()
 
 // ---------- Inviting, and reaching guests one at a time (SPEC §5 Shared events) ----------
 const inviteError = ref('')
