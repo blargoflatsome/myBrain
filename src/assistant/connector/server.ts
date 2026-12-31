@@ -10,7 +10,7 @@ import { SERVER_INSTRUCTIONS } from '@/assistant/connector/instructions'
 import {
   addPostIt, addQuest, addRoutineStep, addSteps, addVaultItem, createHabit, createRoutine, createTask, quickCapture, Refusal, type Change,
 } from '@/assistant/connector/capture'
-import { checkInHabit, completeTask, deleteItem, ITEM_KINDS, updateItem } from '@/assistant/connector/changes'
+import { checkInHabit, completeTask, deleteItem, getItem, ITEM_KINDS, updateItem, WRITING_KINDS } from '@/assistant/connector/changes'
 import { messages } from '@/messages'
 import { TIMER_OPTIONS } from '@/habits/rules'
 import { POST_IT_COLORS } from '@/postits/rules'
@@ -138,6 +138,13 @@ export function createConnector(db: ConnectorDb, asker: () => Asker, permissions
     inputSchema: { query: z.string().min(1).max(200) },
     annotations: READ,
   }, limited(({ query }: { query: string }) => searchAll(db, asker(), query)))
+
+  tool('get_item', {
+    title: 'Read one item in full',
+    description: "One of the user's things with its whole notes, by kind and id (from the list tools or search; a step is a task). The list tools show only the first 300 characters of notes, without formatting, ending in … when there is more. Notes come as they are stored: HTML when formatted (p, strong, em, u, s, h2, h3, ul, ol, li, blockquote, a, and checklists), or plain text. A quest's details are its notes. For a post_it or orphan, title is its whole text.",
+    inputSchema: { kind: z.enum(WRITING_KINDS), id: z.string().min(1).max(500) },
+    annotations: READ,
+  }, limited(({ kind, id }: { kind: (typeof WRITING_KINDS)[number]; id: string }) => getItem(db, kind, id)))
 
   // ---------- Capture and sorting (SPEC §10; need Add and change) ----------
 
@@ -275,6 +282,7 @@ export function createConnector(db: ConnectorDb, asker: () => Asker, permissions
       'routine_step: title (a step in words, not a habit), position (1 = first), habit (a habit by id or name to make it that habit; null: a plain step again).',
       'vault_item: title, notes, rating (null: none), link (null: none), important, checked (checklist buckets).',
       'quest: title, notes (its details), energy, time. post_it: title (its text), color. orphan: title (its text).',
+      'notes replace all the notes there: read them in full with get_item first, change only what the user asked for, and send the whole back in the same format (HTML stays HTML), or the rest is lost. A post_it keeps only its words, not its formatting, when its text changes.',
       '#words in a new title or notes become tags on a task, habit or routine.',
     ].join(' '),
     inputSchema: {

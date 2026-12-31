@@ -58,6 +58,21 @@ function nameOf(kind: ItemKind, row: Record<string, unknown>): string {
 
 const soft = <T extends object>(row: T, a: Asker): T => ({ ...row, deleted_at: a.now.toISOString() })
 
+// ---------- get_item ----------
+
+/** The kinds that hold writing longer than a list shows; a routine and its steps are all in list_routines. */
+export const WRITING_KINDS = ['task', 'habit', 'vault_item', 'quest', 'post_it', 'orphan'] as const satisfies readonly ItemKind[]
+
+/**
+ * One of my things with everything written in it, as stored: the lists show only the start, in plain words. The fields
+ * are named as update_item takes them (a Post It's or Orphan's title is its text), so they can be changed and sent back.
+ */
+export async function getItem(db: ConnectorDb, kind: (typeof WRITING_KINDS)[number], id: string) {
+  const row = await rowOf<{ id: string; title?: string; body?: string; notes?: string | null; details?: string | null }>(db, kind, id)
+  if (kind === 'post_it' || kind === 'orphan') return { kind, id: row.id, title: row.body }
+  return { kind, id: row.id, title: row.title, notes: (kind === 'quest' ? row.details : row.notes) ?? '' }
+}
+
 // ---------- complete_task ----------
 
 /** Cross off an open task (never un-crosses one), found by id or title; open tasks win over done ones of that name. */

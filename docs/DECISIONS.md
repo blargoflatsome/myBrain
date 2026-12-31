@@ -900,3 +900,11 @@ Megan asked for it: n8n's MCP node shows the tools by name, in the order they we
 Megan: only the words could be clicked, and done tasks weren't crossed off in the popup.
 - **One cause for the popup:** FullCalendar draws it outside `.cal-wrap`, so none of the calendar's styles reached it (priority colours, dashed invitations and cancelled events were missing too). It now carries the `cal-wrap` class itself, instead of getting copies of the rules.
 - **Not in this change:** a setting to hide done tasks, so they stop taking one of a day's 3 places.
+
+## 2026-12-31: An assistant can read notes in full, `get_item` (Megan; OK'd by Jordan)
+Megan: the connector cut notes at 300 characters, so an assistant couldn't read a long one. She asked for the whole field, or at least 2,000 characters, and for the formatting to survive a change.
+- **A tool for one item, not a higher limit:** 50 tasks at 2,000 characters each would be up to 100,000 characters to read one note, and notes can be 20,000.
+- **It also stops notes being lost:** `update_item` replaces all the notes, so an assistant that had read only the first 300 characters saved back only those.
+- **As stored (HTML), not plain words:** `update_item` already keeps the formatting it's sent on tasks, habits, quests and Vault items, so a note can be read, changed and saved without flattening it.
+- **Post Its still lose their formatting when an assistant changes their text:** the server has no browser to clean HTML with, so only words are kept (2026-12-02). The tool says so.
+- **Not for routines and their steps:** they hold no notes, and `list_routines` shows all of them.
