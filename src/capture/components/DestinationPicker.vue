@@ -5,7 +5,6 @@
         <AppButton
           v-for="d in order.filter((d) => props.allowLater || d !== 'later')"
           :key="d"
-         
           :disabled="disabled"
           @click="pick(d)"
         >

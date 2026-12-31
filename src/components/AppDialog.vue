@@ -4,9 +4,9 @@
 
 <script setup lang="ts">
 // SPEC §2 Every window is one window: the one window box, which sets everything about it (size, colour, border,
-// padding, dimmed page); callers pick a `size` and pass no classes (lint: mentok/shared-look). Its parent opens it like a <dialog> (`showModal()`,
-// `close()`, `open` says whether it's open) or by setting the `open` prop; @close, @cancel and every attribute land on
-// the <dialog>.
+// padding, dimmed page); callers pick a `size` and pass no classes (lint: mentok/shared-look). Its parent opens it like
+// a <dialog> (`showModal()`, `close()`, `open` says whether it's open) or by setting the `open` prop; @close, @cancel
+// and every attribute land on the <dialog>.
 import { onMounted, ref, watch } from 'vue'
 import { dialogHung, dialogLooks, dialogPadding, type DialogSize } from '@/ui/styles'
 
