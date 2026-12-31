@@ -961,3 +961,7 @@ Megan: the connector cut notes at 300 characters, so an assistant couldn't read 
 - **On the server, in one step (`split_series`, undone by `join_series`):** the app can't write invitations, and a half-done move could leave guests on the wrong days. The new id is made on the device, so asking again after a lost answer changes nothing.
 - **A Let them know box in the question, ticked to start,** replaces the second window for one-time events too. A Yes for the old day carries over to the new one, so the notice is a guest's cue to change it.
 - **Replaces "With guests, it stays on Edit"** in the entry above.
+
+## 2026-12-31: A picture beside "Added by" (Megan; OK'd by Jordan)
+- **In the lower right of the item's box, with the person's picture:** who added what can be seen at a glance down a shared list. Same rule as comments: only my connections' pictures, the plain person icon for anyone else.
+- **Still only on what someone else added** (Claude's call): my own name on every item would be noise.

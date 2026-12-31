@@ -195,6 +195,8 @@ test.describe('Spec §5 The Vault, Shared Vaults', () => {
       { bucket_id: 'b-shared', person: ALICE, display_name: 'Alice Able', is_owner: true },
       { bucket_id: 'b-shared', person: BOB, display_name: null, is_owner: false },
     ]
+    const picture = 'data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAA='
+    server.rpcResults.my_connections = [{ friend_id: ALICE, display_name: 'Alice Able', avatar_url: picture, since: '2026-11-01T00:00:00Z' }]
     await open(page, '/vault')
     // A bucket of Alice's that isn't shared with me never shows.
     await expect(page.getByTestId('vault-bucket')).toHaveCount(4)
@@ -204,6 +206,10 @@ test.describe('Spec §5 The Vault, Shared Vaults', () => {
     // Bob isn't my connection, so he's "someone".
     await expect(page.getByTestId('vault-item').filter({ hasText: 'Milk' }).getByTestId('vault-added-by')).toHaveText(msg.vault.addedBy(msg.vault.someone))
     await expect(page.getByTestId('vault-item').filter({ hasText: 'Eggs' }).getByTestId('vault-added-by')).toHaveText(msg.vault.addedBy('Alice Able'))
+    // Alice's picture beside her name; the plain person icon for someone I'm not connected with.
+    const addedBy = (title: string) => page.getByTestId('vault-item').filter({ hasText: title }).getByTestId('vault-added-by')
+    await expect(addedBy('Eggs').getByTestId('avatar-picture')).toHaveAttribute('src', picture)
+    await expect(addedBy('Milk').getByTestId('avatar-icon')).toBeVisible()
     // Alice starred it, but that's her star: mine starts off, and starring saves my own.
     const starBtn = page.getByRole('button', { name: msg.vault.star('Groceries') })
     await expect(starBtn).toHaveAttribute('aria-pressed', 'false')
