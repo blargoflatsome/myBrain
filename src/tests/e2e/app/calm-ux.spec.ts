@@ -4,6 +4,8 @@ import { expectFocused } from '../support/focus'
 import { expectPath, goTo } from '../support/nav'
 // Wording comes from the messages file, so changing a message never breaks a test.
 import { messages as msg } from '../../../messages'
+import type { TaskRow } from '../../../sync/types'
+import { questRow, taskRow } from '../../support/rows'
 
 // SPEC §2 Calm by design and Confirm before impact; undo for the rest. New York, Tue Nov 10 2026, 9:20 am.
 test.use({ timezoneId: 'America/New_York', locale: 'en-US' })
@@ -18,8 +20,8 @@ async function open(page: Page, path: string) {
 }
 const bar = (page: Page) => page.getByTestId('undo-line')
 const undoButton = (page: Page) => bar(page).getByRole('button', { name: msg.undo.undo })
-const quest = (id: string, title: string) => ({ id, title, status: 'open', times_picked: 0 })
-const task = (id: string, title: string, extra: Record<string, unknown> = {}) => ({ id, title, notes: null, due_date: DAY, priority: 1, status: 'open', source: 'manual', created_at: '2026-11-01T00:00:01Z', ...extra })
+const quest = (id: string, title: string) => questRow({ id, title })
+const task = (id: string, title: string, extra: Partial<TaskRow> = {}) => taskRow({ id, title, due_date: DAY, created_at: '2026-11-01T00:00:01Z', ...extra })
 
 test.beforeEach(async ({ page }) => {
   server = new FakeSupabase()

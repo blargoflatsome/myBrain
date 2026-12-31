@@ -2,6 +2,8 @@ import { expect, test, type Page } from '@playwright/test'
 import { FakeSupabase } from '../support/fakeSupabase'
 // Wording comes from the messages file, so changing a message never breaks a test.
 import { messages as msg } from '../../../messages'
+import type { HabitRow } from '../../../sync/types'
+import { habitLogRow, habitRow } from '../../support/rows'
 
 // Spec §3: time-dependent behaviour runs on a controlled clock. New York, Tue Nov 10 2026, 8:00 pm.
 test.use({ timezoneId: 'America/New_York', locale: 'en-US' })
@@ -14,18 +16,8 @@ async function open(page: Page, path = '/journal', time = NOW) {
   await page.clock.install({ time })
   await page.goto(path)
 }
-const habit = (id: string, title: string, extra: Record<string, unknown> = {}) => ({
-  id,
-  title,
-  notify_time: null,
-  timer_minutes: null,
-  weekdays: [0, 1, 2, 3, 4, 5, 6],
-  start_date: '2026-11-01',
-  current_streak: 0,
-  best_streak: 0,
-  ...extra,
-})
-const doneLog = (habitId: string, date: string) => ({ id: `${habitId}-${date}`, habit_id: habitId, date, status: 'completed', completed_at: `${date}T15:00:00Z` })
+const habit = (id: string, title: string, extra: Partial<HabitRow> = {}) => habitRow({ id, title, start_date: '2026-11-01', ...extra })
+const doneLog = (habitId: string, date: string) => habitLogRow({ habit_id: habitId, date })
 
 test.beforeEach(async ({ page }) => {
   server = new FakeSupabase()

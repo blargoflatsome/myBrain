@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { FakeSupabase } from '../support/fakeSupabase'
 import { messages as msg } from '../../../messages'
+import { questRow } from '../../support/rows'
 
 test.use({ timezoneId: 'America/New_York', locale: 'en-US' })
 
@@ -20,10 +21,10 @@ test.beforeEach(async ({ page }) => {
 
 test.describe('Spec §5 Random Quest: calmer page, sorted by effort, in pages', () => {
   test('the list is easiest first, 10 per page, with page controls', async ({ page }) => {
-    const levels = ['medicated', 'needs_setup', 'fun', 'ugh']
+    const levels = ['medicated', 'needs_setup', 'fun', 'ugh'] as const
     server.seed(
       'quests',
-      Array.from({ length: 12 }, (_, i) => ({ id: `q${i}`, title: `Quest ${String(i).padStart(2, '0')}`, energy_level: levels[i % 4], time_bucket: '30m', status: 'open' })),
+      Array.from({ length: 12 }, (_, i) => questRow({ id: `q${i}`, title: `Quest ${String(i).padStart(2, '0')}`, energy_level: levels[i % 4], time_bucket: '30m' })),
     )
     await open(page, '/quests')
     const titles = page.getByTestId('quest-list').getByTestId('quest-title')

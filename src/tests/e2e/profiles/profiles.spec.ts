@@ -4,6 +4,7 @@ import { FakeSupabase } from '../support/fakeSupabase'
 // Wording comes from the messages file, so changing a message never breaks a test.
 import { messages as msg } from '../../../messages'
 import { expectPath } from '../support/nav'
+import { eventRow } from '../../support/rows'
 
 // Spec §3: time-dependent behaviour runs on a controlled clock. New York, Tue Nov 10 2026, 9:00 am.
 test.use({ timezoneId: 'America/New_York', locale: 'en-US' })
@@ -30,7 +31,7 @@ const bob = (over: Record<string, unknown> = {}) => [{
   invited_events: [],
   ...over,
 }]
-const event = (id: string, title: string, date: string) => ({ id, title, notes: null, start_date: date, start_time: '19:00:00', end_date: date, end_time: '22:00:00', repeat: 'never', reminder_minutes: null, cancelled_at: null })
+const event = (id: string, title: string, date: string) => eventRow({ id, title, start_date: date, start_time: '19:00:00', end_time: '22:00:00' })
 
 test.describe('Spec §5 Profiles', () => {
   test('a connection’s name opens their profile: picture, name and earned trophies, read through the server check', async ({ page }) => {

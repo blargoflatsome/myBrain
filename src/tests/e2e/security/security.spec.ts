@@ -2,6 +2,7 @@ import { expect, test, type Page } from '@playwright/test'
 import { FakeSupabase } from '../support/fakeSupabase'
 // Wording comes from the messages file, so changing a message never breaks a test.
 import { messages as msg } from '../../../messages'
+import { questRow } from '../../support/rows'
 
 // Spec §8 Security: what people type can never run as code, links can't be scripts, and every page is served with
 // strict security headers that don't break anything. New York, Tue Nov 10 2026, 8:00 pm.
@@ -71,18 +72,17 @@ test.describe('Spec §8 Typed text never runs as code', () => {
     test.slow()
     server.seed('tasks', [{ id: 't1', title: ATTACK, notes: ATTACK, due_date: '2026-11-10', priority: 1, status: 'open', source: 'manual' }])
     server.seed('habits', [{ id: 'h1', title: ATTACK, notify_time: null, timer_minutes: null, weekdays: [0, 1, 2, 3, 4, 5, 6], start_date: '2026-11-01', current_streak: 0, best_streak: 0 }])
-    server.seed('quests', [{ id: 'q1', title: ATTACK, details: ATTACK, energy: 'meh', minutes: 30 }])
+    server.seed('quests', [questRow({ id: 'q1', title: ATTACK, details: ATTACK, energy_level: 'ugh', time_bucket: '30m' })])
     server.seed('inbox', [{ id: 'i1', body: ATTACK }])
     server.seed('vault_buckets', [{ id: 'b1', name: ATTACK, position: 9, checkable: false, starred: true }])
     server.seed('vault_items', [{ id: 'v1', bucket_id: 'b1', title: ATTACK, notes: ATTACK, link: 'javascript:window.__hacked=1' }])
     for (const path of ['/tasks', '/habits', '/quests', '/orphans', '/vault', '/vault?bucket=b1', '/']) {
       await page.goto(path)
+      // Shown as plain text, exactly as typed.
+      await expect(page.getByText(ATTACKS[0]!).first()).toBeVisible()
       await page.waitForLoadState('networkidle')
       await notHacked(page)
     }
-    // Shown as plain text, exactly as typed.
-    await page.goto('/tasks')
-    await expect(page.getByText('<img src=x onerror="window.__hacked=1">', { exact: false }).first()).toBeVisible()
     // A Vault link can never be a script: it opens a map search instead.
     await page.goto('/vault?bucket=b1')
     const link = page.getByRole('link', { name: /Open in maps/ })

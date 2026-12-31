@@ -1,6 +1,7 @@
 // Sample data for the Help and home page pictures (SPEC §5 Home page and Help): a believable week in someone's
 // My Brain, put on the browser tests' stand-in server. Tuesday 10 November 2026, 8:30 am in New York.
 import type { FakeSupabase } from '../../src/tests/e2e/support/fakeSupabase'
+import { habitLogRow } from '../../src/tests/support/rows'
 
 export const NOW = new Date('2026-11-10T13:30:00Z')
 export const DAY = '2026-11-10'
@@ -9,7 +10,7 @@ export const FRIEND = '22222222-2222-4222-8222-222222222222'
 
 const days = (from: number, to: number) => Array.from({ length: to - from + 1 }, (_, i) => `2026-11-${String(from + i).padStart(2, '0')}`)
 const logs = (habit: string, dates: string[]) =>
-  dates.map((date) => ({ id: `${habit}-${date}`, habit_id: habit, date, status: 'completed', completed_at: `${date}T14:00:00Z` }))
+  dates.map((date) => habitLogRow({ habit_id: habit, date, completed_at: `${date}T14:00:00Z` }))
 
 export function seedSample(server: FakeSupabase) {
   // Celebrations off, so no pop-up covers the picture.
@@ -45,7 +46,7 @@ export function seedSample(server: FakeSupabase) {
   ])
   server.seed('journal_entries', [
     { id: 'j9', date: '2026-11-09', body: '<p>Got the big thing done at work. Felt <strong>good</strong>.</p>', tomorrow: '<p>Start with the rent.</p>', better_than_yesterday: true, stats: {}, auto: false, stats_final: true },
-    { id: 'j8', date: '2026-11-08', body: '<p>Slow day. Rested.</p>', tomorrow: null, better_than_yesterday: false, stats: {}, auto: false, stats_final: true },
+    { id: 'j8', date: '2026-11-08', body: '<p>Slow day. Rested.</p>', tomorrow: '', better_than_yesterday: false, stats: {}, auto: false, stats_final: true },
   ])
   server.seed('post_its', [
     { id: 'p1', body: '<p><strong>Call the vet</strong></p><ul><li><p>Shots for Biscuit</p></li></ul>', color: 'yellow', position: 0 },

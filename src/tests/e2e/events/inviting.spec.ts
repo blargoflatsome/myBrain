@@ -2,6 +2,7 @@ import { expect, test, type Page } from '@playwright/test'
 import { openAttendees } from '../support/events'
 import { FakeSupabase } from '../support/fakeSupabase'
 import { messages as msg } from '../../../messages'
+import { eventRow } from '../../support/rows'
 
 test.use({ timezoneId: 'America/New_York', locale: 'en-US' })
 
@@ -22,7 +23,7 @@ test.beforeEach(async ({ page }) => {
 })
 
 test.describe('Spec §5 Calendar: inviting shows what happened at every step', () => {
-  const calendarEvent = { id: EVENT, title: 'Birthday party', notes: null, start_date: '2026-11-10', start_time: '19:00:00', end_date: '2026-11-10', end_time: '22:00:00', repeat: 'never', reminder_minutes: null }
+  const calendarEvent = eventRow({ id: EVENT, title: 'Birthday party', start_date: '2026-11-10', start_time: '19:00:00', end_time: '22:00:00' })
 
   test('after saving, a message says the invitations are ready, then how many were shared', async ({ page }) => {
     server.seed('events', [calendarEvent])

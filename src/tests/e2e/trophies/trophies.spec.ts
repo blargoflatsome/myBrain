@@ -3,6 +3,7 @@ import AxeBuilder from '@axe-core/playwright'
 import { FakeSupabase, TEST_USER_ID } from '../support/fakeSupabase'
 // Wording comes from the messages file, so changing a message never breaks a test.
 import { messages, messages as msg } from '../../../messages'
+import { habitLogRow, habitRow, taskRow } from '../../support/rows'
 
 const t = messages.celebrations.trophies
 
@@ -13,12 +14,12 @@ const NOW = new Date('2026-11-10T14:00:00Z')
 let server: FakeSupabase
 
 const H1 = 'aaaaaaa1-0000-4000-8000-000000000001'
-const habit = (id: string) => ({ id, title: 'Walk', notify_time: null, timer_minutes: null, weekdays: [0, 1, 2, 3, 4, 5, 6], start_date: '2026-11-01', current_streak: 0, best_streak: 0 })
-const log = (habitId: string, date: string) => ({ id: `${habitId.slice(0, 24)}${date.replaceAll('-', '')}0000`, habit_id: habitId, date, status: 'completed', completed_at: `${date}T15:00:00Z` })
+const habit = (id: string) => habitRow({ id, title: 'Walk', start_date: '2026-11-01' })
+const log = (habitId: string, date: string) => habitLogRow({ id: `${habitId.slice(0, 24)}${date.replaceAll('-', '')}0000`, habit_id: habitId, date })
 const BADGE_NUMBER = { first_task: 1, first_habit: 2, first_routine: 3, first_journal: 4 } as const
 const badge = (kind: keyof typeof BADGE_NUMBER, earned_at: string) => ({ id: `${TEST_USER_ID.slice(0, 24)}${String(BADGE_NUMBER[kind]).padStart(12, '0')}`, kind, earned_at })
 const doneTasks = (n: number) =>
-  Array.from({ length: n }, (_, i) => ({ id: `bbbbbbbb-0000-4000-8000-${String(i).padStart(12, '0')}`, title: `Done ${i}`, due_date: '2026-11-09', status: 'done', completed_at: '2026-11-09T15:00:00Z', source: 'manual', priority: 1, created_at: '2026-11-01T00:00:00Z' }))
+  Array.from({ length: n }, (_, i) => taskRow({ id: `bbbbbbbb-0000-4000-8000-${String(i).padStart(12, '0')}`, title: `Done ${i}`, due_date: '2026-11-09', status: 'done', completed_at: '2026-11-09T15:00:00Z', created_at: '2026-11-01T00:00:00Z' }))
 
 test.beforeEach(async ({ page }) => {
   server = new FakeSupabase()
@@ -117,7 +118,7 @@ test.describe('SPEC §5 Trophies: earning them', () => {
   })
 
   test('a new level is saved as I earn it', async ({ page }) => {
-    server.seed('tasks', [...doneTasks(9), { id: 'cccccccc-0000-4000-8000-000000000001', title: 'Tenth', due_date: '2026-11-10', status: 'open', source: 'manual', priority: 1, created_at: '2026-11-01T00:00:00Z' }])
+    server.seed('tasks', [...doneTasks(9), taskRow({ id: 'cccccccc-0000-4000-8000-000000000001', title: 'Tenth', due_date: '2026-11-10', created_at: '2026-11-01T00:00:00Z' })])
     await open(page, '/tasks')
     await page.getByRole('button', { name: 'Cross off Tenth' }).click()
     await expect.poll(() => server.written('badges').find((b) => b.kind === 'tasks_completed')?.levels).toHaveLength(1)

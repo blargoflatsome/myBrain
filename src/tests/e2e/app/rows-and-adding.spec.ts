@@ -2,6 +2,7 @@ import { expect, test, type Page } from '@playwright/test'
 import { FakeSupabase } from '../support/fakeSupabase'
 // Wording comes from the messages file, so changing a message never breaks a test.
 import { messages as msg } from '../../../messages'
+import { habitRow } from '../../support/rows'
 
 // SPEC §2 Rows look alike, Adding looks alike; §5 Tasks moving between days. New York, Tue Nov 10 2026, 9:00 am.
 test.use({ timezoneId: 'America/New_York' })
@@ -38,7 +39,8 @@ test.describe('SPEC §2 Rows look alike: the title edits, the trash can deletes'
       what: 'a habit',
       path: '/habits',
       table: 'habits',
-      seed: { id: 'h1', title: 'Stretch', weekdays: [0, 1, 2, 3, 4, 5, 6], start_date: '2026-11-10' },
+      id: 'h1',
+      seed: () => server.seed('habits', [habitRow({ id: 'h1', title: 'Stretch', start_date: '2026-11-10' })]),
       label: msg.habits.deleteLabel('Stretch'),
       heading: msg.habits.confirmDelete.heading,
     },
@@ -46,14 +48,15 @@ test.describe('SPEC §2 Rows look alike: the title edits, the trash can deletes'
       what: 'a routine',
       path: '/routines',
       table: 'routines',
-      seed: { id: 'r1', title: 'Morning', notify_time: null, weekdays: [0, 1, 2, 3, 4, 5, 6], start_date: '2026-11-10' },
+      id: 'r1',
+      seed: () => server.seed('routines', [{ id: 'r1', title: 'Morning', notify_time: null, weekdays: [0, 1, 2, 3, 4, 5, 6], start_date: '2026-11-10' }]),
       label: msg.routines.deleteLabel('Morning'),
       heading: msg.routines.confirmDelete.heading,
     },
   ]
   for (const c of askFirst) {
     test(`${c.what} row: the trash can asks first, then deletes it`, async ({ page }) => {
-      server.seed(c.table, [c.seed])
+      c.seed()
       await open(page, c.path)
       await page.getByRole('button', { name: c.label }).click()
       const confirm = page.getByRole('alertdialog', { name: c.heading })
@@ -63,7 +66,7 @@ test.describe('SPEC §2 Rows look alike: the title edits, the trash can deletes'
       await page.getByRole('button', { name: c.label }).click()
       await confirm.getByRole('button', { name: msg.habits.confirmDelete.confirm, exact: true }).click()
       await expect(confirm).toBeHidden()
-      await expect.poll(() => server.written(c.table).filter((r) => r.id === c.seed.id).at(-1)?.deleted_at).toBeTruthy()
+      await expect.poll(() => server.written(c.table).filter((r) => r.id === c.id).at(-1)?.deleted_at).toBeTruthy()
     })
   }
 })

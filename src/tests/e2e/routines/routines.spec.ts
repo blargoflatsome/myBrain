@@ -5,6 +5,7 @@ import { dragHandle } from '../support/drag'
 // Wording comes from the messages file, so changing a message never breaks a test.
 import { messages as msg } from '../../../messages'
 import { expectPath } from '../support/nav'
+import type { RoutineRow } from '../../../sync/types'
 
 test.use({ timezoneId: 'America/New_York', locale: 'en-US' })
 const NOW = new Date('2026-11-10T12:00:00Z') // Tue Nov 10, 7:00 am New York
@@ -13,7 +14,7 @@ const RID = 'aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee'
 const stepId = (n: number) => `0000000${n}-0000-4000-8000-00000000000${n}`
 let server: FakeSupabase
 
-function seedMorning(extra: Record<string, unknown> = {}) {
+function seedMorning(extra: Partial<RoutineRow> = {}) {
   server.seed('routines', [{ id: RID, title: 'Daily Morning Routine', notify_time: '07:00', weekdays: [0, 1, 2, 3, 4, 5, 6], start_date: '2026-11-10', ...extra }])
   server.seed(
     'routine_steps',
@@ -135,7 +136,7 @@ test.describe('Spec §5 Routines: list and stats', () => {
     })
     server.seed('routine_runs', [run('2026-11-07', true), run('2026-11-08', false)]) // Nov 9 never started
     server.seed('routine_step_logs', [
-      ...[1, 2, 3, 4, 5].map((n) => ({ id: `l7-${n}`, run_id: run('2026-11-07', true).id, step_id: stepId(n), status: 'completed', logged_at: '2026-11-07T12:10:00Z' })),
+      ...[1, 2, 3, 4, 5].map((n) => ({ id: `l7-${n}`, run_id: run('2026-11-07', true).id, step_id: stepId(n), status: 'completed' as const, logged_at: '2026-11-07T12:10:00Z' })),
       { id: 'l8-1', run_id: run('2026-11-08', false).id, step_id: stepId(1), status: 'skipped', logged_at: '2026-11-08T12:10:00Z' },
     ])
     server.seed('routine_steps', [1, 2, 3, 4, 5].map((n, i) => ({ id: stepId(n), routine_id: RID, position: i, title: ['Wake up by 7am', 'Brush teeth', 'Shower', 'Skin care', 'Take medication'][i], start_date: '2026-11-07' })))

@@ -3,6 +3,8 @@ import { openAttendees, openSchedule } from '../support/events'
 import { FakeSupabase, TEST_USER_ID } from '../support/fakeSupabase'
 // Wording comes from the messages file, so changing a message never breaks a test.
 import { messages as msg } from '../../../messages'
+import type { EventRow } from '../../../sync/types'
+import { eventRow } from '../../support/rows'
 
 // SPEC §10 Connections, Scheduler. New York, Tue Nov 10 2026, 9:00 am.
 test.use({ timezoneId: 'America/New_York', locale: 'en-US' })
@@ -14,10 +16,7 @@ let server: FakeSupabase
 const shares = (user_id: string) => ({ user_id, timezone: 'America/New_York', kind: 'shares', weekday: null, start_date: null, start_time: null, end_date: null, end_time: null, repeat: null, busy: false, level: null })
 // Bob is not available Tuesdays, 6 pm to 11 pm.
 const bobTuesdayEvenings = { ...shares(BOB), kind: 'rule', weekday: 2, start_time: '18:00:00', end_time: '23:00:00', busy: true, level: 'busy' }
-const calendarEvent = (extra: Record<string, unknown> = {}) => ({
-  id: EVENT, title: 'Birthday party', notes: null, start_date: '2026-11-10', start_time: '19:00:00', end_date: '2026-11-10', end_time: '22:00:00', repeat: 'never', reminder_minutes: null,
-  ...extra,
-})
+const calendarEvent = (extra: Partial<EventRow> = {}) => eventRow({ id: EVENT, title: 'Birthday party', start_date: '2026-11-10', start_time: '19:00:00', end_time: '22:00:00', ...extra })
 const rpc = (name: string) => server.rpcArgs.filter((c) => c.name === name)
 
 async function editEvent(page: Page, date = '2026-11-10'): Promise<Locator> {

@@ -2,6 +2,7 @@ import { expect, test, type Page } from '@playwright/test'
 import { FakeSupabase } from '../support/fakeSupabase'
 // Wording comes from the messages file, so changing a message never breaks a test.
 import { messages as msg } from '../../../messages'
+import { habitRow } from '../../support/rows'
 
 // SPEC §2 Tags on every list: one Tags button (Show only, Group by tag) on Tasks, Habits, Routines and the Vault.
 test.use({ timezoneId: 'America/New_York', locale: 'en-US' })
@@ -65,7 +66,7 @@ test('Today: Show only one tag, then group by tag; what is on shows as chips and
 })
 
 test('Habits: grouped, the tag sections replace Today and Not today, each habit keeping its own row (SPEC §5 Habits, Tags)', async ({ page }) => {
-  const habit = (hid: string, title: string, weekdays: number[]) => ({ id: hid, title, notify_time: null, timer_minutes: null, weekdays, start_date: '2026-11-01', current_streak: 0, best_streak: 0 })
+  const habit = (hid: string, title: string, weekdays: number[]) => habitRow({ id: hid, title, weekdays, start_date: '2026-11-01' })
   server.seed('habits', [habit('h1', 'Stretch', [2]), habit('h2', 'Water plants', [4])])
   server.seed('tags', [{ id: 'tag-home', name: 'home' }])
   server.seed('item_tags', [{ id: 'l1', tag_id: 'tag-home', item_type: 'habit', item_id: 'h2' }])
