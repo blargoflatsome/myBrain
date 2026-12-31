@@ -1,5 +1,6 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test } from '@playwright/test'
 import { FakeSupabase } from '../support/fakeSupabase'
+import { openAt } from '../support/nav'
 import { expectNoSidewaysScroll } from '../support/layout'
 // Wording comes from the messages file, so changing a message never breaks a test.
 import { messages as msg } from '../../../messages'
@@ -22,10 +23,7 @@ const item = (text: string, done = false) =>
   `<li data-type="taskItem" data-checked="${done}"><label><input type="checkbox"${done ? ' checked=""' : ''}><span></span></label><div><p>${text}</p></div></li>`
 
 let server: FakeSupabase
-async function open(page: Page, path: string) {
-  await page.clock.install({ time: NOW })
-  await page.goto(path)
-}
+const open = openAt(NOW)
 const written = (id: string) => server.written('tasks').filter((t) => t.id === id).at(-1)
 
 test.beforeEach(async ({ page }) => {

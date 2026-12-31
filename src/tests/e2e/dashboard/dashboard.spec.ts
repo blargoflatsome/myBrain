@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { FakeSupabase } from '../support/fakeSupabase'
 import { isPhone } from '../support/devices'
-import { goTo, mainNav } from '../support/nav'
+import { goTo, mainNav, openAt } from '../support/nav'
 import { expectNoSidewaysScroll } from '../support/layout'
 // Wording comes from the messages file, so changing a message never breaks a test.
 import { messages as msg } from '../../../messages'
@@ -13,10 +13,7 @@ test.use({ timezoneId: 'America/New_York', locale: 'en-US' })
 const NOW = new Date('2026-11-11T02:00:00Z')
 let server: FakeSupabase
 
-async function open(page: Page, path = '/') {
-  await page.clock.install({ time: NOW })
-  await page.goto(path)
-}
+const open = openAt(NOW)
 const habit = (id: string, title: string, start: string) => habitRow({ id, title, start_date: start })
 
 test.beforeEach(async ({ page }) => {

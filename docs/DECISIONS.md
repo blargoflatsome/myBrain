@@ -855,3 +855,9 @@ User: "If a task is blocked and Checkmark it as complete, then hit undo - it sho
 - **Undo only ever reopens** (`reopenTask`): pressed after the task was already put back, it does nothing.
 - **The TV** cleared the block on steps completed with their Parent Task; migration `20261230050000_done_keeps_block` stops that.
 - **Cancelling still clears the block:** its one Undo (Yesterday's leftovers) puts the whole task back as it was.
+
+## 2026-12-30: Repeated test setup is shared, and lint catches copies in the tests (user)
+The tests were outside the copied-code check, and the same few setups had been pasted into dozens of files. User: share all five setups and add the lint check; the SQL checks stay as they are.
+- **Shared:** opening a page on a fixed clock, the last saved row, opening Search, an unpaired TV, and closing the device store.
+- **100 tokens, not the app's 50:** tests may repeat short steps when they prove different rules, because merging those makes a failure harder to read. Imports don't count: files with the same needs start with the same lines.
+- **SQL checks left out:** each file runs and rolls back alone, so it holds its own setup.

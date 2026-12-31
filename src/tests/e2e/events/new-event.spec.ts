@@ -1,6 +1,7 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test } from '@playwright/test'
 import { openSchedule } from '../support/events'
 import { FakeSupabase } from '../support/fakeSupabase'
+import { openAt } from '../support/nav'
 import { messages as msg } from '../../../messages'
 
 test.use({ timezoneId: 'America/New_York', locale: 'en-US' })
@@ -9,12 +10,7 @@ const NOW = new Date('2026-11-10T14:20:00Z')
 
 let server: FakeSupabase
 
-async function open(page: Page, path: string) {
-  await page.clock.install({ time: NOW })
-  await page.goto(path)
-}
-
-const lastWrite = (table: string) => server.written(table).at(-1)
+const open = openAt(NOW)
 
 test.beforeEach(async ({ page }) => {
   server = new FakeSupabase()
@@ -32,7 +28,7 @@ test.describe('Spec §5 Calendar: a new event starts at a time', () => {
     await dialog.getByLabel(msg.capture.titleLabel).fill('Play Star Wars')
     await dialog.getByLabel(msg.calendar.editor.repeat).selectOption({ label: 'Every 2 weeks' })
     await dialog.getByRole('button', { name: msg.capture.save }).click()
-    await expect.poll(() => lastWrite('events')).toMatchObject({ title: 'Play Star Wars', start_time: '10:00', end_time: '11:00', repeat: 'biweekly' })
+    await expect.poll(() => server.lastWrite('events')).toMatchObject({ title: 'Play Star Wars', start_time: '10:00', end_time: '11:00', repeat: 'biweekly' })
   })
 
   test('turning All day off fills in a time', async ({ page }) => {

@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 import type { TaskRow } from '@/sync/types'
 import { useBrainStore } from '@/stores/brain'
+import { closeBrain } from '@/tests/support/closeBrain'
 import { FakeRemote } from '@/tests/support/fakeRemote'
 import { taskRow } from '@/tests/support/rows'
 import { blockChange, cancelChange, completeChange, reopenChange, unblockChange } from '@/tasks/changes'
@@ -92,10 +93,7 @@ describe('SPEC §5 Tasks, Blocked: unblocking and finishing', () => {
 describe('SPEC §5 Tasks, Blocked: the saved change', () => {
   beforeEach(() => setActivePinia(createPinia()))
   afterEach(async () => {
-    const brain = useBrainStore()
-    const db = brain.db
-    brain.stop()
-    await db?.delete()
+    await closeBrain()
   })
 
   it('unblocking never sets a reminder off at once, and Undo blocks it again on its old day', async () => {

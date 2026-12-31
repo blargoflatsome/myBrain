@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import { FakeSupabase } from '../support/fakeSupabase'
-import { pairedTv, tvRoutine, tvSnapshot } from '../support/tv'
+import { offerPairing, pairedTv, tvRoutine, tvSnapshot } from '../support/tv'
 import { messages as msg } from '../../../messages'
 
 // SPEC §9 TV app: the page the TV launcher opens, at /tv/. Time-dependent, so on a controlled clock.
@@ -50,8 +50,7 @@ test.describe('SPEC §9 Signing in by pairing', () => {
   test('an unpaired TV says so and goes back to pairing; Undo on my phone brings it straight back', async ({ page }) => {
     await pairedTv(page)
     server.rpcErrors.tv_check = '28000'
-    server.rpcResults.tv_pair_start = [{ code: 'Q7KM2P', secret: 'secret', expires_at: new Date(NOW.getTime() + 10 * 60_000).toISOString() }]
-    server.rpcResults.tv_pair_poll = [{ status: 'waiting', device_key: null }]
+    offerPairing(server, NOW)
     await page.goto('/tv/')
     await expect(page.getByTestId('tv-unpaired')).toBeVisible()
     await expect(page.getByTestId('tv-code')).toBeVisible()
@@ -67,8 +66,7 @@ test.describe('SPEC §9 Signing in by pairing', () => {
     await pairedTv(page)
     server.rpcResults.tv_check = true
     server.rpcResults.tv_snapshot = tvSnapshot()
-    server.rpcResults.tv_pair_start = [{ code: 'Q7KM2P', secret: 'secret', expires_at: new Date(NOW.getTime() + 10 * 60_000).toISOString() }]
-    server.rpcResults.tv_pair_poll = [{ status: 'waiting', device_key: null }]
+    offerPairing(server, NOW)
     await page.goto('/tv/')
     await expect(page.getByTestId('tv-dashboard')).toBeVisible()
     server.rpcErrors.tv_snapshot = '28000'
@@ -318,8 +316,7 @@ test.describe('SPEC §9 Go on a Quest', () => {
 
   test('a press refused because the TV was unpaired sends it back to pairing', async ({ page }) => {
     server.rpcErrors.tv_quest_draw = '28000'
-    server.rpcResults.tv_pair_start = [{ code: 'Q7KM2P', secret: 'secret', expires_at: new Date(NOW.getTime() + 10 * 60_000).toISOString() }]
-    server.rpcResults.tv_pair_poll = [{ status: 'waiting', device_key: null }]
+    offerPairing(server, NOW)
     await page.goto('/tv/')
     await page.getByTestId('tv-quest-open').focus()
     await press(page, 'Enter', 'Enter')
@@ -348,8 +345,7 @@ test.describe('SPEC §9 Focus timer', () => {
     await pairedTv(page)
     await page.addInitScript(() => localStorage.setItem('my-brain:tv-focus', JSON.stringify({ state: { phase: 'work', round: 1, endsAt: Date.now() + 60_000, pausedMs: null }, minimized: true })))
     server.rpcErrors.tv_check = '28000'
-    server.rpcResults.tv_pair_start = [{ code: 'Q7KM2P', secret: 'secret', expires_at: new Date(NOW.getTime() + 10 * 60_000).toISOString() }]
-    server.rpcResults.tv_pair_poll = [{ status: 'waiting', device_key: null }]
+    offerPairing(server, NOW)
     await page.goto('/tv/')
     await expect(page.getByTestId('tv-unpaired')).toBeVisible()
     await expect.poll(() => page.evaluate(() => localStorage.getItem('my-brain:tv-focus'))).toBeNull()

@@ -4,6 +4,7 @@ import 'fake-indexeddb/auto'
 import { describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 import { useBrainStore } from '@/stores/brain'
+import { closeBrain } from '@/tests/support/closeBrain'
 import { FakeRemote } from '@/tests/support/fakeRemote'
 import { journalComeback, newLevels, shownLevel, taskComeback, trophyStates, trophyValues, type TrophyHistory } from '@/trophies/rules'
 import { levelFor, TIERS, TROPHIES, trophyRowId } from '@/trophies/definitions'
@@ -102,9 +103,7 @@ describe('SPEC §7: deleted tasks stay on the device because trophies count them
       const history = await brain.trophyHistory({ accountCreated: null, connections: null, blocks: null, cheers: null })
       expect(trophyValues(history, NOW, TZ).tasks_created).toBe(2)
     } finally {
-      const db = brain.db
-      brain.stop()
-      await db?.delete()
+      await closeBrain()
     }
   })
 })
@@ -134,9 +133,7 @@ describe('SPEC §4 Keeping the database small: trophies stay right', () => {
       expect(await brain.db!.habits.get('walk')).toMatchObject({ best_streak: 3, deleted_at: NOW.toISOString() })
       expect(await brain.db!.routines.get('morning')).toMatchObject({ best_streak: 2, deleted_at: NOW.toISOString() })
     } finally {
-      const db = brain.db
-      brain.stop()
-      await db?.delete()
+      await closeBrain()
     }
   })
 
@@ -157,9 +154,7 @@ describe('SPEC §4 Keeping the database small: trophies stay right', () => {
       expect(await brain.db!.habits.get('walk')).toMatchObject({ best_streak: 3 })
       expect(await brain.db!.routines.get('morning')).toMatchObject({ best_streak: 2 })
     } finally {
-      const db = brain.db
-      brain.stop()
-      await db?.delete()
+      await closeBrain()
     }
   })
 
@@ -185,9 +180,7 @@ describe('SPEC §4 Keeping the database small: trophies stay right', () => {
       expect(await brain.db!.habits.get('walk')).toMatchObject({ title: 'Walk the dog', deleted_at: NOW.toISOString() })
       expect(await brain.db!.routines.get('morning')).toMatchObject({ title: 'Sunrise', deleted_at: NOW.toISOString() })
     } finally {
-      const db = brain.db
-      brain.stop()
-      await db?.delete()
+      await closeBrain()
     }
   })
 
@@ -211,9 +204,7 @@ describe('SPEC §4 Keeping the database small: trophies stay right', () => {
       expect(await brain.db!.routines.get('morning')).toMatchObject({ best_streak: 4, deleted_at: NOW.toISOString() })
     } finally {
       vi.restoreAllMocks()
-      const db = brain.db
-      brain.stop()
-      await db?.delete()
+      await closeBrain()
     }
   })
 })

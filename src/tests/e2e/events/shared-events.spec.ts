@@ -1,9 +1,9 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test } from '@playwright/test'
 import { openAttendees } from '../support/events'
 import { FakeSupabase } from '../support/fakeSupabase'
 // Wording comes from the messages file, so changing a message never breaks a test.
 import { messages as msg } from '../../../messages'
-import { expectPath } from '../support/nav'
+import { expectPath, openAt } from '../support/nav'
 import type { EventRow } from '../../../sync/types'
 import { eventRow } from '../../support/rows'
 
@@ -13,10 +13,7 @@ const NOW = new Date('2026-11-10T14:00:00Z')
 const EVENT = 'eeeeeeee-0000-4000-8000-000000000001'
 let server: FakeSupabase
 
-async function open(page: Page, path: string) {
-  await page.clock.install({ time: NOW })
-  await page.goto(path)
-}
+const open = openAt(NOW)
 const calendarEvent = (extra: Partial<EventRow> = {}) =>
   eventRow({ id: EVENT, title: 'Birthday party', notes: 'Bring games', start_date: '2026-11-10', start_time: '19:00:00', end_time: '22:00:00', ...extra })
 const rpc = (name: string) => server.rpcArgs.filter((c) => c.name === name)

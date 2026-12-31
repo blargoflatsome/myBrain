@@ -21,6 +21,7 @@ import {
 } from '@/celebrate/rules'
 import { useBrainStore } from '@/stores/brain'
 import { useCelebrateStore } from '@/stores/celebrate'
+import { closeBrain } from '@/tests/support/closeBrain'
 import { FakeRemote } from '@/tests/support/fakeRemote'
 import { achieved } from '@/celebrate/bus'
 
@@ -126,25 +127,26 @@ describe('Spec §5 Celebrations: comeback', () => {
   })
 })
 
+/** A device with nothing remembered, at a fixed midday in UTC: the time of day decides trophies like Early bird (4 to 7 am). */
+function freshDevice() {
+  vi.stubEnv('TZ', TZ)
+  vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-11-12T12:00:00Z') })
+  setActivePinia(createPinia())
+  localStorage.clear()
+  return new FakeRemote()
+}
+async function putAway() {
+  vi.useRealTimers()
+  vi.unstubAllEnvs()
+  await closeBrain()
+}
+
 describe('Spec §5 Celebrations: what happens when I finish something', () => {
   let remote: FakeRemote
   beforeEach(() => {
-    // A fixed midday clock in UTC: the time of day decides trophies like Early bird (4 to 7 am).
-    vi.stubEnv('TZ', TZ)
-    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-11-12T12:00:00Z') })
-    setActivePinia(createPinia())
-    remote = new FakeRemote()
-    // Each test is a fresh device: nothing remembered from the last one (like whether trophies were worked out).
-    localStorage.clear()
+    remote = freshDevice()
   })
-  afterEach(async () => {
-    vi.useRealTimers()
-    vi.unstubAllEnvs()
-    const brain = useBrainStore()
-    const db = brain.db
-    brain.stop()
-    await db?.delete()
-  })
+  afterEach(putAway)
 
   it('crossing off my first task earns its badge, with a message; the second time earns nothing new', async () => {
     const brain = useBrainStore()
@@ -284,18 +286,9 @@ describe('Spec §5 Celebrations: what happens when I finish something', () => {
 describe('SPEC §5 Celebrations and Trophies: what I finish is kept, whether or not anything is on screen', () => {
   let remote: FakeRemote
   beforeEach(() => {
-    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-11-12T12:00:00Z') })
-    setActivePinia(createPinia())
-    remote = new FakeRemote()
-    localStorage.clear()
+    remote = freshDevice()
   })
-  afterEach(async () => {
-    vi.useRealTimers()
-    const brain = useBrainStore()
-    const db = brain.db
-    brain.stop()
-    await db?.delete()
-  })
+  afterEach(putAway)
   const kept = async (brain: ReturnType<typeof useBrainStore>) => ({
     activity: (await brain.db!.activity_log.toArray()).map((a) => ({ kind: a.kind, detail: a.detail })),
     badges: (await brain.db!.badges.toArray()).map((b) => b.kind),
@@ -328,21 +321,9 @@ describe('SPEC §5 Celebrations and Trophies: what I finish is kept, whether or 
 describe('SPEC §5 Trophies: earning levels', () => {
   let remote: FakeRemote
   beforeEach(() => {
-    // A fixed midday clock in UTC: the time of day decides trophies like Early bird (4 to 7 am).
-    vi.stubEnv('TZ', TZ)
-    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-11-12T12:00:00Z') })
-    setActivePinia(createPinia())
-    remote = new FakeRemote()
-    localStorage.clear()
+    remote = freshDevice()
   })
-  afterEach(async () => {
-    vi.useRealTimers()
-    vi.unstubAllEnvs()
-    const brain = useBrainStore()
-    const db = brain.db
-    brain.stop()
-    await db?.delete()
-  })
+  afterEach(putAway)
   const doneTasks = (n: number) => Array.from({ length: n }, (_, i) => task({ id: `00000000-0000-4000-8000-${String(i).padStart(12, '0')}`, status: 'done', completed_at: '2026-11-05T15:00:00Z', user_id: UID }))
   async function ready() {
     const brain = useBrainStore()

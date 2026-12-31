@@ -1,7 +1,7 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test } from '@playwright/test'
 import { FakeSupabase } from '../support/fakeSupabase'
 import { messages as msg } from '../../../messages'
-import { expectPath } from '../support/nav'
+import { expectPath, openAt, openSearch } from '../support/nav'
 
 test.use({ timezoneId: 'America/New_York', locale: 'en-US' })
 
@@ -9,10 +9,7 @@ const NOW = new Date('2026-11-10T14:00:00Z')
 
 let server: FakeSupabase
 
-async function open(page: Page, path: string) {
-  await page.clock.install({ time: NOW })
-  await page.goto(path)
-}
+const open = openAt(NOW)
 
 test.beforeEach(async ({ page }) => {
   server = new FakeSupabase()
@@ -26,12 +23,6 @@ test.describe('Spec §5 Global search and tags', () => {
     server.seed('quests', [{ id: 'q1', title: 'Learn to bake', status: 'open' }])
     server.seed('tags', [{ id: 'tag-food', name: 'food' }])
     server.seed('item_tags', [{ id: 'it1', tag_id: 'tag-food', item_type: 'task', item_id: 't1' }])
-  }
-  async function openSearch(page: Page) {
-    const header = page.getByRole('banner').getByRole('button', { name: msg.nav.search })
-    if (await header.isVisible()) await header.click()
-    else await page.getByRole('navigation', { name: msg.nav.label }).getByRole('button', { name: msg.nav.search }).click()
-    return page.getByRole('dialog', { name: msg.nav.search })
   }
 
   test('search opens over the page and finds items of every type, ignoring case and accents', async ({ page }) => {

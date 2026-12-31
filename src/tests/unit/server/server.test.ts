@@ -6,6 +6,7 @@ import { useBrainStore } from '@/stores/brain'
 import { reasonOf } from '@/server/server'
 import { newEvent } from '@/events/rules'
 import type { EventInviteRow, VaultBucketRow, VaultShareRow } from '@/sync/types'
+import { closeBrain } from '@/tests/support/closeBrain'
 import { FakeRemote } from '@/tests/support/fakeRemote'
 import { FakeServer } from '@/tests/support/fakeServer'
 
@@ -23,10 +24,7 @@ beforeEach(async () => {
 
 afterEach(async () => {
   restore()
-  const brain = useBrainStore()
-  const db = brain.db
-  brain.stop()
-  await db?.delete()
+  await closeBrain()
 })
 
 /** Signed in, with the first download done, so only the call under test can bring rows down. */

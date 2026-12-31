@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import { FakeSupabase } from '../support/fakeSupabase'
+import { openAt } from '../support/nav'
 // Wording comes from the messages file, so changing a message never breaks a test.
 import { messages as msg } from '../../../messages'
 import type { TaskRow } from '../../../sync/types'
@@ -15,10 +16,7 @@ function task(id: string, title: string, due_date: string | null, extra: Partial
   return taskRow({ id, title, due_date, created_at: `2026-11-01T00:00:0${id.length}Z`, ...extra })
 }
 
-async function open(page: Page, time = NOW) {
-  await page.clock.install({ time })
-  await page.goto('/tasks')
-}
+const open = (page: Page, time = NOW) => openAt(time)(page, '/tasks')
 
 // A task's row (not the Undo line a moved or deleted one leaves, SPEC §2 Undo in place).
 /** SPEC §2 Adding looks alike: + New task opens the editor for the day (or Misc.) on screen. */

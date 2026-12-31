@@ -3,6 +3,7 @@ import 'fake-indexeddb/auto'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 import { useBrainStore } from '@/stores/brain'
+import { closeBrain } from '@/tests/support/closeBrain'
 import { FakeRemote } from '@/tests/support/fakeRemote'
 
 const NOW = new Date('2026-11-10T15:00:00Z')
@@ -13,10 +14,7 @@ beforeEach(() => {
 })
 
 afterEach(async () => {
-  const brain = useBrainStore()
-  const db = brain.db
-  brain.stop()
-  await db?.delete()
+  await closeBrain()
 })
 
 describe('SPEC §5 Dashboard, Daily Quest: Done counts as a pick of the quest', () => {

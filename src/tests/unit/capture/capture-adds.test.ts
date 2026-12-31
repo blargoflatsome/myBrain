@@ -3,6 +3,7 @@ import 'fake-indexeddb/auto'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 import { useBrainStore } from '@/stores/brain'
+import { closeBrain } from '@/tests/support/closeBrain'
 import { FakeRemote } from '@/tests/support/fakeRemote'
 import { CaptureError, type CaptureInput } from '@/capture/capture'
 
@@ -20,10 +21,7 @@ beforeEach(async () => {
 })
 
 afterEach(async () => {
-  const brain = useBrainStore()
-  const db = brain.db
-  brain.stop()
-  await db?.delete()
+  await closeBrain()
 })
 
 /** A row as saved, without what is different every time (its id) or says where it came from. */

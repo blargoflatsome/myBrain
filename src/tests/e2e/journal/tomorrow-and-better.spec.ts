@@ -1,5 +1,6 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test } from '@playwright/test'
 import { FakeSupabase } from '../support/fakeSupabase'
+import { openAt } from '../support/nav'
 import { messages as msg } from '../../../messages'
 
 test.use({ timezoneId: 'America/New_York', locale: 'en-US' })
@@ -8,12 +9,7 @@ const NOW = new Date('2026-11-11T01:00:00Z')
 
 let server: FakeSupabase
 
-async function open(page: Page, path: string) {
-  await page.clock.install({ time: NOW })
-  await page.goto(path)
-}
-
-const lastWrite = (table: string) => server.written(table).at(-1)
+const open = openAt(NOW)
 
 test.beforeEach(async ({ page }) => {
   server = new FakeSupabase()
@@ -48,13 +44,13 @@ test.describe('Spec §5 Journal: tomorrow and better than yesterday', () => {
     const group = page.getByRole('group', { name: msg.journal.betterLabel })
     await group.getByRole('button', { name: msg.guest.yes }).click()
     await expect(group.getByRole('button', { name: msg.guest.yes })).toHaveAttribute('aria-pressed', 'true')
-    await expect.poll(() => lastWrite('journal_entries')).toMatchObject({ date: '2026-11-10', better_than_yesterday: true })
+    await expect.poll(() => server.lastWrite('journal_entries')).toMatchObject({ date: '2026-11-10', better_than_yesterday: true })
     await group.getByRole('button', { name: msg.guest.no }).click()
-    await expect.poll(() => lastWrite('journal_entries')).toMatchObject({ better_than_yesterday: false })
+    await expect.poll(() => server.lastWrite('journal_entries')).toMatchObject({ better_than_yesterday: false })
     // Wait for the first tap to show before tapping again (a slow phone can otherwise take both as one).
     await expect(group.getByRole('button', { name: msg.guest.no })).toHaveAttribute('aria-pressed', 'true')
     await group.getByRole('button', { name: msg.guest.no }).click()
-    await expect.poll(() => lastWrite('journal_entries')).toMatchObject({ better_than_yesterday: null })
+    await expect.poll(() => server.lastWrite('journal_entries')).toMatchObject({ better_than_yesterday: null })
   })
 })
 

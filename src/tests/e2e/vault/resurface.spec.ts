@@ -1,5 +1,6 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test } from '@playwright/test'
 import { FakeSupabase } from '../support/fakeSupabase'
+import { openAt } from '../support/nav'
 import { expectNoSidewaysScroll } from '../support/layout'
 // Wording comes from the messages file, so changing a message never breaks a test.
 import { messages as msg } from '../../../messages'
@@ -10,10 +11,7 @@ test.use({ timezoneId: 'America/New_York', locale: 'en-US' })
 const NOW = new Date('2027-03-01T15:00:00Z')
 let server: FakeSupabase
 
-async function open(page: Page, path: string) {
-  await page.clock.install({ time: NOW })
-  await page.goto(path)
-}
+const open = openAt(NOW)
 const lastItem = () => server.written('vault_items').at(-1)
 
 test.beforeEach(async ({ page }) => {

@@ -1,9 +1,9 @@
-import { expect, test, type Page } from '@playwright/test'
-import { openAttendees } from '../support/events'
+import { expect, test } from '@playwright/test'
+import { openAttendees, openContacts } from '../support/events'
 import { FakeSupabase } from '../support/fakeSupabase'
 // Wording comes from the messages file, so changing a message never breaks a test.
 import { messages as msg } from '../../../messages'
-import { expectPath } from '../support/nav'
+import { expectPath, openAt } from '../support/nav'
 import { eventRow } from '../../support/rows'
 
 // Spec §3: time-dependent behaviour runs on a controlled clock. New York, Tue Nov 10 2026, 9:00 am.
@@ -17,10 +17,7 @@ test.beforeEach(async ({ page }) => {
   server = new FakeSupabase()
   await server.install(page)
 })
-async function open(page: Page, path: string) {
-  await page.clock.install({ time: NOW })
-  await page.goto(path)
-}
+const open = openAt(NOW)
 const rpc = (name: string) => server.rpcArgs.filter((c) => c.name === name)
 
 test.describe('Spec §10 Connections: ask, answer, remove', () => {
@@ -90,11 +87,7 @@ test.describe('Spec §10 Connections: inviting a connection in the app', () => {
     server.rpcResults.my_connections = [{ friend_id: BOB, display_name: 'Bob Baker', avatar_url: null, since: '2026-11-01T00:00:00Z' }]
     server.rpcResults.people_who_are_connections = [{ person_id: 'pe-bob', friend_id: BOB }]
     await open(page, `/calendar?date=2026-11-10&event=${EVENT}`)
-    await page.getByTestId('calendar-item').getByRole('button', { name: msg.calendar.view.edit }).click()
-    const dialog = page.getByRole('dialog', { name: msg.calendar.editor.heading })
-    await openAttendees(dialog)
-    await dialog.getByRole('button', { name: msg.invites.contacts }).click()
-    const contacts = page.getByRole('dialog', { name: msg.contacts.heading })
+    const { contacts } = await openContacts(page)
     await expect(contacts.getByTestId('contact-connection')).toHaveText([/Bob Baker/])
     await expect(contacts.getByTestId('contact')).toHaveText([/Sam/])
   })
@@ -104,11 +97,7 @@ test.describe('Spec §10 Connections: inviting a connection in the app', () => {
     server.rpcResults.my_connections = [{ friend_id: BOB, display_name: 'Bob Baker', avatar_url: null, since: '2026-11-01T00:00:00Z' }]
     server.rpcResults.invite_people = [{ invite_id: 'inv-bob', name: 'Bob Baker', email: null, phone: null, token: null }]
     await open(page, `/calendar?date=2026-11-10&event=${EVENT}`)
-    await page.getByTestId('calendar-item').getByRole('button', { name: msg.calendar.view.edit }).click()
-    const dialog = page.getByRole('dialog', { name: msg.calendar.editor.heading })
-    await openAttendees(dialog)
-    await dialog.getByRole('button', { name: msg.invites.contacts }).click()
-    const contacts = page.getByRole('dialog', { name: msg.contacts.heading })
+    const { dialog, contacts } = await openContacts(page)
     const onMyBrain = contacts.getByTestId('contacts-connections')
     await expect(onMyBrain.getByRole('heading', { name: msg.connections.onMyBrain })).toBeVisible()
     await onMyBrain.getByRole('button', { name: 'Add Bob Baker' }).click()

@@ -1,6 +1,7 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 import { FakeSupabase, TEST_USER_ID } from '../support/fakeSupabase'
+import { openAt } from '../support/nav'
 // Wording comes from the messages file, so changing a message never breaks a test.
 import { messages, messages as msg } from '../../../messages'
 import { habitLogRow, habitRow, taskRow } from '../../support/rows'
@@ -25,10 +26,7 @@ test.beforeEach(async ({ page }) => {
   server = new FakeSupabase()
   await server.install(page)
 })
-async function open(page: Page, path = '/') {
-  await page.clock.install({ time: NOW })
-  await page.goto(path)
-}
+const open = openAt(NOW)
 
 test.describe('SPEC §5 Trophies on the Dashboard', () => {
   test('my 3 newest levels show with the day earned', async ({ page }) => {

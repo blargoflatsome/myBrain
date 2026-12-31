@@ -3,7 +3,7 @@ import AxeBuilder from '@axe-core/playwright'
 import { FakeSupabase } from '../support/fakeSupabase'
 // Wording comes from the messages file, so changing a message never breaks a test.
 import { messages as msg } from '../../../messages'
-import { expectPath } from '../support/nav'
+import { expectPath, openAt } from '../support/nav'
 import { expectNoSidewaysScroll } from '../support/layout'
 
 // SPEC §5 Tags page: every tag with what it's on, search by a tag, rename, merge and delete (with Undo).
@@ -34,10 +34,7 @@ test.beforeEach(async ({ page }) => {
   ])
 })
 
-async function open(page: Page, path = '/tags') {
-  await page.clock.install({ time: NOW })
-  await page.goto(path)
-}
+const open = openAt(NOW, '/tags')
 /** The server's latest copy of a row. */
 const latest = (table: string, id: string) => server.written(table).filter((r) => r.id === id).at(-1)
 const row = (page: Page, name: string) => page.getByTestId('tag-row').filter({ has: page.getByTestId('tag-name').getByText(`#${name}`, { exact: true }) })

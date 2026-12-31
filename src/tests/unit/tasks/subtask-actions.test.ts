@@ -3,6 +3,7 @@ import 'fake-indexeddb/auto'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 import { useBrainStore } from '@/stores/brain'
+import { closeBrain } from '@/tests/support/closeBrain'
 import { FakeRemote } from '@/tests/support/fakeRemote'
 import { live } from '@/sync/live'
 import { MAX_SUBTASKS, subtasksOf } from '@/tasks/subtasks'
@@ -14,10 +15,7 @@ beforeEach(() => {
   uid = `u-${crypto.randomUUID()}`
 })
 afterEach(async () => {
-  const brain = useBrainStore()
-  const db = brain.db
-  brain.stop()
-  await db?.delete()
+  await closeBrain()
 })
 
 const item = (text: string, done = false) =>

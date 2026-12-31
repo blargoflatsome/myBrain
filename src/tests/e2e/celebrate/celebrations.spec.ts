@@ -3,7 +3,7 @@ import { FakeSupabase, TEST_USER_ID } from '../support/fakeSupabase'
 import { isSafari } from '../support/devices'
 // Wording comes from the messages file, so changing a message never breaks a test.
 import { messages as msg } from '../../../messages'
-import { expectPath } from '../support/nav'
+import { expectPath, openAt } from '../support/nav'
 import type { HabitRow, TaskRow } from '../../../sync/types'
 import { habitLogRow, habitRow, taskRow } from '../../support/rows'
 
@@ -26,10 +26,7 @@ function log(habitId: string, date: string) {
 const H1 = 'aaaaaaa1-0000-4000-8000-000000000001'
 const H2 = 'aaaaaaa2-0000-4000-8000-000000000002'
 
-async function open(page: Page, path: string, time = NOW) {
-  await page.clock.install({ time })
-  await page.goto(path)
-}
+const open = openAt(NOW)
 const message = (page: Page) => page.getByTestId('celebration-message')
 // A badge as the app stores it: the same id on every device (SPEC §5 Celebrations).
 const BADGE_NUMBER = { first_task: 1, first_habit: 2, first_routine: 3, first_journal: 4 } as const

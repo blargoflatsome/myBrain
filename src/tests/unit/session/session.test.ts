@@ -7,6 +7,7 @@ import { useBrainStore } from '@/stores/brain'
 import { useSessionStore } from '@/stores/session'
 import { readKey, writeKey } from '@/ui/storage'
 import type { TaskRow } from '@/sync/types'
+import { closeBrain } from '@/tests/support/closeBrain'
 import { FakeRemote } from '@/tests/support/fakeRemote'
 import { FakeServer } from '@/tests/support/fakeServer'
 import { FakeSession } from '@/tests/support/fakeSession'
@@ -32,10 +33,7 @@ beforeEach(() => {
 
 afterEach(async () => {
   restore.forEach((r) => r())
-  const brain = useBrainStore()
-  const db = brain.db
-  brain.stop()
-  await db?.delete()
+  await closeBrain()
   await Dexie.delete(`my-brain-${uid}`)
   localStorage.clear()
 })

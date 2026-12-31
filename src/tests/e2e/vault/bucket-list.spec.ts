@@ -1,5 +1,6 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test } from '@playwright/test'
 import { FakeSupabase } from '../support/fakeSupabase'
+import { openAt } from '../support/nav'
 import { messages as msg } from '../../../messages'
 
 test.use({ timezoneId: 'America/New_York', locale: 'en-US' })
@@ -8,12 +9,7 @@ const NOW = new Date('2026-11-11T01:00:00Z')
 
 let server: FakeSupabase
 
-async function open(page: Page, path: string) {
-  await page.clock.install({ time: NOW })
-  await page.goto(path)
-}
-
-const lastWrite = (table: string) => server.written(table).at(-1)
+const open = openAt(NOW)
 
 test.beforeEach(async ({ page }) => {
   server = new FakeSupabase()
@@ -33,6 +29,6 @@ test.describe('Spec §5 Dashboard: worst day and favorite buckets', () => {
     await expect(page.getByTestId('vault-item')).toHaveText(['Milk'])
     await page.getByRole('button', { name: 'Delete Milk' }).click()
     await expect(page.getByTestId('vault-item')).toHaveCount(0)
-    await expect.poll(() => lastWrite('vault_items')).toMatchObject({ id: 'v1', deleted_at: expect.any(String) })
+    await expect.poll(() => server.lastWrite('vault_items')).toMatchObject({ id: 'v1', deleted_at: expect.any(String) })
   })
 })

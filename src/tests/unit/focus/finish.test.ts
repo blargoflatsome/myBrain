@@ -6,6 +6,7 @@ import { useBrainStore } from '@/stores/brain'
 import { useFocusStore } from '@/stores/focus'
 import { useBreatheStore } from '@/stores/breathe'
 import { checkIn } from '@/focus/room'
+import { closeBrain } from '@/tests/support/closeBrain'
 import { FakeRemote } from '@/tests/support/fakeRemote'
 
 // The focus room is a server call; here it answers whether someone else is in the room.
@@ -27,9 +28,7 @@ beforeEach(async () => {
 })
 afterEach(async () => {
   vi.useRealTimers()
-  const db = brain.db
-  brain.stop()
-  await db?.delete()
+  await closeBrain()
 })
 const activity = async () => {
   await brain.trophiesIdle()

@@ -3,6 +3,7 @@ import 'fake-indexeddb/auto'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 import { useBrainStore } from '@/stores/brain'
+import { closeBrain } from '@/tests/support/closeBrain'
 import { FakeRemote } from '@/tests/support/fakeRemote'
 import { tagsOf } from '@/tags/rules'
 import type { TaggedType } from '@/sync/types'
@@ -15,10 +16,7 @@ beforeEach(() => {
 })
 
 afterEach(async () => {
-  const brain = useBrainStore()
-  const db = brain.db
-  brain.stop()
-  await db?.delete()
+  await closeBrain()
 })
 
 async function tagNames(type: TaggedType, id: string) {
