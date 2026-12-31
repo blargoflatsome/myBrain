@@ -5,7 +5,7 @@
     data-testid="breathe"
     @close="breathe.close()"
   >
-    <div v-if="breathe.state" class="flex min-h-full flex-col items-center justify-center gap-8 px-6">
+    <div v-if="breathe.state" :class="[fullCentre, 'gap-8']">
       <div class="relative grid size-[min(18rem,80vw)] place-items-center">
         <!-- The ring follows the same 4 s in, 6 s out as the words (style.css); reduce motion keeps it still. -->
         <span
@@ -45,6 +45,7 @@ import { clock } from '@/focus/timer'
 import { useBreatheStore } from '@/stores/breathe'
 import { useWakeLock } from '@/composables/useWakeLock'
 import { messages } from '@/messages'
+import { fullCentre } from '@/ui/styles'
 
 const breathe = useBreatheStore()
 const m = messages.breathe

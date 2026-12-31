@@ -13,8 +13,8 @@
     @close="onClose"
   >
     <!-- Centred when it fits; a very long title starts at the top and scrolls, never running off the screen. -->
-    <div v-if="current" class="flex min-h-full flex-col items-center justify-center gap-8 p-6 text-center">
-      <div class="flex max-w-md flex-col gap-3">
+    <div v-if="current" :class="[fullCentre, 'gap-8 text-center']">
+      <div class="flex max-w-md flex-col gap-3 pt-6">
         <p class="text-sm font-semibold text-carried"><AppIcon name="alert" class="mr-1" />{{ m.eyebrow }}</p>
         <h2 class="text-4xl font-bold break-words" data-testid="priority-title">{{ current.title }}</h2>
         <RichNotes :value="current.description" class="text-lg text-muted" />
@@ -27,7 +27,7 @@
           <AppButton kind="secondary" @click="act('cancel')">{{ m.cancel }}</AppButton>
         </div>
       </div>
-      <p class="max-w-md text-xs text-muted">{{ m.reliability }}</p>
+      <p class="max-w-md pb-6 text-xs text-muted">{{ m.reliability }}</p>
     </div>
   </AppDialog>
 </template>
@@ -46,6 +46,7 @@ import { useBrainStore } from '@/stores/brain'
 import { duePriorities, type DuePriority } from '@/reminders/priority'
 import { deviceTimeZone, todayIn } from '@/time/days'
 import { messages } from '@/messages'
+import { fullCentre } from '@/ui/styles'
 
 const brain = useBrainStore()
 const m = messages.priority

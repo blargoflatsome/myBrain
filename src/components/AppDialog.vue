@@ -1,5 +1,5 @@
 <template>
-  <dialog ref="el" :class="[dialogLooks[size], flush ? '' : dialogPadding(size), hung ? dialogHung : '']"><slot /></dialog>
+  <dialog ref="el" :class="[dialogLooks[size], dialogTones[tone], flush ? '' : dialogPadding(size), hung ? dialogHung : '']"><slot /></dialog>
 </template>
 
 <script setup lang="ts">
@@ -8,11 +8,12 @@
 // a <dialog> (`showModal()`, `close()`, `open` says whether it's open) or by setting the `open` prop; @close, @cancel
 // and every attribute land on the <dialog>.
 import { onMounted, ref, watch } from 'vue'
-import { dialogHung, dialogLooks, dialogPadding, type DialogSize } from '@/ui/styles'
+import { dialogHung, dialogLooks, dialogPadding, dialogTones, type DialogSize, type DialogTone } from '@/ui/styles'
 
 const props = withDefaults(
   defineProps<{
     size?: DialogSize
+    tone?: DialogTone
     /** The contents run to the window's edges and leave their own room: a list that scrolls inside it, an editor. */
     flush?: boolean
     /** A `fullOnPhone` window that hangs near the top, so it doesn't jump as its results grow. */
@@ -20,7 +21,7 @@ const props = withDefaults(
     /** When given, the window is open while this is true. */
     open?: boolean
   }>(),
-  { size: 'standard', flush: false, hung: false, open: undefined },
+  { size: 'standard', tone: 'page', flush: false, hung: false, open: undefined },
 )
 const el = ref<HTMLDialogElement | null>(null)
 function show() {

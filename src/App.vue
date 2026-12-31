@@ -61,7 +61,7 @@
     <AppButton
       v-if="showChrome && route.name !== 'capture'"
       kind="bare"
-      class="fixed right-4 bottom-[calc(4.5rem+var(--home-bar))] z-20 flex min-h-14 md:bottom-[max(1rem,var(--home-bar))] items-center rounded-full bg-accent px-6 text-lg font-semibold text-accent-ink shadow-lg"
+      class="fixed right-4 bottom-(--above-tabs) z-20 flex min-h-14 items-center rounded-full bg-accent px-6 text-lg font-semibold text-accent-ink shadow-lg"
       :class="{ 'capture-pulse': pulsing }"
       data-testid="capture-button"
       :data-pulsing="pulsing || undefined"

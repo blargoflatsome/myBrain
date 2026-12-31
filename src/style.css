@@ -85,6 +85,11 @@
   /* The same at the bottom (the iPhone's home bar) and, turned sideways, at the right (its notch). */
   --home-bar: env(safe-area-inset-bottom);
   --notch-right: env(safe-area-inset-right);
+  /* Where a floating button sits (Capture, the minimized Focus timer): above the phone's bottom tabs; from 768px, by the edge. */
+  --above-tabs: calc(4.5rem + var(--home-bar));
+  @media (width >= 48rem) {
+    --above-tabs: max(1rem, var(--home-bar));
+  }
 }
 
 body {
@@ -152,6 +157,7 @@ dialog:modal {
 @layer base {
   dialog {
     --window-top: 0rem;
+    --window-right: 0rem;
     --window-fit: min(100% - 2em - 6px, 100% - 2 * (var(--status-bar) + 0.5rem));
   }
 }

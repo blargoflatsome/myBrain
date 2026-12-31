@@ -78,6 +78,7 @@ const tab = 'min-h-11 min-w-fit flex-1 rounded-xl border px-2 text-sm font-mediu
 const tabSmall = 'min-h-9 rounded-lg border px-3 text-sm'
 /** A button in the writing toolbar (bold, a list). */
 const tool = 'min-h-11 min-w-11 rounded-lg px-1.5 text-sm'
+const swatch = 'min-h-11 rounded-full border-2 px-4 text-sm font-medium'
 /** The confirming action of something that removes data. */
 const dangerButton = 'min-h-12 rounded-xl bg-danger px-4 font-semibold text-danger-ink'
 
@@ -116,6 +117,15 @@ export const buttonLooks = {
   /** The round arrow either side of a carousel: only on a computer, while the mouse or a key is on the carousel. */
   carouselArrow:
     'size-12 rounded-full border border-line bg-surface text-ink opacity-0 shadow-md transition-opacity group-focus-within/carousel:opacity-100 group-hover/carousel:opacity-100 focus-visible:opacity-100 max-md:hidden',
+  /** On a black window (the Focus timer): white outlines, and its round close ✕ with a ring and a bigger target. */
+  onBlack: 'min-h-12 rounded-full border border-white/40 px-5 font-semibold text-white hover:bg-white/10',
+  iconOnBlack: 'size-12 shrink-0 rounded-full border border-white/40 text-white/80 hover:bg-white/10 hover:text-white',
+  /** A black window made small, floating over the page (the minimized Focus timer). */
+  blackPill: 'min-h-12 rounded-full bg-black px-4 font-semibold text-white shadow-lg tabular-nums',
+  /** On a Post It: drawn in the note's own ink, on its paper. */
+  onPaper: 'min-h-11 rounded-xl border border-current/30 px-3 text-sm font-medium hover:bg-black/5 dark:hover:bg-white/10',
+  /** A sample of a colour to choose; the caller adds only that colour. */
+  swatch: `${swatch} border-black/10`,
   /** No look or layout of its own: a click area with no box (a row that opens, a nav link), laid out by its caller. */
   bare: '',
 } as const
@@ -131,6 +141,7 @@ export const buttonLooksOn: { [K in ButtonKind]?: string } = {
   tabSmall: `${tabSmall} ${selected} ${checkHugs}`,
   tool: `${tool} bg-accent text-accent-ink`,
   icon: 'flex size-11 shrink-0 items-center justify-center rounded-full bg-accent/10 text-accent',
+  swatch: `${swatch} border-current`,
 }
 
 // SPEC §2 Every window is one window. AppDialog is the only place these are used; a new shape is a new size here.
@@ -138,8 +149,8 @@ export const buttonLooksOn: { [K in ButtonKind]?: string } = {
 const dialogBase = 'text-ink backdrop:bg-black/40'
 /** A window in the middle of the screen, never taller than --window-fit (style.css). */
 const centred = `${dialogBase} m-auto max-h-(--window-fit) rounded-2xl border border-line bg-surface`
-/** Fills the screen; its contents start below the phone's status bar and its blur (style.css). */
-const filled = `${dialogBase} m-0 h-dvh max-h-none w-full max-w-none bg-bg p-0 pt-(--window-top) [--window-top:var(--status-bar)]`
+/** Fills the screen; its contents start below the phone's status bar and its blur, and CloseX also clears the notch when it's turned sideways (style.css). */
+const filled = `${dialogBase} m-0 h-dvh max-h-none w-full max-w-none bg-bg p-0 pt-(--window-top) [--window-right:var(--notch-right)] [--window-top:var(--status-bar)]`
 
 /** The sizes of AppDialog. */
 export const dialogLooks = {
@@ -151,11 +162,16 @@ export const dialogLooks = {
   standard: `${centred} w-[min(100%-2rem,32rem)]`,
   full: filled,
   /** Full screen on a phone; on a wider screen, a tall window (Capture, Search). */
-  fullOnPhone: `${filled} md:m-auto md:h-auto md:max-h-[min(84dvh,var(--window-fit))] md:max-w-xl md:rounded-2xl md:border md:border-line md:[--window-top:0rem]`,
+  fullOnPhone: `${filled} md:m-auto md:h-auto md:max-h-[min(84dvh,var(--window-fit))] md:max-w-xl md:rounded-2xl md:border md:border-line md:[--window-right:0rem] md:[--window-top:0rem]`,
   /** Up from the bottom edge (the phone's More panel). */
   sheet: `${dialogBase} m-0 mt-auto max-h-(--window-fit) w-full max-w-none rounded-t-2xl border border-line bg-surface p-4 pb-[max(1rem,var(--home-bar))]`,
 } as const
 export type DialogSize = keyof typeof dialogLooks
+/** The colours of a window, over any size: the app's own, or black with white words (the Focus timer). */
+export const dialogTones = { page: '', black: 'bg-black! text-white!' } as const
+export type DialogTone = keyof typeof dialogTones
+/** The contents of a full-screen window with one thing on it: in the middle of the whole screen (as much room below as the status bar takes above), scrolling from the top when it doesn't fit. */
+export const fullCentre = 'flex min-h-full flex-col items-center justify-center px-6 pb-(--window-top)'
 /** The room around the contents of a window in the middle of the screen. */
 export const dialogPadding = (size: DialogSize) => (size === 'small' || size === 'medium' || size === 'standard' ? 'p-5' : '')
 /** A `fullOnPhone` window that hangs near the top, so it doesn't jump as its results grow (Search). */
