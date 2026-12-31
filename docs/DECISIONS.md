@@ -909,7 +909,7 @@ Megan: the connector cut notes at 300 characters, so an assistant couldn't read 
 - **Post Its still lose their formatting when an assistant changes their text:** the server has no browser to clean HTML with, so only words are kept (2026-12-02). The tool says so.
 - **Not for routines and their steps:** they hold no notes, and `list_routines` shows all of them.
 
-## 2026-12-31: Hide completed tasks and checked Vault items (Megan; OK'd by Jordan)
+## 2026-12-31: Hide completed tasks and checked Vault items (Megan; tasks OK'd by Jordan, Vault items for him to confirm at merge)
 - **Two settings, off to start:** some people want one and not the other, and nobody's lists change unless they ask.
 - **Per person and per device, in the browser's storage, not `profiles`:** done and checked are already stored; only how a list looks is new, so it needs no migration. A bucket's sort and the Tags button's choices are kept the same way. The cost: it's set once on each device, and signing out forgets it. Moving it to the profile later would be a column and a read at sign-in.
 - **Hidden, not cleared:** Clear crossed-off writes `cleared_at` on each task, for every device. This writes nothing, so turning it off brings everything back.
