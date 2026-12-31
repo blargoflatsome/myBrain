@@ -15,7 +15,7 @@ export class Refusal extends Error {
   }
 }
 
-const TAGGED: TaggedType[] = ['task', 'habit', 'routine', 'vault_bucket']
+const TAGGED: TaggedType[] = ['task', 'habit', 'routine', 'quest', 'vault_bucket']
 let columns: Map<string, Set<string>> | null = null
 
 /** Refuses a row the real database wouldn't hold, whoever writes it. */

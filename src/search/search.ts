@@ -9,7 +9,7 @@ import { stepProgress } from '@/tasks/subtasks'
 
 const readable = (text: string | undefined) => (text && !isEncrypted(text) ? text : '')
 
-/** Everything search finds; tasks, habits, routines and Vault buckets carry tags (a bucket is listed under The Vault). */
+/** Everything search finds; tasks, habits, routines, quests and Vault buckets carry tags (a bucket is listed under The Vault). */
 export type SearchType = 'task' | 'habit' | 'routine' | 'event' | 'journal_entry' | 'vault_item' | 'quest'
 
 export interface SearchDoc {

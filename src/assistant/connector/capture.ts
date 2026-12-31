@@ -356,6 +356,7 @@ export async function addQuest(db: ConnectorDb, a: Asker, input: QuestInput): Pr
   const row = newQuest({ title, details: notes, energy_level: input.energy, time_bucket: input.time }, a.userId, a.now)
   if (!row) throw new Refusal(m.empty)
   await db.save('quests', [row])
+  await tagWritten(db, a, 'quest', row.id, writtenTags(title, notes))
   return { answer: { added: 'quest', id: row.id, title: row.title, energy: row.energy_level, time: row.time_bucket }, summary: log.added(log.kinds.quest, shortTitle(row.title)) }
 }
 

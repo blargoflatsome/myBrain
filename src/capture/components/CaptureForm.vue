@@ -45,7 +45,7 @@
         </AppButton>
       </div>
       <FieldError :of="titleError" />
-      <HashTagHints v-if="type === 'task' || type === 'habit'" class="mt-2" :text="title" @pick="title = $event" />
+      <HashTagHints v-if="type === 'task' || type === 'habit' || type === 'quest'" class="mt-2" :text="title" @pick="title = $event" />
       <p v-if="speech.failed.value" class="text-sm text-danger" role="alert">{{ m.micError }}</p>
     </div>
 

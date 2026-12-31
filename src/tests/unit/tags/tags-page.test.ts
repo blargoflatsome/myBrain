@@ -8,24 +8,25 @@ const tag = (name: string, extra: Partial<TagRow> = {}): TagRow => ({ id: tagIdF
 const link = (t: TagRow, type: TaggedType, itemId: string, extra: Partial<ItemTagRow> = {}): ItemTagRow => ({
   id: itemTagIdFor(itemId, t.id), user_id: U, tag_id: t.id, item_type: type, item_id: itemId, deleted_at: null, ...extra,
 })
-const ids = (task: string[] = [], habit: string[] = [], routine: string[] = [], bucket: string[] = []) => ({ task: new Set(task), habit: new Set(habit), routine: new Set(routine), vault_bucket: new Set(bucket) })
+const ids = (task: string[] = [], habit: string[] = [], routine: string[] = [], bucket: string[] = [], quest: string[] = []) => ({ task: new Set(task), habit: new Set(habit), routine: new Set(routine), vault_bucket: new Set(bucket), quest: new Set(quest) })
 const T1 = 'aaaaaaaa-0000-4000-8000-000000000001'
 const T2 = 'aaaaaaaa-0000-4000-8000-000000000002'
 const H1 = 'bbbbbbbb-0000-4000-8000-000000000001'
+const Q1 = 'cccccccc-0000-4000-8000-000000000001'
 
 describe('SPEC §5 Tags page: every tag A to Z with how many items it is on', () => {
-  it('counts live tasks, habits and routines; skips deleted links, deleted items and deleted tags', () => {
+  it('counts live tasks, habits, routines and quests; skips deleted links, deleted items and deleted tags', () => {
     const chores = tag('chores')
     const money = tag('Money')
     const gone = tag('old', { deleted_at: '2026-11-01T00:00:00Z' })
     const uses = tagUsage(
       [money, chores, gone],
-      [link(chores, 'task', T1), link(chores, 'task', T2), link(chores, 'habit', H1), link(money, 'task', T1, { deleted_at: '2026-11-02T00:00:00Z' }), link(chores, 'routine', 'deleted-routine')],
-      ids([T1, T2], [H1]),
+      [link(chores, 'task', T1), link(chores, 'task', T2), link(chores, 'habit', H1), link(money, 'task', T1, { deleted_at: '2026-11-02T00:00:00Z' }), link(chores, 'routine', 'deleted-routine'), link(money, 'quest', Q1)],
+      ids([T1, T2], [H1], [], [], [Q1]),
     )
     expect(uses.map((u) => u.tag.name)).toEqual(['chores', 'Money'])
     expect(uses[0]).toMatchObject({ total: 3, counts: { task: 2, habit: 1, routine: 0 } })
-    expect(uses[1]).toMatchObject({ total: 0 })
+    expect(uses[1]).toMatchObject({ total: 1, counts: { task: 0, quest: 1 } })
   })
 })
 

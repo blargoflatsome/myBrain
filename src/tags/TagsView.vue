@@ -49,9 +49,9 @@ const editing = ref<TagRow | null>(null)
 
 const uses = useDeviceQuery<TagUse[]>(async (db, me) => {
   const ids = (rows: { id: string }[]) => new Set(rows.map((r) => r.id))
-  const t = await readTables(db, { tags: 'tags', links: 'item_tags', tasks: 'tasks', habits: 'habits', routines: 'routines' })
+  const t = await readTables(db, { tags: 'tags', links: 'item_tags', tasks: 'tasks', habits: 'habits', routines: 'routines', quests: 'quests' })
   // Only buckets I can see count: a bucket I left or lost access to is gone from my Vault (SPEC §5 Shared Vaults).
-  return tagUsage(t.tags, t.links, { task: ids(t.tasks), habit: ids(t.habits), routine: ids(t.routines), vault_bucket: ids(await loadVisibleBuckets(db, me)) })
+  return tagUsage(t.tags, t.links, { task: ids(t.tasks), habit: ids(t.habits), routine: ids(t.routines), quest: ids(t.quests), vault_bucket: ids(await loadVisibleBuckets(db, me)) })
 }, [])
 const rows = computed(() => uses.value.map((u) => ({ ...u, id: u.tag.id })))
 const placeOf = (tag: TagRow) => ({ row: { id: tag.id, in: rows.value } })
