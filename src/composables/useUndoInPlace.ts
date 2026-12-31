@@ -90,6 +90,16 @@ export function useUndoInPlace() {
     return lines.value.filter((l) => l.rowId === null && l.list === list)
   }
 
+  /**
+   * Lines whose list isn't on screen any more (a tag's section went with its last row, or grouping changed), so their
+   * Undo stays in reach. `list` is the page's list, whose sections are named `list:section`.
+   */
+  function strayLines(list: string, onScreen: readonly string[], rows: readonly { id: string }[]): UndoLine[] {
+    return lines.value.filter(
+      (l) => l.rowId !== null && (l.list === list || l.list.startsWith(`${list}:`)) && !onScreen.includes(l.list) && !rows.some((r) => r.id === l.rowId),
+    )
+  }
+
   function drop(line: UndoLine) {
     lines.value = lines.value.filter((l) => l.key !== line.key)
   }
@@ -133,5 +143,5 @@ export function useUndoInPlace() {
     lines.value = []
   }
 
-  return { lines, offer, placed, ownLines, run, drop, clear }
+  return { lines, offer, placed, ownLines, strayLines, run, drop, clear }
 }

@@ -24,7 +24,7 @@ Read only when adding a new file, module, component or helper, or unsure where s
 | Weekday chips | `src/components/WeekdayPicker.vue` |
 | Showing dates | `src/ui/dates.ts` (`dayLabel`, `timeLabel`, `dayTimeLabel`, `momentLabel`, `shortDay`, `shortDayWithYear`, `dateWithYear`) |
 | Day and clock maths ("today", adding days, the day a moment fell on, the weekday of a date, a clock time in a zone) | `src/time/days.ts` (`todayIn`, `addDays`, `dayOf`, `weekdayOf`, `zonedTime`, `clockIn`, `localMoment`) |
-| Remembered on this device only | `src/ui/storage.ts` (`readKey`, `writeKey`, `readJson`, `writeJson`; never fails) |
+| Remembered on this device only | `src/ui/storage.ts` (`readKey`, `writeKey`, `readJson`, `writeJson`; never fails); hiding completed tasks and checked Vault items: `src/ui/hideDone.ts` |
 | "Are you sure?" before removing data | `src/components/ConfirmDialog.vue`; type DELETE first: `src/components/TypeToConfirmDialog.vue` |
 | Formatted text | `NotesEditor.vue` for notes fields, `RichTextEditor.vue` for the journal and Post Its; `cleanHtml()` to show |
 | Dates typed by people | `DateInput.vue` (type or pick on a computer, the device picker on a phone) |

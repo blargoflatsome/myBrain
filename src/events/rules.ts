@@ -79,15 +79,16 @@ export function shownToMe(event: Pick<EventRow, 'id' | 'user_id' | 'deleted_at'>
   return place === 'mine' || (!!place && stillCounts(place))
 }
 
-/** Everything the calendar shows between two dates: dated tasks and my events (SPEC §5 Calendar). */
+/** Everything the calendar shows between two dates: dated tasks (completed ones unless hidden) and my events (SPEC §5 Calendar). */
 export function calendarItems(
   data: { tasks: TaskRow[]; events: EventRow[]; invites?: EventInviteRow[]; me?: string | null },
   from: string,
   to: string,
+  hideDone = false,
 ): CalendarItem[] {
   const items: CalendarItem[] = []
   for (const t of unpaused(data.tasks)) {
-    if (t.deleted_at || t.status === 'cancelled' || !t.due_date || t.due_date < from || t.due_date > to) continue
+    if (t.deleted_at || t.status === 'cancelled' || (hideDone && t.status === 'done') || !t.due_date || t.due_date < from || t.due_date > to) continue
     const priority = ['low', 'low', 'medium', 'high'][t.priority ?? 1] ?? 'low'
     items.push({
       id: `task:${t.id}`,

@@ -39,6 +39,16 @@ describe('SPEC §2 Undo in place: the line stands where the row was', () => {
     expect(undoable.ownLines('monday').map((l) => l.message)).toEqual(['Cleared 2'])
   })
 
+  it('a line whose section is gone from the screen is still handed out, until its row is back', () => {
+    const undoable = useUndoInPlace()
+    undoable.offer('Completed b', () => {}, { row: { id: 'b', in: rows('b') }, list: 'monday:house' })
+    const stray = (list: string, onScreen: string[], ...ids: string[]) => undoable.strayLines(list, onScreen, rows(...ids)).map((l) => l.rowId)
+    expect(stray('monday', ['monday:house'])).toEqual([])
+    expect(stray('monday', ['monday:garden'], 'a')).toEqual(['b'])
+    expect(stray('monday', ['monday'], 'a', 'b')).toEqual([])
+    expect(stray('tuesday', ['tuesday'])).toEqual([])
+  })
+
   it('Undo that fails keeps the line, so it can be tried again', async () => {
     const undoable = useUndoInPlace()
     undoable.offer('Deleted b', () => Promise.reject(new Error('no')), { row: { id: 'b', in: rows('a', 'b') } })

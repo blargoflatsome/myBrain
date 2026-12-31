@@ -909,6 +909,13 @@ Megan: the connector cut notes at 300 characters, so an assistant couldn't read 
 - **Post Its still lose their formatting when an assistant changes their text:** the server has no browser to clean HTML with, so only words are kept (2026-12-02). The tool says so.
 - **Not for routines and their steps:** they hold no notes, and `list_routines` shows all of them.
 
+## 2026-12-31: Hide completed tasks and checked Vault items (Megan; tasks OK'd by Jordan, Vault items for him to confirm at merge)
+- **Two settings, off to start:** some people want one and not the other, and nobody's lists change unless they ask.
+- **Per person and per device, in the browser's storage, not `profiles`:** done and checked are already stored; only how a list looks is new, so it needs no migration. A bucket's sort and the Tags button's choices are kept the same way. The cost: it's set once on each device, and signing out forgets it. Moving it to the profile later would be a column and a read at sign-in.
+- **Hidden, not cleared:** Clear crossed-off writes `cleared_at` on each task, for every device. This writes nothing, so turning it off brings everything back.
+- **Past days still show their finished tasks** (Claude's call): that's all a past day's list holds, so hiding them would say nothing was crossed off.
+- **Undo when a whole tag section goes:** `useUndoInPlace` now hands out lines whose list has left the screen (`strayLines`), and the Tasks page shows them above the list, so crossing off a section's last task never loses its Undo.
+
 ## 2026-12-31: Cheers says what a trophy was for (Megan; OK'd by Jordan)
 - **Why:** a trophy's "Share it in Cheers?" alert opened Cheers with only the trophy's name in the box, so I couldn't tell what I'd done to earn it.
 - **The trophy and level go in the alert's link** (`/cheers?offer=…&trophy=…&level=…`), so no migration. The words come from `messages.ts` when it opens, never from the link; a link naming no real trophy or level shows no card.
