@@ -89,7 +89,6 @@
               </AppButton>
               <span v-if="i.rating" class="text-sm text-star" :aria-label="m.stars(i.rating)" role="img"><AppIcon v-for="n in 5" :key="n" name="star" :filled="n <= i.rating" :class="n <= i.rating ? '' : 'text-muted'" /></span>
               <p v-if="i.notes" class="line-clamp-2 text-sm text-muted">{{ plainText(i.notes) }}</p>
-              <p v-if="addedBySomeoneElse(i, me)" class="text-xs text-muted" data-testid="vault-added-by">{{ m.addedBy(people.nameOf(i.added_by)) }}</p>
               <a
                 v-if="i.link"
                 :href="linkTarget(i.link).href"
@@ -98,19 +97,26 @@
                 class="self-start text-sm text-accent underline"
                 :aria-label="`${linkTarget(i.link).kind === 'map' ? m.openMap : m.openLink}: ${linkLabel(i.link)}`"
               ><AppIcon :name="linkTarget(i.link).kind === 'map' ? 'pin' : 'link'" class="mr-1" />{{ linkLabel(i.link) }}</a>
-              <!-- SPEC §5 The Vault, Comments: on every item of a shared bucket, and wherever there are some already. -->
-              <AppButton
-                v-if="hasTalk(i)"
-                kind="small"
-                class="self-start"
-                :aria-label="m.comments.open(i.title, talk(i.id).count, talk(i.id).isNew)"
-                data-testid="vault-item-comments"
-                @click="openComments(i)"
-              >
-                <AppIcon name="comment" size="size-4" />
-                <span>{{ talk(i.id).count || m.comments.add }}</span>
-                <span v-if="talk(i.id).isNew" class="rounded-full bg-accent px-2 text-xs font-semibold text-accent-ink">{{ m.comments.new }}</span>
-              </AppButton>
+              <!-- The box's last line: comments on the left, who added it in the lower right corner (under the delete button). -->
+              <div v-if="hasTalk(i) || addedBySomeoneElse(i, me)" class="-mr-11 flex min-h-11 items-end justify-between gap-2">
+                <!-- SPEC §5 The Vault, Comments: on every item of a shared bucket, and wherever there are some already. -->
+                <AppButton
+                  v-if="hasTalk(i)"
+                  kind="small"
+                  class="shrink-0"
+                  :aria-label="m.comments.open(i.title, talk(i.id).count, talk(i.id).isNew)"
+                  data-testid="vault-item-comments"
+                  @click="openComments(i)"
+                >
+                  <AppIcon name="comment" size="size-4" />
+                  <span>{{ talk(i.id).count || m.comments.add }}</span>
+                  <span v-if="talk(i.id).isNew" class="rounded-full bg-accent px-2 text-xs font-semibold text-accent-ink">{{ m.comments.new }}</span>
+                </AppButton>
+                <p v-if="addedBySomeoneElse(i, me)" class="ml-auto flex min-w-0 items-center gap-2 text-xs text-muted" data-testid="vault-added-by">
+                  <span class="min-w-0 text-right [overflow-wrap:anywhere]">{{ m.addedBy(people.nameOf(i.added_by)) }}</span>
+                  <UserAvatar :url="people.pictureOf(i.added_by)" />
+                </p>
+              </div>
             </div>
             <RowDelete class="-my-1 -mr-1" :label="m.deleteItem(i.title)" @click="askDelete(i)" />
           </li>
@@ -189,6 +195,7 @@ import UndoLine from '@/components/UndoLine.vue'
 import { useUndoInPlace } from '@/composables/useUndoInPlace'
 import { plainText } from '@/journal/body'
 import TagInput from '@/tags/components/TagInput.vue'
+import UserAvatar from '@/components/UserAvatar.vue'
 import TagListBar from '@/tags/components/TagListBar.vue'
 import TagSections from '@/tags/components/TagSections.vue'
 import { useItemTags } from '@/tags/useItemTags'

@@ -951,6 +951,10 @@ Megan: the connector cut notes at 300 characters, so an assistant couldn't read 
 - **Guests hear about the end too (Megan):** `guest_invite` sends `repeat_until`, so the guest page says how often the event repeats and until when (it said nothing about repeating before), the calendar file stops with `UNTIL`, and the link expires 30 days after the last date, as SPEC §10 already said. `UNTIL` is the end of that day, because a clock change can move the last one by an hour.
 - **No "ends on" field in the event form:** not asked for yet; the column is ready for it.
 
+## 2026-12-31: A picture beside "Added by" (Megan; OK'd by Jordan)
+- **In the lower right of the item's box, with the person's picture:** who added what can be seen at a glance down a shared list. Same rule as comments: only my connections' pictures, the plain person icon for anyone else.
+- **Still only on what someone else added** (Claude's call): my own name on every item would be noise.
+
 ## 2026-12-31: Breathe out for twice as long as in (Megan; OK'd by Jordan)
 - **4 seconds in, 8 out, was 4 and 6:** Megan's target for a calming breath is an out-breath 1.75 to 2 times the in-breath; 4 and 6 is only 1.5. 4 and 8 also makes 5 minutes exactly 25 breaths, so it never ends partway through one; 4 and 7 doesn't.
 - **A test ties the ring in `style.css` to the timer's lengths,** since they are written in two places.
