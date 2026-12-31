@@ -1,8 +1,8 @@
-// House rules from the AI wiki that no ESLint plugin has (used by eslint.config.ts as `mentok/...`).
+// House rules from docs/rules/ that no ESLint plugin has (used by eslint.config.ts as `mentok/...`).
 import { basename } from 'node:path'
 import type { Rule } from 'eslint'
 
-/** Wiki coding: component files are PascalCase.vue. */
+/** docs/rules/coding.md: component files are PascalCase.vue. */
 const pascalCaseFile: Rule.RuleModule = {
   meta: { type: 'suggestion', schema: [], messages: { name: 'Name the file in PascalCase (MyThing.vue).' } },
   create: (context) => ({
@@ -12,7 +12,7 @@ const pascalCaseFile: Rule.RuleModule = {
   }),
 }
 
-/** Wiki my-brain: a component's script opens with a comment saying what it's for. */
+/** docs/rules/coding.md: a component's script opens with a comment saying what it's for. */
 const openingComment: Rule.RuleModule = {
   meta: { type: 'suggestion', schema: [], messages: { missing: 'Open the script with a comment saying what the component is for, with its spec section (// SPEC §5 Journal: ...).' } },
   create: (context) => ({
@@ -23,7 +23,7 @@ const openingComment: Rule.RuleModule = {
   }),
 }
 
-/** Wiki coding: exported functions get a doc comment. An overload's comment covers the ones after it. */
+/** docs/rules/coding.md: exported functions get a doc comment. An overload's comment covers the ones after it. */
 const exportedDoc: Rule.RuleModule = {
   meta: { type: 'suggestion', schema: [], messages: { missing: 'Give this exported function a one-line /** */ saying what it does or why.' } },
   create: (context) => ({
@@ -49,7 +49,7 @@ const HARD_CODED = new RegExp(
   'gi',
 )
 
-/** Wiki coding: colours come from the theme tokens (src/style.css). Reads the whole file, <style> blocks included. */
+/** docs/rules/coding.md: colours come from the theme tokens (src/style.css). Reads the whole file, <style> blocks included. */
 const themeColours: Rule.RuleModule = {
   meta: { type: 'problem', schema: [], messages: { colour: "'{{found}}' is a hard-coded colour. Use a theme token from src/style.css." } },
   create: (context) => ({

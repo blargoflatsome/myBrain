@@ -13,7 +13,7 @@
 </template>
 
 <script setup lang="ts">
-// wiki my-brain-ui, Forms: an editor's title box, the same in every editor. Its editor refuses an empty title through
+// docs/rules/ui.md, Forms: an editor's title box, the same in every editor. Its editor refuses an empty title through
 // `error` (SPEC §5 Forms, When a save is refused).
 import TextInput from '@/components/TextInput.vue'
 import FieldError from '@/components/FieldError.vue'

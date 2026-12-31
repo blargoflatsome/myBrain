@@ -14,22 +14,22 @@ const sharedControls = [
   { element: 'textarea', message: 'Use TextArea (src/components/TextArea.vue).' },
   { element: 'dialog', message: 'Use AppDialog (src/components/AppDialog.vue), or EditorDialog / ConfirmDialog.' },
 ]
-// wiki my-brain-code: icons come from one set.
+// docs/rules/code-map.md: icons come from one set.
 const icons = { element: 'svg', message: 'Use AppIcon (src/components/AppIcon.vue), adding the icon to src/ui/icons.ts.' }
 
-// wiki my-brain-ui: "+ New" buttons only on pages (*View.vue), in the PageHeading slot.
+// docs/rules/ui.md: "+ New" buttons only on pages (*View.vue), in the PageHeading slot.
 const newButton = { selector: "VElement[rawName='NewButton']", message: 'Put NewButton in the page’s PageHeading slot (a *View.vue file), not inside a component.' }
-// wiki coding: forms check on Save, never with the browser's pop-ups.
+// docs/rules/coding.md: forms check on Save, never with the browser's pop-ups.
 const novalidate = { selector: "VElement[rawName='form'] > VStartTag:not(:has(VAttribute[key.name='novalidate']))", message: 'Add novalidate and check the fields on Save (useFieldError).' }
 
-// wiki my-brain-code: server functions go through one seam, which refuses offline and says why a call failed.
+// docs/rules/code-map.md: server functions go through one seam, which refuses offline and says why a call failed.
 const rpc = { selector: "CallExpression[callee.property.name='rpc']", message: 'Call the server through src/server/server.ts (a brain action when it changes my tables), not supabase.rpc.' }
-// wiki coding: days are YYYY-MM-DD strings in my time zone, worked out in one place.
+// docs/rules/coding.md: days are YYYY-MM-DD strings in my time zone, worked out in one place.
 const days = [
   { selector: 'CallExpression[callee.property.name=/^(getHours|getMinutes|getDay|getDate|getMonth|setHours|setDate|setMonth|toDateString)$/]', message: 'Use the day and clock helpers in src/time/days.ts, which take a time zone.' },
   { selector: "CallExpression[callee.property.name=/^(slice|split|substring)$/][callee.object.callee.property.name='toISOString']", message: 'That is the day in UTC, not mine. Use todayIn, dayOf or addDays (src/time/days.ts).' },
 ]
-// wiki coding: typed input is untrusted; HTML is shown only through v-html and cleanHtml().
+// docs/rules/coding.md: typed input is untrusted; HTML is shown only through v-html and cleanHtml().
 const rawHtml = [
   { selector: 'AssignmentExpression[left.property.name=/^(innerHTML|outerHTML)$/]', message: 'Show text, or v-html with cleanHtml().' },
   { selector: "CallExpression[callee.property.name='insertAdjacentHTML']", message: 'Show text, or v-html with cleanHtml().' },
@@ -44,13 +44,13 @@ export default defineConfigWithVueTs(
       // Formatting rules that fight short one-line elements; layout is left to the author.
       'vue/singleline-html-element-content-newline': 'off',
       'vue/max-attributes-per-line': 'off',
-      // Coding standard (wiki my-brain-ui): in a .vue file the template comes first, then the script.
+      // Coding standard (docs/rules/ui.md): in a .vue file the template comes first, then the script.
       'vue/block-order': ['error', { order: ['template', 'script', 'style'] }],
       'vue/no-restricted-syntax': ['error', newButton, novalidate],
-      // wiki coding: always <script setup lang="ts">.
+      // docs/rules/coding.md: always <script setup lang="ts">.
       'vue/component-api-style': ['error', ['script-setup']],
       'vue/block-lang': ['error', { script: { lang: 'ts' } }],
-      // wiki my-brain-ui: short choices are ChoiceChips; nothing draws its own chips.
+      // docs/rules/ui.md: short choices are ChoiceChips; nothing draws its own chips.
       'no-restricted-imports': ['error', { paths: [
         { name: '@/ui/styles', importNames: ['chip'], message: 'Use ChoiceChips (src/components/ChoiceChips.vue) for a short choice.' },
         // SPEC §2 Buttons: one button component, so every button looks, sizes, disables and spins the same.
@@ -67,7 +67,7 @@ export default defineConfigWithVueTs(
     },
   },
   {
-    // wiki coding: single quotes, no semicolons, trailing commas, 2 spaces.
+    // docs/rules/coding.md: single quotes, no semicolons, trailing commas, 2 spaces.
     plugins: { '@stylistic': stylistic },
     rules: {
       '@stylistic/quotes': ['error', 'single', { avoidEscape: true, allowTemplateLiterals: 'avoidEscape' }],
@@ -90,7 +90,7 @@ export default defineConfigWithVueTs(
     },
   },
   {
-    // wiki my-brain-ui: every word lives in src/messages.ts; only symbols may sit in a template. The Privacy and Terms
+    // docs/rules/ui.md: every word lives in src/messages.ts; only symbols may sit in a template. The Privacy and Terms
     // pages keep their own text (H is the editor's Heading button), and the dev-only sign-in never reaches anyone else.
     files: ['src/**/*.vue'],
     ignores: ['src/**/PrivacyView.vue', 'src/**/TermsView.vue', 'src/auth/components/DevSignIn.vue'],
@@ -117,7 +117,7 @@ export default defineConfigWithVueTs(
     rules: { 'mentok/exported-doc': 'error' },
   },
   {
-    // The TV page has its own plain CSS (wiki my-brain-code).
+    // The TV page has its own plain CSS (docs/rules/code-map.md).
     files: ['src/**/*.{ts,vue}'],
     ignores: ['src/tests/**', 'src/tv/screen/**'],
     plugins: { mentok },
@@ -133,9 +133,9 @@ export default defineConfigWithVueTs(
     ignores: ['src/tests/**'],
     rules: {
       '@typescript-eslint/no-restricted-imports': ['error', { patterns: [
-        // wiki coding: pages load when opened. The home page and the Dashboard it shows are the first page itself.
+        // docs/rules/coding.md: pages load when opened. The home page and the Dashboard it shows are the first page itself.
         { group: ['**/*View.vue', '!**/HomeView.vue', '!**/DashboardView.vue'], message: 'Load the page when it is opened: () => import(...).' },
-        // wiki my-brain-code: Supabase is reached only through the seams listed below.
+        // docs/rules/code-map.md: Supabase is reached only through the seams listed below.
         { group: ['@/lib/supabase', '@supabase/supabase-js'], allowTypeImports: true, message: 'Go through src/server/server.ts, src/session/adapter.ts or a brain action.' },
       ] }],
     },
@@ -146,7 +146,7 @@ export default defineConfigWithVueTs(
     rules: { '@typescript-eslint/no-restricted-imports': 'off' },
   },
   {
-    // wiki my-brain-code and my-brain-database: pages read my data through src/sync/useRows.ts, which hides deleted rows and
+    // docs/rules/code-map.md and database.md: pages read my data through src/sync/useRows.ts, which hides deleted rows and
     // follows sign-in, never from the device database directly.
     files: ['src/**/*.vue'],
     rules: {
@@ -154,7 +154,7 @@ export default defineConfigWithVueTs(
         'error',
         { selector: "MemberExpression[object.name='brain'][property.name='db']", message: 'Read rows with useRows, useRow, useDeviceQuery, readRows or findRow (src/sync/useRows.ts).' },
         { selector: "ImportDeclaration[source.value='@/composables/useLiveQuery']", message: 'Read rows with useRows, useRow or useDeviceQuery (src/sync/useRows.ts).' },
-        // wiki my-brain-code: only actions say I finished something (after saving it), so nothing kept depends on a screen.
+        // docs/rules/code-map.md: only actions say I finished something (after saving it), so nothing kept depends on a screen.
         { selector: "ImportDeclaration[source.value='@/celebrate/bus'] ImportSpecifier[imported.name='achieved']", message: 'Say it from the action that saves it (src/<feature>/actions.ts or the brain store), not from a screen.' },
         rpc,
         ...days,
@@ -218,12 +218,12 @@ export default defineConfigWithVueTs(
     rules: { 'no-restricted-imports': 'off', 'vue/no-restricted-html-elements': 'off' },
   },
   {
-    // The TV page is its own Chrome 63 build with plain CSS and no Tailwind (wiki my-brain-code): it can't use them.
+    // The TV page is its own Chrome 63 build with plain CSS and no Tailwind (docs/rules/code-map.md): it can't use them.
     files: ['src/tv/screen/**'],
     rules: { 'vue/no-restricted-html-elements': 'off' },
   },
   {
-    // wiki my-brain-ui: an item type made in more than one place has one *Fields component. These files only hold
+    // docs/rules/ui.md: an item type made in more than one place has one *Fields component. These files only hold
     // the frame (window, type chips, Save) and must not draw their own fields.
     files: [
       'src/tasks/components/TaskEditor.vue',

@@ -5,8 +5,8 @@ description: Use before adding, changing, running or reviewing any test in My Br
 
 # Writing tests in My Brain
 
-The rules live in the AI wiki (`F:\Brain\llm Wiki\Mentok`). Read them before touching a test:
+Read the rules before touching a test:
 
-- `rules/coding-tests.md`: when a test is worth writing, what not to test, how to keep tests steady, when to run what.
-- `rules/coding-tests-failing.md`: a test fails or flakes.
-- `projects/my-brain-tests.md`: this project's paths, fakes, phone tags and commands.
+- `docs/rules/tests.md`: when a test is worth writing, what not to test, how to keep tests steady, when to run what, paths and fakes.
+- `docs/rules/tests-browser.md`: browser tests: the page list, phones, debugging.
+- `docs/rules/tests-failing.md`: a test fails or flakes.

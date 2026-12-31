@@ -17,7 +17,7 @@
     <div v-if="type !== 'postit'" class="flex flex-col gap-1">
       <label for="capture-title" class="pb-2 text-sm text-muted">{{ type === 'later' ? m.placeholder : m.titleLabel }}</label>
       <div v-field-error="titleError" class="relative">
-        <!-- Capture's own text box: the one field no other form has (wiki my-brain-ui). -->
+        <!-- Capture's own text box: the one field no other form has (docs/rules/ui.md). -->
         <!-- eslint-disable-next-line vue/no-restricted-html-elements -->
         <TextArea
           v-if="type === 'later'" id="capture-title"
@@ -209,7 +209,7 @@ function clearErrors() {
 const speaksEnglish = () => (navigator.language || 'en').toLowerCase().startsWith('en')
 
 async function hear(heard: string) {
-  // The parser brings the date library, so it loads only once something has been heard (wiki my-brain-ui).
+  // The parser brings the date library, so it loads only once something has been heard (docs/rules/ui.md).
   const command = speaksEnglish()
     ? (await import('@/voice/parse')).parseVoice(heard, {
       today: todayIn(deviceTimeZone()),

@@ -67,6 +67,6 @@ Each rule file contains:
 
 From supabase/agent-skills (MIT, `LICENSE` here), copied at commit c9be0e9; `_contributing.md` and `_template.md` left out.
 
-- **Our rules win.** Where a rule here differs from the wiki pages coding-database and my-brain-database or SPEC §8, follow ours. In particular: RLS policies use `auth.uid()`, never `current_setting(...)`; UPDATE and `for all` policies need `with check` too (the RLS basics example here leaves it out).
-- **No local stack:** there is no Docker. Migrations are new files in `supabase/migrations/`, applied with `npx supabase db push --remote` and checked with `npm run test:db` (wiki my-brain-database).
+- **Our rules win.** Where a rule here differs from `docs/rules/database.md` or SPEC §8, follow ours. In particular: RLS policies use `auth.uid()`, never `current_setting(...)`; UPDATE and `for all` policies need `with check` too (the RLS basics example here leaves it out).
+- **No local stack:** there is no Docker. Migrations are new files in `supabase/migrations/`, applied with `npx supabase db push --remote` and checked with `npm run test:db` (`docs/rules/database.md`).
 - **Mostly relevant:** `security-*`, `schema-*`, `query-*` (indexes), `data-*` and `lock-*`. Connection pooling, partitioning and monitoring rarely apply to an app this size; read them only when the task is about those.
