@@ -1,6 +1,6 @@
 <template>
   <div class="flex flex-col">
-    <header class="mx-auto flex w-full max-w-5xl items-center justify-between gap-3 px-5 pt-[max(1rem,env(safe-area-inset-top))] md:px-8">
+    <header class="mx-auto flex w-full max-w-5xl items-center justify-between gap-3 px-5 pt-[max(1rem,var(--status-bar))] md:px-8">
       <p class="text-lg font-bold">{{ messages.appName }}</p>
       <AppButton kind="secondary" :disabled="busy" data-testid="home-sign-in" @click="signIn">{{ m.signIn }}</AppButton>
     </header>

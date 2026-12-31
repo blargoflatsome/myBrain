@@ -856,6 +856,15 @@ User: "If a task is blocked and Checkmark it as complete, then hit undo - it sho
 - **The TV** cleared the block on steps completed with their Parent Task; migration `20261230050000_done_keeps_block` stops that.
 - **Cancelling still clears the block:** its one Undo (Yesterday's leftovers) puts the whole task back as it was.
 
+## 2026-12-30: Windows stay below the iPhone's status bar (contributor)
+Reported on an iPhone, opened from the Home Screen: the ✕ on Capture and Edit task was too high to tap, so the only way out was to quit the app. The header left room for the status bar (SPEC §10 iPhone); windows didn't.
+- **Fixed in the shared pieces, not per window:** `AppDialog` has a `full` look for full-screen windows (Capture, Search, Breathe, full-screen writing) whose contents and `CloseX` start below the status bar. Centred windows and the More panel stop growing before they reach it (`--window-fit` in `style.css`).
+- **Nothing changes where there is no notch:** the rest of the limit is the browser's own for a `<dialog>`, or the window's earlier one.
+- **iOS's own blur:** newer iOS also blurs the page just below the status bar, and the safe area doesn't count it. A screenshot (iOS 27.2.1, 430 pt wide) showed header lines turning sharp only about 35 px below the safe area. `--status-bar` in `style.css` is the safe area plus 1.75rem, used by the header, windows, the Focus timer's ✕, alerts and celebrations. An iPhone without the blur gets the same extra room.
+- **Not done:** the `default` status bar style, which others use to avoid the blur. It is read only when the app is added to the Home Screen, so everyone would have to remove and re-add it.
+- **Left alone:** the priority reminder, which has no ✕ and centres its contents.
+- **Tested in Chromium only,** which can pretend to have a status bar; Playwright's WebKit can't.
+
 ## 2026-12-30: Repeated test setup is shared, and lint catches copies in the tests (user)
 The tests were outside the copied-code check, and the same few setups had been pasted into dozens of files. User: share all five setups and add the lint check; the SQL checks stay as they are.
 - **Shared:** opening a page on a fixed clock, the last saved row, opening Search, an unpaired TV, and closing the device store.

@@ -6,7 +6,7 @@
 
   <!-- The message: a polite live region, so it's heard without interrupting. It never blocks the page under it. -->
   <div
-    class="pointer-events-none fixed inset-x-0 top-[calc(4.5rem+env(safe-area-inset-top))] z-[81] flex justify-center px-4"
+    class="pointer-events-none fixed inset-x-0 top-[calc(4.5rem+var(--status-bar))] z-[81] flex justify-center px-4"
     role="status"
     aria-live="polite"
     data-testid="celebration"

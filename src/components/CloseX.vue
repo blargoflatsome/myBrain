@@ -1,6 +1,6 @@
 <template>
   <AppButton
-    kind="icon" class="close-x absolute top-2 right-2 z-10 text-xl"
+    kind="icon" class="close-x absolute top-[calc(0.5rem+var(--window-top))] right-2 z-10 text-xl"
     :aria-label="label ?? messages.windows.close"
     data-testid="close-x"
   >
@@ -11,6 +11,7 @@
 <script setup lang="ts">
 // SPEC §2 Windows: every window has a close ✕ in its top right corner. It sits last in the window's markup so the
 // window's first field still gets focus when it opens; the click handler is the parent's (usually dialog.close()).
+// In a full-screen window it sits below the phone's status bar (--window-top, style.css).
 import AppButton from '@/components/AppButton.vue'
 import { messages } from '@/messages'
 

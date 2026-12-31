@@ -865,7 +865,7 @@ Named **Links**, not Connections, since Connections are people (§5 Connections)
 ### iPhone (the installed web app, built 2026-11-08; nothing more planned, 2026-11-25, user)
 - **The app stays a web app on iPhone** (installed with Share → Add to Home Screen; iPhones never offer an install prompt). No App Store app.
 - **Tested on Safari's engine:** the browser tests also run as an iPhone (Playwright's WebKit "iPhone 14"), so every change is checked against Safari.
-- **Opens like an app:** the page asks iOS to open it full-screen from the Home Screen, with the status bar over the app and room for the notch and home bar.
+- **Opens like an app:** the page asks iOS to open it full-screen from the Home Screen, with the status bar over the app and room for the notch and home bar. The header and every window's close ✕ and contents stay below the status bar and the blur iOS draws under it, whether the window fills the screen or is a tall centred box.
 - **Texting guests:** iPhones need the message link written as `sms:NUMBER&body=…` (Android uses `?body=`), so the one-message-at-a-time flow fills in the text on both.
 - **Offline data kept:** the app asks the browser to keep its stored data for good (Safari can otherwise clear a website's data after weeks unopened); synced data comes back from the server either way.
 - **Reminders:** web push works on iOS 16.4 and later **only after adding to the Home Screen**, and is turned on from inside the installed app. On an iPhone in Safari (not installed), the Reminders setting explains this instead of saying the browser can't do it. In-app alerts (bell and banner) work either way. A priority reminder can't take over the screen on iOS; it arrives as an ordinary notification.
