@@ -16,6 +16,11 @@ export interface HabitHistory {
    * streaks are left alone, since a log not yet here would look like a missed day.
    */
   allHere: boolean
+  /**
+   * The server hasn't just been asked for my logs, so a day with nothing logged may have been checked in on another
+   * device. A change that would record a missed day then leaves misses and the streak alone, and says so (`held`).
+   */
+  unchecked?: boolean
 }
 
 /** Who is changing it, and when. */
@@ -31,12 +36,15 @@ export interface HabitLogChange {
   removeLogs: HabitLogRow[]
   /** The streak worked out again (`changed`: it differs from the habit's numbers); null until all logs are here. */
   streak: { current: number; best: number; changed: boolean } | null
+  /** There are missed days to record, once the server has been asked for my latest logs. */
+  held?: boolean
 }
 
 /** Missed days recorded, wrong misses taken back and the streak worked out again (safe to run often). */
 export function refreshed(h: HabitHistory, at: Moment): HabitLogChange {
   if (!h.allHere) return { saveLogs: [], removeLogs: [], streak: null }
   const { add, remove, current, best } = habitRefresh(h.habit, h.logs, at.now, at.timeZone, h.pauses, at.userId)
+  if (h.unchecked && add.length) return { saveLogs: [], removeLogs: remove, streak: null, held: true }
   return { saveLogs: add, removeLogs: remove, streak: { current, best, changed: current !== h.habit.current_streak || best !== h.habit.best_streak } }
 }
 

@@ -188,9 +188,14 @@ export function habitRefresh(
   const remove = wrongMisses(habit, logs, now, timeZone)
   const gone = new Set(remove.map((l) => l.id))
   let kept = logs.map((l) => (gone.has(l.id) ? { ...l, deleted_at: now.toISOString() } : l))
-  const add = missedDaysToRecord(habit, kept, now, timeZone, pauses).map(
-    (date): HabitLogRow => ({ id: logIdFor(habit.id, date), user_id: userId, habit_id: habit.id, date, status: 'missed', deleted_at: null }),
-  )
+  const known = new Set(logs.map((l) => l.id))
+  const add = missedDaysToRecord(habit, kept, now, timeZone, pauses).map((date): HabitLogRow => {
+    const id = logIdFor(habit.id, date)
+    const miss: HabitLogRow = { id, user_id: userId, habit_id: habit.id, date, status: 'missed', deleted_at: null }
+    // A check-in I took back leaves its time on the server's row, and a missed day can't have one: clear it. Only when
+    // that row is known here: otherwise the time belongs to a check-in this device hasn't seen, which must survive.
+    return known.has(id) ? { ...miss, completed_at: null } : miss
+  })
   kept = [...kept, ...add]
   return { remove, add, ...streaks(habit, kept, now, timeZone, pauses) }
 }
