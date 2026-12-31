@@ -1,7 +1,7 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test } from '@playwright/test'
 import { FakeSupabase } from '../support/fakeSupabase'
 import { isPhone } from '../support/devices'
-import { goTo, openMore, expectPath } from '../support/nav'
+import { goTo, openMore, expectPath, openAt } from '../support/nav'
 import { messages as msg } from '../../../messages'
 
 test.use({ timezoneId: 'America/New_York', locale: 'en-US' })
@@ -10,10 +10,7 @@ const NOW = new Date('2026-11-10T14:00:00Z')
 
 let server: FakeSupabase
 
-async function open(page: Page, path = '/habits', time = NOW) {
-  await page.clock.install({ time })
-  await page.goto(path)
-}
+const open = openAt(NOW, '/habits')
 
 test.beforeEach(async ({ page }) => {
   server = new FakeSupabase()

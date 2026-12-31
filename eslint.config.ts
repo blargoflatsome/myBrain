@@ -36,7 +36,7 @@ const rawHtml = [
 ]
 
 export default defineConfigWithVueTs(
-  { ignores: ['dist/**', 'coverage/**', 'playwright-report/**', 'test-results/**', '.netlify/**', 'tv-launcher/**'] },
+  { ignores: ['.claude/worktrees/**', 'dist/**', 'coverage/**', 'playwright-report/**', 'test-results/**', '.netlify/**', 'tv-launcher/**'] },
   pluginVue.configs['flat/recommended'],
   vueTsConfigs.recommended,
   {

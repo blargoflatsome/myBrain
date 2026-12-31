@@ -864,3 +864,9 @@ Reported on an iPhone, opened from the Home Screen: the ✕ on Capture and Edit 
 - **Not done:** the `default` status bar style, which others use to avoid the blur. It is read only when the app is added to the Home Screen, so everyone would have to remove and re-add it.
 - **Left alone:** the priority reminder, which has no ✕ and centres its contents.
 - **Tested in Chromium only,** which can pretend to have a status bar; Playwright's WebKit can't.
+
+## 2026-12-30: Repeated test setup is shared, and lint catches copies in the tests (user)
+The tests were outside the copied-code check, and the same few setups had been pasted into dozens of files. User: share all five setups and add the lint check; the SQL checks stay as they are.
+- **Shared:** opening a page on a fixed clock, the last saved row, opening Search, an unpaired TV, and closing the device store.
+- **100 tokens, not the app's 50:** tests may repeat short steps when they prove different rules, because merging those makes a failure harder to read. Imports don't count: files with the same needs start with the same lines.
+- **SQL checks left out:** each file runs and rolls back alone, so it holds its own setup.

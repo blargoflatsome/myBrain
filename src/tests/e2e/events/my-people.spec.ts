@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { openAttendees } from '../support/events'
 import { FakeSupabase } from '../support/fakeSupabase'
+import { openAt } from '../support/nav'
 import { isSafari } from '../support/devices'
 import { expectNoSidewaysScroll } from '../support/layout'
 // Wording comes from the messages file, so changing a message never breaks a test.
@@ -21,10 +22,7 @@ test.beforeEach(async ({ page }) => {
   await server.install(page)
 })
 
-async function open(page: Page, path: string) {
-  await page.clock.install({ time: NOW })
-  await page.goto(path)
-}
+const open = openAt(NOW)
 async function openEvent(page: Page) {
   server.seed('events', [calendarEvent])
   await open(page, `/calendar?date=2026-11-10&event=${EVENT}`)

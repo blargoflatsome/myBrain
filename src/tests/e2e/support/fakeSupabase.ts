@@ -171,4 +171,9 @@ export class FakeSupabase {
   written(table: string) {
     return this.writes.filter((w) => w.table === table).map((w) => w.row)
   }
+
+  /** The newest row the app saved to a table. */
+  lastWrite(table: string) {
+    return this.written(table).at(-1)
+  }
 }

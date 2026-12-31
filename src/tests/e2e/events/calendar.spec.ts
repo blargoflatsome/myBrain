@@ -1,6 +1,6 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test } from '@playwright/test'
 import { FakeSupabase } from '../support/fakeSupabase'
-import { goTo } from '../support/nav'
+import { goTo, openAt, openSearch } from '../support/nav'
 import { expectFocused } from '../support/focus'
 import { messages as msg } from '../../../messages'
 
@@ -10,12 +10,7 @@ const NOW = new Date('2026-11-10T14:00:00Z')
 
 let server: FakeSupabase
 
-async function open(page: Page, path: string) {
-  await page.clock.install({ time: NOW })
-  await page.goto(path)
-}
-
-const lastWrite = (table: string) => server.written(table).at(-1)
+const open = openAt(NOW)
 
 test.beforeEach(async ({ page }) => {
   server = new FakeSupabase()
@@ -55,7 +50,7 @@ test.describe('Spec §5 Calendar', { tag: '@phone' }, () => {
     await dialog.getByLabel(msg.calendar.editor.reminder).selectOption({ label: '15 minutes before' })
     await dialog.getByRole('button', { name: msg.capture.save }).click()
     await expect(dialog).toBeHidden()
-    await expect.poll(() => lastWrite('events')).toMatchObject({
+    await expect.poll(() => server.lastWrite('events')).toMatchObject({
       title: 'Team lunch',
       start_date: '2026-11-10',
       start_time: '12:30',
@@ -117,7 +112,7 @@ test.describe('Spec §5 Calendar', { tag: '@phone' }, () => {
     await expect(dialog.getByLabel(msg.capture.titleLabel)).toHaveValue('Standup')
     await dialog.getByRole('button', { name: msg.calendar.editor.delete }).click()
     await expect(page.getByTestId('undo-line')).toContainText(msg.undo.deleted('Standup'))
-    await expect.poll(() => lastWrite('events')).toMatchObject({ id: 'e2', deleted_at: expect.any(String) })
+    await expect.poll(() => server.lastWrite('events')).toMatchObject({ id: 'e2', deleted_at: expect.any(String) })
     await expect(page.locator('.cal-wrap').getByText('Standup')).toHaveCount(0)
   })
 
@@ -140,10 +135,7 @@ test.describe('Spec §5 Calendar', { tag: '@phone' }, () => {
 
     // A link to another day while the calendar is already open moves it there (here, a search result).
     await page.keyboard.press('Escape')
-    const header = page.getByRole('banner').getByRole('button', { name: msg.nav.search })
-    if (await header.isVisible()) await header.click()
-    else await page.getByRole('navigation', { name: msg.nav.label }).getByRole('button', { name: msg.nav.search }).click()
-    const search = page.getByRole('dialog', { name: msg.nav.search })
+    const search = await openSearch(page)
     await search.getByRole('searchbox', { name: msg.search.placeholder }).fill('Dentist')
     await search.getByTestId('search-result').click()
     await expect(page.getByTestId('calendar-title')).toContainText('November')

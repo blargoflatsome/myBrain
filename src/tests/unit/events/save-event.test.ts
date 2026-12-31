@@ -5,6 +5,7 @@ import { createPinia, setActivePinia } from 'pinia'
 import { useBrainStore } from '@/stores/brain'
 import { newEvent } from '@/events/rules'
 import type { EventInviteRow, EventRow, InviteResponse } from '@/sync/types'
+import { closeBrain } from '@/tests/support/closeBrain'
 import { FakeRemote } from '@/tests/support/fakeRemote'
 import { FakeServer } from '@/tests/support/fakeServer'
 
@@ -22,10 +23,7 @@ beforeEach(() => {
 
 afterEach(async () => {
   restore()
-  const brain = useBrainStore()
-  const db = brain.db
-  brain.stop()
-  await db?.delete()
+  await closeBrain()
 })
 
 const party = (): EventRow => ({ ...newEvent(me, '2026-11-28', '19:00'), title: 'Board games' })

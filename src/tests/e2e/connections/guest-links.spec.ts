@@ -1,9 +1,9 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test } from '@playwright/test'
 import { openAttendees, openSchedule } from '../support/events'
 import { FakeSupabase } from '../support/fakeSupabase'
 // Wording comes from the messages file, so changing a message never breaks a test.
 import { messages as msg } from '../../../messages'
-import { expectPath } from '../support/nav'
+import { expectPath, openAt } from '../support/nav'
 
 // Spec §3: time-dependent behaviour runs on a controlled clock. New York, Tue Nov 10 2026, 9:00 am.
 test.use({ timezoneId: 'America/New_York', locale: 'en-US' })
@@ -26,10 +26,7 @@ const guest = {
 }
 let server: FakeSupabase
 
-async function open(page: Page, path: string) {
-  await page.clock.install({ time: NOW })
-  await page.goto(path)
-}
+const open = openAt(NOW)
 const rpc = (name: string) => server.rpcArgs.filter((c) => c.name === name)
 
 test.describe('Spec §10 Connections part 4: the guest page', () => {

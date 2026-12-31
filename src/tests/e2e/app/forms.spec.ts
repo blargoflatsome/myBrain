@@ -1,5 +1,6 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test } from '@playwright/test'
 import { FakeSupabase } from '../support/fakeSupabase'
+import { openAt } from '../support/nav'
 import { expectNoSidewaysScroll } from '../support/layout'
 import { messages as msg } from '../../../messages'
 
@@ -17,13 +18,7 @@ const LONG_LINE = 'Remember to call the insurance company about the claim from t
 
 const LONG_WORD = 'https://example.com/a/really/long/link/that/someone/pasted/without/any/spaces/in/it/at/all?with=query&and=more'
 
-async function open(page: Page, path: string) {
-  await page.clock.install({ time: NOW })
-  await page.goto(path)
-}
-
-const lastWrite = (table: string) => server.written(table).at(-1)
-
+const open = openAt(NOW)
 
 test.beforeEach(async ({ page }) => {
   server = new FakeSupabase()
@@ -45,7 +40,7 @@ test.describe('Spec §5 Forms: optional details in More details, formatted notes
     await dialog.getByRole('button', { name: msg.editor.bold }).click()
     await page.keyboard.type('checkbook')
     await dialog.getByRole('button', { name: msg.capture.save }).click()
-    await expect.poll(() => lastWrite('tasks')?.notes).toBe('<p>Bring the <strong>checkbook</strong></p>')
+    await expect.poll(() => server.lastWrite('tasks')?.notes).toBe('<p>Bring the <strong>checkbook</strong></p>')
   })
 
   test('old plain notes still show, and long ones wrap at 320 px', async ({ page }) => {
@@ -67,7 +62,7 @@ test.describe('Spec §5 Forms: optional details in More details, formatted notes
     await expect(page.getByRole('textbox', { name: msg.capture.notesLabel })).toBeVisible()
     await page.getByRole('group', { name: msg.journal.priority }).getByRole('button', { name: msg.tasks.priority.high }).click()
     await page.getByRole('button', { name: msg.capture.save }).click()
-    await expect.poll(() => lastWrite('tasks')).toMatchObject({ title: 'Buy stamps', priority: 3 })
+    await expect.poll(() => server.lastWrite('tasks')).toMatchObject({ title: 'Buy stamps', priority: 3 })
   })
 
   test('a form with only one optional extra has no More details: routine and priority task editors', async ({ page }) => {

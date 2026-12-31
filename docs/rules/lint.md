@@ -12,7 +12,7 @@
 - **Days:** no `getDay()`, `getHours()` or `toISOString().slice()` outside `src/time/`.
 - **Data:** `useRows`, not `brain.db`; Supabase and `localStorage` only through their modules; no `innerHTML`; `v-html` needs a reason.
 - **Speed:** pages load through `import()`.
-- **Copies:** `jscpd`.
+- **Copies:** `jscpd`: 50 tokens in the app (`.jscpd.json`); 100 in the TypeScript tests, imports not counted (`.jscpd.tests.json`).
 - **Tests:** no fixed waits, no `.only`, `test.skip` says why.
 - **New migrations:** safe for main's code; row security on; the five standard columns; policies name a role, use `(select auth.uid())` and `with check`; security definer sets `search_path = ''` and is revoked; views use `security_invoker`; new constraints on old tables `not valid`; limits raise P0429.
 

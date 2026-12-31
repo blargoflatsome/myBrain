@@ -1,5 +1,6 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test } from '@playwright/test'
 import { FakeSupabase } from '../support/fakeSupabase'
+import { openAt } from '../support/nav'
 // Wording comes from the messages file, so changing a message never breaks a test.
 import { messages as msg } from '../../../messages'
 import type { HabitRow } from '../../../sync/types'
@@ -12,10 +13,7 @@ const RID = 'aaaaaaaa-0000-4000-8000-000000000001'
 
 let server: FakeSupabase
 
-async function open(page: Page, path = '/journal', time = NOW) {
-  await page.clock.install({ time })
-  await page.goto(path)
-}
+const open = openAt(NOW, '/journal')
 const habit = (id: string, title: string, extra: Partial<HabitRow> = {}) => habitRow({ id, title, start_date: '2026-11-01', ...extra })
 const doneLog = (habitId: string, date: string) => habitLogRow({ habit_id: habitId, date })
 

@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import { FakeSupabase } from '../support/fakeSupabase'
-import { goTo } from '../support/nav'
+import { goTo, openAt } from '../support/nav'
 import { messages as msg } from '../../../messages'
 import type { HabitRow } from '../../../sync/types'
 import { habitLogRow, habitRow } from '../../support/rows'
@@ -19,10 +19,7 @@ function log(habitId: string, date: string, status: 'completed' | 'missed' = 'co
   return habitLogRow({ habit_id: habitId, date, status })
 }
 
-async function open(page: Page, path = '/habits', time = NOW) {
-  await page.clock.install({ time })
-  await page.goto(path)
-}
+const open = openAt(NOW, '/habits')
 
 const row = (page: Page, title: string) => page.getByRole('listitem').filter({ hasText: title })
 

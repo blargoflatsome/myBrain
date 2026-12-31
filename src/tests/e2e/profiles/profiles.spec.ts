@@ -1,9 +1,9 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test } from '@playwright/test'
 import { openAttendees } from '../support/events'
 import { FakeSupabase } from '../support/fakeSupabase'
 // Wording comes from the messages file, so changing a message never breaks a test.
 import { messages as msg } from '../../../messages'
-import { expectPath } from '../support/nav'
+import { expectPath, openAt } from '../support/nav'
 import { expectNoSidewaysScroll } from '../support/layout'
 import { eventRow } from '../../support/rows'
 
@@ -20,10 +20,7 @@ test.beforeEach(async ({ page }) => {
   server = new FakeSupabase()
   await server.install(page)
 })
-async function open(page: Page, path: string) {
-  await page.clock.install({ time: NOW })
-  await page.goto(path)
-}
+const open = openAt(NOW)
 const rpc = (name: string) => server.rpcArgs.filter((c) => c.name === name)
 const bob = (over: Record<string, unknown> = {}) => [{
   display_name: 'Bob Baker',

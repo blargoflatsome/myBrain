@@ -1,5 +1,6 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test } from '@playwright/test'
 import { FakeSupabase } from '../support/fakeSupabase'
+import { openAt } from '../support/nav'
 import { messages as msg } from '../../../messages'
 
 test.use({ timezoneId: 'America/New_York', locale: 'en-US' })
@@ -14,12 +15,7 @@ let server: FakeSupabase
 
 const LONG_LINE = 'Remember to call the insurance company about the claim from the car accident last spring before Friday'
 
-async function open(page: Page, path: string) {
-  await page.clock.install({ time: NOW })
-  await page.goto(path)
-}
-
-const lastWrite = (table: string) => server.written(table).at(-1)
+const open = openAt(NOW)
 
 test.beforeEach(async ({ page }) => {
   server = new FakeSupabase()
@@ -40,10 +36,10 @@ test.describe('Spec §5 Random Quest: done quests stay; Pick and delete in the l
     const result = page.getByTestId('quest-result')
     await expect(result.getByRole('heading', { name: 'Paint the fence' })).toBeVisible()
     await expect(result.locator('strong')).toHaveText('blue')
-    await expect.poll(() => lastWrite('quests')).toMatchObject({ id: 'q1', times_picked: 1 })
+    await expect.poll(() => server.lastWrite('quests')).toMatchObject({ id: 'q1', times_picked: 1 })
     await result.getByRole('button', { name: msg.quests.done }).click()
-    await expect.poll(() => lastWrite('quest_logs')).toMatchObject({ quest_id: 'q1', date: DAY })
-    await expect.poll(() => lastWrite('quests')).toMatchObject({ id: 'q1', status: 'open' })
+    await expect.poll(() => server.lastWrite('quest_logs')).toMatchObject({ quest_id: 'q1', date: DAY })
+    await expect.poll(() => server.lastWrite('quests')).toMatchObject({ id: 'q1', status: 'open' })
     const row = page.getByTestId('quest-row').filter({ hasText: 'Paint the fence' })
     await expect(row.getByTestId('quest-done-count')).toHaveText(msg.quests.doneCount(1))
   })
@@ -52,7 +48,7 @@ test.describe('Spec §5 Random Quest: done quests stay; Pick and delete in the l
     await open(page, '/quests')
     await page.getByRole('button', { name: 'Delete Paint the fence' }).click()
     await expect(page.getByTestId('quest-row').filter({ hasText: 'Paint the fence' })).toHaveCount(0)
-    await expect.poll(() => lastWrite('quests')).toMatchObject({ id: 'q1', deleted_at: expect.any(String) })
+    await expect.poll(() => server.lastWrite('quests')).toMatchObject({ id: 'q1', deleted_at: expect.any(String) })
   })
 })
 

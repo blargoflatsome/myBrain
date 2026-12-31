@@ -1,6 +1,6 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test } from '@playwright/test'
 import { FakeSupabase } from '../support/fakeSupabase'
-import { goTo, expectPath } from '../support/nav'
+import { goTo, expectPath, openAt } from '../support/nav'
 import { messages as msg } from '../../../messages'
 
 test.use({ timezoneId: 'America/New_York', locale: 'en-US' })
@@ -9,12 +9,8 @@ const NOW = new Date('2026-11-10T14:00:00Z')
 
 let server: FakeSupabase
 
-async function open(page: Page, path: string) {
-  await page.clock.install({ time: NOW })
-  await page.goto(path)
-}
+const open = openAt(NOW)
 
-const lastWrite = (table: string) => server.written(table).at(-1)
 
 test.beforeEach(async ({ page }) => {
   server = new FakeSupabase()
@@ -36,12 +32,12 @@ test.describe('Spec §5 The Vault', () => {
     await expect(page.getByTestId('vault-item')).toHaveText(['Milk', 'Eggs', 'Bread'])
     await page.getByRole('checkbox', { name: 'Check off Milk' }).click()
     await expect(page.getByTestId('vault-item')).toHaveText(['Eggs', 'Bread', /Milk/])
-    await expect.poll(() => lastWrite('vault_items')).toMatchObject({ title: 'Milk', checked: true })
+    await expect.poll(() => server.lastWrite('vault_items')).toMatchObject({ title: 'Milk', checked: true })
 
     await page.getByRole('button', { name: msg.vault.clearChecked }).click()
     await expect(page.getByTestId('vault-item')).toHaveText(['Eggs', 'Bread'])
     await expect(page.getByTestId('undo-line')).toContainText(msg.undo.clearedChecked(1))
-    await expect.poll(() => lastWrite('vault_items')).toMatchObject({ title: 'Milk', deleted_at: expect.any(String) })
+    await expect.poll(() => server.lastWrite('vault_items')).toMatchObject({ title: 'Milk', deleted_at: expect.any(String) })
   })
 
   test('an item can have a star rating, a link or address and notes (no tags)', async ({ page }) => {
@@ -56,7 +52,7 @@ test.describe('Spec §5 The Vault', () => {
     await expect(dialog.getByRole('combobox', { name: msg.tags.add })).toHaveCount(0)
     await dialog.getByRole('button', { name: msg.capture.save }).click()
 
-    await expect.poll(() => lastWrite('vault_items')).toMatchObject({ rating: 4, link: 'luigis.example.com/menu', notes: '<p>Great carbonara</p>' })
+    await expect.poll(() => server.lastWrite('vault_items')).toMatchObject({ rating: 4, link: 'luigis.example.com/menu', notes: '<p>Great carbonara</p>' })
     const item = page.getByTestId('vault-item')
     await expect(item.getByRole('img', { name: '4 of 5 stars' })).toBeVisible()
     await expect(item.getByRole('link', { name: 'Open link: luigis.example.com' })).toHaveAttribute('href', 'https://luigis.example.com/menu')
@@ -75,7 +71,7 @@ test.describe('Spec §5 The Vault', () => {
     await page.getByRole('button', { name: msg.important.label('Cherry tart') }).click()
     await expect(page.getByRole('button', { name: msg.important.label('Cherry tart') })).toHaveAttribute('aria-pressed', 'true')
     await expect(items).toHaveText(['Cherry tart', 'Banana bread', 'Apple pie'])
-    await expect.poll(() => lastWrite('vault_items')).toMatchObject({ id: 'v3', important: true })
+    await expect.poll(() => server.lastWrite('vault_items')).toMatchObject({ id: 'v3', important: true })
 
     await page.getByTestId('vault-sort').getByRole('button', { name: msg.vault.sorts.az }).click()
     await expect(items).toHaveText(['Cherry tart', 'Apple pie', 'Banana bread'])
@@ -88,7 +84,7 @@ test.describe('Spec §5 The Vault', () => {
     const dialog = page.getByRole('dialog', { name: msg.vault.itemEditor.heading })
     await dialog.getByRole('button', { name: msg.important.label('Apple pie') }).click()
     await dialog.getByRole('button', { name: msg.vault.itemEditor.save }).click()
-    await expect.poll(() => lastWrite('vault_items')).toMatchObject({ id: 'v2', important: true })
+    await expect.poll(() => server.lastWrite('vault_items')).toMatchObject({ id: 'v2', important: true })
     await expect(items).toHaveText(['Apple pie', 'Cherry tart', 'Banana bread'])
   })
 
@@ -116,7 +112,7 @@ test.describe('Spec §5 The Vault', () => {
     await dialog.getByTestId('bucket-on-profile').check()
     await dialog.getByRole('button', { name: msg.capture.save }).click()
     await expect(page.getByRole('heading', { name: 'Books to read', level: 1 })).toBeVisible()
-    await expect.poll(() => lastWrite('vault_buckets')).toMatchObject({ name: 'Books to read', checkable: true, on_profile: true })
+    await expect.poll(() => server.lastWrite('vault_buckets')).toMatchObject({ name: 'Books to read', checkable: true, on_profile: true })
   })
 
   test('my default bucket is listed first, above favorites, and is the one Capture picks (SPEC §5 Default bucket)', async ({ page }) => {
@@ -127,7 +123,7 @@ test.describe('Spec §5 The Vault', () => {
     const dialog = page.getByRole('dialog', { name: msg.vault.settings })
     await dialog.getByTestId('bucket-default-check').check()
     await dialog.getByRole('button', { name: msg.capture.save }).click()
-    await expect.poll(() => lastWrite('vault_buckets')).toMatchObject({ name: 'Restaurant reviews', is_default: true })
+    await expect.poll(() => server.lastWrite('vault_buckets')).toMatchObject({ name: 'Restaurant reviews', is_default: true })
 
     await page.getByRole('button', { name: msg.vault.back }).click()
     await expect(page.getByTestId('vault-bucket')).toHaveText([/Restaurant reviews/, /Zoo trips/, /Places to go/, /Shopping list/])
@@ -163,7 +159,7 @@ test.describe('Spec §5 The Vault', () => {
     await confirm.getByRole('button', { name: msg.vault.confirmBucketDelete.confirm }).click()
     await expect(page.getByTestId('vault-bucket')).toHaveCount(2)
     await expect.poll(() => server.written('vault_items').filter((i) => i.deleted_at).length).toBe(2)
-    await expect.poll(() => lastWrite('vault_buckets')).toMatchObject({ id: 'bucket-2', deleted_at: expect.any(String) })
+    await expect.poll(() => server.lastWrite('vault_buckets')).toMatchObject({ id: 'bucket-2', deleted_at: expect.any(String) })
   })
 })
 
@@ -223,7 +219,7 @@ test.describe('Spec §5 The Vault, Shared Vaults', () => {
     const starBtn = page.getByRole('button', { name: msg.vault.star('Groceries') })
     await expect(starBtn).toHaveAttribute('aria-pressed', 'false')
     await starBtn.click()
-    await expect.poll(() => lastWrite('vault_stars')).toMatchObject({ bucket_id: 'b-shared', deleted_at: null })
+    await expect.poll(() => server.lastWrite('vault_stars')).toMatchObject({ bucket_id: 'b-shared', deleted_at: null })
     expect(server.written('vault_buckets')).toEqual([])
     // Settings for someone else's list: only Leave.
     await page.getByTestId('bucket-settings').click()

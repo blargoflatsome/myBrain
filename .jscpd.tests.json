@@ -1,0 +1,20 @@
+{
+  "threshold": 0,
+  "minTokens": 100,
+  "maxLines": 10000,
+  "maxSize": "1mb",
+  "path": [
+    "src/tests"
+  ],
+  "format": [
+    "typescript"
+  ],
+  "ignorePattern": [
+    "import .* from .*"
+  ],
+  "reporters": [
+    "console"
+  ],
+  "absolute": false,
+  "gitignore": true
+}

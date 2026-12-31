@@ -4,7 +4,7 @@ import { isSafari } from '../support/devices'
 import { dragHandle } from '../support/drag'
 // Wording comes from the messages file, so changing a message never breaks a test.
 import { messages as msg } from '../../../messages'
-import { expectPath } from '../support/nav'
+import { expectPath, openAt } from '../support/nav'
 import type { RoutineRow } from '../../../sync/types'
 
 test.use({ timezoneId: 'America/New_York', locale: 'en-US' })
@@ -28,10 +28,7 @@ function seedMorning(extra: Partial<RoutineRow> = {}) {
   )
 }
 
-async function open(page: Page, path: string, time = NOW) {
-  await page.clock.install({ time })
-  await page.goto(path)
-}
+const open = openAt(NOW)
 const current = (page: Page) => page.getByTestId('current-step')
 
 test.beforeEach(async ({ page }) => {

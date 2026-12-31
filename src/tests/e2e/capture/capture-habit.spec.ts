@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import { FakeSupabase } from '../support/fakeSupabase'
+import { openAt } from '../support/nav'
 import { messages as msg } from '../../../messages'
 
 test.use({ timezoneId: 'America/New_York', locale: 'en-US' })
@@ -8,12 +9,7 @@ const NOW = new Date('2026-11-11T01:00:00Z')
 
 let server: FakeSupabase
 
-async function open(page: Page, path: string) {
-  await page.clock.install({ time: NOW })
-  await page.goto(path)
-}
-
-const lastWrite = (table: string) => server.written(table).at(-1)
+const open = openAt(NOW)
 
 const howOften = (scope: Page | ReturnType<Page['getByRole']>) => scope.getByRole('radiogroup', { name: msg.forms.howOften })
 
@@ -35,7 +31,7 @@ test.describe('Spec §5 Quick capture: Habit', () => {
     await page.getByLabel(msg.habits.editor.notifyTime).fill('21:00')
     await page.getByTestId('capture-save').click()
     await expect(page.getByTestId('capture-notice')).toHaveText(msg.capture.saved.habit)
-    await expect.poll(() => lastWrite('habits')).toMatchObject({
+    await expect.poll(() => server.lastWrite('habits')).toMatchObject({
       title: 'Floss',
       weekdays: [1, 2, 3, 4, 5, 6],
       week_interval: 2,

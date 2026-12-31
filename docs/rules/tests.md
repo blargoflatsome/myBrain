@@ -35,6 +35,7 @@ Read before adding, changing, running or reviewing a test. Browser tests: [tests
 - All tests in `src/tests/`: `unit/<feature>/` (Vitest, most tests), `integration/` (Vitest against dev), `e2e/<feature>/` (Playwright; helpers in `e2e/support/`), `db/` (SQL checks, `npm run test:db`, roll back), `support/` (test-only helpers). One feature per file.
 - Unit tests run in plain Node. One that needs a page (`document`, `DOMParser`, `localStorage`, being online) starts with `// @vitest-environment jsdom`; leave it out otherwise, it is slow to start.
 - Fakes: `FakeSupabase` (`e2e/support/fakeSupabase.ts`) in browser tests; `fake-indexeddb`, `FakeRemote` and `FakeServer` (canned answers) in unit tests. Check saves with `server.written(...)` or rows in Dexie (`toMatchObject`).
+- A test that starts the device store ends with `closeBrain()` (`support/closeBrain.ts`).
 - Both row fakes sit on `support/memoryServer.ts`: unknown columns (read from the migrations) and broken rules are refused. A bad seed throws. Add a server rule there only once it has caused a bug; the rest stay in `db/`.
 - Seeds are typed and never fill gaps: use the builders in `support/rows.ts` (`taskRow`, `habitRow`, `habitLogRow`, `eventRow`, `questRow`).
 - Never mock the Supabase client: run the real one on `support/memoryRest.ts` (`unit/sync/supabaseRemote.test.ts`).

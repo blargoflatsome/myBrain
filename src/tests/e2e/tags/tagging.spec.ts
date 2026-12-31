@@ -1,5 +1,6 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test } from '@playwright/test'
 import { FakeSupabase } from '../support/fakeSupabase'
+import { openAt, openSearch } from '../support/nav'
 import { messages as msg } from '../../../messages'
 
 test.use({ timezoneId: 'America/New_York', locale: 'en-US' })
@@ -8,12 +9,7 @@ const NOW = new Date('2026-11-10T14:20:00Z')
 
 let server: FakeSupabase
 
-async function open(page: Page, path: string) {
-  await page.clock.install({ time: NOW })
-  await page.goto(path)
-}
-
-const lastWrite = (table: string) => server.written(table).at(-1)
+const open = openAt(NOW)
 
 test.beforeEach(async ({ page }) => {
   server = new FakeSupabase()
@@ -33,11 +29,8 @@ test.describe('Spec §5 Tags: only on tasks, habits and routines', () => {
     await expect(dialog.getByTestId('tag-chip')).toHaveText(/#chores/)
     await expect(dialog.getByRole('combobox', { name: msg.tags.add })).toHaveValue('')
     await dialog.getByRole('button', { name: msg.capture.save }).click()
-    await expect.poll(() => lastWrite('item_tags')).toMatchObject({ item_type: 'habit', item_id: 'h1' })
-    const header = page.getByRole('banner').getByRole('button', { name: msg.nav.search })
-    if (await header.isVisible()) await header.click()
-    else await page.getByRole('navigation', { name: msg.nav.label }).getByRole('button', { name: msg.nav.search }).click()
-    const search = page.getByRole('dialog', { name: msg.nav.search })
+    await expect.poll(() => server.lastWrite('item_tags')).toMatchObject({ item_type: 'habit', item_id: 'h1' })
+    const search = await openSearch(page)
     await search.getByRole('searchbox').fill('recycling')
     await expect(search.getByTestId('results-habit')).toContainText('Take out recycling')
     await search.getByTestId('search-result').first().click()

@@ -1,7 +1,7 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test } from '@playwright/test'
 import { FakeSupabase } from '../support/fakeSupabase'
 import { messages as msg } from '../../../messages'
-import { expectPath } from '../support/nav'
+import { expectPath, openAt } from '../support/nav'
 
 test.use({ timezoneId: 'America/New_York', locale: 'en-US' })
 
@@ -13,10 +13,7 @@ const READS = ['people_with_accounts', 'trophy_counts', 'cheer_am_stuck', 'incom
   // Housekeeping: noting that I used the app (SPEC §4 Inactive accounts) changes nothing I keep.
   'note_active']
 
-async function open(page: Page, path = '/habits', time = NOW) {
-  await page.clock.install({ time })
-  await page.goto(path)
-}
+const open = openAt(NOW, '/habits')
 
 test.beforeEach(async ({ page }) => {
   server = new FakeSupabase()

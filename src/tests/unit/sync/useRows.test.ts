@@ -7,6 +7,7 @@ import { useBrainStore } from '@/stores/brain'
 import { readTables } from '@/sync/db'
 import { useRow, useRows } from '@/sync/useRows'
 import type { TaskRow } from '@/sync/types'
+import { closeBrain } from '@/tests/support/closeBrain'
 import { FakeRemote } from '@/tests/support/fakeRemote'
 
 const task = (title: string, deleted = false): TaskRow => ({
@@ -23,10 +24,7 @@ beforeEach(() => {
 })
 afterEach(async () => {
   scope.stop()
-  const brain = useBrainStore()
-  const db = brain.db
-  brain.stop()
-  await db?.delete()
+  await closeBrain()
 })
 
 /** Start a fresh signed-in device holding these tasks. */

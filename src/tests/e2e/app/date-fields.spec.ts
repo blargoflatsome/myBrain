@@ -1,5 +1,6 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test } from '@playwright/test'
 import { FakeSupabase } from '../support/fakeSupabase'
+import { openAt } from '../support/nav'
 import { isPhone } from '../support/devices'
 import { messages as msg } from '../../../messages'
 
@@ -13,12 +14,7 @@ let server: FakeSupabase
 
 // Long things people type (docs/rules/tests.md): a long sentence and an unbroken pasted link.
 
-async function open(page: Page, path: string) {
-  await page.clock.install({ time: NOW })
-  await page.goto(path)
-}
-
-const lastWrite = (table: string) => server.written(table).at(-1)
+const open = openAt(NOW)
 
 test.beforeEach(async ({ page }) => {
   server = new FakeSupabase()
@@ -34,7 +30,7 @@ test('Spec §5 Date fields: on a phone, an optional date has Clear (not every ph
   await dialog.getByRole('button', { name: msg.dateInput.clearLabel(msg.capture.taskDateLabel) }).click()
   await expect(dialog.getByLabel(msg.capture.taskDateLabel)).toHaveValue('')
   await dialog.getByRole('button', { name: msg.capture.save }).click()
-  await expect.poll(() => lastWrite('tasks')?.due_date).toBeNull()
+  await expect.poll(() => server.lastWrite('tasks')?.due_date).toBeNull()
 })
 
 test.describe('Spec §5 Date fields: type or pick (on a computer)', () => {
@@ -51,7 +47,7 @@ test.describe('Spec §5 Date fields: type or pick (on a computer)', () => {
     await date.blur()
     await expect(date).toHaveValue('Wed, Nov 11')
     await dialog.getByRole('button', { name: msg.capture.save }).click()
-    await expect.poll(() => lastWrite('tasks')?.due_date).toBe('2026-11-11')
+    await expect.poll(() => server.lastWrite('tasks')?.due_date).toBe('2026-11-11')
   })
 
   test('the month grid works with the keyboard: arrows, Page Down, Enter; Escape closes just the grid', async ({ page }) => {

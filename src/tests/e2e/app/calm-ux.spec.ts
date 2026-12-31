@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { FakeSupabase } from '../support/fakeSupabase'
 import { expectFocused } from '../support/focus'
-import { expectPath, goTo } from '../support/nav'
+import { expectPath, goTo, openAt } from '../support/nav'
 import { expectNoSidewaysScroll } from '../support/layout'
 // Wording comes from the messages file, so changing a message never breaks a test.
 import { messages as msg } from '../../../messages'
@@ -15,10 +15,7 @@ const DAY = '2026-11-10'
 const LONG_LINE = 'Remember to call the insurance company about the claim from the car accident last spring before Friday'
 let server: FakeSupabase
 
-async function open(page: Page, path: string) {
-  await page.clock.install({ time: NOW })
-  await page.goto(path)
-}
+const open = openAt(NOW)
 const bar = (page: Page) => page.getByTestId('undo-line')
 const undoButton = (page: Page) => bar(page).getByRole('button', { name: msg.undo.undo })
 const quest = (id: string, title: string) => questRow({ id, title })

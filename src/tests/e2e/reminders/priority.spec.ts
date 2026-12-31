@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import { FakeSupabase } from '../support/fakeSupabase'
+import { openAt } from '../support/nav'
 import { isSafari } from '../support/devices'
 // Wording comes from the messages file, so changing a message never breaks a test.
 import { messages as msg } from '../../../messages'
@@ -23,10 +24,7 @@ function seedMeds(extra: Partial<HabitRow> = {}) {
     },
   ])
 }
-async function open(page: Page, path: string, iso: string) {
-  await page.clock.install({ time: new Date(iso) })
-  await page.goto(path)
-}
+const open = (page: Page, path: string, iso: string) => openAt(new Date(iso))(page, path)
 const overlay = (page: Page) => page.getByRole('alertdialog', { name: msg.priority.overlayLabel })
 
 test.beforeEach(async ({ page }) => {

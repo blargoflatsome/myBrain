@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { FakeSupabase } from '../support/fakeSupabase'
 import { isPhone } from '../support/devices'
-import { goTo } from '../support/nav'
+import { goTo, openAt } from '../support/nav'
 // Wording comes from the messages file, so changing a message never breaks a test.
 import { messages as msg } from '../../../messages'
 
@@ -10,11 +10,7 @@ test.use({ timezoneId: 'America/New_York', locale: 'en-US' })
 const NOW = new Date('2026-11-10T14:00:00Z')
 let server: FakeSupabase
 
-async function open(page: Page, path: string) {
-  await page.clock.install({ time: NOW })
-  await page.goto(path)
-}
-const lastWrite = (table: string) => server.written(table).at(-1)
+const open = openAt(NOW)
 const board = (page: Page) => page.getByTestId('postit')
 
 test.beforeEach(async ({ page }) => {
@@ -33,7 +29,7 @@ test.describe('Spec §5 Post It', () => {
     await page.getByRole('radiogroup', { name: msg.postIts.color }).getByRole('radio', { name: /Blue/ }).click()
     await page.getByTestId('capture-save').click()
     await expect(page.getByTestId('capture-notice')).toHaveText(msg.capture.saved.postit)
-    await expect.poll(() => lastWrite('post_its')).toMatchObject({ body: '<p><strong>Call the vet</strong></p>', color: 'blue' })
+    await expect.poll(() => server.lastWrite('post_its')).toMatchObject({ body: '<p><strong>Call the vet</strong></p>', color: 'blue' })
     // Post It stays chosen: an empty note, focused for the next one.
     await expect(editor).toBeFocused()
     await expect(editor).toHaveText('')
@@ -157,7 +153,7 @@ test.describe('Spec §5 Post It', () => {
     await board(page).getByRole('radio', { name: /Green/ }).click()
     await board(page).getByRole('button', { name: msg.capture.save }).click()
     await expect(board(page).getByTestId('postit-body')).toHaveText('Buy stamps and envelopes')
-    await expect.poll(() => lastWrite('post_its')).toMatchObject({ id: 'p1', body: '<p>Buy stamps and envelopes</p>', color: 'green' })
+    await expect.poll(() => server.lastWrite('post_its')).toMatchObject({ id: 'p1', body: '<p>Buy stamps and envelopes</p>', color: 'green' })
     await expect(board(page).getByRole('button', { name: msg.postIts.edit })).toBeFocused()
   })
 
@@ -168,11 +164,11 @@ test.describe('Spec §5 Post It', () => {
     await page.keyboard.press('Enter')
     await expect(board(page)).toHaveCount(0)
     await expect(page.getByTestId('undo-message')).toHaveText(msg.postIts.removed)
-    await expect.poll(() => lastWrite('post_its')).toMatchObject({ id: 'p1', deleted_at: expect.any(String) })
+    await expect.poll(() => server.lastWrite('post_its')).toMatchObject({ id: 'p1', deleted_at: expect.any(String) })
     await expect(page.getByTestId('undo-button')).toBeFocused()
     await page.keyboard.press('Enter')
     await expect(board(page).getByRole('button', { name: msg.postIts.delete })).toBeFocused()
-    await expect.poll(() => lastWrite('post_its')).toMatchObject({ id: 'p1', deleted_at: null })
+    await expect.poll(() => server.lastWrite('post_its')).toMatchObject({ id: 'p1', deleted_at: null })
   })
 
   test('on the note: delete and edit buttons big enough to tap; no Make a task', async ({ page }) => {
