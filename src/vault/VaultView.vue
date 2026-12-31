@@ -64,7 +64,8 @@
         <span class="pb-2">{{ m.find }}</span>
         <TextInput v-model="find" surface="page" type="search" maxlength="200" data-testid="vault-find" />
       </label>
-      <p v-if="bucketItems.length && !shownItems.length" class="text-muted" role="status">{{ m.noneFound }}</p>
+      <p v-if="bucketItems.length && !listedItems.length" class="text-muted">{{ m.allChecked }}</p>
+      <p v-else-if="listedItems.length && !shownItems.length" class="text-muted" role="status">{{ m.noneFound }}</p>
       <ul class="flex flex-col gap-2">
         <template v-for="{ key, row: i, line } in undoable.placed(shownItems, bucket.id)" :key="key">
           <UndoLine v-if="line" :line="line" @undo="(el) => undoable.run(line, el)" />
@@ -80,7 +81,7 @@
               role="checkbox"
               :on="!!i.checked"
               :label="i.checked ? m.uncheck(i.title) : m.check(i.title)"
-              @click="brain.toggleVaultItem(i.id)"
+              @click="toggleItem(i)"
             />
             <div class="flex min-w-0 flex-1 flex-col gap-1">
               <AppButton kind="bare" class="text-left font-medium" :class="i.checked ? 'line-through' : ''" :aria-label="m.open(i.title)" @click="editing = i">
@@ -115,9 +116,13 @@
           </li>
         </template>
       </ul>
-      <AppButton v-if="checked.length" kind="small" class="self-start" @click="clearChecked">
-        {{ m.clearChecked }}
-      </AppButton>
+      <div v-if="checked.length" class="flex flex-wrap gap-2">
+        <!-- SPEC §5 The Vault, Hide checked items: a look at them, until I leave the bucket. -->
+        <AppButton v-if="hidesChecked" kind="small" data-testid="show-checked" @click="peeking = !peeking">
+          {{ peeking ? m.hideChecked : m.showChecked(checked.length) }}
+        </AppButton>
+        <AppButton v-if="!hiding" kind="small" @click="clearChecked">{{ m.clearChecked }}</AppButton>
+      </div>
       <!-- SPEC §2 Undo in place: Clear checked leaves its Undo where the button was. -->
       <UndoLine v-for="l in undoable.ownLines(bucket.id)" :key="l.key" :line="l" tag="p" @undo="(el) => undoable.run(l, el)" />
     </template>
@@ -172,6 +177,7 @@ import { fieldLabel } from '@/ui/styles'
 import ChoiceChips from '@/components/ChoiceChips.vue'
 import ImportantStar from '@/components/ImportantStar.vue'
 import { readKey, writeKey } from '@/ui/storage'
+import { hidesDone } from '@/ui/hideDone'
 import PageHeading from '@/components/PageHeading.vue'
 import RowDelete from '@/components/RowDelete.vue'
 import CheckCircle from '@/components/CheckCircle.vue'
@@ -209,12 +215,17 @@ const sortKey = (id: string) => `my-brain:vault-sort:${id}`
 const sort = ref<BucketSort>('oldest')
 const sortedNote = ref('')
 const find = ref('')
+// SPEC §5 The Vault, Hide checked items.
+const hidesChecked = hidesDone('vault')
+const peeking = ref(false)
+const hiding = computed(() => hidesChecked && !peeking.value)
 watch(
   bucketId,
   (id) => {
     const saved = id ? readKey(sortKey(id)) : null
     sort.value = saved === 'newest' || saved === 'az' || saved === 'rated' ? saved : 'oldest'
     find.value = ''
+    peeking.value = false
     sortedNote.value = ''
   },
   { immediate: true },
@@ -230,8 +241,9 @@ const shownSort = computed<BucketSort>(() =>
   sort.value !== 'rated' || items.value.some((i) => i.bucket_id === bucketId.value && !i.deleted_at && i.rating) ? sort.value : 'oldest',
 )
 const bucketItems = computed(() => (bucket.value ? itemsInBucket(items.value, bucket.value, shownSort.value) : []))
-const shownItems = computed(() => (bucketItems.value.length >= FIND_IN_BUCKET_FROM ? findInBucket(bucketItems.value, find.value) : bucketItems.value))
 const checked = computed(() => (bucket.value ? checkedItems(items.value, bucket.value) : []))
+const listedItems = computed(() => (hiding.value ? bucketItems.value.filter((i) => !checked.value.includes(i)) : bucketItems.value))
+const shownItems = computed(() => (bucketItems.value.length >= FIND_IN_BUCKET_FROM ? findInBucket(listedItems.value, find.value) : listedItems.value))
 const countIn = (b: VaultBucketRow) => items.value.filter((i) => i.bucket_id === b.id).length
 
 function openBucket(b: VaultBucketRow) {
@@ -352,6 +364,12 @@ async function deleteItem(i: VaultItemRow) {
 async function askDelete(i: VaultItemRow) {
   const place = placeOf(i)
   undoable.offer(messages.undo.deleted(i.title), await brain.deleteVaultItem(i.id), place)
+}
+/** Checked off while checked items are hidden, it leaves the list at once, so its Undo stands there. */
+async function toggleItem(i: VaultItemRow) {
+  const place = hiding.value && !i.checked ? placeOf(i) : null
+  await brain.toggleVaultItem(i.id)
+  if (place) undoable.offer(messages.undo.checkedOff(i.title), () => brain.toggleVaultItem(i.id), place)
 }
 async function clearChecked() {
   if (!bucket.value) return

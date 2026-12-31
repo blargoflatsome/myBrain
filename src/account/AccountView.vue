@@ -61,6 +61,8 @@
         <RouterLink to="/tags" class="min-h-11 shrink-0 rounded-xl border border-line px-4 py-2.5 text-sm font-medium">{{ g.openTags }}</RouterLink>
       </section>
 
+      <HideDoneSettings />
+
       <!-- SPEC §5 Habits Pause streaks: stays on until I turn it off; saved on change (works offline, it syncs). -->
       <section class="rounded-xl border border-line px-4 py-3" :aria-label="ps.label" data-testid="pause-settings">
         <div class="flex flex-col gap-3">
@@ -248,6 +250,7 @@ import UnlockForm from '@/journal/components/UnlockForm.vue'
 import { useJournalLock } from '@/journal/useJournalLock'
 import { computed, onMounted, ref } from 'vue'
 import AccountGroup from '@/account/components/AccountGroup.vue'
+import HideDoneSettings from '@/account/components/HideDoneSettings.vue'
 import { RouterLink, useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import { useBrainStore } from '@/stores/brain'

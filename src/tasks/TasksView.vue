@@ -54,8 +54,8 @@
     <AppButton v-if="doneInList" kind="small" class="self-end" data-testid="clear-done" @click="clearCrossedOff">
       {{ m.clearDone(doneInList) }}
     </AppButton>
-    <!-- SPEC §2 Undo in place: Clear crossed-off leaves its Undo where the button was. -->
-    <UndoLine v-for="l in undoable.ownLines(listKey)" :key="l.key" :line="l" tag="p" @undo="(el) => undoable.run(l, el)" />
+    <!-- SPEC §2 Undo in place: Clear crossed-off leaves its Undo where the button was; so does a tag section that's gone. -->
+    <UndoLine v-for="l in looseLines" :key="l.key" :line="l" tag="p" @undo="(el) => undoable.run(l, el)" />
 
     <TagSections :sections="sections" :folded="folded" @fold="toggleFold">
       <template #default="{ section }">
@@ -115,6 +115,7 @@ import { shortDay } from '@/ui/dates'
 import UndoLine from '@/components/UndoLine.vue'
 import { useUndoInPlace } from '@/composables/useUndoInPlace'
 import { blankTask } from '@/tasks/actions'
+import { hidesDone } from '@/ui/hideDone'
 
 const brain = useBrainStore()
 const router = useRouter()
@@ -136,6 +137,10 @@ const list = computed(() => {
 })
 
 const offset = computed(() => daysBetween(today.value, day.value))
+// SPEC §5 Tasks, Hide completed tasks: a past day holds only what was finished then, so it always shows it.
+const hidesCompleted = hidesDone('tasks')
+const hiding = computed(() => hidesCompleted && !(view.value === 'day' && offset.value < 0))
+const listed = computed(() => (hiding.value ? list.value.filter((t) => t.status !== 'done') : list.value))
 const dayLabel = computed(() => {
   if (offset.value === 0) return m.day.today
   if (offset.value === 1) return m.day.tomorrow
@@ -162,6 +167,7 @@ const allDoneToday = computed(
 const topLine = computed(() => {
   if (allDoneToday.value) return m.allDone
   if (!list.value.length) return emptyText.value
+  if (!listed.value.length) return m.allHidden(list.value.length)
   if (view.value === 'blocked') return m.blocked.line
   if (view.value === 'day' && offset.value === 0) return m.pastYouToday
   return m.intro
@@ -170,15 +176,19 @@ const topLine = computed(() => {
 // SPEC §2 Tags on every list: Show only and Group by tag, shared by the day lists and Undated. Crossed-off tasks
 // aren't grouped (SPEC §5 Tasks).
 const { choices: tagChoices, view: tagView, setView: setTagView, sections, rest, folded, toggleFold, sectionOf } = useTagList(
-  'tasks', 'task', list, (t) => t.id, (t) => t.status === 'open',
+  'tasks', 'task', listed, (t) => t.id, (t) => t.status === 'open',
 )
 const sectionList = (key: string) => (key === 'all' ? listKey.value : `${listKey.value}:${key}`)
 
 // SPEC §5 Tasks: "Clear crossed-off" hides done tasks from the list; they stay in history and stats.
-const doneInList = computed(() => list.value.filter((t) => t.status === 'done').length)
+const doneInList = computed(() => listed.value.filter((t) => t.status === 'done').length)
 // SPEC §2 Undo in place: each day and tab keeps its own lines (each tag section is a list of its own).
 const undoable = useUndoInPlace()
 const listKey = computed(() => (view.value === 'day' ? day.value : view.value))
+const looseLines = computed(() => {
+  const onScreen = [...sections.value.map((s) => sectionList(s.key)), ...(rest.value.length ? [listKey.value] : [])]
+  return [...undoable.ownLines(listKey.value), ...undoable.strayLines(listKey.value, onScreen, listed.value)]
+})
 /** Where a task is shown right now, so its Undo line takes its place. */
 function placeOf(t: TaskRow) {
   const section = sectionOf(t.id)
@@ -242,9 +252,10 @@ async function unblock(t: TaskRow) {
   const place = placeOf(t)
   undoable.offer(messages.undo.unblocked(t.title), await brain.unblockTask(t.id), place)
 }
-// Crossed off, it leaves the Blocked tab at once, so its Undo stands there; the other lists keep it, to tap again.
+// Crossed off, it leaves the Blocked tab at once (and every list while completed tasks are hidden), so its Undo stands
+// there; otherwise the list keeps it, to tap again.
 async function crossOff(t: TaskRow) {
-  const place = view.value === 'blocked' ? placeOf(t) : null
+  const place = view.value === 'blocked' || hiding.value ? placeOf(t) : null
   await brain.completeTask(t.id)
   if (place) undoable.offer(messages.undo.completed(t.title), () => brain.reopenTask(t.id), place)
 }
