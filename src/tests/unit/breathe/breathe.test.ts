@@ -4,9 +4,10 @@ import { breathAt, leftMs, pauseBreathe, resumeBreathe, startBreathe, BREATHE_MS
 describe('Spec §5 Breathe', () => {
   const t0 = Date.UTC(2026, 10, 15, 14, 0)
 
-  it('runs 5 minutes, about 4 seconds in then 6 out, again and again', () => {
+  it('runs 5 minutes, breathing out for twice as long as in, and ends on a whole breath', () => {
     const s = startBreathe(t0)
     expect(leftMs(s, t0)).toBe(BREATHE_MS)
+    expect([IN_MS / (CYCLE_MS - IN_MS), BREATHE_MS % CYCLE_MS]).toEqual([1 / 2, 0])
     expect([0, IN_MS - 1, IN_MS, CYCLE_MS - 1, CYCLE_MS, CYCLE_MS + IN_MS].map((ms) => breathAt(s, t0 + ms))).toEqual(['in', 'in', 'out', 'out', 'in', 'out'])
     expect(leftMs(s, t0 + BREATHE_MS + 60_000)).toBe(0)
   })

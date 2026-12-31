@@ -2,6 +2,7 @@ import { expect, test, type Page } from '@playwright/test'
 import { FakeSupabase } from '../support/fakeSupabase'
 import { isSafari } from '../support/devices'
 // Wording comes from the messages file, so changing a message never breaks a test.
+import { CYCLE_MS, IN_MS } from '../../../breathe/breathe'
 import { messages as msg } from '../../../messages'
 
 const NOW = new Date('2026-11-15T14:00:00Z')
@@ -25,9 +26,15 @@ test.describe('Spec §5 Breathe', { tag: '@phone' }, () => {
     const win = breatheWindow(page)
     await expect(win.getByTestId('breathe-time')).toHaveText('05:00')
     await expect(win.getByTestId('breathe-word')).toHaveText(msg.breathe.in)
+    // The ring is biggest just as the words change (its lengths are written again in style.css).
+    const ring = await win.locator('.breathe-ring').evaluate((el) => {
+      const effect = el.getAnimations()[0]!.effect as KeyframeEffect
+      return { cycle: effect.getTiming().duration as number, peak: effect.getKeyframes().find((k) => k.scale === '1')!.offset! }
+    })
+    expect([ring.cycle, Math.round(ring.peak * ring.cycle)]).toEqual([CYCLE_MS, IN_MS])
     await page.clock.runFor(4_500)
     await expect(win.getByTestId('breathe-word')).toHaveText(msg.breathe.out)
-    await page.clock.runFor(6_000)
+    await page.clock.runFor(8_000)
     await expect(win.getByTestId('breathe-word')).toHaveText(msg.breathe.in)
     await page.clock.runFor(5 * 60_000)
     await expect(win.getByTestId('breathe-done')).toHaveText(msg.breathe.done)

@@ -957,3 +957,7 @@ Megan: the connector cut notes at 300 characters, so an assistant couldn't read 
 - **On the server, in one step (`split_series`, undone by `join_series`):** the app can't write invitations, and a half-done move could leave guests on the wrong days. The new id is made on the device, so asking again after a lost answer changes nothing.
 - **A Let them know box in the question, ticked to start,** replaces the second window for one-time events too. A Yes for the old day carries over to the new one, so the notice is a guest's cue to change it.
 - **Replaces "With guests, it stays on Edit"** in the entry above.
+
+## 2026-12-31: Breathe out for twice as long as in (Megan; OK'd by Jordan)
+- **4 seconds in, 8 out, was 4 and 6:** Megan's target for a calming breath is an out-breath 1.75 to 2 times the in-breath; 4 and 6 is only 1.5. 4 and 8 also makes 5 minutes exactly 25 breaths, so it never ends partway through one; 4 and 7 doesn't.
+- **A test ties the ring in `style.css` to the timer's lengths,** since they are written in two places.
