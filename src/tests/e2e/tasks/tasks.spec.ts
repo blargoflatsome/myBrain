@@ -2,6 +2,8 @@ import { expect, test, type Page } from '@playwright/test'
 import { FakeSupabase } from '../support/fakeSupabase'
 // Wording comes from the messages file, so changing a message never breaks a test.
 import { messages as msg } from '../../../messages'
+import type { TaskRow } from '../../../sync/types'
+import { taskRow } from '../../support/rows'
 
 // Spec §3: time-dependent behaviour is tested with a controlled clock. Here: New York, Tue Nov 10 2026, 9:00 am.
 test.use({ timezoneId: 'America/New_York' })
@@ -9,8 +11,8 @@ const NOW = new Date('2026-11-10T14:00:00Z')
 
 let server: FakeSupabase
 
-function task(id: string, title: string, due_date: string | null, extra: Record<string, unknown> = {}) {
-  return { id, title, due_date, status: 'open', source: 'manual', priority: 1, created_at: `2026-11-01T00:00:0${id.length}Z`, ...extra }
+function task(id: string, title: string, due_date: string | null, extra: Partial<TaskRow> = {}) {
+  return taskRow({ id, title, due_date, created_at: `2026-11-01T00:00:0${id.length}Z`, ...extra })
 }
 
 async function open(page: Page, time = NOW) {

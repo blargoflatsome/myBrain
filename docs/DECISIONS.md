@@ -811,3 +811,12 @@ User: "Make sure our lint rules enforce our coding standards and rules set by Me
 - **New migrations** are also checked for row security, policies, security definer functions, views, table columns and `not valid` (`scripts/migration-rules.mjs`). Earlier migrations aren't: they have run. `-- rule exception: <why>` above a statement lets it through.
 - **Backlog, not a mass edit (Claude's call):** exported functions without a `/** */` from before this rule are listed in `eslint-suppressions.json`. New ones fail, and lint fails until a fixed one is taken off the list (`npx eslint . --prune-suppressions`).
 - **Forms:** the 17 without `novalidate` got it. **Days:** a new event's next hour and the Daily Quest cutoff use `src/time/days.ts`.
+
+## 2026-12-30: One in-memory server behind the test fakes (user)
+An architecture review found tests that passed without checking what they claim: the accessibility scan's Quests page showed no quest, because its seed used fields the database doesn't have. User: "yes to all" to the design.
+- **One module:** `src/tests/support/memoryServer.ts` keeps the rows, timestamps, all-or-none uploads and refusals. `FakeRemote` (unit tests) and `FakeSupabase` (browser tests) are thin adapters over it; `memoryRest.ts` answers Supabase's web requests from it, so filters, order and paging now work in browser tests too.
+- **Rules it keeps:** columns come from `supabase/migrations`, so an unknown one is refused; a habit log has a check-in time only when completed; tags go on the allowed kinds only; the app can't write `lifetime_tally`. Other server rules stay in the SQL checks until one causes a bug.
+- **Bad seed throws; refused upload is an error** and isn't in `written()`.
+- **Seeds are typed** and fill nothing in except the owner and "not deleted". `rows.ts` has builders for the common rows. Unit tests keep their own until touched.
+- **The Supabase client isn't mocked:** `supabaseRemote.test.ts` runs the real one with its network answered by the memory server (over 1,000 rows, equal times, an edit mid-download, server-owned fields).
+- **Found, not fixed here:** the database gives all rows of one upload the same `created_at`, so vault items or tasks added quickly (or offline) can change order after syncing: those lists sort by `created_at`. The memory server still gives each row its own moment, as the old fakes did; match the database when the app is fixed.

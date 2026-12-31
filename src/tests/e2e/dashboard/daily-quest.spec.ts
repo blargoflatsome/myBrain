@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test'
 import { FakeSupabase } from '../support/fakeSupabase'
 // Wording comes from the messages file, so changing a message never breaks a test.
 import { messages as msg } from '../../../messages'
+import { taskRow } from '../../support/rows'
 
 // SPEC §5 Dashboard, Daily Quest: one pick a day, saved so every device shows the same; Done; an empty pool.
 test.use({ timezoneId: 'America/New_York', locale: 'en-US' })
@@ -29,11 +30,10 @@ test('the first visit of the day picks one from the pool and saves it for the da
 })
 
 test('a pick already saved for the day is shown, not replaced; a sub-task shows with its Parent Task and its one-step line', async ({ page }) => {
-  const base = { due_date: null, status: 'open', source: 'manual', priority: 1 }
   server.seed('quests', [{ id: 'q1', title: 'Build a birdhouse', status: 'open', times_picked: 0 }])
   server.seed('tasks', [
-    { ...base, id: 'p', title: 'Clear the garage' },
-    { ...base, id: 's', title: 'Sort the paint cans', parent_id: 'p', include_in_quests: true },
+    taskRow({ id: 'p', title: 'Clear the garage' }),
+    taskRow({ id: 's', title: 'Sort the paint cans', parent_id: 'p', include_in_quests: true }),
   ])
   server.seed('daily_quests', [{ id: '11111111-1111-4111-8111-20261110da17', date: '2026-11-10', kind: 'sub_task', item_id: 's' }])
   await page.goto('/')

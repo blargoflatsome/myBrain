@@ -30,31 +30,30 @@ export function latestFunctions() {
   return latest
 }
 
+/** The comma-separated parts inside the bracket at `open` (a table's columns, a function's parameters), commas inside
+ *  inner brackets left alone. */
+export function bracketParts(sql, open) {
+  const parts = []
+  let current = ''
+  let depth = 0
+  for (const ch of sql.slice(open)) {
+    if (ch === ')' && --depth === 0) break
+    if (ch === ',' && depth === 1) {
+      parts.push(current)
+      current = ''
+    } else if (depth > 0) current += ch
+    if (ch === '(') depth++
+  }
+  parts.push(current)
+  return parts.map((p) => p.trim()).filter(Boolean)
+}
+
 /** The input parameters a function's definition names, in order, each with whether it has a default (so callers may
  *  leave it out). The browser tests' stand-in server checks every call against these, as the real server does. */
 export function functionParams(sql) {
-  const open = sql.indexOf('(')
-  let depth = 0
-  let end = open
-  for (; end < sql.length; end++) {
-    if (sql[end] === '(') depth++
-    else if (sql[end] === ')' && --depth === 0) break
-  }
-  const parts = []
-  let current = ''
-  depth = 0
-  for (const ch of sql.slice(open + 1, end)) {
-    if (ch === '(') depth++
-    if (ch === ')') depth--
-    if (ch === ',' && depth === 0) {
-      parts.push(current)
-      current = ''
-    } else current += ch
-  }
-  parts.push(current)
-  return parts
-    .map((p) => p.trim().split(/\s+/))
-    .filter((words) => words[0] && !/^out$/i.test(words[0]))
+  return bracketParts(sql, sql.indexOf('('))
+    .map((p) => p.split(/\s+/))
+    .filter((words) => !/^out$/i.test(words[0]))
     .map((words) => {
       const named = /^(in|inout)$/i.test(words[0]) ? words.slice(1) : words
       return { name: named[0], optional: named.some((w) => /^default$/i.test(w) || w === '=') }

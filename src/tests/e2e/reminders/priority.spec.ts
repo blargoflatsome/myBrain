@@ -3,12 +3,13 @@ import { FakeSupabase } from '../support/fakeSupabase'
 import { isSafari } from '../support/devices'
 // Wording comes from the messages file, so changing a message never breaks a test.
 import { messages as msg } from '../../../messages'
+import type { HabitRow } from '../../../sync/types'
 
 test.use({ timezoneId: 'America/New_York', locale: 'en-US' })
 const MEDS = 'aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee'
 let server: FakeSupabase
 
-function seedMeds(extra: Record<string, unknown> = {}) {
+function seedMeds(extra: Partial<HabitRow> = {}) {
   server.seed('habits', [
     {
       id: MEDS,

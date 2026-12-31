@@ -4,12 +4,13 @@ import { FakeSupabase } from '../support/fakeSupabase'
 import { isSafari } from '../support/devices'
 // Wording comes from the messages file, so changing a message never breaks a test.
 import { messages as msg } from '../../../messages'
+import { eventRow } from '../../support/rows'
 
 // Spec §3: time-dependent behaviour runs on a controlled clock. New York, Tue Nov 10 2026, 9:00 am.
 test.use({ timezoneId: 'America/New_York', locale: 'en-US' })
 const NOW = new Date('2026-11-10T14:00:00Z')
 const EVENT = 'eeeeeeee-0000-4000-8000-000000000001'
-const calendarEvent = { id: EVENT, title: 'Birthday party', notes: null, start_date: '2026-11-10', start_time: '19:00:00', end_date: '2026-11-10', end_time: '22:00:00', repeat: 'never', reminder_minutes: null, cancelled_at: null }
+const calendarEvent = eventRow({ id: EVENT, title: 'Birthday party', start_date: '2026-11-10', start_time: '19:00:00', end_time: '22:00:00' })
 const LONG_LINE = 'Remember to call the insurance company about the claim from the car accident last spring before Friday'
 const LONG_EMAIL = 'areallylongemailaddressthatsomeonetypedwithoutanybreaksatall@example.com'
 let server: FakeSupabase

@@ -8,6 +8,7 @@ import { goTo } from '../support/nav'
 import { pairedTv, tvRoutine, tvSnapshot } from '../support/tv'
 // Wording comes from the messages file, so changing a message never breaks a test.
 import { messages as msg } from '../../../messages'
+import { questRow } from '../../support/rows'
 
 // SPEC §2: every screen meets WCAG 2.2 Level AA. axe checks every page and the main windows (dark only, SPEC §3).
 // What axe can't check (keyboard order, meaning, zoom and reflow) is reviewed by hand and covered by other tests.
@@ -32,7 +33,7 @@ ${LONG_WORD}`, due_date: day, priority: 2, status: 'open', source: 'manual', cre
   server.seed('habits', [{ id: 'h-long', title: LONG_LINE, notify_time: null, timer_minutes: null, weekdays: [0, 1, 2, 3, 4, 5, 6], start_date: '2026-11-01', current_streak: 12, best_streak: 40 }])
   server.seed('routines', [{ id: 'aaaaaaaa-0000-4000-8000-0000000000ff', title: LONG_LINE, notify_time: null, weekdays: [0, 1, 2, 3, 4, 5, 6], start_date: '2026-11-01' }])
   server.seed('routine_steps', [{ id: '00000003-0000-4000-8000-000000000003', routine_id: RID, position: 2, title: LONG_WORD, start_date: '2026-11-01' }])
-  server.seed('quests', [{ id: 'q-long', title: LONG_LINE, details: `${PARAGRAPH} ${LONG_WORD}`, energy: 'meh', minutes: 60, completed_at: null }])
+  server.seed('quests', [questRow({ id: 'q-long', title: LONG_LINE, details: `${PARAGRAPH} ${LONG_WORD}`, energy_level: 'needs_setup', time_bucket: 'half_day' })])
   server.seed('inbox', [{ id: 'i-long', body: `${PARAGRAPH} ${LONG_WORD}`, created_at: '2026-11-09T13:00:00Z' }])
   server.seed('people', [{ id: 'pe-long', name: LONG_LINE, email: 'areallylongemailaddressthatsomeonetypedwithoutanybreaksatall@example.com', phone: null }])
   server.seed('journal_entries', [
@@ -59,7 +60,7 @@ ${LONG_WORD}`, due_date: day, priority: 2, status: 'open', source: 'manual', cre
     { id: 'c3', kind: 'stuck', body: '', created_at: '2026-11-10T11:00:00Z', mine: false, my_reaction: 'proud', got_this: null, proud: null, strength: null, celebrate: null },
   ]
   server.rpcResults.cheer_hidden = [{ id: 'h1', post_kind: 'did_it', post_body: LONG_WORD, created_at: '2026-11-09T13:00:00Z' }]
-  server.seed('item_tags', [{ id: 'it-long', item_type: 'journal_entry', item_id: 'j8', tag_id: 'tag-long' }])
+  server.seed('item_tags', [{ id: 'it-long', item_type: 'task', item_id: 't-long', tag_id: 'tag-long' }])
   // A connection's profile (SPEC §5 Profiles) with a name pasted as one unbroken string, and trophies at several levels.
   server.rpcResults.connection_profile = [{
     display_name: LONG_WORD,
@@ -95,7 +96,7 @@ function seedData() {
     { id: '00000001-0000-4000-8000-000000000001', routine_id: RID, position: 0, title: 'Brush teeth', start_date: '2026-11-01' },
     { id: '00000002-0000-4000-8000-000000000002', routine_id: RID, position: 1, title: 'Shower', start_date: '2026-11-01' },
   ])
-  server.seed('quests', [{ id: 'q1', title: 'Build a birdhouse', details: 'Use the scrap wood', energy: 'meh', minutes: 60, completed_at: null }])
+  server.seed('quests', [questRow({ id: 'q1', title: 'Build a birdhouse', details: 'Use the scrap wood', energy_level: 'medicated', time_bucket: '2h' })])
   server.seed('inbox', [{ id: 'i1', body: 'call the dentist', created_at: '2026-11-09T12:00:00Z' }])
   server.seed('journal_entries', [
     { id: 'j9', date: '2026-11-09', body: '<p>A <strong>good</strong> day.</p>', tomorrow: '<p>Sleep early</p>', better_than_yesterday: true, stats: {}, auto: false, stats_final: true },
@@ -136,7 +137,7 @@ const PAGES: [string, string, (page: Page) => Promise<void>][] = [
   ['Habits', '/habits', (p) => expect(p.getByText('Take meds').first()).toBeVisible()],
   ['Routines', '/routines', (p) => expect(p.getByText('Morning').first()).toBeVisible()],
   ['Routine run', `/routines/${RID}/run`, (p) => expect(p.getByTestId('current-step')).toBeVisible()],
-  ['Quests', '/quests', (p) => expect(p.getByRole('heading', { level: 1 })).toBeVisible()],
+  ['Quests', '/quests', (p) => expect(p.getByTestId('quest-title')).toHaveCount(2)],
   ['Orphans', '/orphans', (p) => expect(p.getByText('call the dentist')).toBeVisible()],
   ['Journal', '/journal', (p) => expect(p.getByTestId('journal-entry-2026-11-09')).toBeVisible()],
   ['Vault', '/vault', (p) => expect(p.getByText('Books').first()).toBeVisible()],

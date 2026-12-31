@@ -1,8 +1,12 @@
-// Stands in for Supabase in browser tests: a signed-in session plus an in-memory REST API with server timestamps.
+// Stands in for Supabase in browser tests: a signed-in session and canned server functions, with its rows on the
+// in-memory server (src/tests/support/memoryServer.ts).
 import type { Page, Request } from '@playwright/test'
 import { loadEnv } from 'vite'
 import { logPage } from './debug'
 import { functionParams, latestFunctions } from '../../../../scripts/sql-functions.mjs'
+import type { RowTypes, SyncTable } from '../../../sync/types'
+import { answerRest } from '../../support/memoryRest'
+import { MemoryServer, type Row } from '../../support/memoryServer'
 
 const env = loadEnv('production', process.cwd(), 'VITE_')
 const supabaseUrl = env.VITE_SUPABASE_URL || 'http://localhost:54321'
@@ -10,7 +14,8 @@ const storageKey = `sb-${new URL(supabaseUrl).hostname.split('.')[0]}-auth-token
 
 export const TEST_USER_ID = '11111111-1111-4111-8111-111111111111'
 
-type Row = Record<string, unknown> & { id: string }
+/** A row to seed: every field its type needs. Only the owner (me) and "not deleted" may be left out. */
+export type SeedRow<T extends SyncTable> = Omit<RowTypes[T], 'deleted_at'> & { deleted_at?: string | null }
 
 // The real server's functions and their parameters (supabase/migrations), read once.
 let signatures: Map<string, { name: string; optional: boolean }[]> | null = null
@@ -33,55 +38,17 @@ function fakeJwt() {
 }
 
 export class FakeSupabase {
-  readonly tables: Record<string, Map<string, Row>> = {
-    tasks: new Map(),
-    post_its: new Map(),
-    people: new Map(),
-    notifications: new Map(),
-    vault_buckets: new Map(),
-    vault_items: new Map(),
-    vault_shares: new Map(),
-    vault_stars: new Map(),
-    vault_comments: new Map(),
-    vault_comment_likes: new Map(),
-    quests: new Map(),
-    quest_logs: new Map(),
-    badges: new Map(),
-    activity_log: new Map(),
-    habit_pauses: new Map(),
-    inbox: new Map(),
-    habits: new Map(),
-    habit_logs: new Map(),
-    routines: new Map(),
-    routine_steps: new Map(),
-    routine_runs: new Map(),
-    routine_step_logs: new Map(),
-    reminder_state: new Map(),
-    journal_entries: new Map(),
-    events: new Map(),
-    tags: new Map(),
-    item_tags: new Map(),
-    event_invites: new Map(),
-    availability_rules: new Map(),
-    availability_exceptions: new Map(),
-    journal_keys: new Map(),
-    journal_passkeys: new Map(),
-    lifetime_tally: new Map(),
-    daily_quests: new Map(),
-    profiles: new Map(),
-  }
+  private readonly server = new MemoryServer(TEST_USER_ID)
+  readonly tables = this.server.tables
+  /** What the app uploaded and the server accepted. */
   readonly writes: { table: string; row: Row }[] = []
-  private clock = 0
 
   constructor() {
     // Starter buckets, as the database creates them on sign-up (SPEC §5 The Vault).
-    ;['Shopping list', 'Restaurant reviews', 'Places to go'].forEach((name, position) =>
-      this.store('vault_buckets', { id: `bucket-${position}`, user_id: TEST_USER_ID, name, position, checkable: position === 0, deleted_at: null }),
-    )
+    this.seed('vault_buckets', ['Shopping list', 'Restaurant reviews', 'Places to go'].map((name, position) => ({ id: `bucket-${position}`, name, position, checkable: position === 0 })))
     // The profile the database creates on first sign-in (SPEC §4), private by default.
-    this.store('profiles', {
+    this.server.seed('profiles', [{
       id: 'profile-1',
-      user_id: TEST_USER_ID,
       display_name: 'Test Person',
       bio: null,
       avatar_url: null,
@@ -94,26 +61,16 @@ export class FakeSupabase {
       celebrations: 'full',
       evening_reminder_time: '21:00:00',
       deleted_at: null,
-    })
+    }])
   }
 
   get profile() {
     return this.tables.profiles!.get('profile-1')!
   }
 
-  /** Put rows on the "server" as if another device had saved them. */
-  seed(table: string, rows: Row[]) {
-    rows.forEach((r) => this.store(table, { user_id: TEST_USER_ID, deleted_at: null, ...r }))
-  }
-
-  private store(table: string, row: Row) {
-    this.clock += 1
-    const now = new Date(Date.UTC(2026, 10, 6, 12, 0, this.clock)).toISOString()
-    const existing = this.tables[table]!.get(row.id)
-    // Like the database: created_at is set once (a seeded row may bring its own), updated_at on every write.
-    const stored = { ...row, created_at: existing?.created_at ?? (row.created_at as string | undefined) ?? now, updated_at: now }
-    this.tables[table]!.set(row.id, stored)
-    return stored
+  /** Put rows on the "server" as if another device had saved them. A row the real server couldn't hold throws. */
+  seed<T extends SyncTable>(table: T, rows: SeedRow<T>[]) {
+    this.server.seed(table, rows.map((r) => ({ deleted_at: null, ...r }) as unknown as Row))
   }
 
   /** Sign the browser in as the test user and route all Supabase traffic here. */
@@ -154,52 +111,36 @@ export class FakeSupabase {
   }
 
   private handle(req: Request) {
-    const url = new URL(req.url())
-    const table = url.pathname.split('/').pop()!
-    const single = (req.headers()['accept'] ?? '').includes('vnd.pgrst.object')
-    if (req.method() === 'GET') {
-      const rows = [...(this.tables[table]?.values() ?? [])]
-      return { json: single ? (rows[0] ?? null) : rows }
+    const name = new URL(req.url()).pathname.split('/').pop()!
+    const body = req.postDataJSON() as unknown
+    if (req.url().includes('/rpc/')) return this.callFunction(name, (body ?? {}) as Record<string, unknown>)
+    const { status, json } = answerRest(this.server, { method: req.method(), url: req.url(), headers: req.headers(), body })
+    if (status >= 400) console.error(`FakeSupabase refused ${req.method()} ${name}: ${JSON.stringify(json)}`)
+    else this.record(req.method(), name, body)
+    return json === undefined ? { status, body: '' } : { status, json }
+  }
+
+  private record(method: string, table: string, body: unknown) {
+    if (method === 'POST') (Array.isArray(body) ? body : [body]).forEach((b: Row) => this.writes.push({ table, row: { user_id: TEST_USER_ID, ...b } }))
+    // The app quietly keeps the timezone in step on every start; only count edits the user made.
+    if (method === 'PATCH' && Object.keys(body as Row).some((k) => k !== 'timezone')) this.writes.push({ table, row: { ...this.profile, ...(body as Row) } })
+  }
+
+  private callFunction(name: string, args: Record<string, unknown>) {
+    if (this.failRpc) return { status: 503, json: { message: 'unavailable' } }
+    this.rpcCalls.push(name)
+    this.rpcArgs.push({ name, args })
+    const problem = rpcProblem(name, args)
+    if (problem) {
+      this.rpcProblems.push(problem)
+      console.error(`FakeSupabase: ${problem}`)
+      return { status: 404, json: { code: 'PGRST202', message: problem } }
     }
-    if (req.method() === 'PATCH' && table === 'profiles') {
-      const body = req.postDataJSON() as Partial<Row>
-      // The app quietly keeps the timezone in step on every start; only count edits the user made.
-      if (Object.keys(body).some((k) => k !== 'timezone')) this.writes.push({ table, row: { ...this.profile, ...body } })
-      this.store('profiles', { ...this.profile, ...body })
-      return { status: 204, body: '' }
-    }
-    if (req.method() === 'POST' && url.pathname.includes('/rpc/')) {
-      if (this.failRpc) return { status: 503, json: { message: 'unavailable' } }
-      this.rpcCalls.push(table)
-      const args = (req.postDataJSON() ?? {}) as Record<string, unknown>
-      this.rpcArgs.push({ name: table, args })
-      const problem = rpcProblem(table, args)
-      if (problem) {
-        this.rpcProblems.push(problem)
-        console.error(`FakeSupabase: ${problem}`)
-        return { status: 404, json: { code: 'PGRST202', message: problem } }
-      }
-      const code = this.rpcErrors[table]
-      if (code) return { status: 400, json: { code, message: code } }
-      const result = this.rpcResults[table]
-      if (result === undefined) return { status: 204, body: '' }
-      return { json: typeof result === 'function' ? (result as (a: Record<string, unknown>) => unknown)(args) : result }
-    }
-    if (req.method() === 'POST' && table === 'lifetime_tally') {
-      // Only the server's nightly tidy writes the tally (SPEC §4 Keeping the database small).
-      console.error('FakeSupabase: the device wrote lifetime_tally, which the real server refuses')
-      return { status: 403, json: { code: '42501', message: 'permission denied for table lifetime_tally' } }
-    }
-    if (req.method() === 'POST') {
-      const body = req.postDataJSON() as Row | Row[]
-      const stored = (Array.isArray(body) ? body : [body]).map((b) => {
-        const row = { user_id: TEST_USER_ID, ...b }
-        this.writes.push({ table, row })
-        return this.store(table, row)
-      })
-      return { json: single ? stored[0] : stored, status: 201 }
-    }
-    return { status: 204, body: '' }
+    const code = this.rpcErrors[name]
+    if (code) return { status: 400, json: { code, message: code } }
+    const result = this.rpcResults[name]
+    if (result === undefined) return { status: 204, body: '' }
+    return { json: typeof result === 'function' ? (result as (a: Record<string, unknown>) => unknown)(args) : result }
   }
 
   /** Database functions the app called (for example delete_my_account). */
@@ -224,7 +165,7 @@ export class FakeSupabase {
 
   /** Change the stored profile, as another device would. */
   setProfile(changes: Record<string, unknown>) {
-    this.store('profiles', { ...this.profile, ...changes })
+    this.server.save('profiles', [{ ...this.profile, ...changes }])
   }
 
   written(table: string) {

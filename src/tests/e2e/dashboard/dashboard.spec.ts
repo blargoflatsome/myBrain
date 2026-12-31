@@ -4,6 +4,8 @@ import { isPhone } from '../support/devices'
 import { goTo, mainNav } from '../support/nav'
 // Wording comes from the messages file, so changing a message never breaks a test.
 import { messages as msg } from '../../../messages'
+import type { TaskRow } from '../../../sync/types'
+import { habitRow, taskRow } from '../../support/rows'
 
 // Spec §3: time-dependent behaviour runs on a controlled clock. New York, Tue Nov 10 2026, 9:00 pm.
 test.use({ timezoneId: 'America/New_York', locale: 'en-US' })
@@ -14,16 +16,7 @@ async function open(page: Page, path = '/') {
   await page.clock.install({ time: NOW })
   await page.goto(path)
 }
-const habit = (id: string, title: string, start: string) => ({
-  id,
-  title,
-  notify_time: null,
-  timer_minutes: null,
-  weekdays: [0, 1, 2, 3, 4, 5, 6],
-  start_date: start,
-  current_streak: 0,
-  best_streak: 0,
-})
+const habit = (id: string, title: string, start: string) => habitRow({ id, title, start_date: start })
 
 test.beforeEach(async ({ page }) => {
   server = new FakeSupabase()
@@ -78,7 +71,7 @@ test.describe('Spec §5 Dashboard', () => {
 })
 
 // SPEC §5 Dashboard Up next and yesterday's leftovers (the order of suggestions is in src/tests/unit/dashboard/up-next.test.ts).
-const task = (id: string, title: string, due: string, extra: Record<string, unknown> = {}) => ({ id, title, due_date: due, status: 'open', priority: 1, source: 'manual', created_at: '2026-11-01T00:00:00Z', ...extra })
+const task = (id: string, title: string, due: string, extra: Partial<TaskRow> = {}) => taskRow({ id, title, due_date: due, created_at: '2026-11-01T00:00:00Z', ...extra })
 const upNext = (page: Page) => page.getByTestId('up-next')
 const u = msg.dashboard.upNext
 

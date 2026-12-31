@@ -2,6 +2,8 @@ import { expect, test, type Page } from '@playwright/test'
 import { FakeSupabase } from '../support/fakeSupabase'
 import { goTo } from '../support/nav'
 import { messages as msg } from '../../../messages'
+import type { HabitRow } from '../../../sync/types'
+import { habitLogRow, habitRow } from '../../support/rows'
 
 test.use({ timezoneId: 'America/New_York', locale: 'en-US' })
 
@@ -9,22 +11,12 @@ const NOW = new Date('2026-11-10T14:00:00Z')
 
 let server: FakeSupabase
 
-function habit(id: string, title: string, extra: Record<string, unknown> = {}) {
-  return {
-    id,
-    title,
-    notify_time: null,
-    timer_minutes: null,
-    weekdays: [0, 1, 2, 3, 4, 5, 6],
-    start_date: '2026-11-10',
-    current_streak: 0,
-    best_streak: 0,
-    ...extra,
-  }
+function habit(id: string, title: string, extra: Partial<HabitRow> = {}) {
+  return habitRow({ id, title, start_date: '2026-11-10', ...extra })
 }
 
 function log(habitId: string, date: string, status: 'completed' | 'missed' = 'completed') {
-  return { id: `${habitId}-${date}`, habit_id: habitId, date, status, completed_at: status === 'completed' ? `${date}T15:00:00Z` : null }
+  return habitLogRow({ habit_id: habitId, date, status })
 }
 
 async function open(page: Page, path = '/habits', time = NOW) {

@@ -4,6 +4,7 @@ import { FakeSupabase } from '../support/fakeSupabase'
 // Wording comes from the messages file, so changing a message never breaks a test.
 import { messages as msg } from '../../../messages'
 import { expectPath } from '../support/nav'
+import { eventRow } from '../../support/rows'
 
 // Spec §3: time-dependent behaviour runs on a controlled clock. New York, Tue Nov 10 2026, 9:00 am.
 test.use({ timezoneId: 'America/New_York', locale: 'en-US' })
@@ -214,10 +215,10 @@ test.describe('Spec §10 Connections: connect from my people and from a guest in
 })
 
 test.describe('Spec §10 Connections: who’s going', () => {
-  const event = { id: EVENT, user_id: 'host-id', title: 'Birthday party', notes: null, start_date: '2026-11-10', start_time: '19:00:00', end_date: '2026-11-10', end_time: '22:00:00', repeat: 'never', reminder_minutes: null, cancelled_at: null }
+  const event = eventRow({ id: EVENT, title: 'Birthday party', start_date: '2026-11-10', start_time: '19:00:00', end_time: '22:00:00' })
 
   test('an invitee sees who else is going, can connect with them, and can hide themselves', async ({ page }) => {
-    server.seed('events', [event])
+    server.seed('events', [{ ...event, user_id: 'host-id' }])
     server.seed('event_invites', [{ id: 'inv-me', user_id: 'host-id', event_id: EVENT, host_name: 'Alice Able', name: 'Test Person', response: 'yes', visible: true }])
     server.rpcResults.event_attendees = [
       { user_id: 'host-id', display_name: 'Alice Able', avatar_url: null, is_host: true, connected: true, can_connect: false },
@@ -238,7 +239,7 @@ test.describe('Spec §10 Connections: who’s going', () => {
   })
 
   test('the host chooses whether guests can see who’s going', async ({ page }) => {
-    server.seed('events', [{ ...event, user_id: undefined }])
+    server.seed('events', [event])
     await open(page, `/calendar?date=2026-11-10&event=${EVENT}`)
     await page.getByTestId('calendar-item').getByRole('button', { name: msg.calendar.view.edit }).click()
     const dialog = page.getByRole('dialog', { name: msg.calendar.editor.heading })

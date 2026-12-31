@@ -2,11 +2,13 @@ import { expect, test, type Page } from '@playwright/test'
 import { FakeSupabase } from '../support/fakeSupabase'
 // Wording comes from the messages file, so changing a message never breaks a test.
 import { messages as msg } from '../../../messages'
+import type { QuestRow } from '../../../sync/types'
+import { questRow, taskRow } from '../../support/rows'
 
 let server: FakeSupabase
 
-function quest(id: string, title: string, extra: Record<string, unknown> = {}) {
-  return { id, title, status: 'open', times_picked: 0, ...extra }
+function quest(id: string, title: string, extra: Partial<QuestRow> = {}) {
+  return questRow({ id, title, ...extra })
 }
 
 test.beforeEach(async ({ page }) => {
@@ -139,11 +141,10 @@ test.describe('Spec §5 Random Quest: tasks in the draw', () => {
   })
   test('a ticked sub-task comes up as itself with its Parent Task’s name and "Do just this one step?"; an unticked task never does', async ({ page }) => {
     await page.clock.install({ time: new Date('2026-11-10T15:00:00Z') })
-    const base = { due_date: null, status: 'open', source: 'manual', priority: 1 }
     server.seed('tasks', [
-      { ...base, id: 'p', title: 'Clear the garage' },
-      { ...base, id: 's', title: 'Sort the paint cans', parent_id: 'p', include_in_quests: true },
-      { ...base, id: 'u', title: 'Not for quests' },
+      taskRow({ id: 'p', title: 'Clear the garage' }),
+      taskRow({ id: 's', title: 'Sort the paint cans', parent_id: 'p', include_in_quests: true }),
+      taskRow({ id: 'u', title: 'Not for quests' }),
     ])
     await page.goto('/quests')
     const card = page.getByTestId('quest-task-result')

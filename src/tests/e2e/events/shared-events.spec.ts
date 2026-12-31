@@ -4,6 +4,8 @@ import { FakeSupabase } from '../support/fakeSupabase'
 // Wording comes from the messages file, so changing a message never breaks a test.
 import { messages as msg } from '../../../messages'
 import { expectPath } from '../support/nav'
+import type { EventRow } from '../../../sync/types'
+import { eventRow } from '../../support/rows'
 
 // Spec §3: time-dependent behaviour runs on a controlled clock. New York, Tue Nov 10 2026, 9:00 am.
 test.use({ timezoneId: 'America/New_York', locale: 'en-US' })
@@ -15,18 +17,8 @@ async function open(page: Page, path: string) {
   await page.clock.install({ time: NOW })
   await page.goto(path)
 }
-const calendarEvent = (extra: Record<string, unknown> = {}) => ({
-  id: EVENT,
-  title: 'Birthday party',
-  notes: 'Bring games',
-  start_date: '2026-11-10',
-  start_time: '19:00:00',
-  end_date: '2026-11-10',
-  end_time: '22:00:00',
-  repeat: 'never',
-  reminder_minutes: null,
-  ...extra,
-})
+const calendarEvent = (extra: Partial<EventRow> = {}) =>
+  eventRow({ id: EVENT, title: 'Birthday party', notes: 'Bring games', start_date: '2026-11-10', start_time: '19:00:00', end_time: '22:00:00', ...extra })
 const rpc = (name: string) => server.rpcArgs.filter((c) => c.name === name)
 
 test.beforeEach(async ({ page }) => {
@@ -36,7 +28,7 @@ test.beforeEach(async ({ page }) => {
 
 test.describe('Spec §5 Accounts and contact info', () => {
   test('after sign-in, a missing phone number is asked for once', async ({ page }) => {
-    server.seed('profiles', [{ ...server.profile, phone: null }])
+    server.setProfile({ phone: null })
     await open(page, '/habits')
     await expect(page).toHaveURL(/\/welcome/)
     await expect(page.getByRole('heading', { name: msg.welcome.heading })).toBeVisible()

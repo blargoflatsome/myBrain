@@ -2,6 +2,8 @@ import { expect, test, type Page } from '@playwright/test'
 import { FakeSupabase } from '../support/fakeSupabase'
 // Wording comes from the messages file, so changing a message never breaks a test.
 import { messages as msg } from '../../../messages'
+import type { TaskRow } from '../../../sync/types'
+import { taskRow } from '../../support/rows'
 
 // SPEC §5 Tasks, Sub-tasks: the Parent Task's page, the sub-task's page, the lists and Break it down.
 test.use({ timezoneId: 'America/New_York', locale: 'en-US' })
@@ -11,10 +13,9 @@ const P = 'aaaaaaaa-0000-4000-8000-000000000001'
 const S = (n: number) => `bbbbbbbb-0000-4000-8000-00000000000${n}`
 const LONG_WORD = 'https://example.com/a/really/long/link/that/someone/pasted/without/any/spaces/in/it/at/all?with=query&and=more'
 
-const parent = (over: Record<string, unknown> = {}) => ({ id: P, title: 'Paint the room', notes: null, due_date: null, priority: 1, status: 'open', source: 'manual', created_at: '2026-11-01T00:00:00Z', ...over })
-const step = (n: number, title: string, over: Record<string, unknown> = {}) => ({
-  id: S(n), title, notes: null, due_date: null, priority: 1, status: 'open', source: 'manual', parent_id: P, sort_order: n - 1, created_at: `2026-11-01T00:00:0${n}Z`, ...over,
-})
+const parent = (over: Partial<TaskRow> = {}) => taskRow({ id: P, title: 'Paint the room', created_at: '2026-11-01T00:00:00Z', ...over })
+const step = (n: number, title: string, over: Partial<TaskRow> = {}) =>
+  taskRow({ id: S(n), title, parent_id: P, sort_order: n - 1, created_at: `2026-11-01T00:00:0${n}Z`, ...over })
 const doneStep = (n: number, title: string, at: string) => step(n, title, { status: 'done', completed_at: at })
 const item = (text: string, done = false) =>
   `<li data-type="taskItem" data-checked="${done}"><label><input type="checkbox"${done ? ' checked=""' : ''}><span></span></label><div><p>${text}</p></div></li>`
