@@ -70,26 +70,6 @@ test.describe('Spec §5 Celebrations: small, every time', () => {
     await expect(message(page)).toHaveText(msg.celebrations.allHabits)
   })
 
-  test('coming back to a habit after missing 2 days says welcome back, not anything about the lost streak', async ({ page }) => {
-    server.seed('habits', [habit(H1, 'Walk'), habit(H2, 'Read')])
-    server.seed('habit_logs', [log(H1, '2026-11-07')])
-    server.seed('badges', [badge('first_habit', '2026-11-07T12:00:00Z')])
-    await open(page, '/habits')
-    await page.getByRole('button', { name: 'Mark Walk done' }).click()
-    await expect(message(page)).toHaveText(msg.celebrations.welcomeBack)
-  })
-
-  test('saving a capture makes the Capture button pulse once its window closes', async ({ page }) => {
-    await open(page, '/tasks')
-    await page.getByTestId('capture-button').click()
-    await page.getByRole('button', { name: msg.capture.destinations.later }).click()
-    await page.getByLabel("What's on your mind?").fill('maybe learn Portuguese')
-    await page.getByRole('dialog').getByRole('button', { name: msg.capture.save }).click()
-    await expect(page.getByTestId('capture-notice')).toBeVisible()
-    await page.keyboard.press('Escape')
-    await expect(page.getByTestId('capture-button')).toHaveAttribute('data-pulsing', 'true')
-  })
-
   test('saving the journal glows around the writing, and my first entry earns a badge', async ({ page }) => {
     await open(page, '/journal')
     const editor = page.getByRole('textbox', { name: msg.journal.writeLabel })

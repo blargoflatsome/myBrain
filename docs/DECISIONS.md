@@ -882,3 +882,11 @@ User: "change it once, change it everywhere", and a check for it. About 15 windo
 - **`--home-bar`, `--notch-right` and `--above-tabs`** (where the Capture button and the minimized Focus timer float) join `--status-bar` in `style.css`.
 - **The priority reminder ran under the status bar** with a very long title: it was centred, so it overflowed upwards, where it can't be scrolled to. It now starts at the top and scrolls.
 - **Left for later:** about 30 page cards that write their own border and corners.
+
+## 2026-12-31: Fewer browser tests, and the long CI runs split in two (user)
+User: the tests take too long, and some may check things that don't matter. All of them were read against docs/rules/tests.md; the user approved the list.
+- **70 browser tests removed (525 to 455):** 15 only checked looks or layout, 19 repeated a rule a unit test already proves, 36 repeated another browser test. Unit tests and SQL checks stay.
+- **What they alone still showed moved into a neighbour:** Undo of Clear crossed-off, quests done yesterday, a quest's energy and time in the result, another bucket and notes in Capture, changed quest fields, Reminders unfolded when set, the Calendar opening on the month, and on Account: Sign out, Delete account, Help and Connections.
+- **Accepted risk:** a look can change by accident, and a rule that works can come unwired from its screen where only the unit test is left (such as carry-over after days closed, or the empty and paged Contacts window).
+- **CI:** desktop and iPhone each run on two machines. The `e2e (...)` checks main requires keep their names and pass only when every browser job passed, so no repository setting changes.
+- **Not done:** more workers on the PC. 14 instead of 10 took 131 s against 146 to 168 s, and loads the PC more.

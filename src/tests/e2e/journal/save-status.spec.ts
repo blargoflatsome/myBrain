@@ -17,18 +17,6 @@ test.beforeEach(async ({ page }) => {
 })
 
 test.describe('Spec §5 Journal: save status, like Google Docs', () => {
-  test('it says Saving… while there is writing waiting, then Saved', async ({ page }) => {
-    await open(page, '/journal')
-    const status = page.getByTestId('journal-today').getByTestId('save-status')
-    await page.getByRole('textbox', { name: msg.journal.writeLabel }).click()
-    await page.keyboard.type('A good day')
-    // The clock is paused, so the save timer hasn't run: the writing is still waiting.
-    await expect(status).toHaveText(msg.journal.saving)
-    await page.getByRole('heading', { name: msg.nav.journal, level: 1 }).click()
-    await expect(status).toHaveText(msg.journal.saved)
-    await expect(status).toHaveAttribute('data-state', 'saved')
-  })
-
   test('offline it says the writing is saved on this device and will sync later', async ({ page, context }) => {
     await open(page, '/journal')
     await expect(page.getByRole('textbox', { name: msg.journal.writeLabel })).toBeVisible()
@@ -41,4 +29,3 @@ test.describe('Spec §5 Journal: save status, like Google Docs', () => {
     await context.setOffline(false)
   })
 })
-

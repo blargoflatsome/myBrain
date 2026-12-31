@@ -15,6 +15,10 @@ test.describe('Spec §5 Account page: grouped into sections that open and close'
     const settings = page.getByTestId('account-group-settings')
     await expect(settings.getByRole('heading', { name: msg.accountGroups.settingsTitle, level: 2 })).toBeVisible()
     await expect(page.getByTestId('celebrations-setting')).toBeHidden()
+    // Always in view, outside the groups.
+    await expect(page.getByTestId('sign-out').getByRole('button', { name: msg.signOut.button })).toBeVisible()
+    await expect(page.getByTestId('delete-account')).toBeVisible()
+    await expect(page.getByTestId('account-help').getByRole('link')).toHaveAttribute('href', '/help')
 
     // Groups work from the keyboard (Enter on the summary).
     await settings.locator('summary').first().focus()
@@ -31,6 +35,10 @@ test.describe('Spec §5 Account page: grouped into sections that open and close'
     }
     await expect(page.getByTestId('event-settings')).toBeHidden()
 
+    // Connections are right there, under People.
+    await page.getByTestId('account-group-people').locator('summary').first().click()
+    await expect(page.getByTestId('account-group-people').getByTestId('account-connections')).toBeVisible()
+
     // Open Events: settings and availability are both there; it stays open after a reload.
     await page.getByTestId('account-group-events').locator('summary').click()
     await expect(page.getByTestId('event-settings')).toBeVisible()
@@ -40,22 +48,9 @@ test.describe('Spec §5 Account page: grouped into sections that open and close'
     await page.reload()
     await expect(page.getByTestId('event-settings')).toBeVisible()
   })
-
 })
 
 test.describe('Spec §5 Account page: Sign out and Delete account', () => {
-  test('Sign out and Delete account are always visible, outside the groups', async ({ page }) => {
-    const server = new FakeSupabase()
-    server.openAccountGroups = false
-    await server.install(page)
-    await page.goto('/account')
-    const signOut = page.getByTestId('sign-out')
-    await expect(signOut.getByRole('button', { name: msg.signOut.button })).toBeVisible()
-    await expect(page.getByTestId('delete-account')).toBeVisible()
-    await signOut.getByRole('button', { name: msg.signOut.button }).click()
-    await expectPath(page, '/')
-  })
-
   test('Spec §8 Sign out: nothing of mine stays on this device, and unsent changes are only dropped if I agree', async ({ page, context }) => {
     const server = new FakeSupabase()
     await server.install(page)

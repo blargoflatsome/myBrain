@@ -104,25 +104,6 @@ test.describe('SPEC §5 Trophies: what I did to earn one', () => {
   })
 })
 
-test.describe('SPEC §5 Trophies: earning them', () => {
-  test('the first time on a device, trophies from the past arrive as one alert, not a burst each', async ({ page }) => {
-    // Undo the test setup's "already worked out on this device" (scripts run in order, so this one wins).
-    await page.addInitScript((uid) => localStorage.removeItem(`my-brain:trophies-ready:${uid}`), TEST_USER_ID)
-    server.seed('tasks', doneTasks(10))
-    await open(page)
-    await expect.poll(() => server.written('notifications').map((n) => n.kind)).toEqual(['trophies'])
-    await expect.poll(() => server.written('badges').find((b) => b.kind === 'tasks_completed')?.levels).toHaveLength(1)
-    await expect(page.getByText(/New trophy:/)).toHaveCount(0)
-  })
-
-  test('a new level is saved as I earn it', async ({ page }) => {
-    server.seed('tasks', [...doneTasks(9), taskRow({ id: 'cccccccc-0000-4000-8000-000000000001', title: 'Tenth', due_date: '2026-11-10', created_at: '2026-11-01T00:00:00Z' })])
-    await open(page, '/tasks')
-    await page.getByRole('button', { name: 'Cross off Tenth' }).click()
-    await expect.poll(() => server.written('badges').find((b) => b.kind === 'tasks_completed')?.levels).toHaveLength(1)
-  })
-})
-
 test.describe('SPEC §5 Dashboard: close to a trophy', () => {
   test('the trophy nearest its next level shows at the top of Trophies and opens it', async ({ page }) => {
     server.seed('tasks', doneTasks(8)) // 8 of 10 tasks made and completed; ties go to the first in the list

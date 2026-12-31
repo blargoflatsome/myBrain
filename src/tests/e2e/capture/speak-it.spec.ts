@@ -75,12 +75,4 @@ test.describe('SPEC §5 Quick capture: Speak it fills the form', () => {
     await expect(typeChip(page, msg.capture.destinations.quest)).toHaveAttribute('aria-pressed', 'true')
     await expect(titleBox(page)).toHaveValue('Learn the ukulele')
   })
-
-  test('words that aren\'t a command just go in the text box, with the chosen type kept', async ({ page }) => {
-    await page.goto('/capture')
-    await typeChip(page, msg.capture.destinations.quest).click()
-    await say(page, 'paint the fence')
-    await expect(typeChip(page, msg.capture.destinations.quest)).toHaveAttribute('aria-pressed', 'true')
-    await expect(titleBox(page)).toHaveValue('paint the fence')
-  })
 })
