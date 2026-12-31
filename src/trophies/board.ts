@@ -88,6 +88,29 @@ export function trophyName(item: BoardItem): string {
   return item.category === 'firsts' ? cm.badges[item.id as keyof typeof cm.badges] : (cm.trophies.names[item.id] ?? item.id)
 }
 
+/** What earned a trophy that isn't a First: what I did ("You kept…"), or, for someone else's, how it's earned. */
+export function trophyAbout(id: string, theirs = false): string {
+  const t = messages.celebrations.trophies
+  return (theirs ? null : t.earnedAbout[id]) ?? t.about[id] ?? ''
+}
+
+export interface EarnedLevel {
+  name: string
+  /** "Silver · 7 days" for a trophy with levels; null for one that's earned or not. */
+  level: string | null
+  about: string
+}
+
+/** One earned level in the trophy window's words, for the Cheers page (SPEC §5 Cheers); null when there's no such level. */
+export function earnedLevel(id: string, level: number): EarnedLevel | null {
+  const trophy = TROPHIES.find((x) => x.id === id)
+  const need = trophy?.levels[level - 1]
+  if (!trophy || need === undefined) return null
+  const t = messages.celebrations.trophies
+  const tier = trophy.levels.length > 1 ? `${t.tiers[TIERS[level - 1]!]} · ${t.reached(need, trophy.unit)}` : null
+  return { name: t.names[id] ?? id, level: tier, about: trophyAbout(id) }
+}
+
 /** "Close to a trophy" needs this much of the way to the next level (SPEC §5 Dashboard). */
 export const CLOSE_TO = 0.75
 

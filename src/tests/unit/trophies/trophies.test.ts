@@ -8,7 +8,9 @@ import { closeBrain } from '@/tests/support/closeBrain'
 import { FakeRemote } from '@/tests/support/fakeRemote'
 import { journalComeback, newLevels, shownLevel, taskComeback, trophyStates, trophyValues, type TrophyHistory } from '@/trophies/rules'
 import { levelFor, TIERS, TROPHIES, trophyRowId } from '@/trophies/definitions'
+import { earnedLevel } from '@/trophies/board'
 import { badgeId, BADGES } from '@/celebrate/rules'
+import { messages } from '@/messages'
 import type { ActivityKind, HabitRow, JournalEntryRow, RoutineRow, TaskRow } from '@/sync/types'
 import { addDays } from '@/time/days'
 
@@ -325,5 +327,16 @@ describe('SPEC §5 Trophies: comebacks', () => {
     expect(taskComeback(task('a', { due_date: '2026-11-07' }), '2026-11-10', TZ)).toBe('carried')
     expect(taskComeback(task('a', { due_date: '2026-11-08' }), '2026-11-10', TZ)).toBeNull()
     expect(taskComeback(task('a', { due_date: null, created_at: '2026-10-01T12:00:00Z' }), '2026-11-10', TZ)).toBe('old_undated')
+  })
+})
+
+describe('SPEC §5 Cheers, The offer: the trophy an alert was for, in the trophy window’s words', () => {
+  const t = messages.celebrations.trophies
+  it('names the level reached and what I did; a one-step trophy has no level', () => {
+    expect(earnedLevel('habit_streak', 2)).toEqual({ name: t.names.habit_streak, level: `${t.tiers.silver} · ${t.reached(7, 'days')}`, about: t.earnedAbout.habit_streak })
+    expect(earnedLevel('early_bird', 1)).toEqual({ name: t.names.early_bird, level: null, about: t.earnedAbout.early_bird })
+  })
+  it.each([['no_such_trophy', 1], ['habit_streak', 0], ['habit_streak', 7], ['habit_streak', NaN]])('a link naming %s level %s shows nothing', (id, level) => {
+    expect(earnedLevel(id, level)).toBeNull()
   })
 })

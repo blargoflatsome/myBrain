@@ -923,3 +923,8 @@ Megan: the connector cut notes at 300 characters, so an assistant couldn't read 
 - **Hidden, not cleared:** Clear crossed-off writes `cleared_at` on each task, for every device. This writes nothing, so turning it off brings everything back.
 - **Past days still show their finished tasks** (Claude's call): that's all a past day's list holds, so hiding them would say nothing was crossed off.
 - **Undo when a whole tag section goes:** `useUndoInPlace` now hands out lines whose list has left the screen (`strayLines`), and the Tasks page shows them above the list, so crossing off a section's last task never loses its Undo.
+
+## 2026-12-31: Cheers says what a trophy was for (Megan; OK'd by Jordan)
+- **Why:** a trophy's "Share it in Cheers?" alert opened Cheers with only the trophy's name in the box, so I couldn't tell what I'd done to earn it.
+- **The trophy and level go in the alert's link** (`/cheers?offer=…&trophy=…&level=…`), so no migration. The words come from `messages.ts` when it opens, never from the link; a link naming no real trophy or level shows no card.
+- **A card, not a longer post:** the post stays short, and what's shared is still my choice. Alerts made before this have no card.

@@ -186,3 +186,24 @@ test.describe('Spec §5 Cheers', () => {
     await expect(page.getByTestId('did-it-text')).toHaveValue(m.suggest.oldTask(4))
   })
 })
+
+test.describe('Spec §5 Cheers: a trophy’s offer', () => {
+  test.use({ timezoneId: 'America/New_York' })
+  test('it opens with what the trophy was for above the box, until I cancel; the post says only its name', async ({ page }) => {
+    await page.clock.setFixedTime(new Date('2026-11-17T10:00:00Z')) // 5 am in New York: Early bird
+    server.seed('tasks', [{ id: 't1', title: 'Water plants', due_date: '2026-11-17', status: 'open', source: 'manual', created_at: '2026-11-17T09:00:00Z' }])
+    await page.goto('/tasks')
+    await page.getByRole('button', { name: msg.tasks.crossOff('Water plants') }).click()
+    await page.getByTestId('alert-banner').getByRole('button', { name: m.offer.didIt }).click()
+    const trophies = msg.celebrations.trophies
+    const trophy = page.getByTestId('offered-trophy')
+    await expect(trophy).toContainText(trophies.names.early_bird!)
+    await expect(trophy).toContainText(trophies.earnedAbout.early_bird!)
+    await expect(page.getByTestId('did-it-text')).toHaveValue(m.suggest.trophy(trophies.names.early_bird!))
+    await page.getByTestId('did-it-form').getByRole('button', { name: m.cancel }).click()
+    await expect(trophy).toHaveCount(0)
+    await page.getByTestId('cheers-did-it').click()
+    await expect(page.getByTestId('did-it-text')).toHaveValue('')
+    await expect(trophy).toHaveCount(0)
+  })
+})

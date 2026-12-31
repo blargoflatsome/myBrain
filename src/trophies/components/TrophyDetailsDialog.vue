@@ -31,7 +31,7 @@ import AppButton from '@/components/AppButton.vue'
 import { computed, nextTick, ref } from 'vue'
 import AppIcon from '@/components/AppIcon.vue'
 import CloseX from '@/components/CloseX.vue'
-import { trophyName, type BoardItem } from '@/trophies/board'
+import { trophyAbout, trophyName, type BoardItem } from '@/trophies/board'
 import { TIERS } from '@/trophies/definitions'
 import { messages } from '@/messages'
 import { dateWithYear } from '@/ui/dates'
@@ -46,7 +46,7 @@ const about = computed(() => {
   const d = details.value
   if (!d) return ''
   if (d.category === 'firsts') return props.theirs ? '' : (cm.badgesAbout[d.id] ?? '')
-  return props.theirs ? (t.about[d.id] ?? '') : (t.earnedAbout[d.id] ?? t.about[d.id] ?? '')
+  return trophyAbout(d.id, props.theirs)
 })
 
 defineExpose({

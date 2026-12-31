@@ -9,7 +9,8 @@
       <AppButton v-else kind="small" :disabled="!brain.online || posting" data-testid="cheers-stuck" @click="postStuck">{{ m.stuck }}</AppButton>
     </div>
 
-    <form v-else :class="card" novalidate data-testid="did-it-form" @submit.prevent="postDidIt">
+    <OfferedTrophy v-if="trophy && cheers.draft !== null" :trophy="trophy" />
+    <form v-if="cheers.draft !== null" :class="card" novalidate data-testid="did-it-form" @submit.prevent="postDidIt">
       <label :class="fieldLabel">
         <span>{{ m.didItLabel }}</span>
         <TextArea
@@ -87,6 +88,8 @@ import ListFailed from '@/components/ListFailed.vue'
 import AppIcon from '@/components/AppIcon.vue'
 import MoreOptions from '@/components/MoreOptions.vue'
 import PageHeading from '@/components/PageHeading.vue'
+import OfferedTrophy from '@/cheers/components/OfferedTrophy.vue'
+import { earnedLevel, type EarnedLevel } from '@/trophies/board'
 import CheerPostCard from '@/cheers/components/CheerPostCard.vue'
 import { cheerFeed, switchCheer, hiddenPeople, hideAuthor, postCheer, shareCheer, showAgain, stuckCount, unreactCheer, type CheerPost, type HiddenPerson } from '@/cheers/cheers'
 import { sayWhy } from '@/server/server'
@@ -141,18 +144,23 @@ const left = computed(() => MAX_CHARS - (cheers.draft ?? '').length)
 const failure = (err: unknown) => sayWhy(err, { offline: m.offline, limit: m.limit, failed: m.postFailed })
 
 async function startDidIt() {
+  trophy.value = null
   cheers.draft = ''
   postError.value = ''
   await nextTick()
   box.value?.focus()
 }
-// SPEC §5 Cheers: opened from a "Share it in Cheers?" alert (?offer=<its id>), its suggested line fills the box.
+// SPEC §5 Cheers: opened from a "Share it in Cheers?" alert (?offer=<its id>), its suggested line fills the box. A
+// trophy's alert also names the level (&trophy=…&level=…), so I can see what it was for while the box is open.
+const trophy = ref<EarnedLevel | null>(null)
 const route = useRoute()
 const router = useRouter()
 watch(
   () => route.query.offer,
   async (id) => {
     if (typeof id !== 'string') return
+    const { trophy: kind, level } = route.query
+    trophy.value = typeof kind === 'string' ? earnedLevel(kind, Number(level)) : null
     const alert = await findRow('notifications', id)
     if (alert?.kind === CHEERS_OFFER_ALERT && alert.body) cheers.draft = alert.body
     void router.replace({ query: {} })
