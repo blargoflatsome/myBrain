@@ -79,7 +79,7 @@
 
     <TaskEditor :task="editing" :is-new="isNew" @save="saveEdit" @delete="askDelete" @close="editing = null" @breakdown="askBreakDown" />
     <ConfirmTaskDelete ref="confirmDelete" @confirm="remove" />
-    <ConfirmCompleteParent ref="confirmComplete" @confirm="(t) => brain.toggleTask(t)" />
+    <ConfirmCompleteParent ref="confirmComplete" @confirm="crossOff" />
     <ConfirmBreakDown ref="confirmBreak" />
     <BlockDialog ref="blockDialog" />
   </AppPage>
@@ -243,6 +243,12 @@ async function unblock(t: TaskRow) {
   const place = placeOf(t)
   undoable.offer(messages.undo.unblocked(t.title), await brain.unblockTask(t.id), place)
 }
+// Crossed off, it leaves the Blocked tab at once, so its Undo stands there; the other lists keep it, to tap again.
+async function crossOff(t: TaskRow) {
+  const place = view.value === 'blocked' ? placeOf(t) : null
+  await brain.completeTask(t.id)
+  if (place) undoable.offer(messages.undo.completed(t.title), () => brain.reopenTask(t.id), place)
+}
 
 // ---------- Sub-tasks and Break it down (SPEC §5 Tasks) ----------
 const progressOf = (t: TaskRow) => (t.parent_id ? null : stepProgress(t.id, all.value))
@@ -258,7 +264,7 @@ async function askBreakDown(id: string) {
 function rowEvents(t: TaskRow) {
   return {
     // Crossing a Parent Task off with open steps asks first; crossing it off again puts it back.
-    toggle: () => (t.status === 'done' ? brain.toggleTask(t) : confirmComplete.value?.ask(t, () => brain.toggleTask(t))),
+    toggle: () => (t.status === 'done' ? brain.toggleTask(t) : confirmComplete.value?.ask(t, () => crossOff(t))),
     edit: () => edit(t),
     delete: () => askDelete(t),
     cancel: () => brain.cancelTaskWithSteps(t),

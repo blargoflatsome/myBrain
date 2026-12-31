@@ -23,6 +23,7 @@ export const messages = {
     cancelled: (title: string) => `Cancelled "${title}"`,
     clearedTasks: (n: number) => (n === 1 ? 'Cleared 1 crossed-off task' : `Cleared ${n} crossed-off tasks`),
     clearedChecked: (n: number) => (n === 1 ? 'Cleared 1 checked item' : `Cleared ${n} checked items`),
+    completed: (title: string) => `Completed "${title}"`,
     questDone: (title: string) => `Marked "${title}" done`,
   },
   /** SPEC §5 Forms: the fold-outs that hold optional details. */

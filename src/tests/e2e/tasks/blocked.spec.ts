@@ -58,6 +58,20 @@ test('Unblock puts it back on Today with Undo; the tab goes once I leave it empt
   await expect(row(page, 'fix the bike').getByTestId('task-title')).not.toHaveClass(/text-carried/)
 })
 
+test('crossing one off in the tab leaves Undo, which brings it back still blocked', async ({ page }) => {
+  server.seed('tasks', [task('a', 'fix the bike', { blocked_at: '2026-11-04T15:00:00Z', blocked_reason: 'tyre' })])
+  await page.goto('/tasks')
+  await page.getByTestId('blocked-tab').click()
+  const since = await row(page, 'fix the bike').getByTestId('blocked-since').innerText()
+  await row(page, 'fix the bike').getByRole('button', { name: msg.tasks.crossOff('fix the bike') }).click()
+  await expect(row(page, 'fix the bike')).toHaveCount(0)
+  await expect.poll(() => server.written('tasks').at(-1)).toMatchObject({ id: 'a', status: 'done' })
+  await page.getByRole('button', { name: msg.undo.undo, exact: true }).click()
+  await expect(row(page, 'fix the bike').getByTestId('blocked-reason')).toHaveText('tyre')
+  await expect(row(page, 'fix the bike').getByTestId('blocked-since')).toHaveText(since)
+  await expect.poll(() => server.written('tasks').at(-1)).toMatchObject({ id: 'a', status: 'open', blocked_reason: 'tyre' })
+})
+
 test('unblocking from the editor is not written over by the editor saving first', async ({ page }) => {
   server.seed('tasks', [task('a', 'fix the bike', { blocked_at: '2026-11-04T15:00:00Z' })])
   await page.goto('/tasks?task=a')

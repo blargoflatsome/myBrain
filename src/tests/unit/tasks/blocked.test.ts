@@ -65,13 +65,22 @@ describe('SPEC §5 Tasks, Blocked: unblocking and finishing', () => {
     expect(rows.map((r) => [r.id, r.due_date])).toEqual([['P', TODAY], ['late', TODAY]])
   })
 
-  it('completing clears the block, so reopening brings it back unblocked; cancelling clears it too', () => {
+  it('completing pauses the block and reopening brings it back, on the task and on the steps that went with it', () => {
+    const block = { blocked_at: BLOCKED, blocked_reason: 'parts' }
+    const all = [task('P', block), task('own', { parent_id: 'P', ...block }), task('free', { parent_id: 'P' })]
+    const done = completeChange(all[0]!, all, NOW)
+    expect(done.map((t) => t.status)).toEqual(['done', 'done', 'done'])
+    expect(ids(blockedTasks(done))).toEqual([])
+    expect(ids(tasksForDay(done, TODAY, TODAY, NY))).toHaveLength(3)
+
+    const back = reopenChange(done[0]!, done)
+    expect(back).toMatchObject([{ id: 'P', status: 'open', ...block }, { id: 'free', status: 'open' }, { id: 'own', status: 'open', ...block }])
+    expect(ids(blockedTasks(back))).toEqual(['P', 'own'])
+  })
+
+  it('cancelling clears the block', () => {
     const stuck = task('a', { blocked_at: BLOCKED, blocked_reason: 'parts' })
-    const done = completeChange(stuck, [stuck], NOW)[0]!
-    expect(done).toMatchObject({ status: 'done', blocked_at: null, blocked_reason: null })
-    // Crossed off somewhere that doesn't know about blocking (an older copy of the app).
-    expect(reopenChange({ ...stuck, status: 'done' }, [])[0]).toMatchObject({ status: 'open', blocked_at: null })
-    expect(cancelChange(stuck, [stuck])[0]).toMatchObject({ status: 'cancelled', blocked_at: null })
+    expect(cancelChange(stuck, [stuck])[0]).toMatchObject({ status: 'cancelled', blocked_at: null, blocked_reason: null })
   })
 
   it('changing the reason keeps when it was blocked; a done task can not be blocked', () => {

@@ -8,17 +8,18 @@ import { todaysAlertGone, type DuePriority } from '@/reminders/priority'
 import { todayIn } from '@/time/days'
 
 const notBlocked = { blocked_at: null, blocked_reason: null }
-const reopened = (task: TaskRow): TaskRow => ({ ...task, status: 'open', completed_at: null, cleared_at: null, completed_with_parent: false, ...notBlocked })
+const reopened = (task: TaskRow): TaskRow => ({ ...task, status: 'open', completed_at: null, cleared_at: null, completed_with_parent: false })
 
 /**
  * Cross an open task off, or a sub-task. A Parent Task also completes its open sub-tasks, in the same moment, marking
  * them `completed_with_parent` so reopening it can tell them from the ones I ticked off myself. Completing the last
- * open sub-task never completes its parent. Finishing clears a block (SPEC §5 Tasks, Blocked).
+ * open sub-task never completes its parent. A block stays on the row, unseen while it's done (`isBlocked`), so reopening
+ * brings the task back still blocked (SPEC §5 Tasks, Blocked).
  */
 export function completeChange(task: TaskRow, tasks: readonly TaskRow[], now: Date = new Date()): TaskRow[] {
   if (task.status !== 'open') return []
   const steps = isSubTask(task) ? [] : subtasksOf(task.id, tasks).filter((s) => s.status === 'open')
-  const done = (t: TaskRow, withParent: boolean): TaskRow => ({ ...t, status: 'done', completed_at: now.toISOString(), completed_with_parent: withParent, ...notBlocked })
+  const done = (t: TaskRow, withParent: boolean): TaskRow => ({ ...t, status: 'done', completed_at: now.toISOString(), completed_with_parent: withParent })
   return [done(task, false), ...steps.map((s) => done(s, true))]
 }
 
