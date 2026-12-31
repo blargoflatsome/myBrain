@@ -75,7 +75,9 @@
       :keep-label="m.move.guests.keep"
       @confirm="moveAsked"
       @close="drag.asked.value = null"
-    />
+    >
+      <label v-if="drag.asked.value?.guests" class="mt-4 flex items-center gap-2"><CheckBox v-model="drag.tell.value" tone="warning" />{{ m.move.guests.tell }}</label>
+    </ConfirmDialog>
     <ShareFlow v-if="shareTargets.length" :targets="shareTargets" :kind="shareKind" @done="shared" />
   </AppPage>
 </template>
@@ -122,6 +124,7 @@ import { hidesDone } from '@/ui/hideDone'
 import { useUndoInPlace } from '@/composables/useUndoInPlace'
 import { useCalendarDrag } from '@/events/useCalendarDrag'
 import NewButton from '@/components/NewButton.vue'
+import CheckBox from '@/components/CheckBox.vue'
 import CloseX from '@/components/CloseX.vue'
 import AvailabilityCard from '@/events/components/AvailabilityCard.vue'
 import { myUnavailable } from '@/events/availability'
@@ -167,7 +170,7 @@ const undoable = useUndoInPlace()
 // Invitations I received (SPEC §5): my own invite rows, read-only.
 const myInvites = useRows('event_invites')
 // SPEC §5 Calendar, Dragging.
-const drag = useCalendarDrag({ today, undoable, saveEvent: (e) => saveEvent(e) })
+const drag = useCalendarDrag({ today, undoable, saveEvent: (e) => saveEvent(e), tellGuests: (e) => tellGuests(e), offerNotice: (e) => offerNotice(e) })
 const confirmMoveDialog = ref<InstanceType<typeof ConfirmDialog> | null>(null)
 watch(drag.asked, (move) => move && confirmMoveDialog.value?.open())
 async function moveAsked() {
@@ -295,7 +298,14 @@ const changedEvent = ref<EventRow | null>(null)
 async function notifyChange() {
   const e = changedEvent.value
   confirmNotify.value?.close()
-  if (!e) return
+  if (e) await tellGuests(e)
+}
+function offerNotice(e: EventRow) {
+  changedEvent.value = e
+  confirmNotify.value?.open()
+}
+async function tellGuests(e: EventRow) {
+  inviteError.value = ''
   try {
     const targets = await brain.tellEventChanged(e)
     if (targets.length) {
@@ -312,10 +322,7 @@ async function saveEvent(e: EventRow, people: PersonToInvite[] = []) {
   editing.value = null
   inviteError.value = ''
   inviteNotice.value = ''
-  if (saved.offerChangeNotice) {
-    changedEvent.value = saved.event
-    confirmNotify.value?.open()
-  }
+  if (saved.offerChangeNotice) offerNotice(saved.event)
   if (saved.inviteFailed) {
     inviteError.value = { offline: messages.invites.offline, limit: messages.invites.overLimit, failed: messages.invites.failed }[saved.inviteFailed]
     return
