@@ -216,18 +216,18 @@ watch(startDate, (d, before) => {
 const draft = computed<EventRow | null>(() =>
   props.event
     ? {
-        ...props.event,
-        title: title.value.trim(),
-        start_date: startDate.value,
-        end_date: endDate.value || startDate.value,
-        start_time: allDay.value ? null : startTime.value,
-        end_time: allDay.value ? null : endTime.value,
-        repeat: repeat.value,
-        reminder_minutes: reminder.value,
-        show_guests: showGuests.value,
-        show_as: showAs.value,
-        notes: storedNotes(notes.value),
-      }
+      ...props.event,
+      title: title.value.trim(),
+      start_date: startDate.value,
+      end_date: endDate.value || startDate.value,
+      start_time: allDay.value ? null : startTime.value,
+      end_time: allDay.value ? null : endTime.value,
+      repeat: repeat.value,
+      reminder_minutes: reminder.value,
+      show_guests: showGuests.value,
+      show_as: showAs.value,
+      notes: storedNotes(notes.value),
+    }
     : null,
 )
 

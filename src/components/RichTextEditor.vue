@@ -90,7 +90,7 @@
           </AppButton>
         </div>
 
-        <form v-if="linkOpen" class="flex gap-2 border-b border-line p-2" @submit.prevent="applyLink">
+        <form v-if="linkOpen" class="flex gap-2 border-b border-line p-2" novalidate @submit.prevent="applyLink">
           <TextInput
             ref="linkBox" v-model="linkUrl"
             surface="custom"

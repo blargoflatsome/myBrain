@@ -2,6 +2,7 @@ import type { LocalDb, OutboxEntry } from './db'
 import { NetworkError, READ_ONLY_TABLES, SYNC_TABLES, type Remote, type HabitLogRow, type RowTypes, type SyncStatus, type SyncTable } from './types'
 import { countedIds, TALLY_TABLES } from './tally'
 import { live } from './live'
+import { addDays, todayIn } from '@/time/days'
 
 /**
  * Offline-first sync (SPEC §7).
@@ -278,7 +279,7 @@ export class SyncEngine {
 
   /** Daily Quest picks older than the server keeps (its dates, like the tidy's, by UTC), unless a change is queued. */
   private async purgeOldDailyQuests(now: number): Promise<void> {
-    const cutoff = new Date(now - KEEP_DAILY_QUEST_DAYS * 86_400_000).toISOString().slice(0, 10)
+    const cutoff = addDays(todayIn('UTC', new Date(now)), -KEEP_DAILY_QUEST_DAYS)
     await this.db.transaction('rw', [this.db.daily_quests, this.db.outbox], async () => {
       const queued = new Set((await this.db.outbox.toArray()).map((e) => e.rowId))
       const old = await this.db.daily_quests.where('date').below(cutoff).filter((r) => !queued.has(r.id)).primaryKeys()

@@ -2,7 +2,7 @@
   <AppPage>
     <template v-if="!bucket">
       <PageHeading :heading="m.heading" :intro="m.intro" />
-      <form class="flex gap-2" @submit.prevent="createBucket">
+      <form class="flex gap-2" novalidate @submit.prevent="createBucket">
         <TextInput v-model="newBucketName" surface="page" maxlength="200" :aria-label="m.newBucketName" :placeholder="m.newBucketName" />
         <AppButton kind="primary" type="submit" class="shrink-0">{{ m.createBucket }}</AppButton>
       </form>
@@ -52,7 +52,7 @@
         </div>
       </div>
 
-      <form class="flex gap-2" @submit.prevent="addItem">
+      <form class="flex gap-2" novalidate @submit.prevent="addItem">
         <TextInput v-model="newItem" surface="page" maxlength="500" :aria-label="m.addLabel(bucket.name)" :placeholder="m.addPlaceholder" />
         <AppButton kind="primary" type="submit" class="shrink-0">{{ m.add }}</AppButton>
       </form>

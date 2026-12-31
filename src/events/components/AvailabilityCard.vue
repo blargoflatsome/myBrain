@@ -17,7 +17,7 @@
           </li>
         </template>
       </ul>
-      <form v-if="addingRule" class="grid grid-cols-3 gap-2" @submit.prevent="addRule">
+      <form v-if="addingRule" class="grid grid-cols-3 gap-2" novalidate @submit.prevent="addRule">
         <label class="flex flex-col gap-1 text-xs text-muted">{{ m.day }}
           <SelectField v-model.number="ruleDay" surface="compact">
             <option v-for="(d, i) in dayNames" :key="i" :value="i">{{ d }}</option>
@@ -33,7 +33,7 @@
         <AppButton kind="small" class="border-dashed" data-testid="add-work-hours" @click="addingWork = true">{{ m.workHours }}</AppButton>
       </div>
       <!-- SPEC §10 Scheduler: Work hours adds the same times on several days at once. -->
-      <form v-if="addingWork" class="flex flex-col gap-2" data-testid="work-hours" @submit.prevent="addWorkHours">
+      <form v-if="addingWork" class="flex flex-col gap-2" data-testid="work-hours" novalidate @submit.prevent="addWorkHours">
         <p class="text-xs text-muted">{{ m.workHoursHint }}</p>
         <span id="work-days" class="text-xs text-muted">{{ m.days }}</span>
         <WeekdayPicker v-model="workDays" labelledby="work-days" />
@@ -62,7 +62,7 @@
           </li>
         </template>
       </ul>
-      <form v-if="addingException" class="flex flex-col gap-2" @submit.prevent="addException">
+      <form v-if="addingException" class="flex flex-col gap-2" novalidate @submit.prevent="addException">
         <div class="grid grid-cols-2 gap-2">
           <DateInput v-model="exDate" :label="m.date" label-class="text-xs text-muted" required surface="compact" />
           <label class="flex flex-col gap-1 text-xs text-muted">{{ m.kind }}

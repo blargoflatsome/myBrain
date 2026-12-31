@@ -62,7 +62,7 @@ describe('SPEC §9 Your Day: what’s left of today, titles only: events, then t
   // 2:30 pm in New York on TODAY (a Thursday).
   const NOW = new Date('2026-11-26T19:30:00Z')
   const habit = (id: string, extra: Partial<HabitRow> = {}): HabitRow => ({
-    id, title: id, weekdays: [0, 1, 2, 3, 4, 5, 6], start_date: '2026-11-01', created_at: `2026-11-01T00:00:00Z`, deleted_at: null, ...extra,
+    id, title: id, weekdays: [0, 1, 2, 3, 4, 5, 6], start_date: '2026-11-01', created_at: '2026-11-01T00:00:00Z', deleted_at: null, ...extra,
   })
   const done = (habitId: string): HabitLogRow => ({ id: `l-${habitId}`, habit_id: habitId, date: TODAY, status: 'completed', completed_at: `${TODAY}T12:00:00Z`, deleted_at: null })
   const day = (extra: Partial<DayData>) => yourDay({ ...data({}), habits: [], habitLogs: [], habitPauses: [], routines: [], routineRuns: [], ...extra }, TODAY, NOW, TZ)

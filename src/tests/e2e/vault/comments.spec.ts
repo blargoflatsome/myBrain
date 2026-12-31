@@ -90,7 +90,7 @@ test('deleting the last reply under a deleted comment still leaves its Undo', as
     { id: 'c-gone', user_id: MEGAN, item_id: 'v-1', bucket_id: 'b-web', parent_id: null, author_name: 'Megan', body: 'Never mind', created_at: '2026-11-06T07:00:00Z', deleted_at: '2026-11-06T08:00:00Z' },
     { id: 'c-mine', user_id: ME, item_id: 'v-1', bucket_id: 'b-web', parent_id: 'c-gone', body: 'I liked it', created_at: '2026-11-06T07:30:00Z' },
   ])
-  await page.goto(`/vault?bucket=b-web&item=v-1&comment=c-mine`)
+  await page.goto('/vault?bucket=b-web&item=v-1&comment=c-mine')
   await talk(page).getByRole('button', { name: m.deleteThis('I liked it') }).click()
   await expect(talk(page).getByTestId('undo-button')).toBeFocused()
   await page.keyboard.press('Enter')

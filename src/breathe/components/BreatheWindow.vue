@@ -1,6 +1,4 @@
 <template>
-  <!-- SPEC §5 Breathe: a full-screen window, a 5-minute timer inside a ring that grows as I breathe in and shrinks as I
-       breathe out. A real window (showModal), so it opens above the Focus timer or anything else that's open. -->
   <AppDialog
     ref="dialog" size="custom"
     class="m-0 h-dvh max-h-none w-full max-w-none flex-col items-center justify-center gap-8 border-0 bg-bg px-6 text-ink open:flex"
@@ -37,6 +35,8 @@
 </template>
 
 <script setup lang="ts">
+// SPEC §5 Breathe: a full-screen window, a 5-minute timer inside a ring that grows as I breathe in and shrinks as I
+// breathe out. A real window (showModal), so it opens above the Focus timer or anything else that's open.
 import AppDialog from '@/components/AppDialog.vue'
 import AppButton from '@/components/AppButton.vue'
 import { computed, nextTick, onScopeDispose, ref, watch } from 'vue'

@@ -45,7 +45,7 @@
           </li>
         </ul>
 
-        <form v-if="task.status === 'open'" class="flex flex-col gap-1" @submit.prevent="addOne">
+        <form v-if="task.status === 'open'" class="flex flex-col gap-1" novalidate @submit.prevent="addOne">
           <label for="add-step" class="text-sm text-muted">{{ m.addLabel }}</label>
           <div class="flex gap-2">
             <TextInput id="add-step" v-model="newStep" class="min-w-0 flex-1" maxlength="500" :disabled="full" :aria-describedby="full || problem ? 'add-step-note' : undefined" data-testid="add-step" />

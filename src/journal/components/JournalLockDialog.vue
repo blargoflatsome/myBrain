@@ -14,7 +14,7 @@
         <UnlockForm purpose="prove" :submit-label="m.next" @proved="onProved" />
       </template>
 
-      <form v-else-if="step === 'passphrase'" class="flex flex-col gap-4" @submit.prevent="savePassphrase">
+      <form v-else-if="step === 'passphrase'" class="flex flex-col gap-4" novalidate @submit.prevent="savePassphrase">
         <template v-if="action !== 'passphrase'">
           <p class="text-sm">{{ m.setupIntro }}</p>
           <p class="text-sm font-semibold">{{ m.setupWarning }}</p>
@@ -34,7 +34,7 @@
         </AppButton>
       </template>
 
-      <form v-else-if="step === 'passkey'" class="flex flex-col gap-4" @submit.prevent="addPasskey">
+      <form v-else-if="step === 'passkey'" class="flex flex-col gap-4" novalidate @submit.prevent="addPasskey">
         <p class="text-sm">{{ m.passkeyIntro }}</p>
         <label :class="fieldLabel">
           {{ m.passkeyName }}

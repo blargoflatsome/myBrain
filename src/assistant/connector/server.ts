@@ -58,7 +58,7 @@ export function createConnector(db: ConnectorDb, asker: () => Asker, permissions
    * Every tool call is counted first: at most 300 an hour per assistant and 1,000 a day per person (SPEC §10 Rules);
    * past that, the call is refused with a past-you line. A refusal from the tool itself is passed on the same way.
    */
-  const limited = <A,>(run: (args: A) => Promise<unknown>) => async (args: A) => {
+  const limited = <A>(run: (args: A) => Promise<unknown>) => async (args: A) => {
     try {
       await db.call('assistant_call')
       return answer(await run(args))
@@ -73,14 +73,14 @@ export function createConnector(db: ConnectorDb, asker: () => Asker, permissions
    * A tool that changes things: refused when this assistant may not (Add and change, or Delete), and each change is
    * recorded with the tool and its one-line summary (SPEC §10 Rules).
    */
-  const changing = <A,>(tool: string, needs: 'write' | 'delete', run: (args: A) => Promise<Change>) => limited(async (args: A) => {
+  const changing = <A>(tool: string, needs: 'write' | 'delete', run: (args: A) => Promise<Change>) => limited(async (args: A) => {
     if (needs === 'write' && !permissions.canWrite) throw new Refusal(messages.assistantTools.writeOff)
     if (needs === 'delete' && !permissions.canDelete) throw new Refusal(messages.assistantTools.deleteOff)
     const { answer: result, summary } = await run(args)
     if (summary) await db.call('assistant_log', { tool, summary })
     return result
   })
-  const adding = <A,>(tool: string, run: (args: A) => Promise<Change>) => changing(tool, 'write', run)
+  const adding = <A>(tool: string, run: (args: A) => Promise<Change>) => changing(tool, 'write', run)
 
   server.registerTool('get_today', {
     title: 'Today',

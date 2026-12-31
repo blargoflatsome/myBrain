@@ -49,20 +49,20 @@ export const SHOTS: Shot[] = [
   { name: 'help-habits', path: '/habits', ready: waitFor('Take meds'), ring: (p) => p.getByRole('button', { name: 'Mark Take meds done' }) },
   { name: 'help-routines', path: '/routines', ready: waitFor('Morning'), ring: (p) => p.getByRole('button', { name: msg.routines.start }).first() },
   { name: 'help-calendar', path: '/calendar', ready: waitFor('November 2026'), ring: (p) => p.getByRole('button', { name: msg.calendar.newEvent }) },
-  { name: 'help-inviting', path: `/calendar?date=2026-11-14&event=e2`, ready: async (p) => { await p.getByTestId('calendar-item').getByRole('button', { name: msg.calendar.view.edit }).click(); const d = p.getByRole('dialog').last(); await d.getByTestId('event-people').waitFor() }, ring: (p) => p.getByTestId('event-people').locator('summary') },
-  { name: 'help-scheduling', path: `/calendar?date=2026-11-14&event=e2`, seed: (server) => {
-      server.rpcResults.my_connections = [{ friend_id: FRIEND, display_name: 'Jo Park', avatar_url: null, since: '2026-11-01T00:00:00Z' }]
-      server.rpcResults.event_people = [{ invite_id: 'inv-jo', name: 'Jo Park', email: null, phone: null, response: 'yes', is_me: false, user_id: FRIEND, optional: false }]
-      const shares = (user_id: string) => ({ user_id, timezone: 'America/New_York', kind: 'shares', weekday: null, start_date: null, start_time: null, end_date: null, end_time: null, repeat: null, busy: false, level: null })
-      server.rpcResults.free_busy = [shares(FRIEND), shares(TEST_USER_ID), { ...shares(FRIEND), kind: 'rule', weekday: 6, start_time: '18:00:00', end_time: '23:00:00', busy: true, level: 'busy' }]
-    }, ready: async (p) => {
-      await p.getByTestId('calendar-item').getByRole('button', { name: msg.calendar.view.edit }).click()
-      const d = p.getByRole('dialog').last()
-      const fold = d.getByTestId('event-schedule')
-      if (!(await fold.evaluate((x) => (x as HTMLDetailsElement).open))) await fold.locator('summary').click()
-      await d.getByTestId('find-a-time-button').click()
-      await d.getByTestId('suggested-time').first().waitFor()
-    }, ring: (p) => p.getByTestId('find-a-time') },
+  { name: 'help-inviting', path: '/calendar?date=2026-11-14&event=e2', ready: async (p) => { await p.getByTestId('calendar-item').getByRole('button', { name: msg.calendar.view.edit }).click(); const d = p.getByRole('dialog').last(); await d.getByTestId('event-people').waitFor() }, ring: (p) => p.getByTestId('event-people').locator('summary') },
+  { name: 'help-scheduling', path: '/calendar?date=2026-11-14&event=e2', seed: (server) => {
+    server.rpcResults.my_connections = [{ friend_id: FRIEND, display_name: 'Jo Park', avatar_url: null, since: '2026-11-01T00:00:00Z' }]
+    server.rpcResults.event_people = [{ invite_id: 'inv-jo', name: 'Jo Park', email: null, phone: null, response: 'yes', is_me: false, user_id: FRIEND, optional: false }]
+    const shares = (user_id: string) => ({ user_id, timezone: 'America/New_York', kind: 'shares', weekday: null, start_date: null, start_time: null, end_date: null, end_time: null, repeat: null, busy: false, level: null })
+    server.rpcResults.free_busy = [shares(FRIEND), shares(TEST_USER_ID), { ...shares(FRIEND), kind: 'rule', weekday: 6, start_time: '18:00:00', end_time: '23:00:00', busy: true, level: 'busy' }]
+  }, ready: async (p) => {
+    await p.getByTestId('calendar-item').getByRole('button', { name: msg.calendar.view.edit }).click()
+    const d = p.getByRole('dialog').last()
+    const fold = d.getByTestId('event-schedule')
+    if (!(await fold.evaluate((x) => (x as HTMLDetailsElement).open))) await fold.locator('summary').click()
+    await d.getByTestId('find-a-time-button').click()
+    await d.getByTestId('suggested-time').first().waitFor()
+  }, ring: (p) => p.getByTestId('find-a-time') },
   { name: 'help-connections', path: '/connections', ring: (p) => p.getByLabel(msg.connections.askLabel) },
   { name: 'help-vault', path: '/vault', ready: waitFor('Books to read'), ring: (p) => p.getByRole('button', { name: /^Books to read/ }) },
   { name: 'help-journal', path: '/journal', ready: async (p) => { await p.getByTestId('journal-writing').waitFor() }, ring: (p) => p.getByTestId('journal-writing') },
@@ -71,13 +71,13 @@ export const SHOTS: Shot[] = [
   { name: 'help-focus', path: '/tasks', ready: waitFor('Pay rent'), ring: (p) => p.getByTestId('focus-open') },
   { name: 'help-breathe', path: '/tasks', ready: waitFor('Pay rent'), ring: (p) => p.getByTestId('breathe-open').locator('visible=true') },
   { name: 'help-cheers', path: '/cheers', seed: (server) => {
-      const post = (id: string, kind: string, body: string, created_at: string) => ({ id, kind, body, created_at, mine: false, my_reaction: null, got_this: null, proud: null, strength: null, celebrate: null })
-      server.rpcResults.cheer_feed = [
-        post('c1', 'did_it', 'I finally called the dentist!', '2026-11-10T13:20:00Z'),
-        post('c2', 'stuck', '', '2026-11-10T12:40:00Z'),
-        { ...post('c3', 'did_it', 'I did an ugh quest!', '2026-11-10T10:00:00Z'), my_reaction: 'celebrate' },
-      ]
-    }, ready: async (p) => { await p.getByTestId('cheer-post').first().waitFor() }, ring: (p) => p.getByTestId('cheer-post').first().getByRole('group') },
+    const post = (id: string, kind: string, body: string, created_at: string) => ({ id, kind, body, created_at, mine: false, my_reaction: null, got_this: null, proud: null, strength: null, celebrate: null })
+    server.rpcResults.cheer_feed = [
+      post('c1', 'did_it', 'I finally called the dentist!', '2026-11-10T13:20:00Z'),
+      post('c2', 'stuck', '', '2026-11-10T12:40:00Z'),
+      { ...post('c3', 'did_it', 'I did an ugh quest!', '2026-11-10T10:00:00Z'), my_reaction: 'celebrate' },
+    ]
+  }, ready: async (p) => { await p.getByTestId('cheer-post').first().waitFor() }, ring: (p) => p.getByTestId('cheer-post').first().getByRole('group') },
   { name: 'help-dashboard', path: '/', ready: async (p) => { await p.getByTestId('postit').first().waitFor() }, ring: (p) => p.getByTestId('dash-postits') },
   { name: 'help-trophies', path: '/', ready: async (p) => { await p.getByTestId('dash-trophies').waitFor() }, ring: (p) => p.getByTestId('dash-trophies') },
   { name: 'help-alerts', path: '/tasks', ready: async (p) => { await waitFor('Pay rent')(p); await p.getByTestId('alerts-count').waitFor(); await p.getByTestId('alerts-bell').click(); await p.getByTestId('alert').first().waitFor() }, ring: (p) => p.getByTestId('alerts-list') },

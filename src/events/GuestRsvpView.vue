@@ -44,7 +44,7 @@
         <AppButton kind="small" class="self-start" @click="signUp">{{ m.signUpButton }}</AppButton>
       </div>
 
-      <form v-if="!data.passed && claim !== 'claimed'" class="flex flex-col gap-2" @submit.prevent="send">
+      <form v-if="!data.passed && claim !== 'claimed'" class="flex flex-col gap-2" novalidate @submit.prevent="send">
         <label :class="fieldLabel">
           {{ m.message(host) }}
           <TextArea v-model="message" surface="custom" class="rounded-xl border border-line bg-surface px-3 py-2 text-base text-ink" rows="3" maxlength="2000" :placeholder="m.messagePlaceholder" />

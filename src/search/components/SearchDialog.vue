@@ -194,20 +194,20 @@ const docs = useDeviceQuery<SearchDoc[]>(
   async (db, me) =>
     store.isOpen
       ? searchDocs({
-          me,
-          ...(await readTables(db, {
-            tasks: 'tasks',
-            vaultItems: 'vault_items',
-            buckets: 'vault_buckets',
-            journal: 'journal_entries',
-            quests: 'quests',
-            events: 'events',
-            invites: 'event_invites',
-            habits: 'habits',
-            routines: 'routines',
-            itemTags: 'item_tags',
-          })),
-        })
+        me,
+        ...(await readTables(db, {
+          tasks: 'tasks',
+          vaultItems: 'vault_items',
+          buckets: 'vault_buckets',
+          journal: 'journal_entries',
+          quests: 'quests',
+          events: 'events',
+          invites: 'event_invites',
+          habits: 'habits',
+          routines: 'routines',
+          itemTags: 'item_tags',
+        })),
+      })
       : [],
   [],
   [() => store.isOpen],

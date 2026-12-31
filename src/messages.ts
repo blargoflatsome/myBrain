@@ -124,9 +124,9 @@ export const messages = {
     pastYouToday: 'Past you left you these for today.',
     emptyToday: 'Past you left nothing for today. Enjoy it!.',
     allDone: 'Everything past you asked for today is done!.',
-    emptyFuture: "Past you has made no plans for your future.",
+    emptyFuture: 'Past you has made no plans for your future.',
     emptyPast: 'Nothing was crossed off this day.',
-    emptyUndated: "Nothing to see here.",
+    emptyUndated: 'Nothing to see here.',
     /** SPEC §5 High-priority tasks: a High task with a date can have a full-screen reminder. */
     reminderLabel: 'Reminder time (optional)',
     reminderHint: 'A full-screen reminder at this time on its day, until it’s done.',
@@ -261,7 +261,7 @@ export const messages = {
     done: 'Mark done',
     accepted: 'Quest accepted. Past you would be thrilled.',
     finished: "Quest complete. Past you would be proud. It's back in your quests for next time.",
-    nothingFits: "No quests fits this criteria.",
+    nothingFits: 'No quests fits this criteria.',
     empty: "Past you hasn't added any quests yet. So I guess you'll have to do it.",
     inProgress: 'In progress',
     allHeading: 'Your quests',
@@ -407,7 +407,7 @@ export const messages = {
     cancel: 'Cancel for today',
     more: (n: number) => `${n} more after this`,
     reliability:
-      "Phone reminders can arrive late when your phone is saving battery. You may want a backup plan for anything critical, like medication.",
+      'Phone reminders can arrive late when your phone is saving battery. You may want a backup plan for anything critical, like medication.',
   },
   journal: {
     heading: 'Journal',
@@ -1770,7 +1770,7 @@ export const messages = {
     quietEnd: 'Until',
     priorityQuiet: 'Priority reminders still ring during quiet hours',
     eveningReminder: 'Evening reminder',
-    eveningReminderHint: "Sent only if something for today is left, journal included.",
+    eveningReminderHint: 'Sent only if something for today is left, journal included.',
     eveningTime: 'Remind me at',
     eveningOff: "Don't remind me",
     save: 'Save reminder settings',

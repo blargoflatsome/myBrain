@@ -6,7 +6,7 @@
         <p class="text-sm" data-testid="consent-site">{{ request.site ? m.sendsBack(request.site) : m.noSite }}</p>
         <p v-if="!known" class="rounded-xl border border-line px-4 py-3 text-sm" data-testid="consent-unknown-site">{{ m.unknownSite }}</p>
       </div>
-      <form class="flex flex-col gap-5" aria-labelledby="consent-choices" @submit.prevent="onAllow">
+      <form class="flex flex-col gap-5" aria-labelledby="consent-choices" novalidate @submit.prevent="onAllow">
         <fieldset class="flex min-w-0 flex-col gap-1 rounded-xl border border-line px-4 py-3">
           <legend id="consent-choices" class="px-1 font-semibold">{{ m.legend(name) }}</legend>
           <label class="flex min-h-11 items-center gap-3">

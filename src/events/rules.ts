@@ -1,7 +1,7 @@
 // Event rules (SPEC §5 Calendar and reminders): repeats, occurrences in a date range, and what the calendar shows.
 import { parentTitle } from '@/tasks/subtasks'
 import type { EventInviteRow, EventRepeat, EventRow, InviteResponse, TaskRow } from '@/sync/types'
-import { addDays, daysBetween, weekdayOf } from '@/time/days'
+import { addDays, clockIn, daysBetween, deviceTimeZone, weekdayOf } from '@/time/days'
 
 export const REPEATS: EventRepeat[] = ['never', 'daily', 'weekdays', 'weekly', 'biweekly', 'monthly', 'yearly']
 /** Reminder choices, in minutes before the start (null = none). All-day events count from 9:00 am. */
@@ -114,23 +114,23 @@ export function calendarItems(
       items.push(
         e.start_time && e.end_time
           ? {
-              id: `event:${e.id}:${d}`,
-              title: place === 'maybe' ? `? ${e.title}` : e.title,
-              start: `${d}T${hhmm(e.start_time)}`,
-              end: `${endDate}T${hhmm(e.end_time)}`,
-              allDay: false,
-              className: style,
-              extendedProps: { kind: 'event', itemId: e.id, date: d },
-            }
+            id: `event:${e.id}:${d}`,
+            title: place === 'maybe' ? `? ${e.title}` : e.title,
+            start: `${d}T${hhmm(e.start_time)}`,
+            end: `${endDate}T${hhmm(e.end_time)}`,
+            allDay: false,
+            className: style,
+            extendedProps: { kind: 'event', itemId: e.id, date: d },
+          }
           : {
-              id: `event:${e.id}:${d}`,
-              title: place === 'maybe' ? `? ${e.title}` : e.title,
-              start: d,
-              end: addDays(endDate, 1),
-              allDay: true,
-              className: style,
-              extendedProps: { kind: 'event', itemId: e.id, date: d },
-            },
+            id: `event:${e.id}:${d}`,
+            title: place === 'maybe' ? `? ${e.title}` : e.title,
+            start: d,
+            end: addDays(endDate, 1),
+            allDay: true,
+            className: style,
+            extendedProps: { kind: 'event', itemId: e.id, date: d },
+          },
       )
     }
   }
@@ -139,7 +139,7 @@ export function calendarItems(
 
 /** The next whole hour from now ("14:00" at 1:20 pm), for a new event's start; 23:00 at the latest. */
 export function nextWholeHour(now: Date = new Date()): string {
-  return `${String(Math.min(now.getHours() + 1, 23)).padStart(2, '0')}:00`
+  return `${String(Math.min(Number(clockIn(now.getTime(), deviceTimeZone()).slice(0, 2)) + 1, 23)).padStart(2, '0')}:00`
 }
 
 /** A new event: one hour from the chosen time (or the next whole hour), or all day when a day is chosen. */

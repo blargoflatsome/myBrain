@@ -3,9 +3,11 @@
 // view or type; renames; changes a column's type; makes a column required). Those take two steps: add the new shape
 // first, drop the old one in a later step once main no longer uses it. A statement that is safe anyway (main no longer
 // uses it, or it is dropped and created again unchanged for main's calls) says why on its line or the line above:
-// `-- safe for main: <why>`. Run by `npm run lint`, so CI runs it too. Pass files to check just those.
+// `-- safe for main: <why>`.
+// New migrations also keep the security and table rules of wiki coding-database (scripts/migration-rules.mjs). Run by `npm run lint`, so CI runs it too. Pass files to check just those.
 import { execFileSync } from 'node:child_process'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
+import { ruleProblems } from './migration-rules.mjs'
 
 const DIR = 'supabase/migrations'
 const RISKY = [
@@ -40,8 +42,14 @@ if (!files.length) {
 }
 
 const problems = []
+const broken = []
+const isNew = new Set(files)
+// What earlier migrations made: replacing one of their functions keeps the rights it already has.
+const earlier = readdirSync(DIR).filter((f) => f.endsWith('.sql')).map((f) => `${DIR}/${f}`).filter((f) => !isNew.has(f)).map((f) => readFileSync(f, 'utf8')).join('\n')
 for (const file of files.filter((f) => existsSync(f))) {
-  const lines = readFileSync(file, 'utf8').split('\n')
+  const sql = readFileSync(file, 'utf8')
+  for (const p of ruleProblems(sql, earlier)) broken.push(`${file}:${p.line} ${p.message}`)
+  const lines = sql.split('\n')
   lines.forEach((line, i) => {
     const code = line.replace(/--.*$/, '')
     for (const [pattern, what] of RISKY) {
@@ -57,6 +65,13 @@ if (problems.length) {
       'later step. If this is safe, say why on the line or the line above: -- safe for main: <why>\n  ' +
       problems.join('\n  '),
   )
-  process.exit(1)
 }
-console.log(`Migrations: ${files.length} new, none removes or reshapes what main uses.`)
+if (broken.length) {
+  console.error(
+    'Migrations must keep the database rules (wiki coding-database). If one truly does not apply, say why on the line\n' +
+      'above the statement: -- rule exception: <why>\n  ' +
+      broken.join('\n  '),
+  )
+}
+if (problems.length || broken.length) process.exit(1)
+console.log(`Migrations: ${files.length} new, none removes or reshapes what main uses or breaks a database rule.`)

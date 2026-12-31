@@ -804,3 +804,10 @@ User: "Right now a task's date is basically 'due on'. Add a 'due by' option, whe
 - **One alert a day** is kept by using the task's own `reminder_state` row for the day, so a deadline alert never rings on a day its High reminder does. That needs no new kind of reminder.
 - **`due_by_set_at`** exists because the alert time is fixed: without it, setting a deadline of today in the afternoon would open the full-screen reminder at once. A change that stops the task's own reminder from ringing today refreshes it too (`quietDeadline`).
 - **Found in review:** a High reminder set for later the same day ignores a send or cancel from before its own time, since the shared `reminder_state` row would otherwise silence it (migration `20261230030000`).
+
+## 2026-12-30: Lint enforces the wiki's rules (user)
+User: "Make sure our lint rules enforce our coding standards and rules set by Mentok for this project as well". Every wiki rule a machine can check reliably now fails `npm run lint`; the wiki page `my-brain-lint` lists them, with what still needs a person.
+- **House rules** no plugin has are in `build/eslint-rules.ts`; formatting uses `@stylistic/eslint-plugin` 5 (eslint-plugin-vue doesn't accept 6 yet).
+- **New migrations** are also checked for row security, policies, security definer functions, views, table columns and `not valid` (`scripts/migration-rules.mjs`). Earlier migrations aren't: they have run. `-- rule exception: <why>` above a statement lets it through.
+- **Backlog, not a mass edit (Claude's call):** exported functions without a `/** */` from before this rule are listed in `eslint-suppressions.json`. New ones fail, and lint fails until a fixed one is taken off the list (`npx eslint . --prune-suppressions`).
+- **Forms:** the 17 without `novalidate` got it. **Days:** a new event's next hour and the Daily Quest cutoff use `src/time/days.ts`.

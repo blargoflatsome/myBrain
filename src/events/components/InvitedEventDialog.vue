@@ -31,7 +31,7 @@
           <span><span class="font-medium">{{ c.showMe }}</span><span class="block text-xs text-muted">{{ c.showMeHint }}</span></span>
           <CheckBox v-model="showMe" @change="saveShowMe" />
         </label>
-        <form class="flex flex-col gap-2" @submit.prevent="send">
+        <form class="flex flex-col gap-2" novalidate @submit.prevent="send">
           <ChoiceChips v-model="audience" :label="m.message" :options="audiences" />
           <TextArea v-model="text" rows="2" maxlength="2000" :placeholder="m.messagePlaceholder" :aria-label="m.messagePlaceholder" />
           <AppButton kind="small" type="submit" class="self-start">{{ m.send }}</AppButton>

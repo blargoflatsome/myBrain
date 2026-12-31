@@ -4,7 +4,7 @@
     class="m-auto max-h-[92dvh] w-[min(28rem,calc(100%-2rem))] rounded-2xl border border-line bg-bg p-5 text-ink backdrop:bg-black/60"
     :aria-label="heading"
   >
-    <form class="flex flex-col gap-3" @submit.prevent="confirm">
+    <form class="flex flex-col gap-3" novalidate @submit.prevent="confirm">
       <h2 class="text-xl font-bold">{{ heading }}</h2>
       <slot />
       <label :class="fieldLabel">

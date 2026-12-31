@@ -90,7 +90,7 @@ test.describe('Spec §8 Typed text never runs as code', () => {
   })
 
   test('in formatted writing: the journal and Post Its', async ({ page }) => {
-    const html = `<p>Hi</p><img src=x onerror="window.__hacked=1"><script>window.__hacked=1</script><a href="javascript:window.__hacked=1">link</a><p onclick="window.__hacked=1">click</p>`
+    const html = '<p>Hi</p><img src=x onerror="window.__hacked=1"><script>window.__hacked=1</script><a href="javascript:window.__hacked=1">link</a><p onclick="window.__hacked=1">click</p>'
     server.seed('journal_entries', [{ id: 'j1', date: '2026-11-09', body: html, tomorrow: html, better_than_yesterday: true, stats: {}, auto: false, stats_final: true }])
     server.seed('post_its', [{ id: 'p1', body: html, color: 'yellow', position: 0 }])
     await page.goto('/journal')
