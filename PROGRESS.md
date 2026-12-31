@@ -3,6 +3,7 @@
 Current state only. Update at the end of every session; move merged work to [docs/PROGRESS_ARCHIVE.md](docs/PROGRESS_ARCHIVE.md). Build order: [SPEC §11](docs/SPEC.md#11-suggested-build-order).
 ## In progress
 - Branch `quest-tags`: quests take tags, with the Tags button on the Quests page (DECISIONS 2026-12-31). **Before merging:** migration `20261231010000_quest_tags` to dev (`npm run test:db`), then prod.
+- Branch `hide-completed`: Hide completed tasks and Hide checked Vault items in Account Settings, per person and per device, no migration (DECISIONS 2026-12-31).
 - Branch `mcp-full-notes`: the connector's `get_item` gives one item's whole notes with their formatting (DECISIONS 2026-12-31).
 - Branch `mcp-tools-alphabetical`: the connector lists its tools A to Z by name (DECISIONS 2026-12-31).
 - Branch `calendar-more-button`: "+2 more" on the calendar fills its day, and its popup looks like the calendar (DECISIONS 2026-12-31).

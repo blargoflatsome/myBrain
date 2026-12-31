@@ -24,6 +24,7 @@ export const messages = {
     clearedTasks: (n: number) => (n === 1 ? 'Cleared 1 crossed-off task' : `Cleared ${n} crossed-off tasks`),
     clearedChecked: (n: number) => (n === 1 ? 'Cleared 1 checked item' : `Cleared ${n} checked items`),
     completed: (title: string) => `Completed "${title}"`,
+    checkedOff: (title: string) => `Checked off "${title}"`,
     questDone: (title: string) => `Marked "${title}" done`,
   },
   /** SPEC §5 Forms: the fold-outs that hold optional details. */
@@ -129,6 +130,8 @@ export const messages = {
     emptyFuture: 'Past you has made no plans for your future.',
     emptyPast: 'Nothing was crossed off this day.',
     emptyUndated: 'Nothing to see here.',
+    /** SPEC §5 Tasks, Hide completed tasks: everything in this list is done and hidden. */
+    allHidden: (n: number) => (n === 1 ? '1 completed task is hidden.' : `${n} completed tasks are hidden.`),
     /** SPEC §5 High-priority tasks: a High task with a date can have a full-screen reminder. */
     reminderLabel: 'Reminder time (optional)',
     reminderHint: 'A full-screen reminder at this time on its day, until it’s done.',
@@ -1343,6 +1346,13 @@ export const messages = {
       hint: 'Reduce motion on this device always makes it Gentle.',
     },
   },
+  /** SPEC §5 Account page, Hide what's done. */
+  hideDone: {
+    title: 'Hide what’s done',
+    hint: 'Only for you, on this device. Nothing is deleted.',
+    tasks: 'Hide completed tasks',
+    vault: 'Hide checked Vault items',
+  },
   /** SPEC §5 Habits: Pause all streaks. */
   pauseStreaks: {
     label: 'Pause all streaks',
@@ -1490,6 +1500,10 @@ export const messages = {
     empty: "Past you hasn't put anything in here yet.",
     noBuckets: "Past you hasn't made any buckets yet.",
     clearChecked: 'Clear checked',
+    /** SPEC §5 The Vault, Hide checked items. */
+    showChecked: (n: number) => `Show ${n} checked`,
+    hideChecked: 'Hide checked',
+    allChecked: 'Everything in here is checked off.',
     check: (title: string) => `Check off ${title}`,
     uncheck: (title: string) => `Uncheck ${title}`,
     open: (title: string) => `Open ${title}`,

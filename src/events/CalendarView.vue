@@ -106,6 +106,7 @@ import { addDays } from '@/time/days'
 import { messages } from '@/messages'
 import type { EventRow, TaskRow } from '@/sync/types'
 import UndoLine from '@/components/UndoLine.vue'
+import { hidesDone } from '@/ui/hideDone'
 import { useUndoInPlace } from '@/composables/useUndoInPlace'
 import NewButton from '@/components/NewButton.vue'
 import CloseX from '@/components/CloseX.vue'
@@ -132,8 +133,10 @@ const title = ref('')
 const range = ref<{ from: string; to: string }>({ from: today.value, to: today.value })
 
 const events = useRows('events')
+// SPEC §5 Tasks, Hide completed tasks: hidden ones don't take up a day's 3 places.
+const hidesCompleted = hidesDone('tasks')
 const items = useDeviceQuery<CalendarItem[]>(
-  async (db, me) => calendarItems({ ...(await readTables(db, { tasks: 'tasks', events: 'events', invites: 'event_invites' })), me }, range.value.from, range.value.to),
+  async (db, me) => calendarItems({ ...(await readTables(db, { tasks: 'tasks', events: 'events', invites: 'event_invites' })), me }, range.value.from, range.value.to, hidesCompleted),
   [],
   [range],
 )
