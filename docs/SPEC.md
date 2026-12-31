@@ -471,7 +471,7 @@ So the free plan (a 500 MB database) lasts: things that were deleted or finished
   - **Growing past 50 users (2026-11-17, user):** if we ever plan to have more than 50 users, consider changing the focus room to be only among my circle of connections (§5 Connections), not everyone.
 
 ### Breathe (2026-11-15, user)
-- A full-screen window with a **5-minute timer** in the middle, surrounded by a ring that slowly grows while I breathe in (about 4 seconds) and shrinks while I breathe out (about 6), with **Breathe in** / **Breathe out** written inside it. Opened from the header and from **I'm stuck** (Cheers); not from the Focus timer screen (removed 2026-11-17, user).
+- A full-screen window with a **5-minute timer** in the middle, surrounded by a ring that slowly grows while I breathe in (4 seconds) and shrinks while I breathe out (8; 2026-12-31, Megan: twice as long as in), with **Breathe in** / **Breathe out** written inside it. Opened from the header and from **I'm stuck** (Cheers); not from the Focus timer screen (removed 2026-11-17, user).
 - With reduce motion on, the ring stays still and only the words change. Screen readers hear when it starts and ends, not every breath.
 - When the 5 minutes are up: a short vibration on phones (no sound, §2) and a closing line. **Pause / Resume** and the ✕ to stop.
 - It lives on this device only and nothing is shared. The one thing kept is a note that I finished one (when, in my private `activity_log`, like Focus sessions), for its trophies (2026-11-15, user).

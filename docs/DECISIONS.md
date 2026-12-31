@@ -951,6 +951,10 @@ Megan: the connector cut notes at 300 characters, so an assistant couldn't read 
 - **Guests hear about the end too (Megan):** `guest_invite` sends `repeat_until`, so the guest page says how often the event repeats and until when (it said nothing about repeating before), the calendar file stops with `UNTIL`, and the link expires 30 days after the last date, as SPEC §10 already said. `UNTIL` is the end of that day, because a clock change can move the last one by an hour.
 - **No "ends on" field in the event form:** not asked for yet; the column is ready for it.
 
+## 2026-12-31: Breathe out for twice as long as in (Megan; OK'd by Jordan)
+- **4 seconds in, 8 out, was 4 and 6:** Megan's target for a calming breath is an out-breath 1.75 to 2 times the in-breath; 4 and 6 is only 1.5. 4 and 8 also makes 5 minutes exactly 25 breaths, so it never ends partway through one; 4 and 7 doesn't.
+- **A test ties the ring in `style.css` to the timer's lengths,** since they are written in two places.
+
 ## 2026-12-31: Guests move along with a repeating event (Megan)
 - **The moved days keep the event's id, the earlier ones get a new one** (Megan: "just update the event ID for the guest"). Invitations, answers and guest links belong to the event, so they follow without anyone accepting again. Without guests it's still the other way round, because that works offline.
 - **The earlier days get a copy of the guest list,** or they would vanish from guests' calendars. The copies have no guest link: the one each guest holds opens the days to come.

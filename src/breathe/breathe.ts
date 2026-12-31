@@ -2,9 +2,9 @@
 // ticking counter, so it keeps time if the screen sleeps for a moment.
 
 export const BREATHE_MS = 5 * 60_000
-/** One breath: about 4 seconds in, 6 seconds out. The ring's animation in style.css uses the same lengths. */
+/** One breath: 4 seconds in, 8 seconds out (1 to 2), so 5 minutes is exactly 25 breaths. The ring's animation in style.css uses the same lengths. */
 export const IN_MS = 4_000
-export const OUT_MS = 6_000
+export const OUT_MS = 8_000
 export const CYCLE_MS = IN_MS + OUT_MS
 
 export type Breath = 'in' | 'out'
