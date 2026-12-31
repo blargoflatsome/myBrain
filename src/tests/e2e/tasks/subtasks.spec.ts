@@ -93,13 +93,6 @@ test.describe('Spec §5 Sub-tasks: the Parent Task’s page', () => {
     await expect.poll(() => written(S(1))?.deleted_at).toBeTruthy()
   })
 
-  test('with 20 steps the Add a step box says why it stops', async ({ page }) => {
-    server.seed('tasks', [parent(), ...Array.from({ length: 20 }, (_, i) => step(i + 1 > 9 ? 9 : i + 1, `step ${i}`, { id: `cccccccc-0000-4000-8000-0000000000${String(i).padStart(2, '0')}`, sort_order: i }))])
-    await open(page, `/tasks/${P}`)
-    await expect(page.getByTestId('add-step')).toBeDisabled()
-    await expect(page.getByTestId('add-step-note')).toContainText(msg.tasks.subtasks.full)
-  })
-
   test('Complete asks "Complete this and its N open steps?"; Delete says how many steps go; both mark the steps (SPEC §5 Sub-tasks)', async ({ page }) => {
     server.seed('tasks', [parent(), step(1, 'Buy paint'), step(2, 'Tape the edges'), doneStep(3, 'Move the couch', '2026-11-09T12:00:00Z')])
     await open(page, `/tasks/${P}`)

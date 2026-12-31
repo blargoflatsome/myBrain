@@ -96,7 +96,6 @@ test.describe('Spec §5 Post It', () => {
     }
   })
 
-
   test('on a touch screen, swiping left and right flips through the stack', async ({ page }, info) => {
     test.skip(info.project.name !== 'android-phone', 'real touch input runs on the phone')
     server.seed('post_its', [
@@ -121,7 +120,6 @@ test.describe('Spec §5 Post It', () => {
     await swipe(box.x + box.width * 0.2, box.x + box.width * 0.8)
     await expect(board(page).getByTestId('postit-body')).toHaveText('Top')
   })
-
 
   test('on a computer the arrows appear on mouse over or keyboard focus', async ({ page }, info) => {
     test.skip(isPhone(info), 'computer only')
@@ -170,23 +168,4 @@ test.describe('Spec §5 Post It', () => {
     await expect(board(page).getByRole('button', { name: msg.postIts.delete })).toBeFocused()
     await expect.poll(() => server.lastWrite('post_its')).toMatchObject({ id: 'p1', deleted_at: null })
   })
-
-  test('on the note: delete and edit buttons big enough to tap; no Make a task', async ({ page }) => {
-    server.seed('post_its', [{ id: 'p1', body: '<p>Buy stamps</p>', color: 'yellow', position: 0 }])
-    await open(page, '/')
-    const x = (await board(page).getByRole('button', { name: msg.postIts.delete }).boundingBox())!
-    const pencil = (await board(page).getByRole('button', { name: msg.postIts.edit }).boundingBox())!
-    for (const box of [x, pencil]) expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44)
-    await expect(page.getByRole('button', { name: /Make a task|^Done$/ })).toHaveCount(0)
-  })
-
-})
-
-test('Pink is no longer offered, but an older pink note still shows pink', async ({ page }) => {
-  server.seed('post_its', [{ id: 'p-old', body: '<p>From before</p>', color: 'pink', position: 0 }])
-  await page.goto('/capture')
-  await page.getByRole('button', { name: msg.postIts.label, exact: true }).click()
-  await expect(page.getByRole('radiogroup', { name: msg.postIts.color }).getByRole('radio')).toHaveText([/Yellow/, /Blue/, /Green/])
-  await page.goto('/')
-  await expect(page.locator('.note-pink').first()).toBeVisible()
 })

@@ -11,7 +11,6 @@ let server: FakeSupabase
 
 const open = openAt(NOW)
 
-
 test.beforeEach(async ({ page }) => {
   server = new FakeSupabase()
   await server.install(page)
@@ -88,15 +87,6 @@ test.describe('Spec §5 The Vault', () => {
     await expect(items).toHaveText(['Apple pie', 'Cherry tart', 'Banana bread'])
   })
 
-  test('an address opens in maps', async ({ page }) => {
-    server.seed('vault_items', [{ id: 'v1', bucket_id: 'bucket-2', title: 'Beach', link: '12 Ocean Ave, Santa Monica' }])
-    await open(page, '/vault?bucket=bucket-2')
-    await expect(page.getByRole('link', { name: `${msg.vault.openMap}: 12 Ocean Ave, Santa Monica` })).toHaveAttribute(
-      'href',
-      'https://www.google.com/maps/search/?api=1&query=12%20Ocean%20Ave%2C%20Santa%20Monica',
-    )
-  })
-
   test('buckets can be added from the page (taking their place A to Z), renamed and made into a checklist', async ({ page }) => {
     await open(page, '/vault')
     await page.getByRole('textbox', { name: msg.vault.newBucketName }).fill('Books')
@@ -162,7 +152,6 @@ test.describe('Spec §5 The Vault', () => {
     await expect.poll(() => server.lastWrite('vault_buckets')).toMatchObject({ id: 'bucket-2', deleted_at: expect.any(String) })
   })
 })
-
 
 test.describe('Spec §5 The Vault, Shared Vaults', () => {
   const ALICE = '22222222-2222-4222-8222-222222222222'

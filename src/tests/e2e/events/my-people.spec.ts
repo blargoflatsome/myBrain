@@ -85,49 +85,6 @@ test.describe('Spec §5 Calendar, my people: type someone once, then pick them f
     // Focus goes back to the Contacts button when the window closes.
     if (!isSafari(test.info())) await expect(dialog.getByRole('button', { name: msg.invites.contacts })).toBeFocused()
   })
-
-  test('the Contacts search filters by name, email or phone digits as I type', async ({ page }) => {
-    server.seed('people', [person('pe-1', 'Frank', 'frank@example.com', null), person('pe-2', 'Allie Hannah', null, '(509) 434-8303')])
-    const dialog = await openEvent(page)
-    await dialog.getByRole('button', { name: msg.invites.contacts }).click()
-    const contacts = page.getByRole('dialog', { name: msg.contacts.heading })
-    const search = contacts.getByLabel(msg.contacts.search)
-    await search.fill('HANN')
-    await expect(contacts.getByTestId('contact')).toHaveText([/^Allie Hannah/])
-    await search.fill('434-83')
-    await expect(contacts.getByTestId('contact')).toHaveText([/^Allie Hannah/])
-    await search.fill('zed')
-    await expect(contacts.getByTestId('contact')).toHaveCount(0)
-    await expect(contacts).toContainText(msg.contacts.noMatch)
-  })
-
-  test('typing in the form only adds; it doesn’t search my people', async ({ page }) => {
-    server.seed('people', [person('pe-1', 'Frank', 'frank@example.com', null)])
-    const dialog = await openEvent(page)
-    await dialog.getByLabel(msg.invites.contact).fill('fra')
-    await expect(page.getByRole('dialog', { name: msg.contacts.heading })).toBeHidden()
-    await expect(dialog.getByTestId('people-status')).toHaveText('')
-    await dialog.getByRole('button', { name: msg.invites.addContact, exact: true }).click()
-    await expect(dialog.getByTestId('people-error')).toHaveText(msg.invites.contactError)
-  })
-
-  test('a long list comes 10 to a page', async ({ page }) => {
-    server.seed('people', Array.from({ length: 12 }, (_, i) => person(`pe-${i}`, `Person ${String(i).padStart(2, '0')}`, null, `555010${1000 + i}`)))
-    const dialog = await openEvent(page)
-    await dialog.getByRole('button', { name: msg.invites.contacts }).click()
-    const contacts = page.getByRole('dialog', { name: msg.contacts.heading })
-    await expect(contacts.getByTestId('contact')).toHaveCount(10)
-    await contacts.getByRole('navigation', { name: msg.contacts.heading }).getByRole('button', { name: /Next/ }).click()
-    await expect(contacts.getByTestId('contact')).toHaveText([/^Person 10/, /^Person 11/])
-  })
-
-  test('with nobody saved yet, Contacts says how to add people; there is no name search', async ({ page }) => {
-    const dialog = await openEvent(page)
-    await expect(dialog.getByLabel('Find people by name')).toHaveCount(0)
-    await expect(dialog.getByRole('button', { name: 'Pick from contacts' })).toHaveCount(0)
-    await dialog.getByRole('button', { name: msg.invites.contacts }).click()
-    await expect(page.getByRole('dialog', { name: msg.contacts.heading })).toContainText(msg.contacts.empty)
-  })
 })
 
 test.describe('Spec §5 Calendar, my people: fixed or removed on the Account page', () => {

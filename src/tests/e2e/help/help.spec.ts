@@ -67,10 +67,4 @@ test.describe('SPEC §5 Help', () => {
     await expect(topicsWindow).toBeHidden()
     await expectFocused(button)
   })
-
-  test('the Account page links to Help', async ({ page }) => {
-    await page.goto('/account')
-    await page.getByTestId('account-help').getByRole('link').click()
-    await expectPath(page, '/help')
-  })
 })

@@ -29,12 +29,6 @@ test.describe('Spec §5 Calendar: month first, read-only window with Edit', { ta
     server.seed('events', [{ id: 'e1', title: 'Dinner', notes: '<p>Bring <em>wine</em></p>', start_date: '2026-11-13', start_time: '19:00', end_date: '2026-11-13', end_time: '21:00', repeat: 'never', reminder_minutes: 60 }])
   })
 
-  test('it opens on the month, on every screen size', async ({ page }) => {
-    await open(page, '/calendar')
-    await expect(page.getByTestId('calendar-title')).toHaveText('November 2026')
-    await expect(page.getByRole('button', { name: msg.calendar.views.month })).toHaveAttribute('aria-pressed', 'true')
-  })
-
   test('tapping a task opens it read-only over the calendar; Edit opens its editor there', async ({ page }) => {
     await open(page, '/calendar')
     await page.locator('.cal-task').first().click()
@@ -64,4 +58,3 @@ test.describe('Spec §5 Calendar: month first, read-only window with Edit', { ta
     await expect(page.getByRole('dialog', { name: msg.calendar.editor.heading })).toBeVisible()
   })
 })
-

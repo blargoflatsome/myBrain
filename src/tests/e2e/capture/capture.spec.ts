@@ -23,16 +23,6 @@ async function startCapture(page: Page, type: 'Task' | 'The Vault' | 'Quest') {
 }
 
 test.describe('Spec §5 Quick capture: the text box first', () => {
-  test('a persistent Capture button opens capture over the current page, with the text box focused and Decide later chosen', async ({ page }) => {
-    await page.goto('/habits')
-    await page.getByRole('button', { name: '+ Capture' }).click()
-    const dialog = page.getByRole('dialog', { name: msg.capture.windowLabel })
-    await expect(dialog).toBeVisible()
-    await expectPath(page, '/habits')
-    await expect(laterBox(page)).toBeFocused()
-    await expect(typeGroup(page).getByRole('button', { name: msg.capture.destinations.later })).toHaveAttribute('aria-pressed', 'true')
-  })
-
   test('the Capture window saves without leaving the page, keeps the chosen type, and closing it returns to the page', async ({ page }) => {
     await page.goto('/habits')
     await page.getByRole('button', { name: '+ Capture' }).click()
@@ -50,14 +40,6 @@ test.describe('Spec §5 Quick capture: the text box first', () => {
     await expect(dialog).toBeHidden()
     await expect(page.getByRole('heading', { name: msg.nav.habits, level: 1 })).toBeVisible()
     expect(server.written('tasks')[0]).toMatchObject({ title: 'buy stamps', source: 'capture' })
-  })
-
-  test('Escape closes the Capture window', async ({ page }) => {
-    await page.goto('/habits')
-    await page.getByRole('button', { name: '+ Capture' }).click()
-    await expect(page.getByRole('dialog', { name: msg.capture.windowLabel })).toBeVisible()
-    await page.keyboard.press('Escape')
-    await expect(page.getByRole('dialog', { name: msg.capture.windowLabel })).toBeHidden()
   })
 
   test('choosing a type keeps what I typed: the first line is the title, the rest the notes', async ({ page }) => {
@@ -80,16 +62,6 @@ test.describe('Spec §5 Quick capture: the text box first', () => {
 })
 
 test.describe('Spec §5 Quick capture: Task form', () => {
-  test('title only: saved as Low priority to the Undated list', async ({ page }) => {
-    await startCapture(page, 'Task')
-    await titleBox(page).fill('call the plumber')
-    await save(page).click()
-    await expect(page.getByTestId('capture-notice')).toHaveText(msg.capture.saved.taskUndated)
-    await expect.poll(() => server.written('tasks')).toEqual([
-      expect.objectContaining({ title: 'call the plumber', notes: null, due_date: null, priority: 1, source: 'capture' }),
-    ])
-  })
-
   test('notes, date and priority are saved', async ({ page }) => {
     await startCapture(page, 'Task')
     await titleBox(page).fill('dentist')
@@ -135,26 +107,18 @@ test.describe('Spec §5 Quick capture: The Vault form', () => {
     await expect.poll(() => server.written('vault_items')[0]?.bucket_id).toBe(server.written('vault_buckets').at(-1)?.id)
   })
 
-  test('rating and link are in More details, as in the item editor', async ({ page }) => {
+  test('another bucket, notes, and under More details a rating and link, are saved', async ({ page }) => {
     await startCapture(page, 'The Vault')
     // The buckets have downloaded and the first is preselected.
     await expect(page.getByRole('group', { name: msg.capture.bucketLabel }).getByRole('button', { name: 'Places to go' })).toHaveAttribute('aria-pressed', 'true')
+    await page.getByRole('group', { name: msg.capture.bucketLabel }).getByRole('button', { name: 'Restaurant reviews' }).click()
     await titleBox(page).fill('Luigi’s')
+    await page.getByRole('textbox', { name: msg.capture.notesLabel }).fill('try the carbonara')
     await page.getByTestId('vault-more').getByText(msg.forms.moreOptions).click()
     await page.getByRole('radio', { name: msg.vault.itemEditor.ratingStar(4) }).click()
     await page.getByLabel(msg.vault.itemEditor.link).fill('luigis.example.com')
     await save(page).click()
-    await expect.poll(() => server.written('vault_items')[0]).toMatchObject({ title: 'Luigi’s', rating: 4, link: 'luigis.example.com' })
-  })
-
-  test('another bucket and notes can be chosen', async ({ page }) => {
-    await startCapture(page, 'The Vault')
-    await page.getByRole('group', { name: msg.capture.bucketLabel }).getByRole('button', { name: 'Restaurant reviews' }).click()
-    await titleBox(page).fill('Thai Garden')
-    await page.getByRole('textbox', { name: msg.capture.notesLabel }).fill('try the green curry')
-    await save(page).click()
-    await expect(page.getByTestId('capture-notice')).toHaveText(msg.capture.saved.vault('Restaurant reviews'))
-    await expect.poll(() => server.written('vault_items')[0]).toMatchObject({ bucket_id: 'bucket-1', notes: '<p>try the green curry</p>' })
+    await expect.poll(() => server.written('vault_items')[0]).toMatchObject({ title: 'Luigi’s', bucket_id: 'bucket-1', notes: '<p>try the carbonara</p>', rating: 4, link: 'luigis.example.com' })
   })
 
   test('a new bucket can be made from the form', async ({ page }) => {
@@ -170,32 +134,21 @@ test.describe('Spec §5 Quick capture: The Vault form', () => {
 })
 
 test.describe('Spec §5 Quick capture: Quest form', () => {
-  test('shows Title, Energy needed, Time needed and Details all in view (no More details); defaults are Ugh and 30 min', async ({ page }) => {
+  test('shows Title, Energy needed, Time needed and Details all in view (no More details); defaults are Ugh and 30 min, and each can be changed', async ({ page }) => {
     await startCapture(page, 'Quest')
     await expect(page.getByTestId('capture-more')).toHaveCount(0)
     await expect(page.getByText(msg.forms.moreOptions)).toHaveCount(0)
     await expect(page.getByRole('textbox', { name: msg.capture.detailsLabel })).toBeVisible()
     await expect(page.getByRole('group', { name: msg.quests.editor.energy }).getByRole('button', { name: msg.quests.energy.ugh })).toHaveAttribute('aria-pressed', 'true')
     await expect(page.getByRole('group', { name: msg.quests.editor.time }).getByRole('button', { name: msg.quests.time['30m'] })).toHaveAttribute('aria-pressed', 'true')
-    await titleBox(page).fill('build a birdhouse')
-    await save(page).click()
-    await expect(page.getByTestId('capture-notice')).toHaveText(msg.capture.saved.quest)
-    await expect.poll(() => server.written('quests')[0]).toMatchObject({
-      title: 'build a birdhouse',
-      details: null,
-      energy_level: 'ugh',
-      time_bucket: '30m',
-    })
-  })
-
-  test('details, energy and time can be changed', async ({ page }) => {
-    await startCapture(page, 'Quest')
     await titleBox(page).fill('kayak the river')
     await page.getByRole('textbox', { name: msg.capture.detailsLabel }).fill('rent at the dock')
     await page.getByRole('group', { name: msg.quests.editor.energy }).getByRole('button', { name: msg.quests.energy.medicated }).click()
     await page.getByRole('group', { name: msg.quests.editor.time }).getByRole('button', { name: msg.quests.time.half_day }).click()
     await save(page).click()
+    await expect(page.getByTestId('capture-notice')).toHaveText(msg.capture.saved.quest)
     await expect.poll(() => server.written('quests')[0]).toMatchObject({
+      title: 'kayak the river',
       details: '<p>rent at the dock</p>',
       energy_level: 'medicated',
       time_bucket: 'half_day',

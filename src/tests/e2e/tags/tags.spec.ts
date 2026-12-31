@@ -92,14 +92,6 @@ test.describe('Spec §5 Tags page', () => {
     await expect.poll(() => latest('item_tags', 'it1')?.deleted_at).toBeNull()
   })
 
-  test('changing only capitals keeps the same tag', async ({ page }) => {
-    await open(page)
-    const dialog = await edit(page, 'Money')
-    await dialog.getByLabel(msg.tagsPage.editor.name).fill('money')
-    await dialog.getByRole('button', { name: msg.tagsPage.editor.save }).click()
-    await expect.poll(() => latest('tags', 'tag-money')).toMatchObject({ name: 'money', deleted_at: null })
-  })
-
   test('renaming to a name another tag has offers to merge them', async ({ page }) => {
     await open(page)
     const dialog = await edit(page, 'chores')

@@ -97,17 +97,6 @@ test.describe('Spec §2: one thing goes straight away, with Undo', () => {
     await expect(bar(page).getByTestId('undo-message')).toHaveText([msg.undo.deleted('buy milk')])
   })
 
-  test('Clear crossed-off can be undone', async ({ page }) => {
-    server.seed('tasks', [task('t1', 'pay rent', { status: 'done', completed_at: '2026-11-10T14:00:00Z' })])
-    await open(page, '/tasks')
-    await page.getByTestId('clear-done').click()
-    await expect(page.getByTestId('task-title')).toHaveCount(0)
-    await expect(bar(page).getByTestId('undo-message')).toHaveText(msg.undo.clearedTasks(1))
-    await undoButton(page).click()
-    await expect(page.getByTestId('task-title')).toHaveText(['pay rent'])
-    await expect.poll(() => server.written('tasks').at(-1)).toMatchObject({ id: 't1', cleared_at: null, status: 'done' })
-  })
-
   test('marking a quest done can be undone: the completion comes off the log', async ({ page }) => {
     server.seed('quests', [{ id: 'q1', title: 'Paint the fence', status: 'accepted', times_picked: 1 }])
     await open(page, '/quests')
@@ -126,71 +115,5 @@ test.describe('Spec §2: one thing goes straight away, with Undo', () => {
     await page.getByTestId('calendar-item').getByRole('button', { name: msg.calendar.view.edit }).click()
     await page.getByRole('dialog', { name: msg.calendar.editor.heading }).getByRole('button', { name: msg.calendar.editor.delete }).click()
     await expect(page.getByRole('alertdialog', { name: msg.calendar.confirmDelete.heading })).toBeVisible()
-  })
-})
-
-test.describe('Spec §2 Calm by design', () => {
-  test('plain outline icons, no emoji, on the app’s pages', async ({ page }) => {
-    server.seed('habits', [{ id: 'h1', title: 'Take meds', notify_time: '08:00', timer_minutes: null, weekdays: [0, 1, 2, 3, 4, 5, 6], start_date: '2026-11-01', is_priority: true, current_streak: 3, best_streak: 5 }])
-    const emoji = /\p{Extended_Pictographic}/u
-    for (const path of ['/', '/habits', '/account', '/quests']) {
-      await open(page, path)
-      await expect(page.locator('main')).toBeVisible()
-      await page.waitForLoadState('networkidle')
-      const text = await page.locator('body').innerText()
-      expect(text.replace(/[✓✕©]/g, ''), path).not.toMatch(emoji)
-    }
-    await open(page, '/account')
-    await expect(page.locator('[data-icon="user"]').first()).toBeVisible()
-  })
-
-})
-
-test.describe('Spec §2 Calm by design: the same look everywhere', () => {
-  test('a chosen option is a soft tint with a check mark, not a solid fill (routine form)', async ({ page }) => {
-    await open(page, '/routines')
-    await page.getByRole('button', { name: /New routine/ }).click()
-    const dialog = page.getByRole('dialog', { name: msg.routines.editor.newHeading })
-    await dialog.getByRole('checkbox', { name: /Run anytime/ }).uncheck()
-    const mon = dialog.getByRole('group', { name: msg.habits.editor.weekdays }).getByRole('button', { name: 'Mon' })
-    await expect(mon).toHaveAttribute('aria-pressed', 'true')
-    await expect(mon).toHaveClass(/choice-on/)
-    const save = dialog.getByRole('button', { name: msg.routines.editor.save })
-    const [chipBg, saveBg] = await Promise.all([mon.evaluate((b) => getComputedStyle(b).backgroundColor), save.evaluate((b) => getComputedStyle(b).backgroundColor)])
-    expect(chipBg).not.toBe(saveBg)
-    await expect(dialog.getByTestId('routine-schedule').getByRole('radiogroup', { name: msg.forms.howOften })).toBeVisible()
-    // The reminder time stands alone, with no Reminders box around it.
-    await expect(dialog.getByLabel(/Reminder time/)).toBeVisible()
-    await expect(dialog.getByRole('group', { name: msg.forms.reminders })).toHaveCount(0)
-  })
-
-  test('every task row ends in the same trash can, and its title opens the editor: today and Undated', async ({ page }) => {
-    server.seed('tasks', [task('t1', 'pay rent'), task('t2', 'someday', { due_date: null })])
-    await open(page, '/tasks')
-    await expect(page.getByRole('button', { name: msg.tasks.deleteLabel('pay rent') })).toBeVisible()
-    await page.getByRole('tab', { name: msg.tasks.undatedHeading }).click()
-    await expect(page.getByRole('button', { name: msg.tasks.deleteLabel('someday') })).toBeVisible()
-    await page.getByText('someday').click()
-    await expect(page.getByRole('dialog', { name: msg.tasks.editor.heading })).toBeVisible()
-  })
-
-  test('Vault item editor: bucket and notes in view, rating and link in More details, as in Capture', async ({ page }) => {
-    server.seed('vault_items', [{ id: 'v1', bucket_id: 'bucket-1', title: 'Luigi’s', notes: null, created_at: '2026-11-09T12:00:00Z' }])
-    await open(page, '/vault?bucket=bucket-1')
-    await page.getByRole('button', { name: 'Open Luigi’s' }).click()
-    const dialog = page.getByRole('dialog', { name: msg.vault.itemEditor.heading })
-    await expect(dialog.getByRole('textbox', { name: msg.capture.notesLabel })).toBeVisible()
-    await expect(dialog.getByRole('group', { name: msg.capture.bucketLabel })).toBeVisible()
-    await expect(dialog.getByLabel(msg.vault.itemEditor.link)).toBeHidden()
-    await dialog.getByTestId('vault-more').getByText(msg.forms.moreOptions).click()
-    await expect(dialog.getByLabel(msg.vault.itemEditor.link)).toBeVisible()
-  })
-
-  test('Dashboard: days since your worst day shows once', async ({ page }) => {
-    server.seed('tasks', [task('ty', 'yesterday task', { due_date: '2026-11-09', status: 'done', completed_at: '2026-11-09T15:00:00Z' })])
-    await open(page, '/')
-    await expect(page.getByTestId('dash-key')).toContainText(msg.dashboard.worstDay)
-    await expect(page.getByTestId('dash-worst-day')).toHaveCount(1)
-    await expect(page.getByTestId('dash-yesterday')).toContainText(msg.nav.routines)
   })
 })

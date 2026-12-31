@@ -1,8 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { FakeSupabase } from '../support/fakeSupabase'
 import { isPhone } from '../support/devices'
-import { goTo, mainNav, openAt } from '../support/nav'
-import { expectNoSidewaysScroll } from '../support/layout'
+import { openAt } from '../support/nav'
 // Wording comes from the messages file, so changing a message never breaks a test.
 import { messages as msg } from '../../../messages'
 import type { TaskRow } from '../../../sync/types'
@@ -22,7 +21,7 @@ test.beforeEach(async ({ page }) => {
 })
 
 test.describe('Spec §5 Dashboard', () => {
-  test('"How past you did yesterday": habits, routines and tasks from yesterday', async ({ page }) => {
+  test('"How past you did yesterday": habits, routines, tasks and quests from yesterday', async ({ page }) => {
     const Y = '2026-11-09'
     server.seed('tasks', [
       { id: 't1', title: 'Pay rent', due_date: Y, status: 'done', completed_at: `${Y}T18:00:00Z`, priority: 1, source: 'manual' },
@@ -48,6 +47,8 @@ test.describe('Spec §5 Dashboard', () => {
       { id: 'l2', run_id: 'run1', step_id: 'm1', status: 'completed', logged_at: `${Y}T12:05:00Z` },
       { id: 'l3', run_id: 'run2', step_id: 'n0', status: 'completed', logged_at: `${Y}T23:00:00Z` },
     ])
+    server.seed('quests', [{ id: 'q1', title: 'Paint the fence', status: 'open', times_picked: 1 }])
+    server.seed('quest_logs', [{ id: 'l1', quest_id: 'q1', date: Y, completed_at: `${Y}T20:00:00Z` }])
     await open(page)
     const section = page.getByTestId('dash-yesterday')
     await expect(section.getByRole('heading', { name: msg.dashboard.yesterdayHeading })).toBeVisible()
@@ -55,16 +56,8 @@ test.describe('Spec §5 Dashboard', () => {
     await expect(section.getByTestId('dash-yesterday-routines')).toHaveText('1 of 2')
     await expect(section.getByTestId('dash-yesterday-tasks')).toHaveText('1 of 2')
     await expect(section.getByTestId('dash-yesterday-routine')).toHaveText(['✓ Morning 2/2', 'Night 1/3'])
-  })
-
-  test('the app opens on the Dashboard, the first item in the menu', async ({ page }) => {
-    await open(page)
-    await expect(page.getByRole('heading', { name: msg.dashboard.heading, level: 1 })).toBeVisible()
-    // The Dashboard is home: "My Brain" goes there, and it isn't a tab or menu item of its own.
-    await expect(mainNav(page).getByRole('link', { name: msg.dashboard.heading })).toHaveCount(0)
-    await page.goto('/tasks')
-    await goTo(page, 'Dashboard')
-    await expect(page.getByRole('heading', { name: msg.dashboard.heading, level: 1 })).toBeVisible()
+    await expect(section.getByTestId('dash-yesterday-quests')).toHaveText('1')
+    await expect(section.getByTestId('dash-yesterday-quest')).toHaveText('✓ Paint the fence')
   })
 })
 
@@ -121,15 +114,6 @@ test.describe('Spec §5 Dashboard: Up next', () => {
     await expect.poll(() => server.written('tasks').at(-1)).toMatchObject({ id: 't1', deleted_at: expect.any(String) })
     await expect(upNext(page).getByTestId('up-next-title')).toHaveText(u.journalTitle)
   })
-
-  test('a long title wraps at 320 px without sideways scrolling', async ({ page }) => {
-    const link = 'https://example.com/a/really/long/link/that/someone/pasted/without/any/spaces/in/it/at/all?with=query&and=more'
-    server.seed('tasks', [task('t1', link, '2026-11-10')])
-    await page.setViewportSize({ width: 320, height: 800 })
-    await open(page)
-    await expect(upNext(page).getByTestId('up-next-title')).toHaveText(link)
-    await expectNoSidewaysScroll(page)
-  })
 })
 
 test.describe("Spec §5 Dashboard: yesterday's leftovers", () => {
@@ -146,4 +130,3 @@ test.describe("Spec §5 Dashboard: yesterday's leftovers", () => {
     await expect(page.getByTestId('dash-leftover')).toHaveText([/Email Sam/])
   })
 })
-

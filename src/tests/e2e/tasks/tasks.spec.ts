@@ -34,17 +34,6 @@ test.beforeEach(async ({ page }) => {
 })
 
 test.describe('Spec §5 Tasks: the daily list', () => {
-  test('today orders open tasks High, Medium, Low; High shows the Priority label (SPEC §5 High-priority tasks)', async ({ page }) => {
-    server.seed('tasks', [
-      task('a', 'water plants', '2026-11-10', { priority: 1 }),
-      task('bb', 'pay rent', '2026-11-10', { priority: 3 }),
-      task('ccc', 'email Sam', '2026-11-10', { priority: 2 }),
-    ])
-    await open(page)
-    await expect(page.getByTestId('task-title')).toHaveText(['pay rent', 'email Sam', 'water plants'])
-    await expect(page.getByTestId('task-priority')).toHaveText([msg.habits.priorityBadge, msg.tasks.priority.medium, msg.tasks.priority.low])
-  })
-
   test('completing a task crosses it off and moves it below open tasks', async ({ page }) => {
     server.seed('tasks', [task('a', 'first', '2026-11-10', { priority: 3 }), task('bb', 'second', '2026-11-10')])
     await open(page)
@@ -52,17 +41,6 @@ test.describe('Spec §5 Tasks: the daily list', () => {
     await expect(page.getByTestId('task-title')).toHaveText(['second', 'first'])
     await expect(item(page, 'first').getByTestId('task-title')).toHaveClass(/line-through/)
     await expect.poll(() => server.written('tasks').at(-1)).toMatchObject({ id: 'a', status: 'done' })
-  })
-})
-
-test.describe('Spec §5 Tasks: one line at a time', () => {
-  test('only one line sits above the list: the past-you line today, the intro in Undated', async ({ page }) => {
-    server.seed('tasks', [task('a', 'pay rent', '2026-11-10'), task('bb', 'someday', null)])
-    await open(page)
-    await expect(page.getByTestId('tasks-line')).toHaveText(msg.tasks.pastYouToday)
-    await expect(page.getByTestId('tasks-intro')).toHaveCount(0)
-    await page.getByRole('tab', { name: msg.tasks.undatedHeading }).click()
-    await expect(page.getByTestId('tasks-line')).toHaveText(msg.tasks.intro)
   })
 })
 
@@ -118,12 +96,6 @@ test.describe('Spec §5 Tasks: carry-over', () => {
     await page.clock.runFor(2 * 60_000) // past midnight
     await expect(item(page, 'finish essay').getByTestId('task-title')).toHaveClass(/text-carried/)
     await expect(item(page, 'finish essay')).toContainText(msg.tasks.carriedOnce)
-  })
-
-  test('the app was closed for days: carry-over is still counted from the dates', async ({ page }) => {
-    server.seed('tasks', [task('a', 'renew license', '2026-11-03')])
-    await open(page)
-    await expect(item(page, 'renew license')).toContainText(msg.tasks.carriedMany(7))
   })
 })
 

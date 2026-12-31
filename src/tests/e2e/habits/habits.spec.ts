@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import { FakeSupabase } from '../support/fakeSupabase'
-import { goTo, openAt } from '../support/nav'
+import { openAt } from '../support/nav'
 import { messages as msg } from '../../../messages'
 import type { HabitRow } from '../../../sync/types'
 import { habitLogRow, habitRow } from '../../support/rows'
@@ -29,7 +29,6 @@ test.beforeEach(async ({ page }) => {
 })
 
 test.describe('Spec §5 Habits', () => {
-
   test('a new habit has a title, reminder time, timer and weekdays; the timer starts at the reminder time', async ({ page }) => {
     await open(page)
     await page.getByRole('button', { name: msg.habits.add }).click()
@@ -50,22 +49,6 @@ test.describe('Spec §5 Habits', () => {
       weekdays: [0, 1, 2, 3, 4, 5, 6],
       start_date: '2026-11-10',
     })
-  })
-
-  test('bug fix: a habit created after its timer window is not missed on its first day', async ({ page }) => {
-    await open(page, '/habits', new Date('2026-11-10T16:17:00Z')) // 11:17 am New York
-    await page.getByRole('button', { name: msg.habits.add }).click()
-    const dialog = page.getByRole('dialog', { name: msg.habits.editor.newHeading })
-    await dialog.getByLabel(msg.habits.editor.title).fill('Take Morning Pills')
-    await dialog.getByTestId('habit-reminders').locator('summary').click()
-    await dialog.getByLabel(msg.habits.editor.notifyTime).fill('09:00')
-    await dialog.getByLabel(msg.habits.editor.timer).selectOption({ label: '1 hour' })
-    await dialog.getByRole('button', { name: msg.capture.save }).click()
-
-    await expect(row(page, 'Take Morning Pills').getByTestId('habit-status')).toHaveText(msg.habits.dueToday)
-    await expect(page.getByRole('button', { name: 'Mark Take Morning Pills done' })).toBeEnabled()
-    await page.clock.runFor(2 * 60_000)
-    expect(server.written('habit_logs').filter((l) => l.status === 'missed')).toEqual([])
   })
 
   test('a "missed" log saved too early on the first day is cleaned up', async ({ page }) => {
@@ -124,44 +107,4 @@ test.describe('Spec §5 Habits', () => {
       .toEqual(['2026-11-07', '2026-11-09'])
     await expect(row(page, 'Walk').getByTestId('habit-best')).toHaveText(msg.habits.best(1))
   })
-
-  test('a weekdays-only habit is under "Not today" on a Saturday', async ({ page }) => {
-    server.seed('habits', [habit('h1', 'Work standup prep', { weekdays: [1, 2, 3, 4, 5], start_date: '2026-11-02' })])
-    await open(page, '/habits', new Date('2026-11-14T15:00:00Z')) // Saturday
-    await expect(page.getByRole('heading', { name: msg.habits.notTodayHeading })).toBeVisible()
-    await expect(page.getByRole('heading', { name: msg.habits.todayHeading, exact: true })).toHaveCount(0)
-    await expect(page.getByText('Mon Tue Wed Thu Fri')).toBeVisible()
-  })
-
-  test('a habit can be deleted after confirming', async ({ page }) => {
-    server.seed('habits', [habit('h1', 'Old habit')])
-    await open(page)
-    await page.getByRole('button', { name: /^Old habit/ }).click()
-    await page.getByRole('button', { name: msg.habits.editor.delete }).click()
-    const confirm = page.getByRole('alertdialog', { name: msg.habits.confirmDelete.heading })
-    await expect(confirm).toContainText('"Old habit" and its streak history will be removed from all your devices.')
-    await confirm.getByRole('button', { name: msg.habits.confirmDelete.confirm }).click()
-    await expect(row(page, 'Old habit')).toHaveCount(0)
-    await expect.poll(() => server.written('habits').at(-1)?.deleted_at).toBeTruthy()
-  })
 })
-
-test.describe('Spec §5 Habits and Account page', () => {
-  test('streaks are on the Habits page and the Dashboard, not the Account page', async ({ page }) => {
-    server.seed('habits', [
-      habit('h1', 'Run', { start_date: '2026-11-07' }),
-      habit('h2', 'Take meds', { start_date: '2026-11-01' }),
-    ])
-    server.seed('habit_logs', [
-      ...['2026-11-07', '2026-11-08', '2026-11-09'].map((d) => log('h1', d)),
-      ...['01', '02', '03', '04', '05', '06', '07', '08', '09'].map((d) => log('h2', `2026-11-${d}`)),
-    ])
-    await open(page)
-    await expect(row(page, 'Take meds')).toBeVisible()
-
-    await goTo(page, 'Account')
-    await expect(page.getByTestId('profile-streak')).toHaveCount(0)
-    await expect(page.getByText('Take meds')).toHaveCount(0)
-  })
-})
-

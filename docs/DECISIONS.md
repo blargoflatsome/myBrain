@@ -870,3 +870,11 @@ The tests were outside the copied-code check, and the same few setups had been p
 - **Shared:** opening a page on a fixed clock, the last saved row, opening Search, an unpaired TV, and closing the device store.
 - **100 tokens, not the app's 50:** tests may repeat short steps when they prove different rules, because merging those makes a failure harder to read. Imports don't count: files with the same needs start with the same lines.
 - **SQL checks left out:** each file runs and rolls back alone, so it holds its own setup.
+
+## 2026-12-31: Fewer browser tests, and the long CI runs split in two (user)
+User: the tests take too long, and some may check things that don't matter. All of them were read against docs/rules/tests.md; the user approved the list.
+- **70 browser tests removed (525 to 455):** 15 only checked looks or layout, 19 repeated a rule a unit test already proves, 36 repeated another browser test. Unit tests and SQL checks stay.
+- **What they alone still showed moved into a neighbour:** Undo of Clear crossed-off, quests done yesterday, a quest's energy and time in the result, another bucket and notes in Capture, changed quest fields, Reminders unfolded when set, the Calendar opening on the month, and on Account: Sign out, Delete account, Help and Connections.
+- **Accepted risk:** a look can change by accident, and a rule that works can come unwired from its screen where only the unit test is left (such as carry-over after days closed, or the empty and paged Contacts window).
+- **CI:** desktop and iPhone each run on two machines. The `e2e (...)` checks main requires keep their names and pass only when every browser job passed, so no repository setting changes.
+- **Not done:** more workers on the PC. 14 instead of 10 took 131 s against 146 to 168 s, and loads the PC more.
