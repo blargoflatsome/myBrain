@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { describe, expect, it } from 'vitest'
 import { newEvent } from '@/events/rules'
 import { emptyFilters, filterCount, fold, groupResults, recentlyAdded, search, searchDocs, snippet, suggestFilters, takeHashTags, typingTag, withoutWords, type SearchFilters } from '@/search/search'
