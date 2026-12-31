@@ -928,3 +928,9 @@ Megan: the connector cut notes at 300 characters, so an assistant couldn't read 
 - **Why:** a trophy's "Share it in Cheers?" alert opened Cheers with only the trophy's name in the box, so I couldn't tell what I'd done to earn it.
 - **The trophy and level go in the alert's link** (`/cheers?offer=…&trophy=…&level=…`), so no migration. The words come from `messages.ts` when it opens, never from the link; a link naming no real trophy or level shows no card.
 - **A card, not a longer post:** the post stays short, and what's shared is still my choice. Alerts made before this have no card.
+
+## 2026-12-31: Serendipisea merges their own PRs, migrations included (Jordan)
+- **Why:** Serendipisea is trusted and already merges their own PRs; one with a migration had to wait for Jordan.
+- **Developer in the one Supabase organization, for dev and prod:** no limits wanted, so no per-project access (Supabase's Team plan) and no GitHub workflow holding the prod key.
+- **A dry run first:** a push applies every migration in the folder the database doesn't have, so it's checked to list only the PR's own. With two people pushing, another branch's could slip in.
+- **Unchanged:** spec changes still need Jordan's OK first.

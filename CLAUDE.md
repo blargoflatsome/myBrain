@@ -23,7 +23,7 @@ Personal organiser web app. Every rule for this project is in this repo: this fi
 - Update `PROGRESS.md` at the end of a session; move merged work to its archive.
 - Confirm before anything that removes data or affects other users.
 - One branch and PR per change. Commits: a short summary line, then what changed and why.
-- Merge only when Jordan says, with the `merge-step` skill (each merge deploys). Never push migrations to prod otherwise.
+- Merge only when the user says, with the `merge-step` skill (each merge deploys). Jordan may merge any PR; Serendipisea may merge their own, migrations to dev and prod included. Never push migrations to prod otherwise.
 - Stacked branches (several steps, one PR): `/code-review low` on each branch's own diff (`git diff <below>...<branch>`) as it's committed; the merge review at `medium` covers the whole branch.
 - Copyright and license notices name Jordan Buermann, never the GitHub username.
 - User-started skills only: `/grill-with-docs` (terms to `GLOSSARY.md`; decisions to SPEC and DECISIONS, not `docs/adr/`), `/improve-codebase-architecture` (its ADRs are `docs/DECISIONS.md`), `/retro` (suggest only).

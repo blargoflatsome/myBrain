@@ -23,4 +23,4 @@ Follow [Getting started](README.md#getting-started) in the README. Secrets live 
 
 ## Finishing
 - Run lint, types, and the tests for what changed ([commands](CLAUDE.md#commands)). CI runs everything on the pull request, and all checks must pass.
-- Merge only when Jordan says: each merge deploys the live app.
+- Each merge deploys the live app. Jordan may merge any pull request; Serendipisea may merge their own, and push its migrations to dev and prod first ([how](docs/rules/database.md#migrations)). Anyone else: only when Jordan says.
