@@ -71,15 +71,24 @@
     <TaskFields
       v-if="type === 'task'"
       v-model:due-date="dueDate"
-      v-model:due-by="dueBy"
-      v-model:warn-days="warnDays"
       v-model:notes="notes"
       v-model:priority="priority"
       v-model:reminder-time="reminderTime"
-      v-model:include-in-quests="includeInQuests"
       :reminder-error="reminderError"
+      folded
       surface="page"
       notes-test-id="capture-notes"
+    />
+    <!-- Starts again, closed, for the next one. -->
+    <TaskMoreFields
+      v-if="type === 'task'"
+      :key="saves"
+      v-model:due-by="dueBy"
+      v-model:warn-days="warnDays"
+      v-model:tags="tags"
+      v-model:steps="steps"
+      v-model:include-in-quests="includeInQuests"
+      surface="page"
     />
 
     <!-- Habit: the full habit form (SPEC §5 Quick capture) -->
@@ -96,11 +105,14 @@
       :min-start="habitToday"
       surface="page"
       notes-test-id="capture-notes"
-    />
+    >
+      <template #more><TagInput v-model="tags" /></template>
+    </HabitFields>
 
     <!-- Quest: the shared quest form, defaults Ugh / 30 min (SPEC §5 Forms). -->
     <div v-if="type === 'quest'" class="flex flex-col gap-8" data-testid="capture-quest">
       <QuestFields v-model:energy="energy" v-model:time="time" v-model:details="notes" details-test-id="capture-notes" />
+      <TagInput v-model="tags" />
     </div>
 
     <!-- SPEC §5 Quick capture: the Save button looks like every editor's and says what it saves. -->
@@ -126,6 +138,8 @@ import ChoiceChips from '@/components/ChoiceChips.vue'
 import PostItColors from '@/postits/components/PostItColors.vue'
 import QuestFields from '@/quests/components/QuestFields.vue'
 import TaskFields from '@/tasks/components/TaskFields.vue'
+import TaskMoreFields from '@/tasks/components/TaskMoreFields.vue'
+import TagInput from '@/tags/components/TagInput.vue'
 import { checkedReminder } from '@/tasks/actions'
 import VaultItemFields from '@/vault/components/VaultItemFields.vue'
 import ImportantStar from '@/components/ImportantStar.vue'
@@ -156,11 +170,12 @@ const pm = messages.postIts
 
 const draft = useCaptureDraft(deviceTimeZone())
 const {
-  type, title, notes, dueDate, dueBy, warnDays, priority, reminderTime, includeInQuests, energy, time, bucketId, newBucketName, rating, important, link, postBody, postColor,
+  type, title, notes, dueDate, dueBy, warnDays, priority, reminderTime, includeInQuests, tags, steps, energy, time, bucketId, newBucketName, rating, important, link, postBody, postColor,
   habitDays, habitInterval, habitMonthly, habitStart, habitTime, habitTimer, habitPriority, beforeHeard,
 } = draft
 const habitToday = draft.today
 // A new Post It editor whenever its text is replaced (after a save or an Undo), empty and focused for the next note.
+// The task's More details starts again with it.
 const saves = draft.version
 
 // SPEC §5 Forms: why Save was refused, beside the field it's about.
@@ -295,6 +310,8 @@ async function save() {
       priority: priority.value,
       reminderTime: reminder,
       includeInQuests: includeInQuests.value,
+      tags: tags.value,
+      steps: steps.value,
       bucketId: bucketId.value ?? undefined,
       rating: rating.value,
       important: important.value,

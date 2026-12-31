@@ -101,6 +101,7 @@ export const messages = {
     },
     taskDateLabel: 'When? (optional)',
     taskDateHint: 'Leave it blank and it waits in Misc.',
+    taskMoreSummary: 'Due by, tags, steps, Include in Quests',
     includeInQuests: 'Include in Quests',
     includeInQuestsHint: 'Random Quest and the Daily Quest can offer it when it is due, overdue or undated.',
     bucketLabel: 'Which bucket?',

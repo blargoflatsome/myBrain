@@ -5,6 +5,8 @@ import { createPinia, setActivePinia } from 'pinia'
 import { useBrainStore } from '@/stores/brain'
 import { closeBrain } from '@/tests/support/closeBrain'
 import { FakeRemote } from '@/tests/support/fakeRemote'
+import { tagsOf } from '@/tags/rules'
+import { openSubtasks } from '@/tasks/subtasks'
 import { CaptureError, type CaptureInput } from '@/capture/capture'
 
 type Brain = ReturnType<typeof useBrainStore>
@@ -74,6 +76,23 @@ describe('SPEC §5 Quick capture: a captured item is the same as one added on it
     const brain = useBrainStore()
     const { id } = await brain.capture({ destination: 'habit', text: 'Stretch', habit: { weekdays: [5, 1, 3], weekInterval: 1, notifyTime: null, timerMinutes: 30, isPriority: false } }, NOW)
     expect(await brain.db!.habits.get(id)).toMatchObject({ weekdays: [1, 3, 5], timer_minutes: null })
+  })
+
+  it.each([
+    { kind: 'task', input: { destination: 'task', text: 'Clean gutters #house' } },
+    { kind: 'quest', input: { destination: 'quest', text: 'Clean gutters #house' } },
+    { kind: 'habit', input: { destination: 'habit', text: 'Clean gutters #house', habit: { weekdays: [1], weekInterval: 1, notifyTime: null, timerMinutes: null, isPriority: false } } },
+  ] as const)('a $kind keeps the tags from the box and the #words in its title', async ({ kind, input }) => {
+    const brain = useBrainStore()
+    const { id } = await brain.capture({ ...input, tags: ['autumn'] } as unknown as CaptureInput, NOW)
+    const links = await brain.db!.item_tags.where('item_id').equals(id).toArray()
+    expect(tagsOf(links, await brain.db!.tags.toArray(), kind, id).map((t) => t.name).sort()).toEqual(['autumn', 'house'])
+  })
+
+  it('a task is saved with its steps in order, blank ones dropped', async () => {
+    const brain = useBrainStore()
+    const { id } = await brain.capture({ destination: 'task', text: 'Pack', steps: ['Socks', '  ', ' Passport '] }, NOW)
+    expect(openSubtasks(id, await brain.db!.tasks.toArray()).map((t) => t.title)).toEqual(['Socks', 'Passport'])
   })
 
   it.each([

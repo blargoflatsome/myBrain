@@ -966,3 +966,9 @@ Megan: the connector cut notes at 300 characters, so an assistant couldn't read 
 - **A setting, off to start, per device:** a big monitor and a laptop want different things, and it needs no migration. Kept in the browser's storage like Hide what's done.
 - **Only `AppPage` knows about it,** so every page follows and new ones will too. The `column` prop keeps the Journal in its column (Claude's call, Megan agreed): lines across a whole monitor are hard to read.
 - **Not offered on phones** (Claude's call): their pages already fill the screen.
+
+## 2026-12-31: The whole task form in Capture (Megan; OK'd by Jordan)
+- **Every field a task can have, the less common ones in More details:** adding one tag meant saving, finding the task and editing it. Folded, Capture still looks quick.
+- **The task editor keeps everything in view** (Megan): there I've come to change something, so nothing should hide.
+- **Habits and quests get the tags box in view:** a single extra field never goes in a fold-out (SPEC §5 Forms).
+- **Emptying the fold-out never closes it** (Claude's call): it opens by itself when something is filled in, but closing under my hands as I take off a tag would be jarring. It starts closed for the next capture.

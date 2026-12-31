@@ -15,6 +15,7 @@ import { achieved } from '@/celebrate/bus'
 /** Each kind's own add, so every way in gets the same defaults, checks and celebration. */
 export interface CaptureAdds {
   addTask: ReturnType<typeof taskActions>['addTask']
+  addSteps: ReturnType<typeof taskActions>['addSteps']
   addVaultItem: ReturnType<typeof vaultActions>['addVaultItem']
   addQuest: ReturnType<typeof questActions>['addQuest']
   addHabit: ReturnType<typeof habitActions>['addHabit']
@@ -40,8 +41,9 @@ export function captureActions({ ready }: ActionContext, adds: CaptureAdds) {
     const { title, notes } = fitTitle(input.text, input.notes)
     switch (input.destination) {
       case 'task': {
-        const row = await adds.addTask({ title, notes, due_date: input.dueDate, due_by: input.dueBy, due_by_warn_days: input.warnDays, priority: input.priority, reminder_time: input.reminderTime, include_in_quests: input.includeInQuests, source: 'capture' }, now)
+        const row = await adds.addTask({ title, notes, due_date: input.dueDate, due_by: input.dueBy, due_by_warn_days: input.warnDays, priority: input.priority, reminder_time: input.reminderTime, include_in_quests: input.includeInQuests, source: 'capture', tags: input.tags }, now)
         if (!row) throw new CaptureError('reminder')
+        await adds.addSteps(row.id, (input.steps ?? []).map((s) => s.trim()).filter(Boolean))
         return { table: 'tasks', id: row.id }
       }
       case 'vault': {
@@ -50,15 +52,15 @@ export function captureActions({ ready }: ActionContext, adds: CaptureAdds) {
         return { table: 'vault_items', id: row!.id }
       }
       case 'quest': {
-        const row = await adds.addQuest({ title, details: notes, energy_level: input.energy, time_bucket: input.time }, now)
+        const row = await adds.addQuest({ title, details: notes, energy_level: input.energy, time_bucket: input.time, tags: input.tags }, now)
         return { table: 'quests', id: row!.id }
       }
       case 'habit': {
         const h = input.habit
         const row = await adds.addHabit(
           h
-            ? { title, notes, weekdays: h.weekdays, week_interval: h.weekInterval, monthly: !!h.monthly, start_date: h.startDate ?? undefined, notify_time: h.notifyTime, timer_minutes: h.timerMinutes, is_priority: h.isPriority }
-            : { title, notes },
+            ? { title, notes, weekdays: h.weekdays, week_interval: h.weekInterval, monthly: !!h.monthly, start_date: h.startDate ?? undefined, notify_time: h.notifyTime, timer_minutes: h.timerMinutes, is_priority: h.isPriority, tags: input.tags }
+            : { title, notes, tags: input.tags },
           now,
         )
         return { table: 'habits', id: row!.id }

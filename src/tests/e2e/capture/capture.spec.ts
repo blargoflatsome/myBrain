@@ -177,6 +177,49 @@ test.describe('Spec §5: Decide later, then sort it when I have time', () => {
   })
 })
 
+test.describe('Spec §5 Quick capture: More details', () => {
+  const more = (page: Page) => page.getByTestId('task-more')
+  const dueBy = (page: Page) => page.getByLabel(msg.tasks.deadline.label)
+
+  test('a task gets its deadline, tags, steps and quests from the fold-out, which closes for the next one', async ({ page }) => {
+    await startCapture(page, 'Task')
+    await expect(page.getByLabel(msg.capture.taskDateLabel)).toBeVisible()
+    await expect(dueBy(page)).toBeHidden()
+    await more(page).getByTestId('fold-header').click()
+    await dueBy(page).fill('2099-11-20')
+    await more(page).getByLabel(msg.tags.add).fill('travel')
+    await more(page).getByLabel(msg.tags.add).press('Enter')
+    await more(page).getByTestId('editor-add-step').click()
+    await more(page).getByTestId('editor-step').fill('Find passport')
+    await more(page).getByTestId('task-include-in-quests').getByRole('checkbox').check()
+    await titleBox(page).fill('pack')
+    await save(page).click()
+    await expect(page.getByTestId('capture-notice')).toHaveText(msg.capture.saved.taskUndated)
+    await expect(dueBy(page)).toBeHidden()
+
+    await expect.poll(() => server.written('tasks').map((t) => t.title)).toEqual(['pack', 'Find passport'])
+    const [task, step] = server.written('tasks')
+    expect(task).toMatchObject({ due_by: '2099-11-20', include_in_quests: true })
+    expect(step).toMatchObject({ parent_id: task!.id })
+    await expect.poll(() => server.written('tags').map((t) => t.name)).toEqual(['travel'])
+    expect(server.written('item_tags')[0]).toMatchObject({ item_id: task!.id })
+  })
+
+  test('what is filled in shows when I come back to Task, and emptying it never closes the fold-out on me', async ({ page }) => {
+    await startCapture(page, 'Task')
+    await more(page).getByTestId('fold-header').click()
+    await more(page).getByLabel(msg.tags.add).fill('travel')
+    await more(page).getByLabel(msg.tags.add).press('Enter')
+    await typeGroup(page).getByRole('button', { name: msg.capture.destinations.quest, exact: true }).click()
+    await expect(page.getByTestId('tag-chip')).toBeVisible()
+    await typeGroup(page).getByRole('button', { name: msg.capture.destinations.task, exact: true }).click()
+    await expect(more(page).getByTestId('tag-chip')).toBeVisible()
+    await more(page).getByRole('button', { name: msg.tags.remove('travel') }).click()
+    await expect(more(page).getByTestId('tag-chip')).toHaveCount(0)
+    await expect(dueBy(page)).toBeVisible()
+  })
+})
+
 test.describe('Spec §2/§5/§7: capture works offline and syncs later', () => {
   test('a capture made offline is kept, shown as waiting, and uploads on reconnect', async ({ page, context }) => {
     await page.goto('/capture')

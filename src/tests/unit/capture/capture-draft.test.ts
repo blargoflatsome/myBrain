@@ -47,6 +47,8 @@ describe('SPEC §5 Quick capture: the next one starts with each kind’s default
     d.bucketId.value = 'films'
     d.title.value = 'Stretch'
     d.priority.value = 3
+    d.tags.value = ['home']
+    d.steps.value = ['Mat out']
     d.energy.value = 'fun'
     d.habitDays.value = [1]
     d.habitTimer.value = 10

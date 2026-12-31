@@ -28,6 +28,10 @@ function blanks(timeZone: string) {
     priority: task.priority ?? DEFAULT_PRIORITY,
     reminderTime: task.reminder_time ?? '',
     includeInQuests: false,
+    /** On a task, habit or quest. */
+    tags: [] as string[],
+    /** A task's step titles. */
+    steps: [] as string[],
     energy: quest.energy_level as EnergyLevel,
     time: quest.time_bucket as TimeBucket,
     newBucketName: null as string | null,
@@ -103,7 +107,7 @@ export function useCaptureDraft(timeZone: string) {
 
   /** Replace the form with what was heard; anything not said keeps its default. Undo comes back if I'd typed anything. */
   function heard(c: VoiceCommand) {
-    const had = !!(f.title.value.trim() || plainText(f.notes.value) || plainText(f.postBody.value))
+    const had = !!(f.title.value.trim() || plainText(f.notes.value) || plainText(f.postBody.value) || f.tags.value.length || f.steps.value.length)
     const before = had ? snapshot() : null
     clear()
     f.type.value = c.destination
