@@ -1,5 +1,6 @@
 // Random Quest (SPEC §5): random pick, skipping the last 3 picked, filtered by time and energy available.
 import type { EnergyLevel, QuestRow, TaskRow, TimeBucket } from '@/sync/types'
+import { unpaused } from '@/tasks/rules'
 
 export const ENERGY_LEVELS: EnergyLevel[] = ['ugh', 'fun', 'needs_setup', 'medicated'] // least to most
 export const TIME_BUCKETS: TimeBucket[] = ['30m', '2h', 'half_day', 'full_day'] // shortest to longest
@@ -74,7 +75,7 @@ export const finishQuest = (q: QuestRow, now: Date = new Date()): QuestRow => ({
  * as its sub-tasks, and a ticked sub-task as itself (an undated one too, though the lists hide it): each row stands alone.
  */
 export function tasksInDraw(tasks: TaskRow[], today: string): TaskRow[] {
-  return tasks.filter((t) => !t.deleted_at && t.status === 'open' && t.include_in_quests === true && (!t.due_date || t.due_date <= today))
+  return unpaused(tasks).filter((t) => !t.deleted_at && t.status === 'open' && t.include_in_quests === true && (!t.due_date || t.due_date <= today))
 }
 
 export type Picked = { kind: 'quest' | 'task'; id: string }

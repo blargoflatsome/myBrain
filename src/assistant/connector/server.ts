@@ -13,8 +13,8 @@ import { messages } from '@/messages'
 import { TIMER_OPTIONS } from '@/habits/rules'
 import { POST_IT_COLORS } from '@/postits/rules'
 import { NOTES_MAX } from '@/lib/titles'
-import { WARN_DAYS, WARN_DAYS_DEFAULT } from '@/tasks/rules'
-import { getToday, listHabits, listQuests, listRoutines, listTasks, listVault, searchAll, type Asker } from '@/assistant/connector/reading'
+import { BLOCKED_REASON_MAX, WARN_DAYS, WARN_DAYS_DEFAULT } from '@/tasks/rules'
+import { getToday, listHabits, listQuests, listRoutines, listTasks, listVault, searchAll, type Asker, type TaskList } from '@/assistant/connector/reading'
 
 /** What this assistant may do (SPEC §10 The consent page); seeing my things is always allowed. */
 export interface Permissions {
@@ -90,10 +90,10 @@ export function createConnector(db: ConnectorDb, asker: () => Asker, permissions
 
   server.registerTool('list_tasks', {
     title: 'List tasks',
-    description: "The user's tasks. today: today's list (carried-over ones and ones near their due-by deadline included); upcoming: open tasks with a later date; undated: tasks with no date (shown as Misc. in the app); done: the 50 most recently done.",
-    inputSchema: { list: z.enum(['today', 'upcoming', 'undated', 'done']).default('today') },
+    description: "The user's tasks. today: today's list (carried-over ones and ones near their due-by deadline included); upcoming: open tasks with a later date; undated: tasks with no date (shown as Misc. in the app); blocked: tasks paused because they wait on something, with why (they are in none of the other open lists); done: the 50 most recently done.",
+    inputSchema: { list: z.enum(['today', 'upcoming', 'undated', 'blocked', 'done']).default('today') },
     annotations: READ,
-  }, limited(({ list }: { list: 'today' | 'upcoming' | 'undated' | 'done' }) => listTasks(db, asker(), list)))
+  }, limited(({ list }: { list: TaskList }) => listTasks(db, asker(), list)))
 
   server.registerTool('list_habits', {
     title: 'List habits',
@@ -257,7 +257,7 @@ export function createConnector(db: ConnectorDb, asker: () => Asker, permissions
     title: 'Change something',
     description: [
       'Changes one of the user\'s things by kind and id (ids come from the list tools and search). Only the fields given change.',
-      'task (or a step of one, a sub-task): title, notes, date (null: undated), priority (not for a step: it uses its task\'s), reminderTime (high priority with a date only; null: none), dueBy (the day it must be done by, separate from date; null: none; not for a step), remindDaysBefore (its early bell; 0: none), includeInQuests (can be drawn as a quest), position (a step only: its place among its task\'s open steps, 1 = first).',
+      'task (or a step of one, a sub-task): title, notes, date (null: undated), priority (not for a step: it uses its task\'s), reminderTime (high priority with a date only; null: none), dueBy (the day it must be done by, separate from date; null: none; not for a step), remindDaysBefore (its early bell; 0: none), includeInQuests (can be drawn as a quest), blocked (true pauses an open task that waits on something, with its steps, until it is false again), blockedReason (what it waits on), position (a step only: its place among its task\'s open steps, 1 = first).',
       'habit: title, notes, reminderTime (null: none), highPriority.',
       'routine: title, weekdays (0 = Sunday … 6 = Saturday; null: runs any time, which has no reminder), everyTwoWeeks, monthly (every month on the start date\'s day), startDate, reminderTime (null: none).',
       'routine_step: title (a step in words, not a habit), position (1 = first), habit (a habit by id or name to make it that habit; null: a plain step again).',
@@ -276,6 +276,8 @@ export function createConnector(db: ConnectorDb, asker: () => Asker, permissions
       dueBy: date.nullable().optional(),
       remindDaysBefore: warnDays.optional(),
       includeInQuests: z.boolean().optional(),
+      blocked: z.boolean().optional(),
+      blockedReason: z.string().max(BLOCKED_REASON_MAX).optional(),
       position: z.number().int().min(1).max(50).optional(),
       weekdays: weekdays.nullable().optional(),
       everyTwoWeeks: z.boolean().optional(),

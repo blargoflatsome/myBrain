@@ -13,6 +13,7 @@
         <span v-if="task.status !== 'open'" data-testid="task-page-status">{{ task.status === 'done' ? messages.calendar.view.done : messages.calendar.view.cancelled }}</span>
       </p>
       <RichNotes :value="task.notes" class="text-sm" />
+      <TaskBlocked :task="task" @block="blockDialog?.open(task)" @unblock="brain.unblockTask(task.id)" />
 
       <section class="flex flex-col gap-3" aria-labelledby="steps-heading">
         <h2 id="steps-heading" class="text-xl font-bold">{{ m.stepsHeading }}</h2>
@@ -29,6 +30,7 @@
             />
             <CheckCircle :on="false" :label="messages.tasks.crossOff(s.title)" :data-step-toggle="s.id" data-testid="step-toggle" @click="toggleStep(s)" />
             <RouterLink :to="{ name: 'subtask', params: { id: s.id } }" class="flex min-h-11 min-w-0 flex-1 items-center pl-1.5 text-base [overflow-wrap:anywhere]" :aria-label="m.openLabel(s.title)" data-testid="step-title">{{ s.title }}</RouterLink>
+            <span v-if="isBlocked(s)" class="text-xs text-muted" data-testid="step-blocked">{{ messages.tasks.blocked.badge }}</span>
             <RowDelete :label="m.deleteLabel(s.title)" @click="askDeleteStep(s)" />
             <div v-if="moving === s.id" class="flex w-full gap-2 pl-12" role="group" :aria-label="m.moveGroup(s.title)">
               <AppButton kind="small" class="flex-1" :disabled="i === 0" :data-move="s.id" :data-step="-1" @click="moveByButton(i, -1)">↑ {{ messages.moveUp }}</AppButton>
@@ -68,6 +70,7 @@
     <ConfirmTaskDelete ref="confirmStep" @confirm="(id) => brain.deleteStep(id)" />
     <ConfirmCompleteParent ref="confirmComplete" @confirm="(t) => brain.toggleTask(t)" />
     <ConfirmBreakDown ref="confirmBreak" />
+    <BlockDialog ref="blockDialog" />
   </AppPage>
 </template>
 
@@ -89,6 +92,9 @@ import TaskEditor from '@/tasks/components/TaskEditor.vue'
 import TaskDeadline from '@/tasks/components/TaskDeadline.vue'
 import ConfirmTaskDelete from '@/tasks/components/ConfirmTaskDelete.vue'
 import ConfirmCompleteParent from '@/tasks/components/ConfirmCompleteParent.vue'
+import BlockDialog from '@/tasks/components/BlockDialog.vue'
+import TaskBlocked from '@/tasks/components/TaskBlocked.vue'
+import { isBlocked } from '@/tasks/rules'
 import ConfirmBreakDown from '@/tasks/components/ConfirmBreakDown.vue'
 import { arrowStep, useDragSort } from '@/composables/useDragSort'
 import { useBrainStore } from '@/stores/brain'
@@ -182,6 +188,7 @@ const confirmDelete = ref<InstanceType<typeof ConfirmTaskDelete> | null>(null)
 const confirmStep = ref<InstanceType<typeof ConfirmTaskDelete> | null>(null)
 const confirmComplete = ref<InstanceType<typeof ConfirmCompleteParent> | null>(null)
 const confirmBreak = ref<InstanceType<typeof ConfirmBreakDown> | null>(null)
+const blockDialog = ref<InstanceType<typeof BlockDialog> | null>(null)
 const askDeleteStep = (s: TaskRow) => confirmStep.value?.open(s)
 const complete = () => task.value && confirmComplete.value?.ask(task.value, () => brain.toggleTask(task.value!))
 async function removeTask(id: string) {

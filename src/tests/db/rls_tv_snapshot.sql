@@ -21,6 +21,8 @@ begin
     (bob,   'Bob''s task', null, '2026-11-10', 'open');
   -- Undated tasks with a deadline (SPEC §5 Tasks, Due by): on Today from the day before.
   insert into public.tasks (user_id, title, due_by) values (alice, 'Due by tomorrow', '2026-11-27'), (alice, 'Due by later', '2026-11-28');
+  -- Paused tasks (SPEC 5 Tasks, Blocked) never reach the TV.
+  insert into public.tasks (user_id, title, due_date, blocked_at) values (alice, 'Blocked today', '2026-11-26', now());
   insert into public.events (user_id, title, notes, start_date, end_date, start_time, end_time, repeat) values
     (alice, 'Gym', 'secret event notes', '2026-11-26', '2026-11-26', '09:00', '10:00', 'never'),
     (bob,   'Bob''s party', null, '2026-11-26', '2026-11-26', '20:00', '22:00', 'never');

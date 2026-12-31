@@ -22,6 +22,18 @@
       >
         {{ m.undatedHeading }}
       </AppButton>
+      <!-- SPEC §5 Tasks, Blocked: only while something is blocked, or I'm still on it (its Undo line lives there). -->
+      <AppButton
+        v-if="blocked.length || view === 'blocked'"
+        kind="bare"
+        role="tab"
+        :aria-selected="view === 'blocked'"
+        :class="[tab, view === 'blocked' ? tabOn : 'text-muted']"
+        data-testid="blocked-tab"
+        @click="view = 'blocked'"
+      >
+        {{ m.blocked.tab }}
+      </AppButton>
     </div>
 
     <!-- SPEC §2 Tags on every list: the Tags button sits at the right of the day's (or Undated's) heading. -->
@@ -33,7 +45,7 @@
         <AppButton kind="iconOutline" class="text-xl" :aria-label="m.day.next" @click="day = addDays(day, 1)">›</AppButton>
         <h2 class="ml-2 text-xl font-bold">{{ dayLabel }}</h2>
       </div>
-      <h2 v-else class="text-xl font-bold">{{ m.undatedHeading }}</h2>
+      <h2 v-else class="text-xl font-bold">{{ view === 'blocked' ? m.blocked.tab : m.undatedHeading }}</h2>
     </TagListBar>
 
     <!-- SPEC §5 Tasks: one muted line above the list, never a stack of them. -->
@@ -69,11 +81,12 @@
     <ConfirmTaskDelete ref="confirmDelete" @confirm="remove" />
     <ConfirmCompleteParent ref="confirmComplete" @confirm="(t) => brain.toggleTask(t)" />
     <ConfirmBreakDown ref="confirmBreak" />
+    <BlockDialog ref="blockDialog" />
   </AppPage>
 </template>
 
 <script setup lang="ts">
-// SPEC §5 Tasks: daily list (with carry-over), scheduling for other days, and the Undated list.
+// SPEC §5 Tasks: daily list (with carry-over), scheduling for other days, the Undated list and the Blocked tab.
 import AppPage from '@/components/AppPage.vue'
 import AppButton from '@/components/AppButton.vue'
 import { useOpenLinked } from '@/router/links'
@@ -83,6 +96,7 @@ import TaskItem from '@/tasks/components/TaskItem.vue'
 import TaskEditor from '@/tasks/components/TaskEditor.vue'
 import ConfirmTaskDelete from '@/tasks/components/ConfirmTaskDelete.vue'
 import ConfirmCompleteParent from '@/tasks/components/ConfirmCompleteParent.vue'
+import BlockDialog from '@/tasks/components/BlockDialog.vue'
 import ConfirmBreakDown from '@/tasks/components/ConfirmBreakDown.vue'
 import { parentOf, stepProgress, subtaskCount } from '@/tasks/subtasks'
 import PageHeading from '@/components/PageHeading.vue'
@@ -90,7 +104,7 @@ import NewButton from '@/components/NewButton.vue'
 import { useBrainStore } from '@/stores/brain'
 import { useToday } from '@/composables/useToday'
 import { addDays, daysBetween } from '@/time/days'
-import { clearDone, clearedForDay, deadlineNear, moveTask, tasksForDay, undatedTasks } from '@/tasks/rules'
+import { blockedTasks, clearDone, clearedForDay, deadlineNear, isBlocked, moveTask, tasksForDay, undatedTasks } from '@/tasks/rules'
 import TagListBar from '@/tags/components/TagListBar.vue'
 import TagSections from '@/tags/components/TagSections.vue'
 import { useTagList } from '@/tags/useTagList'
@@ -108,7 +122,7 @@ const router = useRouter()
 const m = messages.tasks
 const { today, timeZone } = useToday()
 
-const view = ref<'day' | 'undated'>('day')
+const view = ref<'day' | 'undated' | 'blocked'>('day')
 const day = ref(today.value)
 // When midnight passes while the app is open on today, follow it to the new day.
 watch(today, (next, prev) => {
@@ -116,7 +130,11 @@ watch(today, (next, prev) => {
 })
 
 const all = useRows('tasks')
-const list = computed(() => (view.value === 'undated' ? undatedTasks(all.value, today.value, timeZone.value) : tasksForDay(all.value, day.value, today.value, timeZone.value)))
+const blocked = computed(() => blockedTasks(all.value))
+const list = computed(() => {
+  if (view.value === 'blocked') return blocked.value
+  return view.value === 'undated' ? undatedTasks(all.value, today.value, timeZone.value) : tasksForDay(all.value, day.value, today.value, timeZone.value)
+})
 
 const offset = computed(() => daysBetween(today.value, day.value))
 const dayLabel = computed(() => {
@@ -127,6 +145,7 @@ const dayLabel = computed(() => {
 })
 
 const emptyText = computed(() => {
+  if (view.value === 'blocked') return m.blocked.empty
   if (view.value === 'undated') return m.emptyUndated
   if (offset.value < 0) return m.emptyPast
   return offset.value === 0 ? m.emptyToday : m.emptyFuture
@@ -144,6 +163,7 @@ const allDoneToday = computed(
 const topLine = computed(() => {
   if (allDoneToday.value) return m.allDone
   if (!list.value.length) return emptyText.value
+  if (view.value === 'blocked') return m.blocked.line
   if (view.value === 'day' && offset.value === 0) return m.pastYouToday
   return m.intro
 })
@@ -159,7 +179,7 @@ const sectionList = (key: string) => (key === 'all' ? listKey.value : `${listKey
 const doneInList = computed(() => list.value.filter((t) => t.status === 'done').length)
 // SPEC §2 Undo in place: each day and tab keeps its own lines (each tag section is a list of its own).
 const undoable = useUndoInPlace()
-const listKey = computed(() => (view.value === 'undated' ? 'undated' : day.value))
+const listKey = computed(() => (view.value === 'day' ? day.value : view.value))
 /** Where a task is shown right now, so its Undo line takes its place. */
 function placeOf(t: TaskRow) {
   const section = sectionOf(t.id)
@@ -187,11 +207,12 @@ function edit(t: TaskRow) {
 // SPEC §2 Adding looks alike: + New task opens the editor for the day (or Undated) I'm looking at.
 function startNew() {
   isNew.value = true
-  editing.value = blankTask(view.value === 'undated' ? null : offset.value < 0 ? today.value : day.value)
+  editing.value = blankTask(view.value !== 'day' ? null : offset.value < 0 ? today.value : day.value)
 }
 // Opened from a link (search or the calendar): show its day and open its editor.
 useOpenLinked('task', all, (task) => {
-  if (task.status === 'open' && deadlineNear(task, today.value)) {
+  if (isBlocked(task)) view.value = 'blocked'
+  else if (task.status === 'open' && deadlineNear(task, today.value)) {
     view.value = 'day'
     day.value = today.value
   } else if (task.due_date) {
@@ -216,6 +237,13 @@ async function move(t: TaskRow, dueDate: string | null) {
   undoable.offer(dueDate ? messages.undo.movedTomorrow(t.title) : messages.undo.movedUndated(t.title), () => brain.saveTask(t), place)
 }
 
+// SPEC §5 Tasks, Blocked: one tap, with Undo.
+const blockDialog = ref<InstanceType<typeof BlockDialog> | null>(null)
+async function unblock(t: TaskRow) {
+  const place = placeOf(t)
+  undoable.offer(messages.undo.unblocked(t.title), await brain.unblockTask(t.id), place)
+}
+
 // ---------- Sub-tasks and Break it down (SPEC §5 Tasks) ----------
 const progressOf = (t: TaskRow) => (t.parent_id ? null : stepProgress(t.id, all.value))
 const parentTitleOf = (t: TaskRow) => parentOf(t, all.value)?.title ?? null
@@ -237,6 +265,8 @@ function rowEvents(t: TaskRow) {
     tomorrow: () => move(t, addDays(today.value, 1)),
     undated: () => move(t, null),
     breakdown: () => confirmBreak.value?.ask(t.id),
+    block: () => blockDialog.value?.open(t),
+    unblock: () => unblock(t),
   }
 }
 // SPEC §2 Confirm before impact: a task asks first (no Undo line).
@@ -247,7 +277,8 @@ async function remove(id: string) {
   if (editing.value?.id === id) editing.value = null
 }
 
-const tab = 'min-h-11 flex-1 rounded-xl px-3 text-sm font-medium'
+// Never narrower than its word, so three tabs fit at 320 px without breaking one.
+const tab = 'min-h-11 min-w-fit flex-1 rounded-xl px-2 text-sm font-medium whitespace-nowrap'
 // SPEC §2 Choices look alike: the chosen tab is the soft tint with a check mark.
 const tabOn = [selected, 'border'].join(' ')
 </script>

@@ -838,3 +838,12 @@ The accessibility and security tests each kept their own lists of pages, and not
 Contributors can't read Jordan's private AI wiki, where the rules were. User: move them into the repo, or write rules for contributors there, and don't keep them in both places.
 - **Moved to `docs/rules/`:** code map, screens, database, tests and lint. `CLAUDE.md` says which to read for what; `CONTRIBUTING.md` is the guide for people. Older entries here that name a wiki page mean the matching page there.
 - **General coding and test rules** have their own My Brain version here, since the wiki's also serve other projects. The wiki sends My Brain work here, so only one set is read.
+
+## 2026-12-30: Blocked tasks (user)
+Jordan asked for tasks that can be marked blocked with a reason, a Blocked tab that shows only when something is blocked, and blocking to pause the task. Built as proposed ("Build as written").
+- **Tasks only (user):** the request also mentioned pausing a repeating task's schedule, but tasks never repeat (2026-11-18). Blocking habits or routines, or repeating tasks, would be a separate change.
+- **Due by alerts stay (user)**, as ordinary bells that say the task is blocked: silencing them could hide a real deadline.
+- **Stored as two columns** (`blocked_at`, `blocked_reason`), not a new status: a blocked task is still open, so sub-task rules, completing and older copies of the app keep working.
+- **A step of a blocked Parent Task is worked out, not stored** (`unpaused` in `src/tasks/rules.ts`, `task_paused` in the database), so unblocking the parent never touches a step blocked by itself.
+- **Unblocking never rings an alert at once:** if today's alert time has gone, it writes the same "cancelled for today" note as Cancel on a priority reminder.
+- **Claude's calls:** the tab stays while I'm on it after the last Unblock, so its Undo has somewhere to be; a Daily Quest that gets blocked isn't picked again.

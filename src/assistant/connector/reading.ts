@@ -7,7 +7,7 @@ import type {
   RoutineRunRow, RoutineStepRow, TaskRow, VaultBucketRow, VaultItemRow,
 } from '@/sync/types'
 import { plainText } from '@/journal/body'
-import { carryOverCount, overdueDays, priorityKey, tasksForDay, undatedTasks, WARN_DAYS_DEFAULT } from '@/tasks/rules'
+import { blockedTasks, carryOverCount, isBlocked, overdueDays, priorityKey, tasksForDay, undatedTasks, unpaused, WARN_DAYS_DEFAULT } from '@/tasks/rules'
 import { stepProgress, subtasksOf } from '@/tasks/subtasks'
 import { dayStatus } from '@/habits/rules'
 import { activeSteps, finishedOn, isAnytime, isScheduled as routineScheduled } from '@/routines/rules'
@@ -66,7 +66,7 @@ export async function getToday(db: ConnectorDb, a: Asker) {
 
 // ---------- list_tasks ----------
 
-export type TaskList = 'today' | 'upcoming' | 'undated' | 'done'
+export type TaskList = 'today' | 'upcoming' | 'undated' | 'blocked' | 'done'
 
 export async function listTasks(db: ConnectorDb, a: Asker, list: TaskList) {
   const day = today(a)
@@ -74,7 +74,8 @@ export async function listTasks(db: ConnectorDb, a: Asker, list: TaskList) {
   const picked =
     list === 'today' ? tasksForDay(all, day, day, a.timeZone)
     : list === 'undated' ? undatedTasks(all, day, a.timeZone)
-    : list === 'upcoming' ? all.filter((t) => t.status === 'open' && t.due_date && t.due_date > day).sort((x, y) => x.due_date!.localeCompare(y.due_date!))
+    : list === 'blocked' ? blockedTasks(all)
+    : list === 'upcoming' ? unpaused(all).filter((t) => t.status === 'open' && t.due_date && t.due_date > day).sort((x, y) => x.due_date!.localeCompare(y.due_date!))
     : all.filter((t) => t.status === 'done').sort((x, y) => (y.completed_at ?? '').localeCompare(x.completed_at ?? '')).slice(0, 50)
   const byId = new Map(all.map((t) => [t.id, t]))
   const inList = new Set(picked.map((t) => t.id))
@@ -89,6 +90,8 @@ export async function listTasks(db: ConnectorDb, a: Asker, list: TaskList) {
     remindDaysBefore: t.due_by ? (t.due_by_warn_days ?? WARN_DAYS_DEFAULT) : undefined,
     overdueDays: overdueDays(t, day) || undefined,
     includeInQuests: t.include_in_quests || undefined,
+    blockedSince: isBlocked(t) ? todayIn(a.timeZone, new Date(t.blocked_at!)) : undefined,
+    blockedReason: (isBlocked(t) && t.blocked_reason) || undefined,
     carriedOverDays: (t.status === 'open' && carryOverCount(t, day)) || undefined,
     notes: words(t.notes) || undefined,
   })
@@ -216,7 +219,7 @@ export async function searchAll(db: ConnectorDb, a: Asker, query: string) {
   const folded = query.toLowerCase().split(/\s+/).filter(Boolean)
   const matches = (text: string) => folded.length > 0 && folded.every((w) => text.toLowerCase().includes(w))
   const results = [
-    ...hits.map((d) => ({ kind: d.bucket ? 'vault_bucket' : d.type, id: d.id, title: d.title, date: d.date ?? undefined, bucket: d.bucket ? undefined : d.context, status: d.status })),
+    ...hits.map((d) => ({ kind: d.bucket ? 'vault_bucket' : d.type, id: d.id, title: d.title, date: d.date ?? undefined, bucket: d.bucket ? undefined : d.context, status: d.status, blocked: d.blocked || undefined })),
     ...orphans.filter((o) => matches(o.body)).map((o) => ({ kind: 'orphan', id: o.id, title: o.body.slice(0, 200) })),
     ...postIts.map((p) => ({ p, text: plainText(p.body) })).filter(({ text }) => matches(text)).map(({ p, text }) => ({ kind: 'post_it', id: p.id, title: text.slice(0, 200) })),
   ]

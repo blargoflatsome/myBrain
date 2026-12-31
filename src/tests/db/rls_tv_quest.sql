@@ -46,6 +46,15 @@ begin
      or public.tv_draw_task('alice-tv-key', later) is not null then
     raise exception 'FAIL: Spec §9: a picked task is read in full, only my own one that can be in the draw';
   end if;
+  reset role;
+  update public.tasks set blocked_at = now() where id = stamps;
+  execute 'set local role anon';
+  if jsonb_array_length(public.tv_quest_draw('alice-tv-key')->'tasks') <> 0 or public.tv_draw_task('alice-tv-key', stamps) is not null then
+    raise exception 'FAIL: Spec §5 Blocked: a blocked task is never drawn as a quest';
+  end if;
+  reset role;
+  update public.tasks set blocked_at = null where id = stamps;
+  execute 'set local role anon';
 
   -- Picked, then done: counted, logged once (even pressed twice), and back in the list.
   perform public.tv_save_quest('alice-tv-key', hike, 'pick');
