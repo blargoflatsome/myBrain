@@ -39,6 +39,7 @@
     </RouterLink>
     <!-- SPEC §5 Tasks, Sub-tasks, Break it down: only with no sub-tasks and a checklist in the notes. -->
     <AppButton v-if="breakable" kind="row" class="ml-11 self-start" data-testid="task-break-down" @click="emit('breakdown')">{{ m.breakDown }}</AppButton>
+    <TaskBlocked v-if="isBlocked(task)" :task="task" class="ml-11" @block="emit('block')" @unblock="emit('unblock')" />
     <p v-if="carried === 1" class="text-sm text-muted">{{ m.carriedOnce }}</p>
     <template v-else-if="needsDecision(task, today)">
       <p class="text-sm text-muted">{{ m.carriedMany(carried) }}</p>
@@ -58,14 +59,15 @@
 <script setup lang="ts">
 // One task (SPEC §5 Tasks): cross off, priority dot, carry-over colour, the title opens the editor, the trash can
 // deletes (SPEC §2 Rows look alike); after two carry-overs, Tomorrow, Undated and Cancel task. A Parent Task shows its step
-// count; Break it down turns a checklist in the notes into steps (SPEC §5 Tasks, Sub-tasks).
+// count; Break it down turns a checklist in the notes into steps (SPEC §5 Tasks, Sub-tasks). A blocked one says why.
 import AppButton from '@/components/AppButton.vue'
 import { computed, ref, watch } from 'vue'
 import type { TaskRow } from '@/sync/types'
 import { RouterLink } from 'vue-router'
 import { stepCount } from '@/tasks/steps'
+import TaskBlocked from '@/tasks/components/TaskBlocked.vue'
 import TaskDeadline from '@/tasks/components/TaskDeadline.vue'
-import { carryOverCount, deadlineNear, needsDecision, priorityKey } from '@/tasks/rules'
+import { carryOverCount, deadlineNear, isBlocked, needsDecision, priorityKey } from '@/tasks/rules'
 import { messages } from '@/messages'
 import { priorityDot } from '@/ui/styles'
 import CheckCircle from '@/components/CheckCircle.vue'
@@ -74,7 +76,7 @@ import { timeLabel } from '@/ui/dates'
 import RowDelete from '@/components/RowDelete.vue'
 
 const props = defineProps<{ task: TaskRow; today: string; progress?: { done: number; total: number } | null; parentTitle?: string | null }>()
-const emit = defineEmits<{ toggle: []; edit: []; delete: []; cancel: []; tomorrow: []; undated: []; breakdown: [] }>()
+const emit = defineEmits<{ toggle: []; edit: []; delete: []; cancel: []; tomorrow: []; undated: []; breakdown: []; block: []; unblock: [] }>()
 const m = messages.tasks
 
 const carried = computed(() => carryOverCount(props.task, props.today))

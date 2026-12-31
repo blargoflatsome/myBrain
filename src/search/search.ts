@@ -3,7 +3,7 @@ import type { EventInviteRow, EventRow, HabitRow, ItemTagRow, JournalEntryRow, Q
 import { plainText } from '@/journal/body'
 import { isEncrypted } from '@/journal/crypto'
 import { myPlace, shownToMe } from '@/events/rules'
-import { HIGH } from '@/tasks/rules'
+import { HIGH, unpaused } from '@/tasks/rules'
 import { stepCount } from '@/tasks/steps'
 import { stepProgress } from '@/tasks/subtasks'
 
@@ -33,6 +33,8 @@ export interface SearchDoc {
   important?: boolean
   /** Tasks: open, done or cancelled. */
   status?: TaskRow['status']
+  /** Tasks: paused, itself or with its Parent Task (SPEC §5 Tasks, Blocked). */
+  blocked?: boolean
   /** Vault items: in a bucket whose items can be checked off, and whether this one is. */
   checkable?: boolean
   checked?: boolean
@@ -88,10 +90,11 @@ export function searchDocs(data: SearchData): SearchDoc[] {
   })
   const bucketName = new Map(data.buckets.map((b) => [b.id, b.name]))
   const checkable = new Set(data.buckets.filter((b) => b.checkable).map((b) => b.id))
+  const active = new Set(unpaused(data.tasks))
   return [
     ...data.tasks
       .filter((t) => !t.deleted_at)
-      .map((t) => doc('task', t, t.title, plainText(t.notes ?? ''), { date: t.due_date, status: t.status, important: t.status === 'open' && !t.parent_id && (t.priority ?? 1) >= HIGH, steps: stepProgress(t.id, data.tasks) ?? stepCount(t.notes) })),
+      .map((t) => doc('task', t, t.title, plainText(t.notes ?? ''), { date: t.due_date, status: t.status, blocked: !active.has(t), important: t.status === 'open' && !t.parent_id && (t.priority ?? 1) >= HIGH, steps: stepProgress(t.id, data.tasks) ?? stepCount(t.notes) })),
     ...data.vaultItems.filter((v) => !v.deleted_at).map((v) =>
       doc('vault_item', v, v.title, [plainText(v.notes ?? ''), v.link].filter(Boolean).join('\n'), {
         bucketId: v.bucket_id,

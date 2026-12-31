@@ -838,3 +838,20 @@ The accessibility and security tests each kept their own lists of pages, and not
 Contributors can't read Jordan's private AI wiki, where the rules were. User: move them into the repo, or write rules for contributors there, and don't keep them in both places.
 - **Moved to `docs/rules/`:** code map, screens, database, tests and lint. `CLAUDE.md` says which to read for what; `CONTRIBUTING.md` is the guide for people. Older entries here that name a wiki page mean the matching page there.
 - **General coding and test rules** have their own My Brain version here, since the wiki's also serve other projects. The wiki sends My Brain work here, so only one set is read.
+
+## 2026-12-30: Blocked tasks (user)
+Jordan asked for tasks that can be marked blocked with a reason, a Blocked tab that shows only when something is blocked, and blocking to pause the task. Built as proposed ("Build as written").
+- **Tasks only (user):** the request also mentioned pausing a repeating task's schedule, but tasks never repeat (2026-11-18). Blocking habits or routines, or repeating tasks, would be a separate change.
+- **Due by alerts stay (user)**, as ordinary bells that say the task is blocked: silencing them could hide a real deadline.
+- **Stored as two columns** (`blocked_at`, `blocked_reason`), not a new status: a blocked task is still open, so sub-task rules, completing and older copies of the app keep working.
+- **A step of a blocked Parent Task is worked out, not stored** (`unpaused` in `src/tasks/rules.ts`, `task_paused` in the database), so unblocking the parent never touches a step blocked by itself.
+- **Unblocking never rings an alert at once:** if today's alert time has gone, it writes the same "cancelled for today" note as Cancel on a priority reminder.
+- **Claude's calls:** the tab stays while I'm on it after the last Unblock, so its Undo has somewhere to be; a Daily Quest that gets blocked isn't picked again.
+
+## 2026-12-30: Undoing a completed blocked task keeps it blocked (user)
+User: "If a task is blocked and Checkmark it as complete, then hit undo - it should undo the complete but remain blocked." Replaces the rule that completing clears the block.
+- **The block stays on the row** while the task is done, instead of being saved somewhere for Undo, so Reopen and Mark Incomplete bring it back too, on any device and at any time. `isBlocked` counts only open tasks, so nothing treats a done one as blocked.
+- **Undo in the Blocked tab (Claude's call):** a completed task leaves that tab at once and there was no way back from it, so its place shows Undo. The day lists keep a crossed-off task, so they need none.
+- **Undo only ever reopens** (`reopenTask`): pressed after the task was already put back, it does nothing.
+- **The TV** cleared the block on steps completed with their Parent Task; migration `20261230050000_done_keeps_block` stops that.
+- **Cancelling still clears the block:** its one Undo (Yesterday's leftovers) puts the whole task back as it was.

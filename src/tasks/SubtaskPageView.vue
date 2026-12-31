@@ -10,6 +10,7 @@
         <TaskFields v-model:due-date="dueDate" v-model:notes="notes" v-model:reminder-time="reminderTime" v-model:include-in-quests="includeInQuests" subtask :priority="parent.priority ?? 1" :reminder-error="reminderError" />
         <p class="min-h-5 text-sm text-muted" role="status" data-testid="step-saved">{{ saved ? m.saved : '' }}</p>
       </form>
+      <p v-if="step.status === 'open' && isBlocked(parent)" class="text-sm text-muted" data-testid="step-parent-blocked">{{ messages.tasks.blocked.parentBlocked }}</p>
       <!-- SPEC §5 Tasks, Sub-tasks: Prev and Next step through the open steps and stop at the ends; Complete goes back to the Parent Task.
            Prev and Next take only their width, so Complete never wraps at 320 px. -->
       <nav class="grid grid-cols-[auto_1fr_auto] gap-2 whitespace-nowrap" :aria-label="m.stepNav" data-testid="step-nav">
@@ -20,7 +21,11 @@
         </template>
         <AppButton v-else-if="step.status === 'done'" kind="secondary" class="col-span-3" data-testid="step-reopen" @click="reopen">{{ m.markIncomplete }}</AppButton>
       </nav>
+      <div v-if="step.status === 'open'" class="flex flex-wrap items-center gap-x-6 gap-y-2">
+        <TaskBlocked links :task="step" @block="block" @unblock="unblock" />
+      </div>
     </template>
+    <BlockDialog ref="blockDialog" />
   </AppPage>
 </template>
 
@@ -37,9 +42,12 @@ import TaskFields from '@/tasks/components/TaskFields.vue'
 import { useFieldError } from '@/composables/useFieldError'
 import { onPageHide } from '@/composables/usePageHide'
 import { useBrainStore } from '@/stores/brain'
-import { useRow, useRows } from '@/sync/useRows'
+import { findRow, useRow, useRows } from '@/sync/useRows'
 import type { TaskRow } from '@/sync/types'
 import { checkedReminder } from '@/tasks/actions'
+import BlockDialog from '@/tasks/components/BlockDialog.vue'
+import TaskBlocked from '@/tasks/components/TaskBlocked.vue'
+import { isBlocked } from '@/tasks/rules'
 import { neighbourStep, openSubtasks, parentOf } from '@/tasks/subtasks'
 import { storedNotes } from '@/journal/body'
 import { messages } from '@/messages'
@@ -148,6 +156,19 @@ async function complete() {
   if (dirty.value && !(await save())) return
   await brain.toggleTask(t)
   await router.push({ name: 'task', params: { id: parent.value.id } })
+}
+// SPEC §5 Tasks, Blocked. What I typed is saved first, so a later save never writes over the change.
+const blockDialog = ref<InstanceType<typeof BlockDialog> | null>(null)
+async function block() {
+  if (dirty.value && !(await save())) return
+  if (step.value) blockDialog.value?.open(step.value)
+}
+async function unblock() {
+  if (dirty.value && !(await save())) return
+  if (!step.value) return
+  await brain.unblockTask(step.value.id)
+  // Its day may have moved to today, and the form fills only when the page opens.
+  dueDate.value = (await findRow('tasks', step.value.id))?.due_date ?? ''
 }
 // Mark Incomplete: the step is open again, and so is its Parent Task if it was done.
 const reopen = () => (step.value ? brain.toggleTask(step.value) : undefined)

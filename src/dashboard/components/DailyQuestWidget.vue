@@ -17,6 +17,7 @@
         <AppButton kind="primarySmall" data-testid="daily-quest-done" @click="done(shown)">{{ m.done }}</AppButton>
       </div>
     </template>
+    <p v-else-if="shown?.state === 'blocked'" class="text-muted" data-testid="daily-quest-blocked-line">{{ m.blockedLine(shown.title) }}</p>
     <p v-else-if="shown" class="text-muted" data-testid="daily-quest-done-line">{{ m.doneLine(shown.title) }}</p>
     <template v-else-if="poolEmpty">
       <p class="text-muted">{{ m.emptyLine }}</p>

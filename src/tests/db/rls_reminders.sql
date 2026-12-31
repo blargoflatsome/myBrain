@@ -102,6 +102,19 @@ begin
   update public.reminder_state set last_sent_at = '2026-11-12 18:01:00-05' where item_id = soon and date = '2026-11-12';
   select count(*) into n from public.due_reminders('2026-11-12 18:05:00-05') where item_id = soon;
   if n <> 0 then raise exception 'FAIL: Spec §5 Due by: its own reminder rings once that day'; end if;
+  -- Blocked (SPEC §5 Tasks, Blocked): its own reminder and the evening one skip it; its deadline rings as an ordinary bell.
+  update public.tasks set blocked_at = '2026-11-01 12:00:00-05', reminder_time = '08:00' where id = soon;
+  delete from public.reminder_state where item_id = soon;
+  select string_agg(coalesce((select r.detail || case when r.is_priority then '!' else '' end from public.due_reminders(d.at) r where r.item_id = soon), '-'), ', ' order by d.at) into txt
+  from (values ('2026-11-12 08:01:00-05'::timestamptz), ('2026-11-12 09:01:00-05'), ('2026-11-13 09:01:00-05')) as d(at);
+  if txt <> '-, blocked due, blocked overdue' then raise exception 'FAIL: Spec §5 Blocked: only ordinary deadline bells ring, saying it is blocked (got %)', txt; end if;
+  insert into public.tasks (user_id, title, parent_id, due_date, priority, reminder_time) values (alice, 'Blocked step', soon, '2026-11-12', 3, '08:00');
+  select count(*) into n from public.due_reminders('2026-11-12 08:01:00-05') where title = 'Blocked step';
+  if n <> 0 then raise exception 'FAIL: Spec §5 Blocked: a blocked Parent Task pauses its steps'; end if;
+  update public.profiles set evening_reminder_time = '21:00' where user_id = alice;
+  select detail into txt from public.due_reminders('2026-11-12 21:01:00-05') where kind = 'evening';
+  if txt like '%Taxes%' or txt like '%Blocked step%' then raise exception 'FAIL: Spec §5 Blocked: the evening reminder skips paused tasks'; end if;
+  delete from public.tasks where parent_id = soon;
   delete from public.tasks where id = soon;
 
   -- Quiet hours hold ordinary reminders, but priority ones still ring (unless chosen otherwise).

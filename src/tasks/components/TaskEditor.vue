@@ -8,7 +8,7 @@
     :delete-label="isNew ? null : m.editor.delete"
     @save="save"
     @delete="deleteNow"
-    @close="emit('close')"
+    @close="closed"
   >
     <!-- jscpd:ignore-end -->
     <TitleField v-model="title" :label="m.editor.title" :error="titleError" hashtags />
@@ -27,7 +27,11 @@
         {{ m.breakDown }}
       </AppButton>
     </div>
+    <template #beside-delete>
+      <TaskBlocked v-if="task" links :task="task" @block="saveThen((t) => blockDialog?.open(t))" @unblock="saveThen((t) => brain.unblockTask(t.id))" />
+    </template>
   </EditorDialog>
+  <BlockDialog ref="blockDialog" />
 </template>
 
 <script setup lang="ts">
@@ -50,6 +54,9 @@ import { stepCount } from '@/tasks/steps'
 import { subtaskCount } from '@/tasks/subtasks'
 import { useRows } from '@/sync/useRows'
 import AppIcon from '@/components/AppIcon.vue'
+import BlockDialog from '@/tasks/components/BlockDialog.vue'
+import TaskBlocked from '@/tasks/components/TaskBlocked.vue'
+import { useBrainStore } from '@/stores/brain'
 import StepTitles from '@/tasks/components/StepTitles.vue'
 
 const props = withDefaults(defineProps<{ task: TaskRow | null; isNew?: boolean }>(), { isNew: false })
@@ -70,10 +77,31 @@ const newSteps = ref<string[]>([])
 const titleError = useFieldError()
 const reminderError = useFieldError()
 
+const brain = useBrainStore()
+const blockDialog = ref<InstanceType<typeof BlockDialog> | null>(null)
+// The page closes the editor once it has saved, so a change waiting here is never written over by that save.
+let afterSave: (() => unknown) | null = null
+/** Closed by hand, or after its save (when what waited has already run): nothing waits any more. */
+function closed() {
+  afterSave = null
+  emit('close')
+}
+/** Save what's here, then block or unblock the task (SPEC §5 Tasks, Blocked). */
+async function saveThen(act: (task: TaskRow) => unknown) {
+  const t = props.task
+  if (!t) return
+  afterSave = () => act(t)
+  if (!(await save())) afterSave = null
+}
+
 watch(
   () => props.task,
   (t) => {
-    if (!t) return
+    if (!t) {
+      afterSave?.()
+      afterSave = null
+      return
+    }
     title.value = t.title
     notes.value = t.notes ?? ''
     dueDate.value = t.due_date ?? ''

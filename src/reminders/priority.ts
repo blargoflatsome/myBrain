@@ -3,7 +3,7 @@
 import type { HabitLogRow, HabitPauseRow, HabitRow, ReminderStateRow, TaskRow } from '@/sync/types'
 import { dayStatus, isScheduled } from '@/habits/rules'
 import { clockIn, deviceTimeZone, todayIn, zonedTime } from '@/time/days'
-import { HIGH } from '@/tasks/rules'
+import { HIGH, isBlocked, unpaused } from '@/tasks/rules'
 
 export const SNOOZE_MINUTES = 10
 /** Deadline alerts ring at 9:00 am (SPEC §5 Tasks, Due by), the same as `due_reminders` on the server. */
@@ -65,18 +65,19 @@ export function reminderInPast(
 
 /**
  * SPEC §5 High-priority tasks: an open High task with a reminder time is reminded on its day, and each later day while
- * it carries over. Times are "HH:MM" in my time zone.
+ * it carries over. A blocked one isn't (§5 Tasks, Blocked). Times are "HH:MM" in my time zone.
  */
 export function remindsOn(task: TaskRow, date: string): task is TaskRow & { due_date: string; reminder_time: string } {
-  return !task.deleted_at && task.status === 'open' && task.priority === HIGH && !!task.reminder_time && !!task.due_date && task.due_date <= date
+  return !task.deleted_at && task.status === 'open' && !isBlocked(task) && task.priority === HIGH && !!task.reminder_time && !!task.due_date && task.due_date <= date
 }
 
 /**
  * SPEC §5 Tasks, Due by: on the day of its deadline an open task gets the full-screen reminder, whatever its priority,
- * unless its own reminder rings that day or the deadline was only set after that time.
+ * unless its own reminder rings that day or the deadline was only set after that time. A blocked one gets only the
+ * server's ordinary bell.
  */
 export function deadlineRingsOn(task: TaskRow, date: string, timeZone: string): boolean {
-  if (task.deleted_at || task.status !== 'open' || task.due_by !== date || remindsOn(task, date)) return false
+  if (task.deleted_at || task.status !== 'open' || task.due_by !== date || isBlocked(task) || remindsOn(task, date)) return false
   return !task.due_by_set_at || new Date(task.due_by_set_at).getTime() < zonedTime(date, DEADLINE_TIME, timeZone)
 }
 
@@ -90,6 +91,19 @@ export function quietDeadline(before: TaskRow | null | undefined, next: TaskRow,
   return { ...next, due_by_set_at: now.toISOString() }
 }
 
+/** When a task's full-screen reminder rings on a day (its own, or its deadline's), or null when it has none. */
+function ringsAt(task: TaskRow, date: string, timeZone: string): number | null {
+  const time = remindsOn(task, date) ? task.reminder_time : deadlineRingsOn(task, date, timeZone) ? DEADLINE_TIME : null
+  return time ? zonedTime(date, time, timeZone) : null
+}
+
+/** Whether today's full-screen reminder for this task has already had its time, so it would show at once. */
+export function todaysAlertGone(task: TaskRow, now: Date, timeZone: string): boolean {
+  const rings = ringsAt(task, todayIn(timeZone, now), timeZone)
+  return rings !== null && rings <= now.getTime()
+}
+
+/** The priority habits and tasks whose full-screen reminder is due right now. */
 export function duePriorities(
   habits: HabitRow[],
   habitLogs: HabitLogRow[],
@@ -112,12 +126,9 @@ export function duePriorities(
     due.push({ kind: 'habit', id: h.id, title: h.title, description: null, date: today })
   }
 
-  for (const t of tasks) {
-    const own = remindsOn(t, today)
-    const time = own ? t.reminder_time : deadlineRingsOn(t, today, timeZone) ? DEADLINE_TIME : null
-    if (!time) continue
-    const rings = zonedTime(today, time, timeZone)
-    if (now.getTime() < rings || held(stateFor(states, t.id, today), now, own ? rings : 0)) continue
+  for (const t of unpaused(tasks)) {
+    const rings = ringsAt(t, today, timeZone)
+    if (rings === null || now.getTime() < rings || held(stateFor(states, t.id, today), now, remindsOn(t, today) ? rings : 0)) continue
     due.push({ kind: 'task', id: t.id, title: t.title, description: t.notes ?? null, date: today })
   }
   return due

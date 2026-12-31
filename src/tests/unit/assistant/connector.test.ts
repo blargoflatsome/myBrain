@@ -595,6 +595,17 @@ describe('SPEC §10 Assistant connector: sub-tasks and routine editing', () => {
     expect((await callToolRaw(db(), 'create_task', { title: 'Taxes', remindDaysBefore: 7 })).isError).toBe(true)
   })
 
+  it('update_item blocks a task with why and unblocks it; list_tasks keeps it only in the blocked list (SPEC §5 Tasks, Blocked)', async () => {
+    const listed = async (list: string) => ((await callTool(db(), 'list_tasks', { list })) as { tasks: { id: string }[] }).tasks
+    await callTool(db(), 'update_item', { kind: 'task', id: ID.project, blocked: true, blockedReason: 'the landlord' })
+    expect(await listed('blocked')).toMatchObject([{ id: ID.project, blockedReason: 'the landlord' }])
+    expect((await listed('upcoming')).map((t) => t.id)).not.toContain(ID.project)
+    await callTool(db(), 'update_item', { kind: 'task', id: ID.project, blocked: false, priority: 'low' })
+    expect(saved('tasks', ID.project)).toMatchObject({ blocked_at: null, blocked_reason: null, priority: 1 })
+    // A reason for a task that isn't blocked would be lost, so it's refused rather than called done.
+    expect(await callToolRaw(db(), 'update_item', { kind: 'task', id: ID.project, blockedReason: 'x' })).toEqual({ isError: true, text: messages.assistantTools.needsBlocked })
+  })
+
   it('update_item on a routine changes its schedule and reminder; running any time drops the reminder', async () => {
     await callTool(db(), 'update_item', { kind: 'routine', id: ID.routine, weekdays: [5, 2], everyTwoWeeks: true, reminderTime: '19:30' })
     expect(saved('routines', ID.routine)).toMatchObject({ weekdays: [2, 5], week_interval: 2, notify_time: '19:30' })
