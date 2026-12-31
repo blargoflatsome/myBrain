@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { FakeServer } from '../../support/fakeServer'
 import { noteActive, NOTE_ACTIVE_EVERY_MS } from '@/session/activity'

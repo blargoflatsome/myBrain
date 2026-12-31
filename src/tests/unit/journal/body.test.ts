@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { describe, expect, it } from 'vitest'
 import { cleanHtml, normalizeBody, plainText, toEditorHtml, wordsIn, writingFacts, written, wroteIn } from '@/journal/body'
 

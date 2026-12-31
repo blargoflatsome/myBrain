@@ -74,7 +74,8 @@ export default defineConfig({
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
   },
   test: {
-    environment: 'jsdom',
+    // Plain Node is much faster to start. A test that needs a page starts with `// @vitest-environment jsdom`.
+    environment: 'node',
     include: ['src/tests/unit/**/*.test.ts', 'src/tests/integration/**/*.test.ts'],
   },
 })

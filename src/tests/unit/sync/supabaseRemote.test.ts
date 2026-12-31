@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { beforeEach, describe, expect, it } from 'vitest'
 import { createClient } from '@supabase/supabase-js'
 import { supabaseRemote } from '@/sync/supabaseRemote'

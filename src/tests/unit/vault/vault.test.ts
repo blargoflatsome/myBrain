@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { describe, expect, it } from 'vitest'
 import type { VaultBucketRow, VaultItemRow } from '@/sync/types'
 import { bucketSorts, checkedItems, clampRating, findInBucket, itemsInBucket, linkLabel, linkTarget } from '@/vault/rules'

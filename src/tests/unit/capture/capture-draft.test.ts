@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { describe, expect, it } from 'vitest'
 import { isRef, toRaw, type Ref } from 'vue'
 import { useCaptureDraft } from '@/capture/useCaptureDraft'
