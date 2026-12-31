@@ -891,6 +891,11 @@ User: the tests take too long, and some may check things that don't matter. All 
 - **CI:** desktop and iPhone each run on two machines. The `e2e (...)` checks main requires keep their names and pass only when every browser job passed, so no repository setting changes.
 - **Not done:** more workers on the PC. 14 instead of 10 took 131 s against 146 to 168 s, and loads the PC more.
 
+## 2026-12-31: The connector lists its tools A to Z (Megan; OK'd by Jordan)
+Megan asked for it: n8n's MCP node shows the tools by name, in the order they were built, so one was hard to find.
+- **By name (`add_quest`), not title ("Add a quest"):** the name is what that list shows.
+- **Sorted when the server is made,** not by hand in the file, so tools stay grouped by purpose in the code and a new one can't land out of order.
+
 ## 2026-12-31: The calendar's "+2 more" (Megan; OK'd by Jordan)
 Megan: only the words could be clicked, and done tasks weren't crossed off in the popup.
 - **One cause for the popup:** FullCalendar draws it outside `.cal-wrap`, so none of the calendar's styles reached it (priority colours, dashed invitations and cancelled events were missing too). It now carries the `cal-wrap` class itself, instead of getting copies of the rules.
