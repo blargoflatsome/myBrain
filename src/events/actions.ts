@@ -89,6 +89,23 @@ export function eventActions({ ready, onServer }: ActionContext, deps: EventDeps
     return recipientTargets(recipients, 'changed', event)
   }
 
+  /**
+   * Move a repeating event with guests from one day on (SPEC §5 Calendar, Dragging): the moved days keep the event, its
+   * answers and links; the earlier ones become the event `ends.id`, with a copy of the guest list.
+   */
+  const splitSeries = (ends: EventRow, next: EventRow) =>
+    onServer('split_series', {
+      event: next.id, earlier: ends.id, last_day: ends.repeat_until, new_start_date: next.start_date, new_start_time: next.start_time,
+      new_end_date: next.end_date, new_end_time: next.end_time, new_repeat_until: next.repeat_until ?? null,
+    }, ['events', 'event_invites'])
+
+  /** Undo of `splitSeries`: `before` is the event as it was, `earlier` the part split off. */
+  const joinSeries = (before: EventRow, earlier: string) =>
+    onServer('join_series', {
+      event: before.id, earlier, old_start_date: before.start_date, old_start_time: before.start_time,
+      old_end_date: before.end_date, old_end_time: before.end_time, old_repeat_until: before.repeat_until ?? null,
+    }, ['events', 'event_invites'])
+
   /** Cancel my event; returns the guests to message about it (app users are told in the app). */
   async function cancelEvent(event: EventRow): Promise<ShareTarget[]> {
     const recipients = (await onServer<Recipient[] | null>('cancel_event', { event: event.id }, ['events', 'event_invites'])) ?? []
@@ -101,6 +118,8 @@ export function eventActions({ ready, onServer }: ActionContext, deps: EventDeps
     saveEventWithPeople,
     inviteToEvent,
     tellEventChanged,
+    splitSeries,
+    joinSeries,
     cancelEvent,
     dropOut: (event: string) => onServer('drop_out', { event }, ['events', 'event_invites']),
     uninvite: (invite: string) => onServer('uninvite', { invite }, ['event_invites']),

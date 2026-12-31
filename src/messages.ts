@@ -1725,7 +1725,7 @@ export const messages = {
     },
     /** SPEC §5 Calendar, Dragging: why a dropped item went back, and the question when people are invited. */
     move: {
-      repeatsWithGuests: 'That event repeats and has guests, so it can’t be dragged. Tap it, then Edit.',
+      offline: 'Moving a repeating event with guests needs a connection. It hasn’t changed.',
       weekend: 'That event repeats on weekdays, so it can’t move to a weekend.',
       past: 'A task can’t move to a day that’s gone.',
       reminderPast: 'Its reminder time has already gone that day.',
@@ -1733,7 +1733,8 @@ export const messages = {
       failed: 'That didn’t move. Try again.',
       guests: {
         heading: (title: string, when: string) => `Move "${title}" to ${when}?`,
-        body: (n: number) => (n === 1 ? '1 person is invited. You can let them know once it has moved.' : `${n} people are invited. You can let them know once it has moved.`),
+        body: (n: number) => (n === 1 ? '1 person is invited and keeps their answer.' : `${n} people are invited and keep their answers.`),
+        tell: 'Let them know',
         confirm: 'Move it',
         keep: 'Leave it',
       },

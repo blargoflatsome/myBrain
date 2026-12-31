@@ -950,3 +950,10 @@ Megan: the connector cut notes at 300 characters, so an assistant couldn't read 
 - **With guests, it stays on Edit:** their answers belong to the old series, so the new one would have to invite them again. For Megan and Jordan to decide.
 - **Guests hear about the end too (Megan):** `guest_invite` sends `repeat_until`, so the guest page says how often the event repeats and until when (it said nothing about repeating before), the calendar file stops with `UNTIL`, and the link expires 30 days after the last date, as SPEC §10 already said. `UNTIL` is the end of that day, because a clock change can move the last one by an hour.
 - **No "ends on" field in the event form:** not asked for yet; the column is ready for it.
+
+## 2026-12-31: Guests move along with a repeating event (Megan)
+- **The moved days keep the event's id, the earlier ones get a new one** (Megan: "just update the event ID for the guest"). Invitations, answers and guest links belong to the event, so they follow without anyone accepting again. Without guests it's still the other way round, because that works offline.
+- **The earlier days get a copy of the guest list,** or they would vanish from guests' calendars. The copies have no guest link: the one each guest holds opens the days to come.
+- **On the server, in one step (`split_series`, undone by `join_series`):** the app can't write invitations, and a half-done move could leave guests on the wrong days. The new id is made on the device, so asking again after a lost answer changes nothing.
+- **A Let them know box in the question, ticked to start,** replaces the second window for one-time events too. A Yes for the old day carries over to the new one, so the notice is a guest's cue to change it.
+- **Replaces "With guests, it stays on Edit"** in the entry above.
