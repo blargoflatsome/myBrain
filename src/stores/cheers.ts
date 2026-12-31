@@ -80,9 +80,11 @@ export const useCheersStore = defineStore('cheers', () => {
     }
     // Opening it puts the suggested line in the I did it! box (CheersView reads it from the alert). The 2-hour gap
     // starts now (a trophy right after is not offered too); if saving fails, the gap goes back to the last offer.
+    // A trophy's alert also says which level, so Cheers can show what it was for.
+    const earned = a.kind === 'trophy' ? `&trophy=${a.id}&level=${a.level}` : ''
     writeKey(LAST_OFFER_KEY, String(now.getTime()))
     void brain
-      .addAlert({ ...alert, kind: CHEERS_OFFER_ALERT, title: m.offer.didIt, body: offer.line, url: `/cheers?offer=${id}` })
+      .addAlert({ ...alert, kind: CHEERS_OFFER_ALERT, title: m.offer.didIt, body: offer.line, url: `/cheers?offer=${id}${earned}` })
       .catch((err: unknown) => {
         console.error(err)
         writeKey(LAST_OFFER_KEY, last ? String(last) : null)

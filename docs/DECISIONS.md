@@ -908,3 +908,8 @@ Megan: the connector cut notes at 300 characters, so an assistant couldn't read 
 - **As stored (HTML), not plain words:** `update_item` already keeps the formatting it's sent on tasks, habits, quests and Vault items, so a note can be read, changed and saved without flattening it.
 - **Post Its still lose their formatting when an assistant changes their text:** the server has no browser to clean HTML with, so only words are kept (2026-12-02). The tool says so.
 - **Not for routines and their steps:** they hold no notes, and `list_routines` shows all of them.
+
+## 2026-12-31: Cheers says what a trophy was for (Megan; OK'd by Jordan)
+- **Why:** a trophy's "Share it in Cheers?" alert opened Cheers with only the trophy's name in the box, so I couldn't tell what I'd done to earn it.
+- **The trophy and level go in the alert's link** (`/cheers?offer=…&trophy=…&level=…`), so no migration. The words come from `messages.ts` when it opens, never from the link; a link naming no real trophy or level shows no card.
+- **A card, not a longer post:** the post stays short, and what's shared is still my choice. Alerts made before this have no card.
