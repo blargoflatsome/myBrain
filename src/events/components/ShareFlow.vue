@@ -1,7 +1,7 @@
 <template>
   <AppDialog
     ref="dialog" size="custom"
-    class="m-auto w-[min(100%-2rem,28rem)] rounded-2xl border border-line bg-surface p-5 text-ink backdrop:bg-black/50"
+    class="m-auto max-h-(--window-fit) w-[min(100%-2rem,28rem)] rounded-2xl border border-line bg-surface p-5 text-ink backdrop:bg-black/50"
     :aria-label="m.heading"
     data-testid="share-flow"
     @cancel.prevent="close"

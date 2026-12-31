@@ -1,7 +1,7 @@
 <template>
   <AppDialog
-    ref="dialog" size="custom"
-    class="m-0 h-dvh max-h-none w-full max-w-none bg-bg p-0 text-ink backdrop:bg-black/50 md:m-auto md:h-auto md:max-h-[90dvh] md:max-w-xl md:rounded-2xl md:border md:border-line"
+    ref="dialog" size="full"
+    class="bg-bg backdrop:bg-black/50 md:[--window-top:0rem] md:m-auto md:h-auto md:max-h-[min(90dvh,var(--window-fit))] md:max-w-xl md:rounded-2xl md:border md:border-line"
     :aria-label="messages.capture.windowLabel"
     data-testid="capture-dialog"
     @close="capture.close()"

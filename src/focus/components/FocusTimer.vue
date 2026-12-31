@@ -18,7 +18,7 @@
     <template v-if="showing && focus.state">
       <!-- On iPhones the full-screen window runs under the status bar and notch (viewport-fit=cover), so the ✕ sits
            inside the safe area and above the text. Its own ring keeps it visible on any black. -->
-      <AppButton kind="bare" :class="[round, 'absolute top-[max(1rem,env(safe-area-inset-top))] right-[max(1rem,env(safe-area-inset-right))] z-10 border border-white/40']" :aria-label="m.close" data-testid="focus-close" @click="focus.stop()">
+      <AppButton kind="bare" :class="[round, 'absolute top-[max(1rem,var(--status-bar))] right-[max(1rem,env(safe-area-inset-right))] z-10 border border-white/40']" :aria-label="m.close" data-testid="focus-close" @click="focus.stop()">
         <AppIcon name="close" size="size-7" />
       </AppButton>
       <p class="relative text-2xl font-semibold" data-testid="focus-phase">{{ m.phase[focus.state.phase] }}</p>

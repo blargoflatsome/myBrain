@@ -116,8 +116,8 @@
     </Teleport>
     <AppDialog
       :id="fullScreenId" ref="fullScreenWindow"
-      size="custom"
-      class="m-0 h-dvh max-h-none w-full max-w-none border-0 bg-surface p-0 text-ink"
+      size="full"
+      class="bg-surface"
       :aria-label="label"
       @cancel="onCancel"
       @close="fullScreen = false"
