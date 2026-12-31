@@ -117,15 +117,17 @@ const allDone = computed(() => !!task.value && allStepsDone(task.value.id, all.v
 const full = computed(() => !!task.value && !hasRoomForStep(task.value.id, all.value))
 
 // ---------- Ticking a step off or back on ----------
-// The row moves between the open and done lists, so its circle is a new button: focus follows it there.
-const refocus = ref<string | null>(null)
+// The row moves between the open and done lists, so its circle is a new button: focus follows it there. Only once it's in
+// the list it's going to: an earlier change can redraw the page first (the last press's save coming back).
+const refocus = ref<{ id: string; toDone: boolean } | null>(null)
 function toggleStep(s: TaskRow) {
-  refocus.value = s.id
+  refocus.value = { id: s.id, toDone: s.status !== 'done' }
   void brain.toggleTask(s)
 }
 watch([open, done], () => {
-  if (!refocus.value) return
-  document.querySelector<HTMLButtonElement>(`[data-step-toggle="${refocus.value}"]`)?.focus()
+  const to = refocus.value
+  if (!to || !(to.toDone ? done : open).value.some((s) => s.id === to.id)) return
+  document.querySelector<HTMLButtonElement>(`[data-step-toggle="${to.id}"]`)?.focus()
   refocus.value = null
 }, { flush: 'post' })
 
