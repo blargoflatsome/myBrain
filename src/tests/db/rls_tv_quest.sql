@@ -83,8 +83,14 @@ begin
 
   perform public.tv_save_quest('alice-tv-key', hike, 'accept');
   perform public.tv_save_draw_task('alice-tv-key', stamps, 'today', today);
+  reset role;
+  insert into public.tasks (user_id, title, status, parent_id, blocked_at) values (alice, 'Find the album', 'open', stamps, now());
+  execute 'set local role anon';
   perform public.tv_save_draw_task('alice-tv-key', stamps, 'done', today);
   reset role;
+  if not exists (select 1 from public.tasks where parent_id = stamps and status = 'done' and completed_with_parent and blocked_at is not null) then
+    raise exception 'FAIL: Spec §5 Blocked: a blocked step completed with its task keeps its block, for reopening';
+  end if;
   if (select status from public.quests where id = hike) <> 'accepted' then
     raise exception 'FAIL: Spec §9: I''ll do it on the TV moves the quest to In progress';
   end if;

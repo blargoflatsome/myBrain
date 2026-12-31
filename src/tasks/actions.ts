@@ -65,6 +65,13 @@ export function taskActions({ ready }: ActionContext) {
     await saveAll(fresh.status === 'done' ? reopenChange(fresh, all) : completeChange(fresh, all, now))
   }
 
+  /** Undo of crossing a task off: reopens it only if it's still done, so a late Undo never crosses it off again. */
+  async function reopenTask(id: string) {
+    const all = await readAll()
+    const task = all.find((t) => t.id === id)
+    if (task) await saveAll(reopenChange(task, all))
+  }
+
   /** Cancel a task; a Parent Task cancels its open sub-tasks too. */
   async function cancelTaskWithSteps(task: TaskRow) {
     await saveAll(cancelChange(task, await readAll()))
@@ -155,5 +162,5 @@ export function taskActions({ ready }: ActionContext) {
     return plan.steps.length
   }
 
-  return { addTask, saveTask, completeTask, deleteTask, toggleTask, cancelTaskWithSteps, blockTask, unblockTask, addStep, addSteps, saveStep, moveStep, deleteStep, breakItDown }
+  return { addTask, saveTask, completeTask, deleteTask, toggleTask, reopenTask, cancelTaskWithSteps, blockTask, unblockTask, addStep, addSteps, saveStep, moveStep, deleteStep, breakItDown }
 }

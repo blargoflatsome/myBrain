@@ -847,3 +847,11 @@ Jordan asked for tasks that can be marked blocked with a reason, a Blocked tab t
 - **A step of a blocked Parent Task is worked out, not stored** (`unpaused` in `src/tasks/rules.ts`, `task_paused` in the database), so unblocking the parent never touches a step blocked by itself.
 - **Unblocking never rings an alert at once:** if today's alert time has gone, it writes the same "cancelled for today" note as Cancel on a priority reminder.
 - **Claude's calls:** the tab stays while I'm on it after the last Unblock, so its Undo has somewhere to be; a Daily Quest that gets blocked isn't picked again.
+
+## 2026-12-30: Undoing a completed blocked task keeps it blocked (user)
+User: "If a task is blocked and Checkmark it as complete, then hit undo - it should undo the complete but remain blocked." Replaces the rule that completing clears the block.
+- **The block stays on the row** while the task is done, instead of being saved somewhere for Undo, so Reopen and Mark Incomplete bring it back too, on any device and at any time. `isBlocked` counts only open tasks, so nothing treats a done one as blocked.
+- **Undo in the Blocked tab (Claude's call):** a completed task leaves that tab at once and there was no way back from it, so its place shows Undo. The day lists keep a crossed-off task, so they need none.
+- **Undo only ever reopens** (`reopenTask`): pressed after the task was already put back, it does nothing.
+- **The TV** cleared the block on steps completed with their Parent Task; migration `20261230050000_done_keeps_block` stops that.
+- **Cancelling still clears the block:** its one Undo (Yesterday's leftovers) puts the whole task back as it was.

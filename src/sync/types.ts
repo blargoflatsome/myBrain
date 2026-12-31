@@ -70,7 +70,7 @@ export interface TaskRow extends BaseRow {
   due_by_warn_days?: number | null
   /** When the deadline or its bell was last changed: alerts whose moment had already gone by then never ring. */
   due_by_set_at?: string | null
-  /** When it was blocked (SPEC §5 Tasks, Blocked); null when it isn't. Read it through `isBlocked` and `unpaused`. */
+  /** When it was blocked (SPEC §5 Tasks, Blocked); null when it isn't. Kept while it's done, so reopening brings it back blocked. Read it through `isBlocked` and `unpaused`. */
   blocked_at?: string | null
   /** What a blocked task is waiting on, in my words. */
   blocked_reason?: string | null
