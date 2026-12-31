@@ -3,6 +3,7 @@ import { FakeSupabase } from '../support/fakeSupabase'
 // Wording comes from the messages file, so changing a message never breaks a test.
 import { messages as msg } from '../../../messages'
 import { expectPath } from '../support/nav'
+import { expectNoSidewaysScroll } from '../support/layout'
 
 // A 1×1 PNG, served as the Google profile picture.
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=', 'base64')
@@ -92,7 +93,7 @@ test.describe('Spec §2 Header: Account, Focus timer, alerts and sync on every s
     test(`at ${width} px everything sits on one line without sideways scrolling, controls ${size} px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 640 })
       const header = await open(page, AVATAR)
-      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
+      await expectNoSidewaysScroll(page)
       const controls = await header.locator('a:visible, button:visible, [role=status]').all()
       // Home, Search, Account, Focus timer, Breathe, the bell and sync status.
       expect(controls).toHaveLength(7)

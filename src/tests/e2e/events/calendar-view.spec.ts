@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import { FakeSupabase } from '../support/fakeSupabase'
+import { expectNoSidewaysScroll } from '../support/layout'
 import { messages as msg } from '../../../messages'
 
 test.use({ timezoneId: 'America/New_York', locale: 'en-US' })
@@ -45,7 +46,7 @@ test.describe('Spec §5 Calendar: month first, read-only window with Edit', { ta
     await expect(view.getByTestId('calendar-item-when')).toHaveText('Thu, Nov 12')
     await expect(view.getByText(msg.tasks.priority.high)).toBeVisible()
     await expect(page).toHaveURL(/\/calendar/)
-    expect(await view.evaluate((d) => d.scrollWidth <= d.clientWidth + 1)).toBe(true)
+    await expectNoSidewaysScroll(view)
     await view.getByRole('button', { name: msg.calendar.view.edit }).click()
     const editor = page.getByRole('dialog', { name: msg.tasks.editor.heading })
     await expect(editor).toBeVisible()

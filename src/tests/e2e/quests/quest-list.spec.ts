@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import { FakeSupabase } from '../support/fakeSupabase'
+import { expectNoSidewaysScroll } from '../support/layout'
 import { messages as msg } from '../../../messages'
 import { questRow } from '../../support/rows'
 
@@ -58,7 +59,7 @@ test.describe('Spec §5 Random Quest: rows on a phone', () => {
     // The chips sit under the title, never beside it squeezing it (SPEC §5 Random Quest).
     expect(chip.y).toBeGreaterThanOrEqual(title.y + title.height - 1)
     await expect(page.getByTestId('quest-title').filter({ hasText: link })).toBeVisible()
-    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0)
+    await expectNoSidewaysScroll(page)
   })
 })
 

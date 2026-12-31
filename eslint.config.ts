@@ -186,6 +186,7 @@ export default defineConfigWithVueTs(
       'no-restricted-syntax': [
         'error',
         { selector: "CallExpression[callee.property.name='waitForTimeout']", message: 'Wait for the result instead: expect(...).toBeVisible(), expect.poll(...).' },
+        { selector: "MemberExpression[property.name='scrollWidth']", message: 'Use expectNoSidewaysScroll(page) or (window) from e2e/support/layout.' },
         { selector: "NewExpression[callee.name='Promise'] CallExpression[callee.name='setTimeout']", message: 'Wait for the result instead: vi.waitFor(() => expect(...)).' },
         { selector: "MemberExpression[object.name=/^(test|it|describe)$/][property.name='only']", message: 'Remove .only: it leaves every other test out.' },
         { selector: "CallExpression[callee.object.name='test'][callee.property.name='skip'][arguments.length<2]", message: 'Say why the test is skipped.' },

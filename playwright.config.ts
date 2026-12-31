@@ -4,7 +4,7 @@ const PORT = 4173
 
 // SPEC §3 Testing: Android and iPhone run only the tests that could fail differently on a phone (layout, touch,
 // native pickers, Safari's engine): these whole files, plus tests tagged @phone elsewhere. Everything runs on desktop.
-const PHONE_FILES = ['a11y', 'header', 'post-it', 'dashboard', 'account-layout', 'calm-ux', 'app-shell', 'security', 'capture', 'my-people']
+const PHONE_FILES = ['every-page', 'a11y', 'header', 'post-it', 'dashboard', 'account-layout', 'calm-ux', 'app-shell', 'security', 'capture', 'my-people']
 const phoneOnly = new RegExp(String.raw`\b(${PHONE_FILES.join('|')})\.spec\.ts|@phone`)
 
 export default defineConfig({

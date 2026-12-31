@@ -4,6 +4,7 @@ import { FakeSupabase } from '../support/fakeSupabase'
 // Wording comes from the messages file, so changing a message never breaks a test.
 import { messages as msg } from '../../../messages'
 import { expectPath } from '../support/nav'
+import { expectNoSidewaysScroll } from '../support/layout'
 
 // SPEC §5 Tags page: every tag with what it's on, search by a tag, rename, merge and delete (with Undo).
 test.use({ timezoneId: 'America/New_York', locale: 'en-US' })
@@ -144,11 +145,11 @@ test.describe('Spec §5 Tags page', () => {
     await page.setViewportSize({ width: 320, height: 700 })
     await open(page)
     await expect(row(page, LONG_WORD)).toBeVisible()
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true)
+    await expectNoSidewaysScroll(page)
     const tags = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']
     expect((await new AxeBuilder({ page }).withTags(tags).analyze()).violations).toEqual([])
     await edit(page, LONG_WORD)
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true)
+    await expectNoSidewaysScroll(page)
     expect((await new AxeBuilder({ page }).withTags(tags).analyze()).violations).toEqual([])
   })
 })

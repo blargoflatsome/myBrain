@@ -4,6 +4,7 @@ import { FakeSupabase } from '../support/fakeSupabase'
 // Wording comes from the messages file, so changing a message never breaks a test.
 import { messages as msg } from '../../../messages'
 import { expectPath } from '../support/nav'
+import { expectNoSidewaysScroll } from '../support/layout'
 import { eventRow } from '../../support/rows'
 
 // Spec §3: time-dependent behaviour runs on a controlled clock. New York, Tue Nov 10 2026, 9:00 am.
@@ -88,7 +89,7 @@ test.describe('Spec §5 Profiles', () => {
     await expect(bucket.getByRole('button')).toHaveCount(0)
     await expect(bucket.getByRole('checkbox')).toHaveCount(0)
     // A pasted link still fits a phone (SPEC §2 Long text).
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true)
+    await expectNoSidewaysScroll(page)
   })
 
   test('someone I’m not connected with shows nothing but a way back', async ({ page }) => {

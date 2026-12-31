@@ -826,3 +826,10 @@ Starting jsdom for every file was most of the time a unit test run took. User: "
 - **Node is the default** (`vite.config.ts`). The 38 files that need a page (`document`, `DOMParser`, `localStorage`, `window` events, being online) start with `// @vitest-environment jsdom`.
 - **No small fake browser instead:** it could free some of those files, but all 38 take about 9 s together and it would be one more fake to keep right.
 - **Measured:** 1,004 tests in 111 files, 22 s before and 11 s after on the same PC.
+
+## 2026-12-30: One list of pages for every whole-app check (user)
+The accessibility and security tests each kept their own lists of pages, and nothing noticed that `/welcome` and `/connect/:token` were on none of them. User: "yes to all" to the design.
+- **One list:** `src/tests/e2e/support/pages.ts` has every page, with what shows when it's ready and any answers it needs. `unit/router/pages.test.ts` compares it with the router: a missing route fails unless `NOT_CHECKED` says why. Redirects are skipped.
+- **One visit per page** (`every-page.spec.ts`): the security policy blocks nothing, axe, then no sideways scroll at 320 px. Shrinking the open page is safe: 25 pages on three devices had the same layout shrunk to 320 px as opened at it.
+- **The hostile-text tour stays its own test**, because it needs its own rows; it opens the pages marked `showsTyped`.
+- **Sideways scroll is measured in one helper**, `expectNoSidewaysScroll` (page, window or list), which names what sticks out. Lint refuses `scrollWidth` in any other test.

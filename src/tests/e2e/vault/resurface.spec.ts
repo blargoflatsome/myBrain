@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import { FakeSupabase } from '../support/fakeSupabase'
+import { expectNoSidewaysScroll } from '../support/layout'
 // Wording comes from the messages file, so changing a message never breaks a test.
 import { messages as msg } from '../../../messages'
 
@@ -45,10 +46,9 @@ test('long typed text in From the Vault and the Tidy up card fits at 320 px with
   const LINK = 'https://example.com/a/really/long/link/that/someone/pasted/without/any/spaces/in/it/at/all?with=query&and=more'
   server.seed('vault_items', [{ id: 'v0', bucket_id: 'bucket-1', title: LINK, notes: `<p>${LONG} ${LONG}</p>`, created_at: '2026-01-01T00:00:00Z' }])
   await page.setViewportSize({ width: 320, height: 640 })
-  const noSideways = async () => expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0)
   await open(page, '/')
   await expect(page.getByTestId('from-vault-title')).toHaveText(LINK)
-  await noSideways()
+  await expectNoSidewaysScroll(page)
   await page.goto('/orphans')
   await page.getByTestId('tidy-start').click()
   // Seeded last, it's the newest of the old items, so it comes third.
@@ -57,7 +57,7 @@ test('long typed text in From the Vault and the Tidy up card fits at 320 px with
     await page.getByTestId('tidy-keep').click()
   }
   await expect(page.getByTestId('tidy-title')).toHaveText(LINK)
-  await noSideways()
+  await expectNoSidewaysScroll(page)
 })
 
 test('Tidy up the Vault on Orphans goes through old items one at a time with Keep, Toss and Edit (SPEC §5 Tidy up the Vault)', async ({ page }) => {

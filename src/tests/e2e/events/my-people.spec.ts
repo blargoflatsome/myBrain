@@ -2,6 +2,7 @@ import { expect, test, type Page } from '@playwright/test'
 import { openAttendees } from '../support/events'
 import { FakeSupabase } from '../support/fakeSupabase'
 import { isSafari } from '../support/devices'
+import { expectNoSidewaysScroll } from '../support/layout'
 // Wording comes from the messages file, so changing a message never breaks a test.
 import { messages as msg } from '../../../messages'
 import { eventRow } from '../../support/rows'
@@ -220,13 +221,12 @@ test.describe('Spec §5 Calendar, my people: fixed or removed on the Account pag
     await dialog.getByRole('button', { name: msg.invites.contacts }).click()
     const contacts = page.getByRole('dialog', { name: msg.contacts.heading })
     await expect(contacts.getByTestId('contact')).toHaveCount(1)
-    const overflow = () => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
-    expect(await contacts.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0)
+    await expectNoSidewaysScroll(contacts)
     await contacts.getByRole('button', { name: /^Add / }).click()
     await contacts.getByRole('button', { name: msg.calendar.view.done }).click()
-    expect(await dialog.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0)
+    await expectNoSidewaysScroll(dialog)
     await page.goto('/account')
     await expect(page.getByTestId('saved-person')).toHaveCount(1)
-    expect(await overflow()).toBeLessThanOrEqual(0)
+    await expectNoSidewaysScroll(page)
   })
 })
