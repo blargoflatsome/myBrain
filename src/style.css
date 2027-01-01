@@ -166,21 +166,27 @@ dialog::backdrop {
   overscroll-behavior: contain;
 }
 
-/* SPEC §5 Breathe: the ring grows for 4 s (breathe in) and shrinks for 8 s (breathe out), like src/breathe/breathe.ts.
-   With reduce motion on, the rule above stops it, so the ring stays still and only the words change. */
-@keyframes breathe {
-  0%,
-  100% {
-    scale: 0.6;
-  }
-  33.333% {
-    scale: 1;
-  }
+/* SPEC §5 Breathe: the ring grows as I breathe in, waits while I hold and shrinks as I breathe out, with the same
+   lengths as PATTERNS in src/breathe/breathe.ts (a browser test checks). With reduce motion on, the rule above stops
+   it, so the ring stays still and only the words change. */
+@keyframes breathe-calm {
+  0%, 100% { scale: 0.6; }
+  33.333% { scale: 1; }
+}
+@keyframes breathe-box {
+  0%, 75%, 100% { scale: 0.6; }
+  25%, 50% { scale: 1; }
+}
+@keyframes breathe-478 {
+  0%, 100% { scale: 0.6; }
+  21.053%, 57.895% { scale: 1; }
 }
 .breathe-ring {
   scale: 0.8;
-  animation: breathe 12s ease-in-out infinite;
+  animation: breathe-calm 12s ease-in-out infinite;
 }
+.breathe-ring[data-pattern='box'] { animation-name: breathe-box; animation-duration: 16s; }
+.breathe-ring[data-pattern='478'] { animation-name: breathe-478; animation-duration: 19s; }
 .breathe-ring-paused {
   animation-play-state: paused;
 }

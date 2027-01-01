@@ -959,6 +959,12 @@ Megan: the connector cut notes at 300 characters, so an assistant couldn't read 
 - **4 seconds in, 8 out, was 4 and 6:** Megan's target for a calming breath is an out-breath 1.75 to 2 times the in-breath; 4 and 6 is only 1.5. 4 and 8 also makes 5 minutes exactly 25 breaths, so it never ends partway through one; 4 and 7 doesn't.
 - **A test ties the ring in `style.css` to the timer's lengths,** since they are written in two places.
 
+## 2026-12-31: Breathing patterns (Megan; OK'd by Jordan)
+- **Chips on the Breathe screen, not a question first:** it still starts the moment it's opened, with the last pattern used on this device. Someone who needs it shouldn't face a menu. Always showing (Megan): fading them out was considered, but hides them.
+- **Calm, Box and 4-7-8:** the 4 and 8 from earlier today stays the default; the other two are common meditation patterns with holds.
+- **The last breath is finished** (Claude's call, Megan agreed): Box and 4-7-8 run 4 seconds past 5 minutes rather than stop partway through a breath.
+- **The lengths are data (`PATTERNS`), written again in `style.css`** because CSS animations already follow reduce motion and Pause; a browser test checks every turn of the ring against them.
+
 ## 2026-12-31: Guests move along with a repeating event (Megan)
 - **The moved days keep the event's id, the earlier ones get a new one** (Megan: "just update the event ID for the guest"). Invitations, answers and guest links belong to the event, so they follow without anyone accepting again. Without guests it's still the other way round, because that works offline.
 - **The earlier days get a copy of the guest list,** or they would vanish from guests' calendars. The copies have no guest link: the one each guest holds opens the days to come.
