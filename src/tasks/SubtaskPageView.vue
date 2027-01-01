@@ -56,7 +56,7 @@ const m = messages.tasks.subtasks
 const brain = useBrainStore()
 const route = useRoute()
 const router = useRouter()
-const backLink = 'flex min-h-11 items-center self-start text-sm text-accent underline underline-offset-4'
+const backLink = 'flex min-h-11 items-center self-start text-sm text-accent-foreground underline underline-offset-4'
 
 const step = useRow('tasks', () => String(route.params.id))
 const all = useRows('tasks')

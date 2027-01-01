@@ -4,7 +4,7 @@
     <template v-else-if="state === 'unavailable' || !person">
       <h1 class="text-2xl font-bold">{{ messages.pageTitles.person }}</h1>
       <p data-testid="profile-unavailable">{{ m.unavailable }}</p>
-      <RouterLink to="/connections" class="self-start text-accent underline">{{ m.back }}</RouterLink>
+      <RouterLink to="/connections" class="self-start text-accent-foreground underline">{{ m.back }}</RouterLink>
     </template>
     <template v-else>
       <div class="flex min-w-0 items-center gap-4">

@@ -10,5 +10,5 @@ import type { Status } from '@/events/availability'
 
 const props = defineProps<{ status: Status | undefined }>()
 const m = messages.invites
-const tone = computed(() => ({ free: 'text-accent', busy: 'text-danger', tentative: 'text-carried', unknown: 'text-muted' })[props.status ?? 'unknown'])
+const tone = computed(() => ({ free: 'text-accent-foreground', busy: 'text-danger', tentative: 'text-carried', unknown: 'text-muted' })[props.status ?? 'unknown'])
 </script>

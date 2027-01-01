@@ -9,7 +9,7 @@
     </template>
     <p v-else-if="state === 'done'" role="status" data-testid="link-done">{{ m.accepted(name) }}</p>
     <p v-else role="alert" data-testid="link-problem">{{ problem || m.linkGone }}</p>
-    <RouterLink to="/connections" class="text-accent underline">{{ m.heading }}</RouterLink>
+    <RouterLink to="/connections" class="text-accent-foreground underline">{{ m.heading }}</RouterLink>
   </AppPage>
 </template>
 

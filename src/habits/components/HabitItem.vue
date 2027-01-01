@@ -29,7 +29,7 @@
       <RowDelete :label="m.deleteLabel(habit.title)" @click="emit('delete')" />
     </div>
     <p v-if="status === 'missed'" class="text-sm text-muted">{{ m.missedNote }}</p>
-    <p v-if="celebrated" class="text-sm font-medium text-accent" role="status">{{ m.newBest }}</p>
+    <p v-if="celebrated" class="text-sm font-medium text-accent-foreground" role="status">{{ m.newBest }}</p>
   </li>
   <li v-else class="flex items-start gap-1 rounded-2xl border border-line bg-surface p-3 pr-1">
     <AppButton kind="bare" class="flex min-w-0 flex-1 flex-col items-start gap-1 text-left" @click="emit('edit')">

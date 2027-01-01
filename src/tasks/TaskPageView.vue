@@ -112,7 +112,7 @@ const brain = useBrainStore()
 const { today } = useToday()
 const route = useRoute()
 const router = useRouter()
-const backLink = 'flex min-h-11 items-center self-start text-sm text-accent underline underline-offset-4'
+const backLink = 'flex min-h-11 items-center self-start text-sm text-accent-foreground underline underline-offset-4'
 
 const task = useRow('tasks', () => String(route.params.id))
 const all = useRows('tasks')

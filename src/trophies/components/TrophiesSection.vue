@@ -9,7 +9,7 @@
     <AppButton
       v-if="closest"
       kind="bare"
-      class="flex min-h-11 items-center gap-2 self-start rounded-xl text-left text-sm hover:text-accent"
+      class="flex min-h-11 items-center gap-2 self-start rounded-xl text-left text-sm hover:text-accent-foreground"
       data-testid="dash-trophy-close"
       @click="openDetails(closest)"
     >

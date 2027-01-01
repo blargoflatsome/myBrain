@@ -2,7 +2,7 @@
   <AppPage width="narrow">
     <PageHeading :heading="m.pageHeading" :intro="m.pageHint" />
     <PairTvForm :initial-code="code" />
-    <RouterLink to="/account" class="text-accent underline">{{ messages.accountGroups.devicesTitle }}</RouterLink>
+    <RouterLink to="/account" class="text-accent-foreground underline">{{ messages.accountGroups.devicesTitle }}</RouterLink>
   </AppPage>
 </template>
 

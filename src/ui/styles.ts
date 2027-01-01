@@ -52,6 +52,7 @@ const addButton = 'min-h-9 rounded-xl border border-dashed border-line px-3 text
 const smallAccentButton = 'min-h-9 rounded-xl border border-accent px-3 text-sm'
 /** A small action at the end of a list row or beside a heading (Edit, Cancel, Tags), the same in every list (SPEC §2 Calm by design). */
 const rowAction = 'min-h-11 shrink-0 rounded-xl border px-3 text-sm font-medium'
+const paletteChoice = `${rowAction} w-full text-left`
 /** The "+ New …" button beside a list page's heading: the same on every page (SPEC §2 Adding looks alike). */
 export const newButton = 'flex min-h-11 shrink-0 items-center gap-1.5 rounded-xl border border-accent bg-accent/10 px-3 text-sm font-semibold text-ink'
 /** The trash can at the end of a list row (SPEC §2 Rows look alike). */
@@ -68,7 +69,7 @@ const warningOutline = 'min-h-11 self-start rounded-xl border border-warning px-
 /** The same in red, where it starts removing data (Delete My Account on the Account page). */
 const dangerOutline = 'min-h-11 self-start rounded-xl border border-danger px-4 text-sm font-semibold text-danger'
 /** The same in the accent colour, for a quiet action that should be easy to find (Undo, Arrange). */
-const accentOutline = 'min-h-11 min-w-11 rounded-xl border border-accent px-3 text-sm font-semibold text-accent'
+const accentOutline = 'min-h-11 min-w-11 rounded-xl border border-accent px-3 text-sm font-semibold text-accent-foreground'
 /** A smallButton that starts something unfriendly (Block). */
 const smallDangerButton = 'min-h-9 rounded-xl border border-line px-3 text-sm text-danger'
 /** An outlined square icon button. */
@@ -94,6 +95,7 @@ export const buttonLooks = {
   smallDanger: smallDangerButton,
   add: addButton,
   row: `${rowAction} border-line`,
+  paletteChoice: `${paletteChoice} border-line hover:bg-surface`,
   danger: dangerButton,
   warning: warningButton,
   warningOutline,
@@ -102,7 +104,7 @@ export const buttonLooks = {
   /** A text link that acts (Select all, Show more): the same size and muted colour everywhere. */
   link: 'min-h-11 text-left text-sm text-muted underline underline-offset-4',
   /** A text link that leads somewhere new (Open the Vault, Search everything). */
-  accentLink: 'min-h-11 self-start text-sm font-medium text-accent',
+  accentLink: 'min-h-11 self-start text-sm font-medium text-accent-foreground',
   /** The quiet Delete link at the bottom of an editor (it asks first or offers Undo). */
   delete: deleteLink,
   /** What sits beside that Delete link: the same, in the ordinary text colour (Mark as blocked). */
@@ -136,11 +138,12 @@ const checkHugs = 'whitespace-nowrap before:-mr-1.5'
 /** The kinds that can be on or off (AppButton's `on`), as they look when on. */
 export const buttonLooksOn: { [K in ButtonKind]?: string } = {
   row: `${rowAction} ${selected}`,
+  paletteChoice: `${paletteChoice} ${selected}`,
   iconOutline: `flex items-center justify-center ${iconBox} ${selected} ${checkHugs}`,
   tab: `${tab} ${selected} ${checkHugs}`,
   tabSmall: `${tabSmall} ${selected} ${checkHugs}`,
   tool: `${tool} bg-accent text-accent-ink`,
-  icon: 'flex size-11 shrink-0 items-center justify-center rounded-full bg-accent/10 text-accent',
+  icon: 'flex size-11 shrink-0 items-center justify-center rounded-full bg-accent/10 text-accent-foreground',
   swatch: `${swatch} border-current`,
 }
 

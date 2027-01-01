@@ -15,7 +15,7 @@
             :href="linkTarget(i.link).href"
             target="_blank"
             rel="noopener noreferrer"
-            class="self-start text-sm text-accent underline [overflow-wrap:anywhere]"
+            class="self-start text-sm text-accent-foreground underline [overflow-wrap:anywhere]"
             :aria-label="`${linkTarget(i.link).kind === 'map' ? vm.openMap : vm.openLink}: ${linkLabel(i.link)}`"
           ><AppIcon :name="linkTarget(i.link).kind === 'map' ? 'pin' : 'link'" class="mr-1" />{{ linkLabel(i.link) }}</a>
         </li>

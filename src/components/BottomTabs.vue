@@ -5,7 +5,7 @@
         <RouterLink
           :to="item.to"
           class="flex min-h-14 flex-col items-center justify-center gap-0.5 px-1 text-xs text-muted"
-          active-class="!text-accent font-semibold"
+          active-class="!text-accent-foreground font-semibold"
         >
           <AppIcon :name="item.icon" size="size-6" />
           <span class="truncate">{{ item.label }}</span>
@@ -15,7 +15,7 @@
         <AppButton
           kind="bare"
           class="relative flex min-h-14 w-full flex-col items-center justify-center gap-0.5 px-1 text-xs"
-          :class="moreCurrent ? 'font-semibold text-accent' : 'text-muted'"
+          :class="moreCurrent ? 'font-semibold text-accent-foreground' : 'text-muted'"
           :aria-current="moreCurrent ? 'page' : undefined"
           aria-haspopup="dialog"
           @click="openMore"

@@ -94,7 +94,7 @@
                 :href="linkTarget(i.link).href"
                 target="_blank"
                 rel="noopener noreferrer"
-                class="self-start text-sm text-accent underline"
+                class="self-start text-sm text-accent-foreground underline"
                 :aria-label="`${linkTarget(i.link).kind === 'map' ? m.openMap : m.openLink}: ${linkLabel(i.link)}`"
               ><AppIcon :name="linkTarget(i.link).kind === 'map' ? 'pin' : 'link'" class="mr-1" />{{ linkLabel(i.link) }}</a>
               <!-- The box's last line: comments on the left, who added it in the lower right corner (under the delete button). -->
