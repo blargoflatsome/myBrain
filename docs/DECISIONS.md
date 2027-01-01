@@ -990,3 +990,7 @@ Megan: the connector cut notes at 300 characters, so an assistant couldn't read 
 - **Any time in Week or Day counts as its day** (Claude's call): a task has no time, and the all-day row alone is a small target.
 - **No gliding back after a drop that doesn't count:** FullCalendar waits for that animation before saying the drag is over, so a task taken off its day would fly back to it first.
 - The list and the spot use FullCalendar's own dragging (`Draggable`, `eventDragStop`); no new library.
+
+## 2026-12-31: The phone's Unscheduled list, half as tall and joined to the calendar (Megan)
+- **Megan after trying it:** it hid too much of the calendar and left a big empty space under it. Now two short rows that swipe sideways, about half the height, so a whole month shows above it.
+- **Its top meets the calendar's bottom** (Megan's idea): it's part of the page, stuck to the bottom of the screen until the calendar ends, so it never needs empty space to scroll past.
