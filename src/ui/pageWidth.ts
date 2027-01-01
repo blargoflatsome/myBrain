@@ -1,6 +1,7 @@
 // SPEC §5 Account page, Page width: whether my pages fill the space beside the menu instead of sitting in a column.
 // Only on this device: signing out forgets it.
-import { readonly, ref } from 'vue'
+import { computed, readonly, ref } from 'vue'
+import { useWideScreen } from '@/composables/useWideScreen'
 import { readKey, writeKey } from '@/ui/storage'
 
 const KEY = 'my-brain:full-width'
@@ -16,4 +17,11 @@ export function usesFullWidth() {
 export function setFullWidth(on: boolean): void {
   writeKey(KEY, on ? '1' : null)
   full.value = on
+}
+
+/** SPEC §2 Two columns: the full width is on and the screen has room for two columns beside the menu. */
+export function useTwoColumns() {
+  const wide = useWideScreen(1024)
+  const fills = usesFullWidth()
+  return computed(() => fills.value && wide.value)
 }

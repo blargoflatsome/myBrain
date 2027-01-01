@@ -89,7 +89,7 @@
       <UndoLine v-for="l in undoable.ownLines('all')" :key="l.key" :line="l" tag="p" @undo="(el) => undoable.run(l, el)" />
       <TagSections :sections="sections" :folded="folded" @fold="toggleFold">
         <template #default="{ section }">
-          <ul v-if="shownIn(section).length" class="divide-y divide-line rounded-2xl border border-line bg-surface" data-testid="quest-list">
+          <ul v-if="shownIn(section).length" :class="twoColumns ? 'grid grid-cols-2 gap-2 *:rounded-2xl *:border *:border-line *:bg-surface' : 'divide-y divide-line rounded-2xl border border-line bg-surface'" data-testid="quest-list">
             <template v-for="{ key, row: q, line } in shownIn(section)" :key="key">
               <UndoLine v-if="line" :line="line" in-box @undo="(el) => undoable.run(line, el)" />
               <li v-else-if="q" class="flex items-center gap-1 pr-1" data-testid="quest-row">
@@ -144,6 +144,7 @@ import { useToday } from '@/composables/useToday'
 import UndoLine from '@/components/UndoLine.vue'
 import { useUndoInPlace } from '@/composables/useUndoInPlace'
 import { messages } from '@/messages'
+import { useTwoColumns } from '@/ui/pageWidth'
 import type { EnergyLevel,  QuestRow, TaskRow, TimeBucket } from '@/sync/types'
 import PageControls from '@/components/PageControls.vue'
 import { usePagination } from '@/composables/usePagination'
@@ -154,6 +155,7 @@ import { useTagList } from '@/tags/useTagList'
 
 const QUESTS_PER_PAGE = 10
 const brain = useBrainStore()
+const twoColumns = useTwoColumns()
 const m = messages.quests
 
 const all = useRows('quests')

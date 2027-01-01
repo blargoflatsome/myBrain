@@ -11,7 +11,7 @@
       <TagListBar :choices="tagChoices" :view="tagView" @update:view="setTagView" />
       <TagSections :sections="sections" :level="2" :folded="folded" @fold="toggleFold">
         <template #default="{ section }">
-          <ul class="flex flex-col gap-2" :aria-label="section.tag === undefined ? m.bucketsHeading : undefined">
+          <ul :class="twoColumns ? 'grid grid-cols-2 gap-2' : 'flex flex-col gap-2'" :aria-label="section.tag === undefined ? m.bucketsHeading : undefined">
             <li v-for="b in section.items" :key="b.id" class="flex items-center rounded-2xl border border-line bg-surface" data-testid="vault-bucket">
               <AppButton kind="bare" class="flex min-h-14 flex-1 items-center justify-between gap-3 px-4 text-left" @click="openBucket(b)">
                 <span class="flex min-w-0 flex-col">
@@ -66,7 +66,7 @@
       </label>
       <p v-if="bucketItems.length && !listedItems.length" class="text-muted">{{ m.allChecked }}</p>
       <p v-else-if="listedItems.length && !shownItems.length" class="text-muted" role="status">{{ m.noneFound }}</p>
-      <ul class="flex flex-col gap-2">
+      <ul :class="twoColumns ? 'grid grid-cols-2 items-start gap-2' : 'flex flex-col gap-2'">
         <template v-for="{ key, row: i, line } in undoable.placed(shownItems, bucket.id)" :key="key">
           <UndoLine v-if="line" :line="line" @undo="(el) => undoable.run(line, el)" />
           <li
@@ -178,6 +178,7 @@ import DefaultBucketCheck from '@/vault/components/DefaultBucketCheck.vue'
 import { useBrainStore } from '@/stores/brain'
 import { bucketSorts, checkedItems, findInBucket, FIND_IN_BUCKET_FROM, itemsInBucket, linkLabel, linkTarget, type BucketSort } from '@/vault/rules'
 import { messages } from '@/messages'
+import { useTwoColumns } from '@/ui/pageWidth'
 import type { VaultBucketRow, VaultItemRow } from '@/sync/types'
 import { fieldLabel } from '@/ui/styles'
 import ChoiceChips from '@/components/ChoiceChips.vue'
@@ -204,6 +205,7 @@ import { useTagList } from '@/tags/useTagList'
 const brain = useBrainStore()
 const route = useRoute()
 const router = useRouter()
+const twoColumns = useTwoColumns()
 const m = messages.vault
 
 const me = computed(() => brain.userId ?? '')
