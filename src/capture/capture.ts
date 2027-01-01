@@ -22,6 +22,10 @@ export interface CaptureInput {
   warnDays?: number
   /** Task only: Include in Quests (SPEC §5 Random Quest). */
   includeInQuests?: boolean
+  /** Task, habit or quest: the tags box's names; #words in the title and notes are added to them. */
+  tags?: string[]
+  /** Task only: its step titles, in order; blank ones are dropped (SPEC §5 Tasks, Sub-tasks). */
+  steps?: string[]
   /** Vault only. */
   bucketId?: string
   /** Vault only, optional (SPEC §5 Forms: the same form as the item editor). */
