@@ -111,6 +111,35 @@ test.describe('with a mouse', () => {
   })
 })
 
+test('on a narrow screen the whole month shows, with the list starting where it ends', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 700 })
+  server.seed('tasks', Array.from({ length: 12 }, (_, i) => taskRow({ id: `t${i}`, title: `Task number ${i}`, due_by: '2026-11-30' })))
+  await open(page, '/calendar')
+  await page.getByTestId('open-unscheduled').click()
+  const edges = () => page.evaluate(() => {
+    const [cal, list, header] = ['.cal-wrap', '[data-testid="unscheduled"]', 'header'].map((s) => document.querySelector(s)!.getBoundingClientRect())
+    return { gap: Math.round(Math.abs(list!.top - cal!.bottom)), monthInView: cal!.top >= header!.bottom, height: list!.height, below: Math.round(innerHeight - list!.bottom) }
+  })
+  await expect.poll(edges).toMatchObject({ gap: 0, monthInView: true })
+  const { height, below } = await edges()
+  expect(height).toBeLessThan(180)
+  // On a taller screen the month grows, so the list is still at the bottom; closing it puts the month back.
+  await list(page).getByRole('button', { name: msg.calendar.unscheduled.close }).click()
+  await page.setViewportSize({ width: 390, height: 950 })
+  const month = async () => (await page.locator('.cal-wrap').boundingBox())!.height
+  const before = await month()
+  await page.getByTestId('open-unscheduled').click()
+  await expect.poll(edges).toMatchObject({ gap: 0, monthInView: true, below })
+  expect(await month()).toBeGreaterThan(before)
+  await list(page).getByRole('button', { name: msg.calendar.unscheduled.close }).click()
+  await expect.poll(month).toBe(before)
+  await page.getByTestId('open-unscheduled').click()
+  // Scrolled past the calendar, the list stays joined to it.
+  await page.evaluate(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }))
+  await expect.poll(edges).toMatchObject({ gap: 0 })
+  await expectNoSidewaysScroll(page)
+})
+
 test('on a phone, press and hold drags a task out of the list, which gets out of the way, and back off the calendar', { tag: '@phone' }, async ({ page }, info) => {
   test.skip(info.project.name !== 'android-phone', 'real touch input runs on the phone')
   server.seed('tasks', [taskRow({ id: 't1', title: 'Vet' })])

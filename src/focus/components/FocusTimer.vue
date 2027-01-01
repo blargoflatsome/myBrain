@@ -34,7 +34,7 @@
   <AppButton
     v-if="focus.state && focus.minimized"
     kind="blackPill"
-    class="fixed bottom-(--above-tabs) left-4 z-40 md:left-60"
+    class="fixed bottom-(--above-tabs) left-4 z-40 side-menu:left-60"
     :aria-label="m.openPill(m.phaseShort[focus.state.phase], time)"
     data-testid="focus-pill"
     @click="focus.minimized = false"

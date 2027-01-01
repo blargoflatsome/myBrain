@@ -2,6 +2,14 @@
 
 /* SPEC §3 Visual style: My Brain is dark only, so dark: classes always apply. */
 @custom-variant dark (&:where(:root, :root *));
+/* While the side menu shows: from 768px, unless App.vue says the bottom tabs are there instead (SPEC §2 Navigation). */
+@custom-variant side-menu {
+  @media (width >= 48rem) {
+    &:where(:root:not([data-tabs]) *) {
+      @slot;
+    }
+  }
+}
 
 /* SPEC §2 Calm by design: everything I can click shows the pointer (Tailwind 4 no longer does this for buttons). */
 @layer base {
@@ -85,10 +93,12 @@
   /* The same at the bottom (the iPhone's home bar) and, turned sideways, at the right (its notch). */
   --home-bar: env(safe-area-inset-bottom);
   --notch-right: env(safe-area-inset-right);
-  /* Where a floating button sits (Capture, the minimized Focus timer): above the phone's bottom tabs; from 768px, by the edge. */
+  /* Where a floating button sits (Capture, the minimized Focus timer): above the bottom tabs; beside the side menu, by the edge. */
   --above-tabs: calc(4.5rem + var(--home-bar));
   @media (width >= 48rem) {
-    --above-tabs: max(1rem, var(--home-bar));
+    &:not([data-tabs]) {
+      --above-tabs: max(1rem, var(--home-bar));
+    }
   }
 }
 
