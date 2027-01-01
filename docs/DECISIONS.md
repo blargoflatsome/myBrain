@@ -983,6 +983,11 @@ Megan: the connector cut notes at 300 characters, so an assistant couldn't read 
 - **Habits and quests get the tags box in view:** a single extra field never goes in a fold-out (SPEC §5 Forms).
 - **Emptying the fold-out never closes it** (Claude's call): it opens by itself when something is filled in, but closing under my hands as I take off a tag would be jarring. It starts closed for the next capture.
 
+## 2026-12-31: Bottom tabs on an upright iPad (Megan)
+- **Why:** upright, the side menu took over a quarter of the screen, so only one column fitted beside it.
+- **Only with Use the full width on, and under 1024 px:** nobody else's menu moves. A 13-inch iPad upright (1024 px) has room for two columns beside the menu, so it keeps it.
+- **By width, not by device:** a narrow computer window does the same, so there's one rule.
+
 ## 2026-12-31: Columns when the full width is on (Megan)
 - **Why:** one column stretched across a wide screen looked odd, on Tasks and the Dashboard most of all.
 - **Up to three columns, following the window** (Megan: "wide screens are a thing").

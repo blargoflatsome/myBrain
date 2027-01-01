@@ -23,7 +23,7 @@ test('rows go in three, two or one columns as the window changes', async ({ page
   await open(page, '/quests')
   const rows = page.getByTestId('quest-row')
   await expect(rows).toHaveCount(6)
-  for (const [width, count] of [[1600, 3], [1180, 2], [820, 1]] as const) {
+  for (const [width, count] of [[1600, 3], [1180, 2], [820, 2], [700, 1]] as const) {
     await page.setViewportSize({ width, height: 900 })
     await expect.poll(() => columns(rows), `${width}`).toBe(count)
     await expectNoSidewaysScroll(page)
@@ -62,4 +62,36 @@ test('Tasks shows my day, Misc. and Blocked side by side, and unblocking the las
   await page.getByTestId('blocked-tab').click()
   await expect(page.getByText('Hang the shelf', { exact: true })).toBeVisible()
   await expect(page.getByText('Clean the fridge', { exact: true })).toBeHidden()
+})
+
+test('an upright iPad has the bottom tabs instead of the side menu, and nothing hides behind them', async ({ page }) => {
+  await page.setViewportSize({ width: 820, height: 1180 })
+  server.seed('tasks', [taskRow({ id: 'a', title: 'Call the vet', due_date: '2026-11-10' }), taskRow({ id: 'b', title: 'Clean the fridge' })])
+  await open(page, '/tasks')
+  const tabs = page.getByTestId('bottom-tabs')
+  await expect(tabs).toBeVisible()
+  await expect(page.getByTestId('nav-more')).toHaveCount(0)
+  await expect(page.getByTestId('header-home')).toBeVisible()
+  await expect(page.getByText('Call the vet', { exact: true })).toBeVisible()
+  await expect(page.getByText('Clean the fridge', { exact: true })).toBeVisible()
+  const top = async (at: Locator) => (await at.boundingBox())!.y
+  const bottom = async (at: Locator) => { const b = (await at.boundingBox())!; return b.y + b.height }
+  expect(await bottom(page.getByTestId('capture-button'))).toBeLessThanOrEqual(await top(tabs))
+  await page.evaluate(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }))
+  expect(await bottom(page.getByTestId('app-footer'))).toBeLessThanOrEqual(await top(tabs) + 1)
+
+  await tabs.getByRole('link', { name: msg.nav.calendar }).click()
+  await page.getByTestId('open-unscheduled').click()
+  await expect.poll(async () => Math.round((await bottom(page.getByTestId('unscheduled'))) - (await top(tabs)))).toBeLessThanOrEqual(1)
+
+  // Turned sideways the side menu is back; so it is upright with the full width off.
+  await page.setViewportSize({ width: 1180, height: 820 })
+  await expect(page.getByTestId('nav-more')).toBeVisible()
+  await expect(tabs).toBeHidden()
+  await page.setViewportSize({ width: 820, height: 1180 })
+  await expect(tabs).toBeVisible()
+  await page.goto('/account')
+  await page.getByTestId('full-width').uncheck()
+  await expect(page.getByTestId('nav-more')).toBeVisible()
+  await expect(tabs).toBeHidden()
 })

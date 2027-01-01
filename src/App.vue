@@ -8,8 +8,9 @@
       @click.prevent="skipToContent"
     >{{ messages.skipToContent }}</a>
     <p class="sr-only" aria-live="polite" data-testid="page-announcement">{{ pageAnnouncement }}</p>
-    <!-- SPEC §2 Navigation: on wide screens, the side menu (the four main places, then More). Phones use the bottom tabs. -->
-    <div v-if="showChrome && wide" class="sticky top-0 h-dvh w-56 shrink-0 border-r border-line bg-bg">
+    <!-- SPEC §2 Navigation: on wide screens, the side menu (the four main places, then More). Phones, and smaller screens using the full
+         width, have the bottom tabs. -->
+    <div v-if="showChrome && sideMenu" class="sticky top-0 h-dvh w-56 shrink-0 border-r border-line bg-bg">
       <nav :aria-label="messages.nav.label" class="flex h-full flex-col overflow-y-auto px-3 pt-4 pb-(--home-bar)">
         <RouterLink to="/" class="mb-4 px-3 text-lg font-bold">{{ messages.appName }}</RouterLink>
         <AppButton
@@ -47,10 +48,10 @@
     <div class="flex min-h-dvh min-w-0 flex-1 flex-col">
       <AlertBanner v-if="showChrome" />
       <!-- SPEC §2 Header: Account, Focus timer, alerts bell, Sign out and sync status (plus My Brain and Search on phones). -->
-      <AppHeader v-if="showChrome" :wide="wide" @focus="openFocus" />
+      <AppHeader v-if="showChrome" :wide="sideMenu" @focus="openFocus" />
 
-      <!-- On phones, room for the bottom tabs so nothing is hidden behind them. -->
-      <div id="content" class="flex flex-1 flex-col pb-[calc(3.5rem+var(--home-bar))] md:pb-0">
+      <!-- Room for the bottom tabs so nothing is hidden behind them. -->
+      <div id="content" class="flex flex-1 flex-col pb-[calc(3.5rem+var(--home-bar))] side-menu:pb-0">
         <RouterView class="flex-1" />
         <AppFooter :tips="showChrome && route.name !== 'help'" />
       </div>
@@ -88,7 +89,7 @@ import MoreNavLinks from '@/components/MoreNavLinks.vue'
 import AppButton from '@/components/AppButton.vue'
 import { useRows } from '@/sync/useRows'
 import AppIcon from '@/components/AppIcon.vue'
-import { computed, ref, watch } from 'vue'
+import { computed, ref, watch, watchEffect } from 'vue'
 import AppHeader from '@/components/AppHeader.vue'
 import AppFooter from '@/components/AppFooter.vue'
 import AlertBanner from '@/notifications/components/AlertBanner.vue'
@@ -108,7 +109,7 @@ import { useCaptureStore } from '@/stores/capture'
 import { useAuthStore } from '@/stores/auth'
 import { useSessionStore } from '@/stores/session'
 import { messages } from '@/messages'
-import { useWideScreen } from '@/composables/useWideScreen'
+import { useSideMenu } from '@/ui/pageWidth'
 import { useCheersStore } from '@/stores/cheers'
 import { readKey, writeKey } from '@/ui/storage'
 
@@ -165,7 +166,9 @@ function openFocus() {
 }
 
 // Wide screens: More opens or closes the rest of the menu; remembered on this device, and open on its own pages.
-const wide = useWideScreen()
+const sideMenu = useSideMenu()
+// Styles that depend on which menu shows read this (the side-menu: variant and --above-tabs in style.css).
+watchEffect(() => document.documentElement.toggleAttribute('data-tabs', !sideMenu.value))
 const MORE_KEY = 'my-brain:nav-more'
 const moreOpen = ref(readKey(MORE_KEY) === 'open' || inMore(route.path))
 function toggleMore() {

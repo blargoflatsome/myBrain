@@ -4,7 +4,7 @@
     class="flex flex-col gap-2 border-line bg-surface p-3"
     :class="beside
       ? 'sticky top-[calc(5rem+var(--status-bar))] max-h-[calc(100dvh-7rem)] w-64 shrink-0 rounded-2xl border'
-      : ['sticky bottom-[calc(3.5rem+var(--home-bar))] z-[25] -mx-5 rounded-t-2xl border-t shadow-lg transition-transform md:bottom-0 md:-mx-8', dragging || away ? 'pointer-events-none translate-y-[200%]' : '']"
+      : ['sticky bottom-[calc(3.5rem+var(--home-bar))] z-[25] -mx-5 rounded-t-2xl border-t shadow-lg transition-transform side-menu:bottom-0 md:-mx-8', dragging || away ? 'pointer-events-none translate-y-[200%]' : '']"
     data-testid="unscheduled"
   >
     <div class="flex items-center justify-between gap-2">

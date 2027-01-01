@@ -46,7 +46,7 @@
       <UnscheduledList v-if="listOpen" id="unscheduled" :tasks="unscheduled" :today="today" :beside="roomBeside" :away="drag.holding.value" data-unschedule @open="(t) => (editingTask = t)" @close="showList(false)" />
     </div>
     <!-- SPEC §5 Calendar, Dragging: where a task goes to lose its day, only while one is being dragged. -->
-    <div v-if="drag.holding.value" class="fixed inset-x-4 bottom-[calc(var(--above-tabs)+2.5rem)] z-[35] md:left-60">
+    <div v-if="drag.holding.value" class="fixed inset-x-4 bottom-[calc(var(--above-tabs)+2.5rem)] z-[35] side-menu:left-60">
       <p
         data-unschedule
         class="mx-auto flex min-h-20 max-w-md items-center justify-center rounded-2xl border-2 border-dashed border-accent p-4 font-semibold shadow-lg"

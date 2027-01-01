@@ -1,5 +1,5 @@
 <template>
-  <nav :aria-label="messages.nav.label" class="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-bg/95 pb-(--home-bar) backdrop-blur md:hidden" data-testid="bottom-tabs">
+  <nav :aria-label="messages.nav.label" class="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-bg/95 pb-(--home-bar) backdrop-blur side-menu:hidden" data-testid="bottom-tabs">
     <ul class="grid grid-cols-5">
       <li v-for="item in MAIN_NAV" :key="item.to">
         <RouterLink
