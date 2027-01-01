@@ -3,7 +3,7 @@
     <PageHeading :heading="m.heading" intro-test-id="tasks-intro">
       <NewButton :label="m.newTask" data-testid="new-task" @click="startNew" />
     </PageHeading>
-    <div v-if="!twoColumns" class="flex gap-2 rounded-2xl bg-surface p-1" role="tablist">
+    <div v-if="columns === 1" class="flex gap-2 rounded-2xl bg-surface p-1" role="tablist">
       <AppButton
         kind="tab"
         role="tab"
@@ -35,18 +35,19 @@
         {{ m.blocked.tab }}
       </AppButton>
     </div>
-    <TaskList v-if="!twoColumns" v-model:day="day" :view="view" @edit="edit" @delete="askDelete" @breakdown="(id) => confirmBreak?.ask(id)" />
-    <!-- SPEC §2 Two columns: my day on the left; Undated on the right, with Blocked a tab away while something is. -->
-    <div v-else class="grid grid-cols-2 items-start gap-8">
-      <TaskList v-model:day="day" view="day" @edit="edit" @delete="askDelete" @breakdown="(id) => confirmBreak?.ask(id)" />
-      <TaskList v-model:day="day" :view="view === 'blocked' ? 'blocked' : 'undated'" @edit="edit" @delete="askDelete" @breakdown="(id) => confirmBreak?.ask(id)">
-        <template v-if="blocked.length || view === 'blocked'" #heading>
+    <TaskList v-if="columns === 1" v-model:day="day" :view="view" @edit="edit" @delete="askDelete" @breakdown="(id) => confirmBreak?.ask(id)" />
+    <!-- SPEC §2 Columns: my day, then Undated; Blocked is a third column where it fits, else a tab beside Undated. -->
+    <div v-else :class="[rowColumns[blockedBeside ? 3 : 2], blockedBeside ? 'gap-6' : 'gap-8']">
+      <TaskList v-model:day="day" beside view="day" @edit="edit" @delete="askDelete" @breakdown="(id) => confirmBreak?.ask(id)" />
+      <TaskList v-model:day="day" beside :view="view === 'blocked' && !blockedBeside ? 'blocked' : 'undated'" @edit="edit" @delete="askDelete" @breakdown="(id) => confirmBreak?.ask(id)">
+        <template v-if="!blockedBeside && (blocked.length || view === 'blocked')" #heading>
           <div class="flex flex-1 gap-2 rounded-2xl bg-surface p-1" role="tablist">
             <AppButton kind="tab" role="tab" :aria-selected="view !== 'blocked'" :on="view !== 'blocked'" @click="view = 'undated'">{{ m.undatedHeading }}</AppButton>
             <AppButton kind="tab" role="tab" :aria-selected="view === 'blocked'" :on="view === 'blocked'" data-testid="blocked-tab" @click="view = 'blocked'">{{ m.blocked.tab }}</AppButton>
           </div>
         </template>
       </TaskList>
+      <TaskList v-if="blockedBeside" v-model:day="day" beside view="blocked" @edit="edit" @delete="askDelete" @breakdown="(id) => confirmBreak?.ask(id)" />
     </div>
 
     <TaskEditor :task="editing" :is-new="isNew" @save="saveEdit" @delete="askDelete" @close="editing = null" @breakdown="askBreakDown" />
@@ -76,7 +77,7 @@ import { useRouter } from 'vue-router'
 import { messages } from '@/messages'
 import type { TaskRow } from '@/sync/types'
 import { blankTask } from '@/tasks/actions'
-import { useTwoColumns } from '@/ui/pageWidth'
+import { rowColumns, useColumns } from '@/ui/pageWidth'
 
 const brain = useBrainStore()
 const router = useRouter()
@@ -89,10 +90,12 @@ const day = ref(today.value)
 watch(today, (next, prev) => {
   if (day.value === prev) day.value = next
 })
-const twoColumns = useTwoColumns()
 
 const all = useRows('tasks')
 const blocked = computed(() => blockedTasks(all.value))
+const columns = useColumns()
+// A third column holds Blocked while something is; otherwise two are enough.
+const blockedBeside = computed(() => columns.value === 3 && blocked.value.length > 0)
 
 const editing = ref<TaskRow | null>(null)
 const isNew = ref(false)
@@ -106,7 +109,7 @@ function edit(t: TaskRow) {
 // SPEC §2 Adding looks alike: + New task opens the editor for the day (or Undated) I'm looking at.
 function startNew() {
   isNew.value = true
-  editing.value = blankTask(!twoColumns.value && view.value !== 'day' ? null : day.value < today.value ? today.value : day.value)
+  editing.value = blankTask(columns.value === 1 && view.value !== 'day' ? null : day.value < today.value ? today.value : day.value)
 }
 // Opened from a link (search or the calendar): show its day and open its editor.
 useOpenLinked('task', all, (task) => {

@@ -3,15 +3,17 @@
     <!-- SPEC §2 Tags on every list: the Tags button sits at the right of the day's (or Undated's) heading. -->
     <TagListBar :choices="tagChoices" :view="tagView" @update:view="setTagView">
       <!-- SPEC §5 Tasks: moving between days works like the Calendar (bordered arrows, Today when elsewhere). -->
-      <div v-if="view === 'day'" class="flex items-center gap-1">
+      <div v-if="view === 'day'" class="flex items-center gap-1" :class="beside ? 'min-h-13' : ''">
         <AppButton kind="iconOutline" :aria-label="m.day.previous" @click="day = addDays(day, -1)">‹</AppButton>
         <AppButton v-if="offset !== 0" kind="small" data-testid="tasks-today" @click="day = today">{{ m.day.today }}</AppButton>
         <AppButton kind="iconOutline" :aria-label="m.day.next" @click="day = addDays(day, 1)">›</AppButton>
         <h2 class="ml-2 text-xl font-bold">{{ dayLabel }}</h2>
       </div>
-      <slot v-else name="heading">
-        <h2 class="text-xl font-bold">{{ view === 'blocked' ? m.blocked.tab : m.undatedHeading }}</h2>
-      </slot>
+      <div v-else class="flex items-center" :class="beside ? 'min-h-13' : ''">
+        <slot name="heading">
+          <h2 class="text-xl font-bold">{{ view === 'blocked' ? m.blocked.tab : m.undatedHeading }}</h2>
+        </slot>
+      </div>
     </TagListBar>
 
     <!-- SPEC §5 Tasks: one muted line above the list, never a stack of them. -->
@@ -50,7 +52,7 @@
 
 <script setup lang="ts">
 // SPEC §5 Tasks: one list of tasks with its heading, Tags button and Undo lines: a day's, Undated or Blocked. The page
-// shows one at a time, or two side by side (SPEC §2 Two columns).
+// shows one at a time, or two side by side (SPEC §2 Columns).
 import AppButton from '@/components/AppButton.vue'
 import { useRows } from '@/sync/useRows'
 import { computed, ref } from 'vue'
@@ -72,7 +74,7 @@ import UndoLine from '@/components/UndoLine.vue'
 import { useUndoInPlace } from '@/composables/useUndoInPlace'
 import { hidesDone } from '@/ui/hideDone'
 
-const props = defineProps<{ view: 'day' | 'undated' | 'blocked' }>()
+const props = defineProps<{ view: 'day' | 'undated' | 'blocked'; /** Beside another list: their headings are as tall as each other, so the lists line up. */ beside?: boolean }>()
 const day = defineModel<string>('day', { required: true })
 const emit = defineEmits<{ edit: [task: TaskRow]; delete: [task: TaskRow]; breakdown: [id: string] }>()
 

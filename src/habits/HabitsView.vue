@@ -13,20 +13,20 @@
     <template v-if="!tagView.grouped">
       <section v-if="todayShown.length" class="flex flex-col gap-2">
         <h2 class="text-lg font-semibold">{{ m.todayHeading }}</h2>
-        <ul :class="twoColumns ? 'grid grid-cols-2 items-start gap-2' : 'flex flex-col gap-2'">
+        <ul class="gap-2" :class="rowColumns[columns]">
           <HabitItem v-for="h in todayShown" :key="h.id" v-bind="itemProps(h)" v-on="itemEvents(h)" />
         </ul>
       </section>
       <section v-if="notTodayShown.length" class="flex flex-col gap-2">
         <h2 class="text-lg font-semibold">{{ m.notTodayHeading }}</h2>
-        <ul :class="twoColumns ? 'grid grid-cols-2 items-start gap-2' : 'flex flex-col gap-2'">
+        <ul class="gap-2" :class="rowColumns[columns]">
           <HabitItem v-for="h in notTodayShown" :key="h.id" v-bind="itemProps(h)" v-on="itemEvents(h)" />
         </ul>
       </section>
     </template>
     <TagSections v-else :sections="sections" :level="2" :folded="folded" @fold="toggleFold">
       <template #default="{ section }">
-        <ul :class="twoColumns ? 'grid grid-cols-2 items-start gap-2' : 'flex flex-col gap-2'">
+        <ul class="gap-2" :class="rowColumns[columns]">
           <HabitItem v-for="h in section.items" :key="h.id" v-bind="itemProps(h)" v-on="itemEvents(h)" />
         </ul>
       </template>
@@ -60,7 +60,7 @@ import { useToday } from '@/composables/useToday'
 import { dayStatus, deadline, dueByMidnight, isScheduled, keptLately, newHabit, openPause, streaks, type DayStatus } from '@/habits/rules'
 import { addDays } from '@/time/days'
 import { messages } from '@/messages'
-import { useTwoColumns } from '@/ui/pageWidth'
+import { rowColumns, useColumns } from '@/ui/pageWidth'
 import { momentLabel } from '@/ui/dates'
 import type { HabitRow } from '@/sync/types'
 import PageHeading from '@/components/PageHeading.vue'
@@ -72,7 +72,7 @@ import TagSections from '@/tags/components/TagSections.vue'
 import { useTagList } from '@/tags/useTagList'
 
 const brain = useBrainStore()
-const twoColumns = useTwoColumns()
+const columns = useColumns()
 const m = messages.habits
 const { today, timeZone } = useToday()
 

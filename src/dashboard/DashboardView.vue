@@ -25,8 +25,8 @@
     <!-- Rows of one or two widgets (SPEC §5 Widgets, Side by side): side by side from 640 px, stacked on a phone. A half
        with nothing to show draws nothing (an empty box is hidden), so the other takes the whole row. -->
     <template v-for="row in arranging ? [] : rows" :key="row.join('|')">
-      <div :class="twoColumns ? 'grid grid-cols-2 gap-6' : 'flex flex-col gap-6 sm:flex-row'" data-testid="dash-row">
-        <div v-for="id in row" :key="id" class="@container flex min-w-0 flex-col empty:hidden sm:flex-1 [&>*]:flex-1" :class="twoColumns && id === 'chalkboard' ? 'col-span-2' : ''" :data-widget="id">
+      <div :class="columns > 1 ? [rowColumns[columns], '!items-stretch gap-6'] : 'flex flex-col gap-6 sm:flex-row'" data-testid="dash-row">
+        <div v-for="id in row" :key="id" class="@container flex min-w-0 flex-col empty:hidden sm:flex-1 [&>*]:flex-1" :class="columns > 1 && id === 'chalkboard' ? 'col-span-full' : ''" :data-widget="id">
           <!-- The Chalkboard (SPEC §5 Dashboard): the count chalked on the left and the Post Its taped on the right; the
              count on top when it's narrow (a phone, or half width beside another widget). -->
           <div v-if="id === 'chalkboard'" class="chalkboard flex flex-col items-stretch gap-6 p-5 @xl:flex-row @xl:items-center" data-testid="dash-top">
@@ -162,7 +162,7 @@ import DailyQuestWidget from '@/dashboard/components/DailyQuestWidget.vue'
 import ArrangeBoard from '@/dashboard/components/ArrangeBoard.vue'
 import { useDashboardStore } from '@/stores/dashboard'
 import { dashboardRows } from '@/dashboard/widgets'
-import { useTwoColumns } from '@/ui/pageWidth'
+import { rowColumns, useColumns } from '@/ui/pageWidth'
 import { useTrophyBoard } from '@/trophies/useTrophyBoard'
 import { earnedOn, trophyName } from '@/trophies/board'
 
@@ -172,12 +172,12 @@ const m = messages.dashboard
 // SPEC §5 Dashboard, Widgets: my order, without the parts I've hidden.
 const dashboard = useDashboardStore()
 onMounted(() => void dashboard.load())
-const twoColumns = useTwoColumns()
-// SPEC §2 Two columns: with the full width on, the widgets flow two to a row in my order, each taking the next free
+const columns = useColumns()
+// SPEC §2 Columns: with the full width on, the widgets flow two or three to a row in my order, each taking the next free
 // place (one with nothing to show takes none), and the Chalkboard keeps the whole width.
 const rows = computed(() => {
   const mine = dashboardRows(dashboard.layout)
-  return twoColumns.value ? [mine.flat()] : mine
+  return columns.value > 1 ? [mine.flat()] : mine
 })
 // Arrange mode (SPEC §5 Widgets, Arrange). From the "parts hidden" line, focus goes up to Done.
 const arranging = ref(false)

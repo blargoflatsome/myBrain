@@ -19,9 +19,13 @@ export function setFullWidth(on: boolean): void {
   full.value = on
 }
 
-/** SPEC §2 Two columns: the full width is on and the screen has room for two columns beside the menu. */
-export function useTwoColumns() {
-  const wide = useWideScreen(1024)
+/** SPEC §2 Columns: how many fit beside the menu with the full width on, up to three; always one with it off. */
+export function useColumns() {
+  const two = useWideScreen(1024)
+  const three = useWideScreen(1360)
   const fills = usesFullWidth()
-  return computed(() => fills.value && wide.value)
+  return computed<1 | 2 | 3>(() => (!fills.value || !two.value ? 1 : three.value ? 3 : 2))
 }
+
+/** A list's rows in that many columns (the list adds its own gap). */
+export const rowColumns = { 1: 'flex flex-col', 2: 'grid grid-cols-2 items-start', 3: 'grid grid-cols-3 items-start' } as const
