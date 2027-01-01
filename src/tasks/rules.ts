@@ -111,6 +111,14 @@ export function undatedTasks(tasks: TaskRow[], today: string, timeZone = 'UTC'):
   return [...visible.filter((t) => t.status === 'open').sort(byPriorityThenAge), ...visible.filter((t) => t.status === 'done')]
 }
 
+/**
+ * The Calendar's Unscheduled list (SPEC §5 Calendar): open tasks with no day. Like the Undated list, without steps or
+ * blocked tasks, but one whose deadline has brought it to Today stays: it still has no day on the calendar.
+ */
+export function unscheduledTasks(tasks: TaskRow[]): TaskRow[] {
+  return unpaused(tasks).filter((t) => !t.deleted_at && !t.parent_id && t.status === 'open' && !t.due_date).sort(byPriorityThenAge)
+}
+
 /** Completing crosses a task off; tapping again un-crosses it. */
 export function toggleDone(task: TaskRow, now: Date = new Date()): TaskRow {
   return task.status === 'done'

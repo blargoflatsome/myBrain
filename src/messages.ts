@@ -20,6 +20,7 @@ export const messages = {
     movedUndated: (title: string) => `Moved "${title}" to Misc.`,
     movedToday: (title: string) => `Moved "${title}" to today`,
     movedTo: (title: string, when: string) => `Moved "${title}" to ${when}`,
+    unscheduled: (title: string) => `Unscheduled "${title}"`,
     unblocked: (title: string) => `Unblocked "${title}"`,
     cancelled: (title: string) => `Cancelled "${title}"`,
     clearedTasks: (n: number) => (n === 1 ? 'Cleared 1 crossed-off task' : `Cleared ${n} crossed-off tasks`),
@@ -1731,6 +1732,15 @@ export const messages = {
       edit: 'Edit',
     },
     /** SPEC §5 Calendar, Dragging: why a dropped item went back, and the question when people are invited. */
+    /** SPEC §5 Calendar, Unscheduled: tasks with no day, to drag onto one. */
+    unscheduled: {
+      heading: 'Unscheduled',
+      hint: 'Drag one onto a day, or tap it to pick a date.',
+      hintTouch: 'Press and hold one to drag it onto a day, or tap it to pick a date.',
+      empty: 'Every task has a day.',
+      close: 'Close Unscheduled',
+      drop: 'Drop here to unschedule',
+    },
     move: {
       offline: 'Moving a repeating event with guests needs a connection. It hasn’t changed.',
       weekend: 'That event repeats on weekdays, so it can’t move to a weekend.',

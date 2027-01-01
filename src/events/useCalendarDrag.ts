@@ -1,7 +1,8 @@
 // SPEC §5 Calendar, Dragging: an unfinished task or an event of mine dropped on another day (or time, in Week and Day)
 // moves there, with Undo; a repeating one takes the ones after it along. What can't move goes back to where it was and says why.
-import type { CalendarOptions, EventDropInfo } from '@fullcalendar/vue3'
-import { ref, type Ref } from 'vue'
+// A task dropped on a `data-unschedule` element loses its day, and one dragged in from the Unscheduled list gets one.
+import type { CalendarOptions, DropInfo, EventDragStartInfo, EventDropInfo } from '@fullcalendar/vue3'
+import { onScopeDispose, ref, type Ref } from 'vue'
 import type { useUndoInPlace } from '@/composables/useUndoInPlace'
 import { movedEvent, movedSeries, myPlace, occursOn, stillCounts, type CalendarItem } from '@/events/rules'
 import { messages } from '@/messages'
@@ -49,15 +50,15 @@ export function useCalendarDrag(d: {
   const tell = ref(true)
 
   /** Why it stays where it is, or null once it has moved. */
-  async function dropTask(id: string, date: string): Promise<string | null> {
+  async function dropTask(id: string, date: string | null): Promise<string | null> {
     const before = await findRow('tasks', id)
     if (!before || before.status !== 'open') return m.gone
-    if (date < d.today.value) return m.past
+    if (date && date < d.today.value) return m.past
     const next = moveTask(before, date)
     const reminder = checkedReminder(next, before)
     if (reminder === 'past') return m.reminderPast
     await brain.saveTask({ ...next, reminder_time: reminder })
-    d.undoable.offer(messages.undo.movedTo(before.title, dayLabel(date)), async () => {
+    d.undoable.offer(date ? messages.undo.movedTo(before.title, dayLabel(date)) : messages.undo.unscheduled(before.title), async () => {
       // Only the day goes back: anything else changed since stays.
       const now = await findRow('tasks', id)
       if (now) await brain.saveTask({ ...now, due_date: before.due_date, reminder_time: before.reminder_time })
@@ -145,7 +146,56 @@ export function useCalendarDrag(d: {
     }
   }
 
+  // ---------- Off the calendar, and onto it from the Unscheduled list ----------
+  /** A task is being dragged on the calendar, so the page shows where to drop it to unschedule it. */
+  const holding = ref(false)
+  /** The pointer is over one of the page's drop spots (`data-unschedule`). */
+  const over = ref(false)
+  /** This drag ended on the spot, so the day under it doesn't count. */
+  let takenOff = false
+
+  function follow(e: MouseEvent | TouchEvent) {
+    const at = 'touches' in e ? e.touches[0] : e
+    over.value = !!at && !!document.elementFromPoint(at.clientX, at.clientY)?.closest('[data-unschedule]')
+  }
+  function letGo() {
+    document.removeEventListener('mousemove', follow)
+    document.removeEventListener('touchmove', follow)
+    holding.value = false
+    over.value = false
+  }
+  onScopeDispose(letGo)
+
+  function eventDragStart(info: EventDragStartInfo) {
+    takenOff = false
+    if ((info.event.extendedProps as CalendarItem['extendedProps']).kind !== 'task') return
+    holding.value = true
+    document.addEventListener('mousemove', follow)
+    document.addEventListener('touchmove', follow, { passive: true })
+  }
+  function eventDragStop(info: EventDragStartInfo) {
+    takenOff = over.value
+    letGo()
+    if (takenOff) void giveDay((info.event.extendedProps as CalendarItem['extendedProps']).itemId, null)
+  }
+  /** Moves a task that has no place on the calendar to go back to, so only the reason is left to say. */
+  async function giveDay(id: string, date: string | null) {
+    try {
+      const why = await dropTask(id, date)
+      if (why) celebrate.say(why)
+    } catch (err) {
+      console.error(err)
+      celebrate.say(m.failed)
+    }
+  }
+  /** From the Unscheduled list. A task has no time of day, so a time in Week or Day counts as its day. */
+  function drop(info: DropInfo) {
+    const id = info.draggedEl.dataset.taskId
+    if (id) void giveDay(id, info.dateStr.slice(0, 10))
+  }
+
   async function eventDrop(info: EventDropInfo) {
+    if (takenOff) return info.revert()
     const { kind, itemId, date: day } = info.event.extendedProps as CalendarItem['extendedProps']
     const date = info.event.startStr.slice(0, 10)
     try {
@@ -164,7 +214,13 @@ export function useCalendarDrag(d: {
     longPressDelay: 500,
     // An all-day item stays all day, and a timed one keeps a time.
     eventAllow: (to, dragged) => !dragged || to.allDay === dragged.allDay,
+    // No gliding back: a task dropped on the spot is gone from its day.
+    dragRevertDuration: 0,
+    droppable: true,
+    eventDragStart,
+    eventDragStop,
+    drop,
     eventDrop,
   }
-  return { options, asked, tell, confirmMove }
+  return { options, asked, tell, confirmMove, holding, over }
 }

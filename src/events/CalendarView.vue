@@ -20,22 +20,43 @@
         <AppButton kind="iconOutline" :aria-label="m.next" @click="api()?.next()">›</AppButton>
         <h2 class="ml-2 text-lg font-semibold" data-testid="calendar-title">{{ title }}</h2>
       </div>
-      <div class="flex rounded-xl border border-line p-1" role="group" :aria-label="m.heading">
-        <AppButton
-          v-for="v in views"
-          :key="v.name"
-          kind="tabSmall"
-          :on="view === v.name"
-          :aria-pressed="view === v.name"
-          @click="changeView(v.name)"
-        >
-          {{ v.label }}
+      <div class="flex flex-wrap items-center gap-2">
+        <AppButton kind="small" :aria-expanded="listOpen" aria-controls="unscheduled" data-testid="open-unscheduled" @click="showList(!listOpen)">
+          {{ m.unscheduled.heading }}<span v-if="unscheduled.length" class="text-muted">{{ unscheduled.length }}</span>
         </AppButton>
+        <div class="flex rounded-xl border border-line p-1" role="group" :aria-label="m.heading">
+          <AppButton
+            v-for="v in views"
+            :key="v.name"
+            kind="tabSmall"
+            :on="view === v.name"
+            :aria-pressed="view === v.name"
+            @click="changeView(v.name)"
+          >
+            {{ v.label }}
+          </AppButton>
+        </div>
       </div>
     </div>
 
-    <div class="cal-wrap rounded-2xl border border-line bg-surface p-2">
-      <FullCalendar ref="calendar" :options="options" />
+    <div class="flex items-start gap-4">
+      <div class="cal-wrap min-w-0 flex-1 rounded-2xl border border-line bg-surface p-2">
+        <FullCalendar ref="calendar" :options="options" />
+      </div>
+      <UnscheduledList v-if="listOpen" id="unscheduled" :tasks="unscheduled" :today="today" :beside="roomBeside" :away="drag.holding.value" data-unschedule @open="(t) => (editingTask = t)" @close="showList(false)" />
+    </div>
+    <!-- Room to scroll the last week clear of the list on a phone. -->
+    <div v-if="listOpen && !roomBeside" class="h-[40dvh]" aria-hidden="true" />
+    <!-- SPEC §5 Calendar, Dragging: where a task goes to lose its day, only while one is being dragged. -->
+    <div v-if="drag.holding.value" class="fixed inset-x-4 bottom-[calc(var(--above-tabs)+2.5rem)] z-[35] md:left-60">
+      <p
+        data-unschedule
+        class="mx-auto flex min-h-20 max-w-md items-center justify-center rounded-2xl border-2 border-dashed border-accent p-4 font-semibold shadow-lg"
+        :class="drag.over.value ? 'bg-accent text-accent-ink' : 'bg-surface'"
+        data-testid="unschedule-here"
+      >
+        {{ m.unscheduled.drop }}
+      </p>
     </div>
     <p v-if="emptyDay" class="text-muted" data-testid="calendar-empty">{{ m.emptyDay }}</p>
     <!-- SPEC §10 Scheduler: the shading in Week and Day is the times I'm not available; said in words too. -->
@@ -126,6 +147,10 @@ import { useCalendarDrag } from '@/events/useCalendarDrag'
 import NewButton from '@/components/NewButton.vue'
 import CheckBox from '@/components/CheckBox.vue'
 import CloseX from '@/components/CloseX.vue'
+import UnscheduledList from '@/events/components/UnscheduledList.vue'
+import { useWideScreen } from '@/composables/useWideScreen'
+import { unscheduledTasks } from '@/tasks/rules'
+import { readKey, writeKey } from '@/ui/storage'
 import AvailabilityCard from '@/events/components/AvailabilityCard.vue'
 import { myUnavailable } from '@/events/availability'
 
@@ -165,6 +190,17 @@ const myExceptions = useRows('availability_exceptions')
 const unavailable = computed(() => (view.value === 'dayGridMonth' ? [] : myUnavailable(myRules.value, myExceptions.value, range.value.from, range.value.to)))
 const shading = computed(() => unavailable.value.map((b) => ({ start: b.start, end: b.end, display: 'background', className: 'unavailable' })))
 
+
+// SPEC §5 Calendar, Unscheduled: beside the calendar where there's room, and then open again next time on this device.
+const allTasks = useRows('tasks')
+const unscheduled = computed(() => unscheduledTasks(allTasks.value))
+const roomBeside = useWideScreen(1024)
+const LIST_KEY = 'my-brain:unscheduled-open'
+const listOpen = ref(roomBeside.value && readKey(LIST_KEY) === '1')
+function showList(show: boolean) {
+  listOpen.value = show
+  if (roomBeside.value) writeKey(LIST_KEY, show ? '1' : null)
+}
 
 const undoable = useUndoInPlace()
 // Invitations I received (SPEC §5): my own invite rows, read-only.
