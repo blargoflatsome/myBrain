@@ -39,14 +39,12 @@
       </div>
     </div>
 
-    <div class="flex items-start gap-4">
-      <div class="cal-wrap min-w-0 flex-1 rounded-2xl border border-line bg-surface p-2">
+    <div :class="roomBeside ? 'flex items-start gap-4' : ''">
+      <div ref="calendarBox" class="cal-wrap min-w-0 flex-1 rounded-2xl border border-line bg-surface p-2">
         <FullCalendar ref="calendar" :options="options" />
       </div>
       <UnscheduledList v-if="listOpen" id="unscheduled" :tasks="unscheduled" :today="today" :beside="roomBeside" :away="drag.holding.value" data-unschedule @open="(t) => (editingTask = t)" @close="showList(false)" />
     </div>
-    <!-- Room to scroll the last week clear of the list on a phone. -->
-    <div v-if="listOpen && !roomBeside" class="h-[40dvh]" aria-hidden="true" />
     <!-- SPEC §5 Calendar, Dragging: where a task goes to lose its day, only while one is being dragged. -->
     <div v-if="drag.holding.value" class="fixed inset-x-4 bottom-[calc(var(--above-tabs)+2.5rem)] z-[35] md:left-60">
       <p
@@ -112,7 +110,7 @@ import AppButton from '@/components/AppButton.vue'
 import { useOpenLinked } from '@/router/links'
 import { readTables } from '@/sync/db'
 import { useRows, useDeviceQuery, findRow } from '@/sync/useRows'
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import FullCalendar from '@fullcalendar/vue3'
 import classicTheme from '@fullcalendar/vue3/themes/classic'
@@ -201,6 +199,27 @@ function showList(show: boolean) {
   listOpen.value = show
   if (roomBeside.value) writeKey(LIST_KEY, show ? '1' : null)
 }
+// On a phone the month ends where the list starts: a short one grows to reach it, a tall one scrolls up to it. Week and
+// Day are far taller than the screen, so the list just stays at the bottom.
+const calendarBox = ref<HTMLElement | null>(null)
+const monthHeight = ref<number | 'auto'>('auto')
+const anyUnscheduled = computed(() => unscheduled.value.length > 0)
+// An empty list is shorter, and another month can have other heights.
+watch([listOpen, view, title, roomBeside, anyUnscheduled], async () => {
+  monthHeight.value = 'auto'
+  await nextTick()
+  const box = calendarBox.value
+  const list = document.getElementById('unscheduled')
+  if (!box || !list || roomBeside.value || view.value !== 'dayGridMonth') return
+  const { top, bottom, height } = box.getBoundingClientRect()
+  // Where the list sits when it's at the bottom of the screen, whatever the scrolling.
+  const listTop = window.innerHeight - parseFloat(getComputedStyle(list).bottom) - list.offsetHeight
+  const room = listTop - (top + window.scrollY)
+  if (height < room) {
+    monthHeight.value = room - (box.offsetHeight - (box.firstElementChild as HTMLElement).offsetHeight)
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  } else if (bottom > listTop) window.scrollBy({ top: bottom - listTop, behavior: 'smooth' })
+})
 
 const undoable = useUndoInPlace()
 // Invitations I received (SPEC §5): my own invite rows, read-only.
@@ -220,7 +239,7 @@ const options = computed<CalendarOptions>(() => ({
   initialView: view.value,
   initialDate: typeof route.query.date === 'string' ? route.query.date : undefined,
   headerToolbar: false,
-  height: 'auto',
+  height: monthHeight.value,
   firstDay: 0,
   nowIndicator: true,
   dayMaxEvents: 3,
