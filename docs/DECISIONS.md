@@ -1007,3 +1007,8 @@ Megan: the connector cut notes at 300 characters, so an assistant couldn't read 
 ## 2026-12-31: The phone's Unscheduled list, half as tall and joined to the calendar (Megan)
 - **Megan after trying it:** it hid too much of the calendar and left a big empty space under it. Now two short rows that swipe sideways, about half the height, so a whole month shows above it.
 - **Its top meets the calendar's bottom** (Megan's idea): it's part of the page, stuck to the bottom of the screen until the calendar ends, so it never needs empty space to scroll past.
+
+## 2027-01-01: Dark palettes and Rainbow (Megan, OK'd by Jordan)
+- The Account dropdown has 25 named Radix palettes, a default, and Rainbow. The name and checkmark make the choice visible alongside its accent swatch.
+- Radix neutral Step 2 is close to the default's page brightness. Task cards use Step 4 so they stand out. Teal 10, Plum 11 and Gold 11 were chosen from the comparisons.
+- Each device chooses its palette. Rainbow advances in hue order on a new browser session, so there is no mid-session color change or rotation on reload.

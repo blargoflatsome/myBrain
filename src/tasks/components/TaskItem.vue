@@ -1,5 +1,5 @@
 <template>
-  <li class="flex flex-col gap-2 rounded-2xl border border-line bg-surface p-3" :data-testid="`task-${task.id}`">
+  <li class="flex flex-col gap-2 rounded-2xl border border-line bg-task-card p-3" :data-testid="`task-${task.id}`">
     <div class="flex items-start gap-3">
       <CheckCircle :on="done" :draw-in="justDone" :label="done ? m.uncross(task.title) : m.crossOff(task.title)" data-testid="task-toggle" @click="emit('toggle')" />
       <AppButton kind="bare" class="flex min-w-0 flex-1 flex-col items-start gap-1 text-left" @click="emit('edit')">

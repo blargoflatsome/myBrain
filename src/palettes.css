@@ -1,0 +1,97 @@
+/* SPEC §5 Account page, Color palette. Radix Colors sRGB shades (MIT, WorkOS).
+   https://github.com/radix-ui/colors/blob/main/src/dark.ts
+   Neutral Steps 2–4 distinguish the page, surfaces and task cards. Control borders use a
+   stronger shade so they contrast with all three backgrounds (WCAG 1.4.11). */
+
+:root[data-palette-neutral='mauve'] {
+  --accent-ink: #121113;
+  --bg: #1a191b;
+  --surface: #232225;
+  --task-card: #2b292d;
+  --line: #323035;
+  --control: #7c7a85;
+  --muted: #b5b2bc;
+  --ink: #eeeef0;
+}
+
+:root[data-palette-neutral='slate'] {
+  --accent-ink: #111113;
+  --bg: #18191b;
+  --surface: #212225;
+  --task-card: #272a2d;
+  --line: #2e3135;
+  --control: #777b84;
+  --muted: #b0b4ba;
+  --ink: #edeef0;
+}
+
+:root[data-palette-neutral='sage'] {
+  --accent-ink: #101211;
+  --bg: #171918;
+  --surface: #202221;
+  --task-card: #272a29;
+  --line: #2e3130;
+  --control: #717d79;
+  --muted: #adb5b2;
+  --ink: #eceeed;
+}
+
+:root[data-palette-neutral='olive'] {
+  --accent-ink: #111210;
+  --bg: #181917;
+  --surface: #212220;
+  --task-card: #282a27;
+  --line: #2f312e;
+  --control: #767d74;
+  --muted: #afb5ad;
+  --ink: #eceeec;
+}
+
+:root[data-palette-neutral='sand'] {
+  --accent-ink: #111110;
+  --bg: #191918;
+  --surface: #222221;
+  --task-card: #2a2a28;
+  --line: #31312e;
+  --control: #7c7b74;
+  --muted: #b5b3ad;
+  --ink: #eeeeec;
+}
+
+/* This attribute applies to both the app root and each independent sample in the picker. */
+[data-palette-accent='default'] { --palette-accent: var(--default-accent); }
+[data-palette-accent='red'] { --palette-accent: #ec5d5e; }
+[data-palette-accent='tomato'] { --palette-accent: #ec6142; }
+[data-palette-accent='orange'] { --palette-accent: #ff801f; }
+[data-palette-accent='bronze'] { --palette-accent: #ae8c7e; }
+[data-palette-accent='brown'] { --palette-accent: #b88c67; }
+[data-palette-accent='gold'] { --palette-accent: #cbb99f; }
+[data-palette-accent='amber'] { --palette-accent: #ffc53d; }
+[data-palette-accent='yellow'] { --palette-accent: #f5e147; }
+[data-palette-accent='lime'] { --palette-accent: #bde56c; }
+[data-palette-accent='grass'] { --palette-accent: #53b365; }
+[data-palette-accent='green'] { --palette-accent: #33b074; }
+[data-palette-accent='jade'] { --palette-accent: #27b08b; }
+[data-palette-accent='mint'] { --palette-accent: #58d5ba; }
+[data-palette-accent='teal'] { --palette-accent: #0eb39e; }
+[data-palette-accent='cyan'] { --palette-accent: #23afd0; }
+[data-palette-accent='sky'] { --palette-accent: #75c7f0; }
+[data-palette-accent='blue'] { --palette-accent: #3b9eff; }
+[data-palette-accent='indigo'] { --palette-accent: #9eb1ff; }
+[data-palette-accent='iris'] { --palette-accent: #b1a9ff; }
+[data-palette-accent='violet'] { --palette-accent: #baa7ff; }
+[data-palette-accent='purple'] { --palette-accent: #d19dff; }
+[data-palette-accent='plum'] { --palette-accent: #e796f3; }
+[data-palette-accent='pink'] { --palette-accent: #ff8dcc; }
+[data-palette-accent='crimson'] { --palette-accent: #ee518a; }
+[data-palette-accent='ruby'] { --palette-accent: #ec5a72; }
+
+:root[data-palette-accent] {
+  --accent: var(--palette-accent);
+}
+
+/* These accents are readable on the page. On raised cards, use the next Radix step for accent text. */
+:root[data-palette-accent='red'] { --accent-text: #ff9592; }
+:root[data-palette-accent='tomato'] { --accent-text: #ff977d; }
+:root[data-palette-accent='crimson'] { --accent-text: #ff92ad; }
+:root[data-palette-accent='ruby'] { --accent-text: #ff949d; }

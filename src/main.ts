@@ -5,6 +5,7 @@ import { router } from './router'
 import './style.css'
 import { registerSW } from 'virtual:pwa-register'
 import { installModalFocus } from './a11y/focus'
+import { initializeColorPalette } from './ui/colorPalette'
 
 
 // SPEC §3/§7: service worker so the app opens and captures offline; updates install automatically.
@@ -32,4 +33,5 @@ void navigator.storage?.persist?.().catch(() => false)
 // SPEC §2: windows keep focus inside while open and give it back when they close.
 installModalFocus()
 
+initializeColorPalette()
 createApp(App).use(createPinia()).use(router).mount('#app')

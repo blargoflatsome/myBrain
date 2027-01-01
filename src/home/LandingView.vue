@@ -36,7 +36,7 @@
         <h2 id="home-extras" class="text-2xl font-bold">{{ m.extrasHeading }}</h2>
         <ul class="flex flex-col gap-2 text-lg">
           <li v-for="x in m.extras" :key="x" class="flex items-start gap-3">
-            <AppIcon name="check" class="mt-1 shrink-0 text-accent" />{{ x }}
+            <AppIcon name="check" class="mt-1 shrink-0 text-accent-foreground" />{{ x }}
           </li>
         </ul>
       </section>

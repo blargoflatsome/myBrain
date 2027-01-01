@@ -55,7 +55,7 @@
           <li v-else-if="x" class="flex items-center justify-between gap-2 text-sm" data-testid="availability-exception">
             <span>
               {{ dayLabel(x.date) }} · {{ x.start_time ? `${t(x.start_time)} – ${t(x.end_time)}` : m.allDay }} ·
-              <span :class="x.kind === 'available' ? 'text-accent' : 'text-muted'">{{ m.kinds[x.kind] }}</span>
+              <span :class="x.kind === 'available' ? 'text-accent-foreground' : 'text-muted'">{{ m.kinds[x.kind] }}</span>
               <span v-if="x.note" class="text-muted"> · {{ x.note }}</span>
             </span>
             <AppButton kind="icon" :aria-label="m.remove(dayLabel(x.date))" @click="removeDay(x)">✕</AppButton>

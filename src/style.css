@@ -1,4 +1,5 @@
 @import 'tailwindcss';
+@import './palettes.css';
 
 /* SPEC §3 Visual style: My Brain is dark only, so dark: classes always apply. */
 @custom-variant dark (&:where(:root, :root *));
@@ -43,15 +44,16 @@
   }
 }
 
-/* SPEC §2 Calm by design, §3 visual style: warm neutrals, one soft blue accent, muted status colours, light or dark
-   following the system setting. Every text colour still meets WCAG AA contrast on its background. */
+/* SPEC §2 Calm by design, §3 Visual style: dark neutrals, one accent and muted status colours. */
 @theme {
   --color-bg: var(--bg);
   --color-surface: var(--surface);
+  --color-task-card: var(--task-card);
   --color-ink: var(--ink);
   --color-muted: var(--muted);
   --color-line: var(--line);
   --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-text, var(--accent));
   --color-accent-ink: var(--accent-ink);
   --color-danger: var(--danger);
   --color-danger-ink: var(--danger-ink);
@@ -69,10 +71,12 @@
 :root {
   --bg: #14181d;
   --surface: #1b2027;
+  --task-card: var(--surface);
   --ink: #dfe3e6;
   --muted: #9ea7af;
   --line: #2b313a;
-  --accent: #8fb5d3;
+  --default-accent: #8fb5d3;
+  --accent: var(--default-accent);
   --accent-ink: #10202c;
   --done: #9cc4a8;
   --carried: #e39a85;

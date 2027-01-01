@@ -174,7 +174,7 @@ const barAt = (row: number) => zones.value.find((z) => z.row === row)
 const sidesOf = (id: WidgetId) => zones.value.filter((z) => z.target === id && (z.side === 'left' || z.side === 'right'))
 const zoneClass = (z: DropZone) => [
   'flex items-center justify-center rounded-xl border-2 border-dashed px-2 text-center text-sm font-medium [overflow-wrap:anywhere]',
-  over.value === z.key ? 'border-accent bg-accent text-accent-ink forced-colors:bg-[Highlight]' : 'border-accent/60 text-accent',
+  over.value === z.key ? 'border-accent bg-accent text-accent-ink forced-colors:bg-[Highlight]' : 'border-accent/60 text-accent-foreground',
 ]
 const zoneText = (z: DropZone, label: string) => (over.value === z.key && drag.value ? m.zoneHere(name(drag.value.id)) : label)
 let draggedJustNow = false

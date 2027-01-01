@@ -11,6 +11,7 @@ import { sessionAdapter } from '@/session/adapter'
 import { serverCall } from '@/server/server'
 import { deviceTimeZone } from '@/time/days'
 import { clearAppKeys } from '@/ui/storage'
+import { resetColorPalette } from '@/ui/colorPalette'
 
 /** Coming back to the app checks for Delete my data on another device at most this often. */
 const RESET_CHECK_MS = 60_000
@@ -79,6 +80,7 @@ export const useSessionStore = defineStore('session', () => {
   async function forgetThisDevice() {
     await brain.forgetDevice()
     clearAppKeys()
+    resetColorPalette()
   }
 
   /**
@@ -113,6 +115,7 @@ export const useSessionStore = defineStore('session', () => {
     await sessionAdapter().forgetPush()
     await Dexie.delete(`my-brain-${uid}`).catch(() => {})
     clearAppKeys()
+    resetColorPalette()
     await auth.signOut('local')
     return true
   }

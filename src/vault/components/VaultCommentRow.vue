@@ -20,7 +20,7 @@
           v-if="!mine"
           kind="bare"
           class="-ml-2 flex min-h-9 min-w-9 items-center justify-center rounded-lg px-2"
-          :class="liked ? 'text-accent' : ''"
+          :class="liked ? 'text-accent-foreground' : ''"
           :aria-pressed="liked"
           :aria-label="m.like(who)"
           @click="emit('like')"

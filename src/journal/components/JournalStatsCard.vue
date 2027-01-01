@@ -13,7 +13,7 @@
             stroke="currentColor"
             stroke-width="7"
             stroke-linecap="round"
-            class="text-accent"
+            class="text-accent-foreground"
             :stroke-dasharray="dash(r.done, r.total)"
           />
         </svg>
