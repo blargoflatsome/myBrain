@@ -990,3 +990,11 @@ Megan: the connector cut notes at 300 characters, so an assistant couldn't read 
 - **Any time in Week or Day counts as its day** (Claude's call): a task has no time, and the all-day row alone is a small target.
 - **No gliding back after a drop that doesn't count:** FullCalendar waits for that animation before saying the drag is over, so a task taken off its day would fly back to it first.
 - The list and the spot use FullCalendar's own dragging (`Draggable`, `eventDragStop`); no new library.
+
+## 2026-12-31: Columns when the full width is on (Megan)
+- **Why:** one column stretched across a wide screen looked odd, on Tasks and the Dashboard most of all.
+- **Up to three columns, following the window** (Megan: "wide screens are a thing").
+- **At most 1.618 times as wide as the space under the header is tall** (Megan): wider was "REALLY spread out". The number of columns comes from the capped width, so a low, wide window doesn't get three thin ones.
+- **Blocked is the third Tasks column** (Claude's idea, shown to Megan in pictures), so no tabs are needed there.
+- **The Dashboard fills rows in order instead of keeping pairs** (shown to Megan the same way): a pair with one empty widget left the other alone across the whole page.
+- The task list became its own component (`src/tasks/components/TaskList.vue`), so the page can show one or several.

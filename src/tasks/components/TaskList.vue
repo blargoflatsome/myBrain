@@ -129,7 +129,8 @@ const topLine = computed(() => {
 // SPEC §2 Tags on every list: Show only and Group by tag, shared by the day lists and Undated. Crossed-off tasks
 // aren't grouped (SPEC §5 Tasks).
 const { choices: tagChoices, view: tagView, setView: setTagView, sections, rest, folded, toggleFold, sectionOf } = useTagList(
-  'tasks', 'task', listed, (t) => t.id, (t) => t.status === 'open',
+  // Beside another list, each remembers its own tags.
+  props.beside && props.view !== 'day' ? `tasks-${props.view}` : 'tasks', 'task', listed, (t) => t.id, (t) => t.status === 'open',
 )
 const sectionList = (key: string) => (key === 'all' ? listKey.value : `${listKey.value}:${key}`)
 

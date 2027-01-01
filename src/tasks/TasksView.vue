@@ -94,8 +94,10 @@ watch(today, (next, prev) => {
 const all = useRows('tasks')
 const blocked = computed(() => blockedTasks(all.value))
 const columns = useColumns()
-// A third column holds Blocked while something is; otherwise two are enough.
-const blockedBeside = computed(() => columns.value === 3 && blocked.value.length > 0)
+// A third column holds Blocked once something is; it stays until I leave, because its Undo lines live there.
+const anyBlocked = ref(false)
+watch(() => blocked.value.length, (n) => { if (n) anyBlocked.value = true }, { immediate: true })
+const blockedBeside = computed(() => columns.value === 3 && anyBlocked.value)
 
 const editing = ref<TaskRow | null>(null)
 const isNew = ref(false)

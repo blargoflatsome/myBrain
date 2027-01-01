@@ -2,6 +2,7 @@
 
 Current state only. Update at the end of every session; move merged work to [docs/PROGRESS_ARCHIVE.md](docs/PROGRESS_ARCHIVE.md). Build order: [SPEC §11](docs/SPEC.md#11-suggested-build-order).
 ## In progress
+- Branch `full-width-layouts`: up to three columns with Use the full width on, and a widest page, no migration (DECISIONS 2026-12-31).
 - Branch `calendar-unscheduled`: an Unscheduled list on the Calendar, tasks dragged onto a day and off again, no migration (DECISIONS 2026-12-31).
 - Branch `capture-details`: the whole task form in Capture, less common fields in More details; tags on habits and quests there too, no migration (DECISIONS 2026-12-31).
 - Branch `full-width`: Use the full width in Account Settings, per device, no migration (DECISIONS 2026-12-31).
