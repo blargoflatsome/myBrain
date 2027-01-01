@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { TaskRow } from '@/sync/types'
 import { deadlineFields } from '@/tasks/newTask'
 import { addDays, daysBetween, todayIn } from '@/time/days'
-import { cancelTask, carryOverCount, needsDecision, overdueDays, priorityKey, tasksForDay, toggleDone, undatedTasks } from '@/tasks/rules'
+import { cancelTask, carryOverCount, needsDecision, overdueDays, priorityKey, tasksForDay, toggleDone, undatedTasks, unscheduledTasks } from '@/tasks/rules'
 
 const NY = 'America/New_York'
 
@@ -187,5 +187,21 @@ describe('Spec §5 Tasks, Due by: a deadline separate from the planned day', () 
     expect(deadlineFields(first, task(first), later)).toEqual(first)
     expect(deadlineFields({ ...first, due_by_warn_days: 0 }, task(first), later)).toEqual({ due_by: by, due_by_warn_days: 0, due_by_set_at: later.toISOString() })
     expect(deadlineFields({ due_by: null, due_by_warn_days: 5 }, task(first), later)).toEqual({ due_by: null, due_by_warn_days: null, due_by_set_at: null })
+  })
+})
+
+describe('SPEC §5 Calendar, Unscheduled', () => {
+  it('lists open tasks with no day, High first, even one its deadline has brought to Today; no steps or blocked tasks', () => {
+    const rows = [
+      task({ id: 'low', title: 'Low' }),
+      task({ id: 'high', title: 'High', priority: 3 }),
+      task({ id: 'due', title: 'Due', priority: 2, due_by: '2026-11-10' }),
+      task({ id: 'dated', title: 'Dated', due_date: '2026-11-12' }),
+      task({ id: 'step', title: 'Step', parent_id: 'low' }),
+      task({ id: 'blocked', title: 'Blocked', blocked_at: '2026-11-01T00:00:00Z' }),
+      task({ id: 'done', title: 'Done', status: 'done', completed_at: '2026-11-09T00:00:00Z' }),
+      task({ id: 'gone', title: 'Gone', deleted_at: '2026-11-09T00:00:00Z' }),
+    ]
+    expect(unscheduledTasks(rows).map((t) => t.id)).toEqual(['high', 'due', 'low'])
   })
 })

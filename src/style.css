@@ -305,7 +305,9 @@ dialog::backdrop {
 /* Calendar (SPEC §5 Calendar): FullCalendar's classic theme, in the app's colours. */
 .cal-wrap,
 .cal-wrap[data-color-scheme],
-.cal-wrap [data-color-scheme] {
+.cal-wrap [data-color-scheme],
+body > .cal-event,
+body > .cal-task {
   --fc-classic-primary: var(--accent);
   --fc-classic-primary-foreground: var(--accent-ink);
   --fc-classic-event: var(--accent);
@@ -350,6 +352,22 @@ dialog::backdrop {
 .cal-wrap .cal-priority {
   --fc-classic-event: var(--accent);
   --fc-classic-event-contrast: var(--accent-ink);
+}
+/* A task picked up is drawn on the page itself, outside .cal-wrap: solid, so it reads over whatever it passes. */
+body > .cal-task,
+body > .cal-task * {
+  color: var(--ink);
+}
+body > .cal-task {
+  background: color-mix(in srgb, var(--ink) 12%, var(--surface));
+  border: 0;
+  border-left: 4px solid var(--prio-low);
+}
+body > .cal-medium {
+  border-left-color: var(--prio-medium);
+}
+body > .cal-high {
+  border-left-color: var(--prio-high);
 }
 /* Days from the next or previous month stay readable (1.4.3). */
 .cal-wrap [data-color-scheme] {
