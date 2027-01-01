@@ -8,6 +8,7 @@ Current state only. Update at the end of every session; move merged work to [doc
 - Branch `quest-tags`: quests take tags, with the Tags button on the Quests page (DECISIONS 2026-12-31). Migration `20261231010000_quest_tags` is on dev and prod.
 - Branch `hide-completed`: Hide completed tasks and Hide checked Vault items in Account Settings, per person and per device, no migration (DECISIONS 2026-12-31).
 - Branch `breathe-ratio`: Breathe goes 4 seconds in, 8 out, no migration (DECISIONS 2026-12-31).
+- Branch `breath-patterns`: Calm, Box and 4-7-8 in Breathe, remembered per device, no migration (DECISIONS 2026-12-31).
 - Branch `added-by-picture`: a picture beside "Added by", lower right of a shared Vault item, no migration (DECISIONS 2026-12-31).
 - Branch `calendar-drag`: drag a task or one-time event to another day or time on the calendar, with Undo, no migration (DECISIONS 2026-12-31).
 - Branch `series-guests`, on top of `repeat-until`: a repeating event with guests can be dragged, and they keep their answers (DECISIONS 2026-12-31). **Before merging:** `repeat-until` first, then migration `20261231040000_series_guests` to prod (it's on dev).
