@@ -215,8 +215,10 @@ watch([listOpen, view, title, roomBeside, anyUnscheduled], async () => {
   // Where the list sits when it's at the bottom of the screen, whatever the scrolling.
   const listTop = window.innerHeight - parseFloat(getComputedStyle(list).bottom) - list.offsetHeight
   const room = listTop - (top + window.scrollY)
-  if (height < room) monthHeight.value = room - (box.offsetHeight - (box.firstElementChild as HTMLElement).offsetHeight)
-  else if (bottom > listTop) window.scrollBy({ top: bottom - listTop, behavior: 'smooth' })
+  if (height < room) {
+    monthHeight.value = room - (box.offsetHeight - (box.firstElementChild as HTMLElement).offsetHeight)
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  } else if (bottom > listTop) window.scrollBy({ top: bottom - listTop, behavior: 'smooth' })
 })
 
 const undoable = useUndoInPlace()
