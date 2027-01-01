@@ -5,7 +5,8 @@
     </PageHeading>
 
     <!-- The picker: what I have the energy and time for, then pick. -->
-    <section class="flex flex-col gap-4 rounded-2xl border border-line bg-surface p-4" data-testid="quest-picker">
+    <!-- SPEC §2 Columns: with room, the two questions and the button share a line, the button at the far right. -->
+    <section class="flex gap-4 rounded-2xl border border-line bg-surface p-4" :class="columns > 1 ? 'flex-wrap items-end gap-x-8' : 'flex-col'" data-testid="quest-picker">
       <fieldset class="flex flex-col gap-2">
         <legend class="mb-1 text-sm font-medium">{{ m.energyLabel }}</legend>
         <div class="flex flex-wrap gap-2" role="group" :aria-label="m.energyLabel">
@@ -30,7 +31,7 @@
         </div>
       </fieldset>
 
-      <AppButton kind="primary" class="self-start" @click="pick">
+      <AppButton kind="primary" :class="columns > 1 ? 'ml-auto' : 'self-start'" @click="pick">
         <AppIcon name="shuffle" class="mr-1" />{{ m.pick }}
       </AppButton>
     </section>
@@ -89,7 +90,7 @@
       <UndoLine v-for="l in undoable.ownLines('all')" :key="l.key" :line="l" tag="p" @undo="(el) => undoable.run(l, el)" />
       <TagSections :sections="sections" :folded="folded" @fold="toggleFold">
         <template #default="{ section }">
-          <ul v-if="shownIn(section).length" class="divide-y divide-line rounded-2xl border border-line bg-surface" data-testid="quest-list">
+          <ul v-if="shownIn(section).length" :class="columns > 1 ? `${rowColumns[columns]} gap-2 *:rounded-2xl *:border *:border-line *:bg-surface` : 'divide-y divide-line rounded-2xl border border-line bg-surface'" data-testid="quest-list">
             <template v-for="{ key, row: q, line } in shownIn(section)" :key="key">
               <UndoLine v-if="line" :line="line" in-box @undo="(el) => undoable.run(line, el)" />
               <li v-else-if="q" class="flex items-center gap-1 pr-1" data-testid="quest-row">
@@ -144,6 +145,7 @@ import { useToday } from '@/composables/useToday'
 import UndoLine from '@/components/UndoLine.vue'
 import { useUndoInPlace } from '@/composables/useUndoInPlace'
 import { messages } from '@/messages'
+import { rowColumns, useColumns } from '@/ui/pageWidth'
 import type { EnergyLevel,  QuestRow, TaskRow, TimeBucket } from '@/sync/types'
 import PageControls from '@/components/PageControls.vue'
 import { usePagination } from '@/composables/usePagination'
@@ -154,6 +156,7 @@ import { useTagList } from '@/tags/useTagList'
 
 const QUESTS_PER_PAGE = 10
 const brain = useBrainStore()
+const columns = useColumns()
 const m = messages.quests
 
 const all = useRows('quests')

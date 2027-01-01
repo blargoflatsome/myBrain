@@ -17,10 +17,10 @@ test('my pages stay in a column until I turn on the full width; the Journal keep
   await open(page, '/account')
   await page.getByTestId('full-width').check()
   // The page I'm on changes at once.
-  await expect.poll(() => fills(page)).toBe(1)
+  await expect.poll(() => fills(page)).toBeGreaterThan(0.95)
   for (const path of ['/tasks', '/calendar', '/vault', '/']) {
     await open(page, path)
-    await expect.poll(() => fills(page), path).toBe(1)
+    await expect.poll(() => fills(page), path).toBeGreaterThan(0.95)
     await expectNoSidewaysScroll(page)
   }
   await open(page, '/journal')

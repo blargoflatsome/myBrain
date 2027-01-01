@@ -5,6 +5,7 @@ Current state only. Update at the end of every session; move merged work to [doc
 - Branch `calendar-unscheduled`: an Unscheduled list on the Calendar, tasks dragged onto a day and off again, no migration (DECISIONS 2026-12-31).
 - Branch `capture-details`: the whole task form in Capture, less common fields in More details; tags on habits and quests there too, no migration (DECISIONS 2026-12-31).
 - Branch `full-width`: Use the full width in Account Settings, per device, no migration (DECISIONS 2026-12-31).
+- Branch `full-width-layouts`: up to three columns with Use the full width on, and a widest page, no migration (DECISIONS 2026-12-31).
 - Branch `claude/contributor-merges`: Serendipisea may merge their own PRs and push their migrations (DECISIONS 2026-12-31).
 - Branch `quest-tags`: quests take tags, with the Tags button on the Quests page (DECISIONS 2026-12-31). Migration `20261231010000_quest_tags` is on dev and prod.
 - Branch `hide-completed`: Hide completed tasks and Hide checked Vault items in Account Settings, per person and per device, no migration (DECISIONS 2026-12-31).
