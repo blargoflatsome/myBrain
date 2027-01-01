@@ -983,14 +983,6 @@ Megan: the connector cut notes at 300 characters, so an assistant couldn't read 
 - **Habits and quests get the tags box in view:** a single extra field never goes in a fold-out (SPEC §5 Forms).
 - **Emptying the fold-out never closes it** (Claude's call): it opens by itself when something is filled in, but closing under my hands as I take off a tag would be jarring. It starts closed for the next capture.
 
-## 2026-12-31: Unscheduled tasks on the Calendar (Megan; OK'd by Jordan)
-- **A list that opens, not one that's always there:** the calendar keeps its room until I want to plan. Beside it on a computer, over the bottom on a phone, where it slides away during a drag so every day can be reached.
-- **Both ways in one change** (Megan: dragging off "will be REALLY helpful"). The drop spot shows only while a task is held, so it works with the list closed and takes no room the rest of the time.
-- **A task its deadline brought to Today stays in the list** (Claude's call): the Undated list leaves it out because Today has it, but the Calendar would then show it nowhere.
-- **Any time in Week or Day counts as its day** (Claude's call): a task has no time, and the all-day row alone is a small target.
-- **No gliding back after a drop that doesn't count:** FullCalendar waits for that animation before saying the drag is over, so a task taken off its day would fly back to it first.
-- The list and the spot use FullCalendar's own dragging (`Draggable`, `eventDragStop`); no new library.
-
 ## 2026-12-31: Columns when the full width is on (Megan)
 - **Why:** one column stretched across a wide screen looked odd, on Tasks and the Dashboard most of all.
 - **Up to three columns, following the window** (Megan: "wide screens are a thing").
@@ -998,3 +990,11 @@ Megan: the connector cut notes at 300 characters, so an assistant couldn't read 
 - **Blocked is the third Tasks column** (Claude's idea, shown to Megan in pictures), so no tabs are needed there.
 - **The Dashboard fills rows in order instead of keeping pairs** (shown to Megan the same way): a pair with one empty widget left the other alone across the whole page.
 - The task list became its own component (`src/tasks/components/TaskList.vue`), so the page can show one or several.
+
+## 2026-12-31: Unscheduled tasks on the Calendar (Megan; OK'd by Jordan)
+- **A list that opens, not one that's always there:** the calendar keeps its room until I want to plan. Beside it on a computer, over the bottom on a phone, where it slides away during a drag so every day can be reached.
+- **Both ways in one change** (Megan: dragging off "will be REALLY helpful"). The drop spot shows only while a task is held, so it works with the list closed and takes no room the rest of the time.
+- **A task its deadline brought to Today stays in the list** (Claude's call): the Undated list leaves it out because Today has it, but the Calendar would then show it nowhere.
+- **Any time in Week or Day counts as its day** (Claude's call): a task has no time, and the all-day row alone is a small target.
+- **No gliding back after a drop that doesn't count:** FullCalendar waits for that animation before saying the drag is over, so a task taken off its day would fly back to it first.
+- The list and the spot use FullCalendar's own dragging (`Draggable`, `eventDragStop`); no new library.
