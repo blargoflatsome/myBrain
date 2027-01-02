@@ -8,7 +8,7 @@
     <TagListBar :choices="tagChoices" :view="tagView" @update:view="setTagView" />
     <TagSections :sections="sections" :level="2" :folded="folded" @fold="toggleFold">
       <template #default="{ section }">
-        <ul class="gap-3" :class="rowColumns[columns]">
+        <ul class="gap-3" :class="cardColumns[columns]">
           <li v-for="row in section.items" :key="row.routine.id" class="flex flex-col gap-3 rounded-2xl border border-line bg-surface p-4" :data-testid="`routine-${row.routine.id}`">
             <div class="-mr-2 flex items-start gap-1">
               <AppButton kind="bare" class="min-w-0 flex-1 text-left" @click="edit(row.routine)">
@@ -82,7 +82,7 @@ import { useToday } from '@/composables/useToday'
 import { activeSteps, habitOf, percent, routineStats } from '@/routines/rules'
 import { routineButton, routineStatusText, routineToday, scheduledFirst } from '@/routines/listing'
 import { messages } from '@/messages'
-import { rowColumns, useColumns } from '@/ui/pageWidth'
+import { cardColumns, useColumns } from '@/ui/pageWidth'
 import type { RoutineRow } from '@/sync/types'
 import PageHeading from '@/components/PageHeading.vue'
 import NewButton from '@/components/NewButton.vue'

@@ -16,16 +16,22 @@ test.beforeEach(async ({ page }) => {
 })
 /** How many different left edges these have: the columns they're in. */
 const columns = (rows: Locator) => rows.evaluateAll((els) => new Set(els.map((el) => Math.round(el.getBoundingClientRect().left))).size)
+/** How many different top and bottom edges these have: one of each per row when its cards are the same height. */
+const edges = (rows: Locator) => rows.evaluateAll((els) => {
+  const boxes = els.map((el) => el.getBoundingClientRect())
+  return { tops: new Set(boxes.map((b) => Math.round(b.top))).size, bottoms: new Set(boxes.map((b) => Math.round(b.bottom))).size }
+})
 const heading = (page: Page, name: string) => page.getByRole('heading', { name, exact: true, level: 2 })
 
-test('rows go in three, two or one columns as the window changes', async ({ page }) => {
-  server.seed('quests', Array.from({ length: 6 }, (_, i) => questRow({ id: `q${i}`, title: `Quest ${i}` })))
+test('rows go in three, two or one columns as the window changes, with cards in a row the same height', async ({ page }) => {
+  server.seed('quests', Array.from({ length: 6 }, (_, i) => questRow({ id: `q${i}`, title: i ? `Quest ${i}` : 'A quest with a long name that takes more lines. '.repeat(4) })))
   await open(page, '/quests')
   const rows = page.getByTestId('quest-row')
   await expect(rows).toHaveCount(6)
   for (const [width, count] of [[1600, 3], [1180, 2], [820, 2], [700, 1]] as const) {
     await page.setViewportSize({ width, height: 900 })
     await expect.poll(() => columns(rows), `${width}`).toBe(count)
+    expect(await edges(rows), `${width}`).toEqual({ tops: 6 / count, bottoms: 6 / count })
     await expectNoSidewaysScroll(page)
   }
 })

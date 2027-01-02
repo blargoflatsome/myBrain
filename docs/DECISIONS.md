@@ -1012,3 +1012,7 @@ Megan: the connector cut notes at 300 characters, so an assistant couldn't read 
 - The Account dropdown has 25 named Radix palettes, a default, and Rainbow. The name and checkmark make the choice visible alongside its accent swatch.
 - Radix neutral Step 2 is close to the default's page brightness. Task cards use Step 4 so they stand out. Teal 10, Plum 11 and Gold 11 were chosen from the comparisons.
 - Each device chooses its palette. Rainbow advances in hue order on a new browser session, so there is no mid-session color change or rotation on reload.
+
+## 2027-01-01: Cards side by side are the same height (Jordan)
+- Cards of different heights left ragged gaps. Each card now matches the tallest in its own row, from one shared layout (`cardColumns` in `src/ui/pageWidth.ts`). Matching the whole list was tried first; Jordan chose per row.
+- **In one column they keep their own height** (Claude's call): nothing sits beside them to look uneven, and a phone would only scroll more.

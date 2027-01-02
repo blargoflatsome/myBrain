@@ -51,5 +51,8 @@ export function useColumns() {
   return computed(() => (fills.value ? fit.value : 1))
 }
 
-/** A list's rows in that many columns (the list adds its own gap). */
+/** A page's parts in that many columns, each as tall as it needs (the page adds its own gap). Cards use `cardColumns`. */
 export const rowColumns = { 1: 'flex flex-col', 2: 'grid grid-cols-2 items-start', 3: 'grid grid-cols-3 items-start' } as const
+
+/** SPEC §2 Columns: a list's cards in that many columns, each as tall as the tallest in its row (the list adds its own gap). */
+export const cardColumns = { 1: 'flex flex-col', 2: 'grid grid-cols-2', 3: 'grid grid-cols-3' } as const
