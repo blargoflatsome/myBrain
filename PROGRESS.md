@@ -2,6 +2,7 @@
 
 Current state only. Update at the end of every session; move merged work to [docs/PROGRESS_ARCHIVE.md](docs/PROGRESS_ARCHIVE.md). Build order: [SPEC §11](docs/SPEC.md#11-suggested-build-order).
 ## In progress
+- Branch `equal-card-heights`: cards side by side are as tall as the tallest in their row, no migration (DECISIONS 2027-01-01).
 - Branch `color-palettes`: Account Settings offers 25 dark Radix palettes and Rainbow, with the current palette as the default. Device-local, no migration (DECISIONS 2027-01-01).
 - Branch `unscheduled-shorter`: the phone's Unscheduled list is half as tall and joined to the calendar's bottom edge, no migration (DECISIONS 2026-12-31).
 - Branch `calendar-unscheduled`: an Unscheduled list on the Calendar, tasks dragged onto a day and off again, no migration (DECISIONS 2026-12-31).

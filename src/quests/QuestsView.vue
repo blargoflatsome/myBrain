@@ -90,12 +90,12 @@
       <UndoLine v-for="l in undoable.ownLines('all')" :key="l.key" :line="l" tag="p" @undo="(el) => undoable.run(l, el)" />
       <TagSections :sections="sections" :folded="folded" @fold="toggleFold">
         <template #default="{ section }">
-          <ul v-if="shownIn(section).length" :class="columns > 1 ? `${rowColumns[columns]} gap-2 *:rounded-2xl *:border *:border-line *:bg-surface` : 'divide-y divide-line rounded-2xl border border-line bg-surface'" data-testid="quest-list">
+          <ul v-if="shownIn(section).length" :class="columns > 1 ? `${cardColumns[columns]} gap-2 *:rounded-2xl *:border *:border-line *:bg-surface` : 'divide-y divide-line rounded-2xl border border-line bg-surface'" data-testid="quest-list">
             <template v-for="{ key, row: q, line } in shownIn(section)" :key="key">
               <UndoLine v-if="line" :line="line" in-box @undo="(el) => undoable.run(line, el)" />
               <li v-else-if="q" class="flex items-center gap-1 pr-1" data-testid="quest-row">
                 <!-- The title gets the full width, with its chips on a line under it, so a long title never squeezes. -->
-                <AppButton kind="bare" class="flex min-h-14 min-w-0 flex-1 flex-col items-start gap-1 px-3 py-2 text-left hover:bg-bg" @click="edit(q)">
+                <AppButton kind="bare" class="flex min-h-14 min-w-0 flex-1 flex-col items-start justify-center gap-1 self-stretch px-3 py-2 text-left hover:bg-bg" @click="edit(q)">
                   <span class="max-w-full break-words" data-testid="quest-title">{{ q.title }}</span>
                   <span class="flex flex-wrap gap-1.5 text-xs">
                     <span v-if="q.energy_level" :class="tag">{{ m.energy[q.energy_level] }}</span>
@@ -145,7 +145,7 @@ import { useToday } from '@/composables/useToday'
 import UndoLine from '@/components/UndoLine.vue'
 import { useUndoInPlace } from '@/composables/useUndoInPlace'
 import { messages } from '@/messages'
-import { rowColumns, useColumns } from '@/ui/pageWidth'
+import { cardColumns, useColumns } from '@/ui/pageWidth'
 import type { EnergyLevel,  QuestRow, TaskRow, TimeBucket } from '@/sync/types'
 import PageControls from '@/components/PageControls.vue'
 import { usePagination } from '@/composables/usePagination'
